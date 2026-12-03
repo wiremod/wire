@@ -103,7 +103,11 @@ local function SetFLIR(ent)
 
 	if ent:GetColor().a > 0 and (FLIR.classWhitelist[classname] or ent:GetMoveType() == MOVETYPE_VPHYSICS or ent:IsPlayer() or ent:IsNPC() or ent:IsRagdoll()) then
 		FLIR.RenderStack[ent] = true
-		ent.BackupRenderOverride = ent.RenderOverride
+
+		if ent.RenderOverride ~= FLIR.Render then
+			ent.BackupRenderOverride = ent.RenderOverride
+		end
+
 		ent.RenderOverride = FLIR.Render	--we're already rendering later, so don't bother beforehand
 	end
 end
