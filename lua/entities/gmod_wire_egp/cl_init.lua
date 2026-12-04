@@ -49,6 +49,8 @@ function ENT:Draw(flags)
 end
 
 function ENT:OnRemove()
-	self.GPU:Finalize()
+	if self.GPU then
+		self.GPU:Finalize()
+	end
 	BaseClass.OnRemove(self)
 end
