@@ -167,12 +167,6 @@ if CLIENT then
 		local dist = Vector(1,0,1)*wire_egp_emitter_drawdist:GetInt()
 		self:SetRenderBounds(Vector(-64,0,0)-dist,Vector(64,0,135)+dist)
 	end
-
-
-	function ENT:OnRemove()
-		if self.GPU then self.GPU:Finalize() end
-		BaseClass.OnRemove(self)
-	end
 end
 
 function ENT:UpdateTransmitState() return TRANSMIT_ALWAYS end
