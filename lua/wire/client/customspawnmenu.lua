@@ -29,17 +29,11 @@ end
 local function expandbycookie(nodes)
 	for _, node in ipairs(nodes) do
 		if node.WireCookieText then
-			local b = cookie.GetNumber(node.WireCookieText)
+			node:SetExpanded(cookie.GetNumber(node.WireCookieText) == 1)
+		end
 
-			if b == 1 then
-				node:SetExpanded(true)
-
-				if node.ChildNodes then
-					expandbycookie(node.ChildNodes:GetChildren())
-				end
-			else
-				node:SetExpanded(false)
-			end
+		if node.ChildNodes then
+			expandbycookie(node.ChildNodes:GetChildren())
 		end
 	end
 end
