@@ -26,18 +26,14 @@ local function expandall( bool, nodes )
 	end
 end
 
-local function expandbycookie( nodes )
-	for i=1,#nodes do
-		local b = cookie.GetNumber( nodes[i].WireCookieText )
+local function expandbycookie(nodes)
+	for _, node in ipairs(nodes) do
+		if node.WireCookieText then
+			node:SetExpanded(cookie.GetNumber(node.WireCookieText) == 1)
+		end
 
-		if b and b == 1 then
-			nodes[i]:SetExpanded( b and b == 1 )
-
-			if nodes[i].ChildNodes then
-				expandbycookie( nodes[i].ChildNodes:GetChildren() )
-			end
-		else
-			nodes[i]:SetExpanded( false )
+		if node.ChildNodes then
+			expandbycookie(node.ChildNodes:GetChildren())
 		end
 	end
 end
