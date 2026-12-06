@@ -59,29 +59,6 @@ TOOL.ClientConVar = {
 	offsetz = 0,
 }
 
-function TOOL:RightClick(trace)
-	local ent = trace.Entity
-
-	if ent:IsValid() and ent:GetClass() == "gmod_wire_trigger" then
-		if SERVER then
-			local owner = self:GetOwner()
-			WireLib.SetConvar(owner, "wire_trigger_sizex", ent.sizex)
-			WireLib.SetConvar(owner, "wire_trigger_sizey", ent.sizey)
-			WireLib.SetConvar(owner, "wire_trigger_sizez", ent.sizez)
-			WireLib.SetConvar(owner, "wire_trigger_offsetx", ent.offsetx)
-			WireLib.SetConvar(owner, "wire_trigger_offsety", ent.offsety)
-			WireLib.SetConvar(owner, "wire_trigger_offsetz", ent.offsetz)
-			WireLib.SetConvar(owner, "wire_trigger_filter", ent.filter)
-			WireLib.SetConvar(owner, "wire_trigger_owneronly", ent.owneronly and 1 or 0)
-			WireLib.SetConvar(owner, "wire_trigger_model", ent:GetModel())
-		end
-
-		return true
-	end
-
-	return false
-end
-
 function TOOL.BuildCPanel(panel)
 	WireToolHelpers.MakePresetControl(panel, "wire_trigger")
 	WireDermaExts.ModelSelect(panel, "wire_trigger_model", list.Get("Wire_Misc_Tools_Models"), 1, true)
