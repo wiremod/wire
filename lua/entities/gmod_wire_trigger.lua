@@ -86,12 +86,12 @@ function ENT:Setup(filter, owneronly, sizex, sizey, sizez, offsetx, offsety, off
 end
 
 function ENT:TriggerInput(name, value)
-	local trigger = self:GetTriggerEntity()
-
 	if name == "Size" then
+		local trigger = self:GetTriggerEntity()
 		self.sizex, self.sizey, self.sizez = value:Unpack()
 		trigger:SetCollisionBounds(value / -2, value / 2)
 	elseif name == "Offset" then
+		local trigger = self:GetTriggerEntity()
 		self.offsetx, self.offsety, self.offsetz = value:Unpack()
 		trigger:SetPos(self:LocalToWorld(value))
 	elseif name == "Owneronly" then
@@ -99,8 +99,6 @@ function ENT:TriggerInput(name, value)
 	elseif name == "Filter" then
 		self.filter = math.Clamp(math.floor(value), 0, 2)
 	end
-
-	trigger:Reset()
 end
 
 duplicator.RegisterEntityClass("gmod_wire_trigger", WireLib.MakeWireEnt, "Data", "filter", "owneronly", "sizex", "sizey", "sizez", "offsetx", "offsety", "offsetz" )
