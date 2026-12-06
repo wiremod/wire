@@ -1,63 +1,64 @@
--- Wire Trigger created by mitterdoo
 AddCSLuaFile()
+
 ENT.Base = "base_anim"
-ENT.Name = "Wire Trigger Entity"
-ENT.Author = "mitterdoo"
-ENT.DoNotDuplicate = true
+ENT.DisableDuplicator = true
+
+if CLIENT then return end
 
 function ENT:Initialize()
-
-	if SERVER then
-		self.EntsInside = {}
-	end
-
-end
-function ENT:SetupDataTables()
-
-	self:NetworkVar( "Entity", 0, "TriggerEntity" )
-
+	self.EntsInside = {}
 end
 
 function ENT:Reset()
 	self.EntsInside = {}
 
-	local owner = self:GetTriggerEntity()
-	if not IsValid( owner ) then return end
-	WireLib.TriggerOutput( owner, "EntCount", 0 )
-	WireLib.TriggerOutput( owner, "Entities", self.EntsInside )
-	WireLib.TriggerOutput( owner, "Entered", NULL )
-	WireLib.TriggerOutput( owner, "Exited", NULL )
+	local trigger = self.TriggerEntity
+	WireLib.TriggerOutput(trigger, "EntCount", 0)
+	WireLib.TriggerOutput(trigger, "Entities", self.EntsInside)
+	WireLib.TriggerOutput(trigger, "Entered", NULL)
+	WireLib.TriggerOutput(trigger, "Exited", NULL)
 end
 
-function ENT:StartTouch( ent )
+function ENT:StartTouch(touch_ent)
+	local trigger = self.TriggerEntity
+	if trigger == touch_ent then return end
 
-	local owner = self:GetTriggerEntity()
-	if not IsValid( owner ) then return end
-	if ent == owner then return end -- this never happens but just in case...
-	if owner:GetFilter() == 1 and not ent:IsPlayer() or owner:GetFilter() == 2 and ent:IsPlayer() then return end
-	local ply = ent:IsPlayer() and ent
-	if owner:GetOwnerOnly() and ( WireLib.GetOwner( ent ) or ply ) ~= WireLib.GetOwner( owner ) then return end
+	local filter = trigger.filter
+	local is_player = touch_ent:IsPlayer()
 
-	self.EntsInside[ #self.EntsInside+1 ] = ent
+	if (filter == 1 and not is_player) or (filter == 2 and is_player) then
+		return
+	end
 
-	WireLib.TriggerOutput( owner, "EntCount", #self.EntsInside )
-	WireLib.TriggerOutput( owner, "Entities", self.EntsInside )
-	WireLib.TriggerOutput( owner, "Entered", ent, nil, true )
+	if trigger.owneronly and (WireLib.GetOwner(touch_ent) or is_player and touch_ent) ~= WireLib.GetOwner(trigger) then
+		return
+	end
 
+	table.insert(self.EntsInside, touch_ent)
+	WireLib.TriggerOutput(trigger, "EntCount", #self.EntsInside)
+	WireLib.TriggerOutput(trigger, "Entities", self.EntsInside)
+	WireLib.TriggerOutput(trigger, "Entered", touch_ent, nil, true)
 end
-function ENT:EndTouch( ent )
 
-	local owner = self:GetTriggerEntity()
-	if not IsValid( owner ) then return end
+function ENT:EndTouch(touch_ent)
+	local trigger = self.TriggerEntity
+	if trigger == touch_ent then return end
 
-	for i = 1, #self.EntsInside do
-		if self.EntsInside[ i ] == ent then
-			table.remove( self.EntsInside, i )
+	local filter = trigger.filter
+	local is_player = touch_ent:IsPlayer()
+
+	if (filter == 1 and not is_player) or (filter == 2 and is_player) then
+		return
+	end
+
+	for index, ent in ipairs(self.EntsInside) do
+		if ent == touch_ent then
+			table.remove(self.EntsInside, index)
+			break
 		end
 	end
 
-	WireLib.TriggerOutput( owner, "EntCount", #self.EntsInside )
-	WireLib.TriggerOutput( owner, "Entities", self.EntsInside )
-	WireLib.TriggerOutput( owner, "Exited", ent, nil, true )
-
+	WireLib.TriggerOutput(trigger, "EntCount", #self.EntsInside)
+	WireLib.TriggerOutput(trigger, "Entities", self.EntsInside)
+	WireLib.TriggerOutput(trigger, "Exited", touch_ent, nil, true)
 end
