@@ -1,43 +1,32 @@
--- Wire Trigger created by mitterdoo
 AddCSLuaFile()
-DEFINE_BASECLASS( "base_wire_entity" )
-ENT.PrintName       = "Wire Trigger"
-ENT.WireDebugName	= "Trigger"
+
+DEFINE_BASECLASS("base_wire_entity")
+ENT.PrintName = "Wire Trigger"
+ENT.WireDebugName = "Trigger"
 
 function ENT:SetupDataTables()
-	self:NetworkVar( "Vector", 0, "TriggerSize" )
-	self:NetworkVar( "Vector", 1, "TriggerOffset" )
-	self:NetworkVar( "Entity", 0, "TriggerEntity" )
-	self:NetworkVar( "Int", 0, "Filter" )
-	self:NetworkVar( "Bool", 0, "OwnerOnly" )
+	self:NetworkVar("Entity", 0, "TriggerEntity")
 end
 
-if CLIENT then
-	function ENT:GetOverlayData()
-		local size = self:GetTriggerSize()
-		local offset = self:GetTriggerOffset()
+if CLIENT then return end
 
-		local txt = "Size: " .. string.format( "(%.2f,%.2f,%.2f)", size.x, size.y, size.z ) .. "\n"
-		txt = txt .. "Offset: " .. string.format( "(%.2f,%.2f,%.2f)", offset.x, offset.y, offset.z ) .. "\n"
-		txt = txt .. "Triggered by: " .. (
-			self:GetFilter() == 0 and "All Entities" or
-			self:GetFilter() == 1 and "Only Players" or
-			self:GetFilter() == 2 and "Only Props"
-		)
-
-		return {txt=txt}
-	end
-
-	return -- No more client
+function ENT:PrepareOverlayData()
+	local tab = self:GetTable()
+	self:SetOverlayText(string.format("Triggers on:\n%s%s\nSize: (%.2f, %.2f, %.2f)\nOffset: (%.2f, %.2f, %.2f)", tab.filter == 1 and "Only players" or tab.filter == 2 and "Only non-players" or "Everything", tab.owneronly and " (owner only)" or "", tab.sizex, tab.sizey, tab.sizez, tab.offsetx, tab.offsety, tab.offsetz))
 end
 
 function ENT:Initialize()
-	self:PhysicsInit( SOLID_VPHYSICS )
-	self:SetMoveType( MOVETYPE_VPHYSICS )
-	self:SetSolid( SOLID_VPHYSICS )
-	local phys = self:GetPhysicsObject() if (phys:IsValid()) then phys:Wake() end
+	self:PhysicsInit(SOLID_VPHYSICS)
+	self:PhysWake()
 
-	self.Outputs = WireLib.CreateOutputs(self, {
+	WireLib.CreateInputs(self, {
+		"Size [VECTOR]",
+		"Offset [VECTOR]",
+		"Owneronly",
+		"Filter"
+	})
+
+	WireLib.CreateOutputs(self, {
 		"EntCount",
 		"Entities [ARRAY]",
 		"Entered (Entity that entered the trigger entity bounds last) [ENTITY]",
@@ -45,59 +34,71 @@ function ENT:Initialize()
 	})
 end
 
-function ENT:Setup( model, filter, owneronly, sizex, sizey, sizez, offsetx, offsety, offsetz )
+function ENT:Setup(filter, owneronly, sizex, sizey, sizez, offsetx, offsety, offsetz)
+	filter = math.Clamp(math.floor(filter), 0, 2)
+	sizex = math.Clamp(sizex, -1000, 1000)
+	sizey = math.Clamp(sizey, -1000, 1000)
+	sizez = math.Clamp(sizez, -1000, 1000)
+	offsetx = math.Clamp(offsetx, -1000, 1000)
+	offsety = math.Clamp(offsety, -1000, 1000)
+	offsetz = math.Clamp(offsetz, -1000, 1000)
 
-	filter = math.Clamp( filter, 0, 2 )
-	sizex = math.Clamp( sizex, -1000, 1000 )
-	sizey = math.Clamp( sizey, -1000, 1000 )
-	sizez = math.Clamp( sizez, -1000, 1000 )
-	offsetx = math.Clamp( offsetx, -1000, 1000 )
-	offsety = math.Clamp( offsety, -1000, 1000 )
-	offsetz = math.Clamp( offsetz, -1000, 1000 )
-	self.model = model
 	self.filter = filter
-	self.owneronly = owneronly
 	self.sizex = sizex
 	self.sizey = sizey
 	self.sizez = sizez
 	self.offsetx = offsetx
 	self.offsety = offsety
 	self.offsetz = offsetz
+	self.owneronly = tobool(owneronly)
 
-	self:SetOwnerOnly( tobool( owneronly ) )
-	self:SetModel( model )
-	self:SetFilter( filter )
-	self:SetTriggerSize( Vector( sizex, sizey, sizez ) )
-	self:SetTriggerOffset( Vector( offsetx, offsety, offsetz ) )
+	local trigger_size = Vector(sizex, sizey, sizez)
+	local mins, maxs = trigger_size / -2, trigger_size / 2
 
+	local trigger_offset = Vector(offsetx, offsety, offsetz)
+	local old_trigger = self:GetTriggerEntity()
 
-	local mins = self:GetTriggerSize() / -2
-	local maxs = self:GetTriggerSize() / 2
-
-	local oldtrig = self:GetTriggerEntity()
-	if IsValid( oldtrig ) then
-		oldtrig:SetCollisionBounds( mins, maxs )
-		oldtrig:SetPos( self:LocalToWorld( self:GetTriggerOffset() ) )
-		oldtrig:Reset()
+	if IsValid(old_trigger) then
+		old_trigger:SetCollisionBounds(mins, maxs)
+		old_trigger:SetPos(self:LocalToWorld(trigger_offset))
+		old_trigger:Reset()
 	else
-		local trig = ents.Create( "gmod_wire_trigger_entity" )
-		trig:SetPos( self:LocalToWorld( self:GetTriggerOffset() ) )
-		trig:SetAngles( self:GetAngles() )
-		trig:PhysicsInit( SOLID_BBOX )
-		trig:SetMoveType( MOVETYPE_VPHYSICS )
-		trig:SetSolid( SOLID_BBOX )
-		trig:SetModel( "models/hunter/blocks/cube025x025x025.mdl" )
-		trig:SetParent( self )
-		trig:Spawn()
+		local trigger = ents.Create("gmod_wire_trigger_entity")
+		trigger:SetPos(self:LocalToWorld(trigger_offset))
+		trigger:SetAngles(self:GetAngles())
+		trigger:PhysicsInit(SOLID_BBOX)
+		trigger:SetMoveType(MOVETYPE_NONE)
+		trigger:SetSolid(SOLID_BBOX)
+		trigger:SetParent(self)
+		trigger:Spawn()
 
-		trig:SetCollisionBounds( mins, maxs )
-		trig:SetCollisionGroup( COLLISION_GROUP_IN_VEHICLE )
-		trig:SetNoDraw( true )
-		trig:SetTrigger( true )
-		self:SetTriggerEntity( trig )
-		trig:SetTriggerEntity( self )
-		self:DeleteOnRemove( trig )
+		trigger:SetCollisionBounds(mins, maxs)
+		trigger:SetCollisionGroup(COLLISION_GROUP_IN_VEHICLE)
+		trigger:SetNoDraw(true)
+		trigger:SetTrigger(true)
+
+		self:SetTriggerEntity(trigger)
+		trigger.TriggerEntity = self
+
+		self:DeleteOnRemove(trigger)
+		trigger:DeleteOnRemove(self)
 	end
 end
 
-duplicator.RegisterEntityClass("gmod_wire_trigger", WireLib.MakeWireEnt, "Data", "model", "filter", "owneronly", "sizex", "sizey", "sizez", "offsetx", "offsety", "offsetz" )
+function ENT:TriggerInput(name, value)
+	if name == "Size" then
+		local trigger = self:GetTriggerEntity()
+		self.sizex, self.sizey, self.sizez = value:Unpack()
+		trigger:SetCollisionBounds(value / -2, value / 2)
+	elseif name == "Offset" then
+		local trigger = self:GetTriggerEntity()
+		self.offsetx, self.offsety, self.offsetz = value:Unpack()
+		trigger:SetPos(self:LocalToWorld(value))
+	elseif name == "Owneronly" then
+		self.owneronly = tobool(value)
+	elseif name == "Filter" then
+		self.filter = math.Clamp(math.floor(value), 0, 2)
+	end
+end
+
+duplicator.RegisterEntityClass("gmod_wire_trigger", WireLib.MakeWireEnt, "Data", "filter", "owneronly", "sizex", "sizey", "sizez", "offsetx", "offsety", "offsetz" )
