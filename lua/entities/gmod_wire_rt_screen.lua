@@ -206,11 +206,15 @@ if CLIENT then
         self.MaterialParams = util.JSONToTable(materialParams)
     end
 
+    local function IsCameraReady(camera)
+        return IsValid(camera) and camera.SetIsObserved ~= nil
+    end
+
     function ENT:Think()
         local camera = self:GetCamera()
 
         if not self:GetActive() then
-            if IsValid(camera) then
+            if IsCameraReady(camera) then
                 camera:SetIsObserved(false)
             end
             self.ShouldRenderCamera = false
@@ -220,7 +224,7 @@ if CLIENT then
 
         self.ShouldRenderCamera = self:IsScreenInRange(LocalPlayer())
 
-        if IsValid(camera) then
+        if IsCameraReady(camera) then
             camera:SetIsObserved(self.ShouldRenderCamera)
         end
     end
@@ -312,7 +316,7 @@ if CLIENT then
         end
 
         if self:GetActive() and self.ShouldRenderCamera and self.Material ~= nil
-            and IsValid(self:GetCamera()) and self:GetCamera():GetActive()
+            and IsCameraReady(self:GetCamera()) and self:GetCamera():GetActive()
         then
             self:DrawScreen()
         elseif not self.translucent then
