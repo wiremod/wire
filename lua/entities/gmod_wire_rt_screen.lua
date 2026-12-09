@@ -207,7 +207,7 @@ if CLIENT then
     end
 
     local function IsCameraReady(camera)
-        return IsValid(camera) and camera.SetIsObserved ~= nil
+        return IsValid(camera) and camera.IsWire
     end
 
     function ENT:Think()
