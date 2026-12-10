@@ -162,46 +162,6 @@ function ENT:AddPoly(poly)
 	
 end
 
-function ENT:DrawSegment(segment)
-	--surface.SetDrawColor(self.Cr,self.Cg,self.Cb,self.Fade[self.BitIndex]*255)
-	local transformedLocal = self:TransformOffset(segment.X or 0,segment.Y or 0)
-	self.LocalX = self.LocalX + transformedLocal[1]
-	self.LocalY = self.LocalY + transformedLocal[2]
-	local angle = math.rad(segment.Rotation or 0)
-	self:PushTransform(math.cos(angle),
-	math.sin(angle)-(segment.SkewX or 0),
-	-math.sin(angle)+(segment.SkewY or 0),
-	math.cos(angle))
-	--self:Transform(,segment.H/2+(segment.H*(segment.BevelSkew or 0))),
-	local bevel = math.min(segment.H,segment.W)/2*(segment.Bevel or 0)
-	local rect = {
-		self:Transform(bevel,segment.H),
-		self:Transform(0,segment.H-bevel),
-		self:Transform(0,bevel),
-		self:Transform(bevel,0),
-		self:Transform(segment.W-bevel,0),
-		self:Transform(segment.W,bevel),
-		self:Transform(segment.W,segment.H-bevel),
-		self:Transform(segment.W-bevel,segment.H)
-	}
-	local poly = {
-		rect[1],rect[2],rect[3],
-		rect[1],rect[3],rect[4],
-		rect[1],rect[4],rect[5],
-		rect[1],rect[5],rect[6],
-		rect[1],rect[6],rect[7],
-		rect[1],rect[7],rect[8]
-	}
-	self:AddPoly(poly)
-	--surface.DrawPoly(Rect)
-	self:PopTransform()
-	--surface.DrawRect(self.LocalX,self.LocalY,segment.W,segment.H)
-	self.LocalX = self.LocalX - transformedLocal[1]
-	self.LocalY = self.LocalY - transformedLocal[2]
-	self.Colors[self.BitIndex] = {self.Cr,self.Cg,self.Cb,self.Ca}
-	self.BitIndex = self.BitIndex+1
-end
-
 function ENT:DrawPoly(poly)
 	--surface.SetDrawColor(self.Cr,self.Cg,self.Cb,self.Fade[self.BitIndex]*255)
 	local transformedLocal = self:TransformOffset(poly.X or 0,poly.Y or 0)
@@ -274,8 +234,6 @@ function ENT:DrawUnion(group)
 			self:DrawGroup(v)
 		elseif v.Type == UNION then
 			self:DrawUnion(v)
-		elseif v.Type == SEGMENT then 
-			self:DrawSegment(v)
 		elseif v.Type == POLY then 
 			self:DrawPoly(v)
 		elseif v.Type == MATRIX then 
@@ -327,8 +285,6 @@ function ENT:DrawGroup(group)
 			self:DrawGroup(v)
 		elseif v.Type == UNION then
 			self:DrawUnion(v)
-		elseif v.Type == SEGMENT then 
-			self:DrawSegment(v)
 		elseif v.Type == POLY then 
 			self:DrawPoly(v)
 		elseif v.Type == MATRIX then 
@@ -380,6 +336,7 @@ function ENT:Draw()
 		local OldRT = render.GetRenderTarget()
 		render.SetRenderTarget(NewRT)
 		render.SetViewPort(0, 0, 1024, 1024)
+		render.SetColorMaterial()
 		if self:GetPos():DistToSqr(EyePos()) < 262144 then
 			local fade = self2.Fade
 			cam.Start2D()
@@ -387,26 +344,30 @@ function ENT:Draw()
 				surface.SetDrawColor(self2.Bgred,self2.Bggreen,self2.Bgblue,self2.Bgalpha)
 				surface.DrawRect( 0, 0, 1, 1 )
 				if self2.BitIndex ~= 0 then
-					mesh.Begin(MATERIAL_LINES,self2.BitIndex*2)
+					mesh.Begin(MATERIAL_LINES,math.min(self2.BitIndex*2,16384))
 					for i=0,self2.BitIndex-1 do
+						
 						local x = (bit.bxor(i,0)+1)%1024
 						local y = math.floor((bit.bxor(i,0)+1)/1024)
 						fade[i] = (fade[i] or 0)*0.92 + 0.01
 						if bit.band(self2.Memory[bit.rshift(i,3)] or 0,bit.lshift(1,bit.band(i,7))) ~= 0 then
 							fade[i] = fade[i] + 0.07
 						end
-
 						--if fade[i] < 0.1 or (fade[i] > 0.14 and fade[i] < 0.95) then
 							local color = self2.Colors[i] or {self2.Fgred,self2.Fggreen,self2.Fgblue,self2.Fgalpha}
 							mesh.Position(x,y,0)
 							local r,g,b,a = color[1]*fade[i]+self2.Bgred*(1-fade[i]),color[2]*fade[i]+self2.Bggreen*(1-fade[i]),color[3]*fade[i]+self2.Bgblue*(1-fade[i]),fade[i]*color[4]+self2.Bgalpha*(1-fade[i])*0.15
 							mesh.Color(r,g,b,a)
 							mesh.AdvanceVertex()
-							mesh.Position(x+1,y,0)
+							mesh.Position(x+1,y+1,0)
 							mesh.Color(r,g,b,a)
 							mesh.AdvanceVertex()
 							--surface.DrawRect( x, y, 1, 1 )
 						--end
+						if (i%16384) == 16383 then
+							mesh.End()
+							mesh.Begin(MATERIAL_LINES,math.min((self2.BitIndex*2)-i,16384))
+						end
 					end
 					mesh.End()
 				end

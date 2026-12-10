@@ -4,14 +4,11 @@ OFFSET = -3
 ALIGN = -2
 GROUP = -1
 UNION = 0
-SEGMENT = 1
-TEXT = 2
 POLY = 2
 MATRIX = 3
 SegmentTypeNames = {
 [GROUP] = "Group",
 [UNION] = "Union",
-[SEGMENT] = "Segment",
 [POLY] = "Poly",
 [MATRIX] = "Matrix",
 [ALIGN] = "Align",
@@ -358,6 +355,8 @@ local function DrawGroup(self,group)
 			nminx, nminy, nmaxx, nmaxy = DrawPoly(self,v)
 		elseif v.Type == MATRIX then 
 			nminx, nminy, nmaxx, nmaxy = DrawMatrix(self,v)
+		else
+			print(v.Type)
 		end
 		if nminx ~= nil then
 			minx, miny = math.min(nminx, minx or nminx), math.min(nminy, miny or nminy)
