@@ -162,14 +162,14 @@ function ENT:ApplyDupeInfo(ply, ent, info, GetEntByID)
 			-- Backward compatibility
 			local ent = GetEntByID(info.Ent1)
 
-			if ent:IsValid() then
+			if IsValid(ent) then
 				table.insert(self.Marks, ent)
 			end
 		else
 			for index, entid in ipairs(info.marks) do
 				local ent = GetEntByID(entid)
 
-				if ent:IsValid() then
+				if IsValid(ent) then
 					table.insert(self.Marks, ent)
 
 					ent:CallOnRemove("Freezer.Unlink" .. self:EntIndex(), function(ent)
