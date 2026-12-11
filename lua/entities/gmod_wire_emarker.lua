@@ -74,7 +74,7 @@ function ENT:ApplyDupeInfo(ply, ent, info, GetEntByID)
 	if info.mark then
 		local ent = GetEntByID(info.mark)
 
-		if ent:IsValid() then
+		if IsValid(ent) then
 			self:LinkEnt(ent)
 		end
 	end
