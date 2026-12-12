@@ -749,7 +749,7 @@ function Editor:GetPolyVertAtPoly(x, y, poly)
 		end
 		
 	end
-	if math.abs(x+4) < 4 and math.abs(y+4) < 4 then
+	if math.abs(x-4) < 4 and math.abs(y-4) < 4 then
 		return poly, 0
 	end
 	return nil, nil
@@ -778,7 +778,7 @@ function Editor:GetPolyVertAtGroup(x, y, group)
 				return ri, rv, group, i
 			end
 		elseif v.Type == MATRIX then
-			if math.abs((x-v.X)*self.Zoom - 4) < 4 and math.abs((y-v.Y)*self.Zoom - 4) < 4 then
+			if math.abs((x-v.X)*self.Zoom + 4) < 4 and math.abs((y-v.Y)*self.Zoom + 4) < 4 then
 				return v, 0, group, i
 			end
 		end
