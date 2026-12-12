@@ -329,10 +329,24 @@ local function DrawGroup(self,group)
 	local minx, miny = nil, nil
 	local maxx, maxy = minx, miny
 	
-	if group.HasColor then
-		surface.SetDrawColor(group.R or 255,group.G or 255,group.B or 255,group.A or 255)
+	local px,py = Transform(self,0,0)
+	
+	if self.SelectedSegment == group then
+		surface.SetDrawColor(255, 128, 255, 48)
+	else
+		surface.SetDrawColor(192, 192, 192, 16)
 	end
 	
+	for k,v in ipairs(group.Children) do
+		if v.X ~= nil then
+			local vx,vy = Transform(self,v.X,v.Y)
+			surface.DrawLine(px,py,vx,vy)
+		end
+	end
+	
+	surface.SetDrawColor(group.R or 255,group.G or 255,group.B or 255,group.A or 255)
+	
+
 	for k,v in ipairs(group.Children) do
 		local nminx, nminy, nmaxx, nmaxy
 		if v.Type == GROUP then
@@ -343,22 +357,18 @@ local function DrawGroup(self,group)
 			nminx, nminy, nmaxx, nmaxy = DrawPoly(self,v)
 		elseif v.Type == MATRIX then 
 			nminx, nminy, nmaxx, nmaxy = DrawMatrix(self,v)
-		else
-			print(v.Type)
 		end
+		
 		if nminx ~= nil then
 			minx, miny = math.min(nminx, minx or nminx), math.min(nminy, miny or nminy)
 			maxx, maxy = math.max(nmaxx, maxx or nmaxx), math.max(nmaxy, maxy or nmaxy)
 		end
 	end
-	if group.HasColor then
-		surface.SetDrawColor(group.R or 255,group.G or 255,group.B or 255,group.A or 255)
-	else
-		surface.SetDrawColor(255,255,255,255)
-	end
+	surface.SetDrawColor(group.R or 255,group.G or 255,group.B or 255,group.A or 255)
 	if minx ~= nil then
 		surface.DrawOutlinedRect(minx,miny,(maxx-minx),(maxy-miny))
 	end
+	
 	PopTransform(self)
 	PopTransform(self)
 
