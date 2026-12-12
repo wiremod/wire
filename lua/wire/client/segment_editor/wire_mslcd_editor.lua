@@ -1099,13 +1099,13 @@ function Editor:InitComponents()
 	
 	self.C.Group_SkewY = self.C.GroupProps:NumberWang("Skew Y",nil,-16,16,6)
 	self.C.GroupProps:AddItem(self.C.Group_SkewY)
-	function self.C.Matrix_H.OnValueChanged(wang, val)
+	function self.C.Group_SkewY.OnValueChanged(wang, val)
 		local editor = self:GetCurrentEditor()
 		if editor.SelectedSegment == nil then return end
 		editor.SelectedSegment.SkewY = val
 	end
 	
-	self.C.Group_Rotation = self.C.GroupProps:NumberWang("Skew X",nil,-16,16,6)
+	self.C.Group_Rotation = self.C.GroupProps:NumberWang("Rotation",nil,-360,360,6)
 	self.C.GroupProps:AddItem(self.C.Group_Rotation)
 	function self.C.Group_Rotation.OnValueChanged(wang, val)
 		local editor = self:GetCurrentEditor()

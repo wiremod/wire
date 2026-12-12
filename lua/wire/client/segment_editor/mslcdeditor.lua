@@ -521,6 +521,9 @@ function Editor:Paint()
 		
 		if self.SelectedSegment.Type == GROUP or self.SelectedSegment.Type == UNION then
 			self.ParentPanel.C.GroupProps:SetParent(self.ParentPanel.C.PropList)
+			self.ParentPanel.C.Group_SkewX:SetValue(self.SelectedSegment.SkewX or 0)
+			self.ParentPanel.C.Group_SkewY:SetValue(self.SelectedSegment.SkewY or 0)
+			self.ParentPanel.C.Group_Rotation:SetValue(self.SelectedSegment.Rotation or 0)
 			self.ParentPanel.C.Group_HasColor:SetValue(self.SelectedSegment.HasColor)
 			self.ParentPanel.C.Group_Color:SetColor(Color(
 				self.SelectedSegment.R or 255, 
