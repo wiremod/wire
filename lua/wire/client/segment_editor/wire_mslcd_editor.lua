@@ -291,7 +291,6 @@ function Editor:SetActiveTab(val)
 		val:GetPanel():RequestFocus()
 	end
 	self:UpdateActiveTabTitle()
-	self.C.Root.group = self:GetCurrentEditor().SegmentTree
 	self:RebuildNodes()
 end
 
@@ -1537,6 +1536,7 @@ function Editor:GetCopyDataSize()
 end
 
 function Editor:RebuildNodes()
+	self.C.Root.group = self:GetCurrentEditor().SegmentTree
 	local childs = self.C.Root:GetChildNodes()
 	for i, v in ipairs(childs) do
 		v:Remove()
@@ -1607,6 +1607,7 @@ function Editor:Open(Line, data, forcenewtab)
 	if self:IsVisible() and not Line and not data then self:Close() end
 	hook.Run("WireMSLCDEditorOpen", self, Line, data, forcenewtab)
 	self:SetV(true)
+	print("Open")
 	self.C.SaE:SetText("Save and Exit")
 	if data then
 		if not forcenewtab then
