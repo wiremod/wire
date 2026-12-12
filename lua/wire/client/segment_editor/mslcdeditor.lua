@@ -709,14 +709,14 @@ end
 
 function Editor:GetPolyEdgeAtGroup(x, y, group)
 	local angle = math.rad(group.Rotation or 0)
-	PushTransform(self,0,0,math.cos(-angle),
-	math.sin(-angle),
-	-math.sin(-angle),
-	math.cos(-angle))
 	PushTransform(self,0,0,1,
 	(group.SkewX or 0),
 	-(group.SkewY or 0),
 	1)
+	PushTransform(self,0,0,math.cos(-angle),
+	math.sin(-angle),
+	-math.sin(-angle),
+	math.cos(-angle))
 	local x,y = Transform(self,x-group.X,y-group.Y)
 	for i,v in ipairs(group.Children) do
 		if v.Type == GROUP or v.Type == UNION  then
@@ -760,14 +760,14 @@ end
 
 function Editor:GetPolyVertAtGroup(x, y, group)
 	local angle = math.rad(group.Rotation or 0)
-	PushTransform(self,0,0,math.cos(-angle),
-	math.sin(-angle),
-	-math.sin(-angle),
-	math.cos(-angle))
 	PushTransform(self,0,0,1,
 	(group.SkewX or 0),
 	-(group.SkewY or 0),
 	1)
+	PushTransform(self,0,0,math.cos(-angle),
+	math.sin(-angle),
+	-math.sin(-angle),
+	math.cos(-angle))
 	local x,y = Transform(self,x-group.X,y-group.Y)
 	for i,v in ipairs(group.Children) do
 		if v.Type == GROUP or v.Type == UNION then
@@ -781,7 +781,7 @@ function Editor:GetPolyVertAtGroup(x, y, group)
 				return ri, rv, group, i
 			end
 		elseif v.Type == MATRIX then
-			if math.abs((x-v.X)*self.Zoom + 4) < 4 and math.abs((y-v.Y)*self.Zoom + 4) < 4 then
+			if math.abs((x-v.X)*self.Zoom - 4) < 4 and math.abs((y-v.Y)*self.Zoom - 4) < 4 then
 				return v, 0, group, i
 			end
 		end
@@ -806,7 +806,7 @@ function Editor:SelectSegmentsAtGroup(x1, y1, x2, y2, group)
 	}
 	
 	local angle = math.rad(group.Rotation or 0)
-	PushTransform(self,group.X or 0,group.Y or 0,math.cos(angle),
+	PushTransform(self,group.X or 0, group.Y or 0,math.cos(angle),
 	math.sin(angle),
 	-math.sin(angle),
 	math.cos(angle))
@@ -819,6 +819,7 @@ function Editor:SelectSegmentsAtGroup(x1, y1, x2, y2, group)
 			sel.Children[#sel.Children+1] = self:SelectSegmentsAtGroup(x1, y1, x2, y2, v)
 		elseif v.Type == POLY then
 			local vx,vy = Transform(self,v.X,v.Y)
+			print(vx,vy)
 			if vx >= x1 and vy >= y1 and vx <= x2 and vy <= y2 then
 				sel.Children[#sel.Children+1] = v
 			end
