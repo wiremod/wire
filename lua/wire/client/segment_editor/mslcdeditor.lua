@@ -376,19 +376,53 @@ local function DrawGroup(self,group)
 	return minx,miny,maxx,maxy
 end
 
-local function MoveSelectGroup(group, deltaX, deltaY, exclude)
+local function MoveSelectGroup(self,group, deltaX, deltaY, exclude)
+	local snapincrement = GetConVar("wire_multisegmentlcd_snapinc"):GetFloat()
+	local angle = math.rad(group.Rotation or 0)
+	PushTransform(self,0,0,1,
+	(group.SkewX or 0),
+	-(group.SkewY or 0),
+	1)
+	PushTransform(self,0,0,math.cos(-angle),
+	math.sin(-angle),
+	-math.sin(-angle),
+	math.cos(-angle))
+	local deltaX, deltaY = Transform(self,deltaX,deltaY)
+	
+	local dx = deltaX
+	local dy = deltaY
+	
+	if snapincrement > 0.001 then
+		group.accX = group.accX + dx
+		group.accY = group.accY + dy
+		if math.abs(group.accX) > snapincrement or math.abs(group.accY) >= snapincrement then
+			dx = math.floor(group.accX/snapincrement+0.5)*snapincrement
+			dy = math.floor(group.accY/snapincrement+0.5)*snapincrement
+			
+			group.accX = group.accX - dx
+			group.accY = group.accY - dy
+		else
+			dx = 0
+			dy = 0
+		end
+	end
+	
+	
+	
 	for i,v in ipairs(group.Children) do
 		if v == exclude then
 			goto skip
 		end
 		if v.Type == GROUP or v.Type == UNION  then
-			MoveSelectGroup(v, deltaX, deltaY, exclude)
+			MoveSelectGroup(self,v, deltaX, deltaY, exclude)
 		else
-			v.X = v.X + deltaX
-			v.Y = v.Y + deltaY
+			v.X = v.X + dx
+			v.Y = v.Y + dy
 		end
 		::skip::
 	end
+	PopTransform(self)
+	PopTransform(self)
 end
 
 function Editor:Paint()
@@ -434,10 +468,9 @@ function Editor:Paint()
 				poly.X = math.floor(poly.X/snapincrement + 0.5)*snapincrement
 				poly.Y = math.floor(poly.Y/snapincrement + 0.5)*snapincrement
 			end
-			local deltaX = poly.X-origX
-			local deltaY = poly.Y-origY
 			if self.SelectedSegments ~= nil then
-				MoveSelectGroup(self.SelectedSegments, deltaX, deltaY, poly)
+				ResetTransform(self)
+				MoveSelectGroup(self,self.SelectedSegments, -dx/self.Zoom, -dy/self.Zoom, poly)
 			end
 		else
 			local vert = self.DraggingPolyVert[1].Poly[self.DraggingPolyVert[2]]
@@ -812,7 +845,12 @@ function Editor:SelectSegmentsAtGroup(x1, y1, x2, y2, group)
 		X = group.X,
 		Y = group.Y,
 		Type = GROUP,
-		Children = {}
+		Rotation = group.Rotation,
+		SkewX = group.SkewX,
+		SkewY = group.SkewY,
+		Children = {},
+		accX = 0,
+		accY = 0
 	}
 	
 	local angle = math.rad(group.Rotation or 0)
@@ -827,7 +865,7 @@ function Editor:SelectSegmentsAtGroup(x1, y1, x2, y2, group)
 	for i,v in ipairs(group.Children) do
 		if v.Type == GROUP or v.Type == UNION then
 			sel.Children[#sel.Children+1] = self:SelectSegmentsAtGroup(x1, y1, x2, y2, v)
-		elseif v.Type == POLY then
+		elseif v.Type == POLY or v.Type == MATRIX then
 			local vx,vy = Transform(self,v.X,v.Y)
 			print(vx,vy)
 			if vx >= x1 and vy >= y1 and vx <= x2 and vy <= y2 then
@@ -859,7 +897,9 @@ function Editor:SelectSegments(x1, y1, x2, y2)
 			X = 0,
 			Y = 0,
 			Type = GROUP,
-			Children = {grp}
+			Children = {grp},
+			accX = 0,
+			accY = 0
 		}
 	else
 		self.SelectedSegments = grp
