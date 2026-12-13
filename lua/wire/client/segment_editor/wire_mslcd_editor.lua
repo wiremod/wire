@@ -340,7 +340,6 @@ end
 
 function Editor:CreateTab(chosenfile)
 	local editor = vgui.Create("MSLCDEditor")
-	--editor:SetDropTarget(0,0,200,200)
 	editor.ParentPanel = self
 	local sheet = self.C.TabHolder:AddSheet(chosenfile, editor)
 	editor.chosenfile = chosenfile
@@ -677,11 +676,8 @@ function Editor:InitComponents()
 	self.C.NewTab = vgui.CreateFromTable(DMenuButton, self.C.Menu, "NewTab") -- New tab button
 	self.C.CloseTab = vgui.CreateFromTable(DMenuButton, self.C.Menu, "CloseTab") -- Close tab button
 	self.C.Reload = vgui.CreateFromTable(DMenuButton, self.C.Menu) -- Reload tab button
-	--self.C.Segment = vgui.Create("DButton", self.C.Menu)
 	self.C.Poly = vgui.Create("DButton", self.C.Menu)
 	self.C.Matrix = vgui.Create("DButton", self.C.Menu)
-	--self.C.Group = vgui.Create("DButton", self.C.Menu)
-	--self.C.Align = vgui.Create("DButton", self.C.Menu)
 	self.C.SaE = vgui.Create("DButton", self.C.Menu) -- Save & Exit button
 	self.C.SavAs = vgui.Create("DButton", self.C.Menu) -- Save As button
 
@@ -722,7 +718,6 @@ function Editor:InitComponents()
 		Menu:AddOption( "Copy" )
 		Menu:AddOption( "Paste" )
 		local InsertM, MMOption = Menu:AddSubMenu( "Insert" )
-		--InsertM:AddOption( "Union", function() AddUnionI(node) end )
 		InsertM:AddOption( "Group", function() 
 			local tree = self:GetCurrentEditor().SegmentTree
 			if node == nil then
@@ -777,8 +772,6 @@ function Editor:InitComponents()
 			new.OnModified = Tree_OnModified
 			
 		end )
-		--InsertM:AddOption( "Segment", function() AddSegmentI(node) end )
-		--InsertM:AddOption( "Matrix", function() AddMatrixI(node) end )
 		InsertM:AddOption( "Poly", function() 
 			local tree = self:GetCurrentEditor().SegmentTree
 			if node == nil then
@@ -1619,8 +1612,7 @@ function Editor:GetData()
 	else
 		last_data = data:sub(-64 + #data % 8)
 	end
-
-	--MSLCDSetToolInfo(self:ExtractNameFromEditor(), #data, last_data)
+	
 	return data
 end
 
@@ -1632,7 +1624,6 @@ function Editor:Open(Line, data, forcenewtab)
 	if self:IsVisible() and not Line and not data then self:Close() end
 	hook.Run("WireMSLCDEditorOpen", self, Line, data, forcenewtab)
 	self:SetV(true)
-	print("Open")
 	self.C.SaE:SetText("Save and Exit")
 	if data then
 		if not forcenewtab then

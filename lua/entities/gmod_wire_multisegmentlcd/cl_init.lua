@@ -152,7 +152,6 @@ function ENT:AddPoly(poly)
 end
 
 function ENT:DrawPoly(poly)
-	--surface.SetDrawColor(self.Cr,self.Cg,self.Cb,self.Fade[self.BitIndex]*255)
 	self:PushTransform(poly.X or 0,poly.Y or 0,1,0,0,1)
 	local angle = math.rad(poly.Rotation or 0)
 	local tp = {}
@@ -171,7 +170,6 @@ function ENT:DrawMatrix(matrix)
 		for x = 0,matrix.W-1 do
 			
 			self:PushTransform(matrix.X+x*matrix.OffsetX,matrix.Y+y*matrix.OffsetY,1,0,0,1)
-			--surface.SetDrawColor(self.Cr,self.Cg,self.Cb,self.Fade[self.BitIndex]*255)
 			local rect = {
 				self:Transform(0,matrix.ScaleH),
 				self:Transform(0,0),
@@ -185,7 +183,6 @@ function ENT:DrawMatrix(matrix)
 			self:AddPoly(poly)
 			
 			
-			--surface.DrawRect(self.LocalX,self.LocalY,matrix.ScaleW,matrix.ScaleH)
 			self:PopTransform()
 			self.Colors[self.BitIndex] = {self.Cr,self.Cg,self.Cb,self.Ca}
 			self.BitIndex = self.BitIndex+1
@@ -245,7 +242,6 @@ function ENT:DrawGroup(group)
 		self.Cg = group.G or 255
 		self.Cb = group.B or 255
 		self.Ca = group.A or 255
-		--surface.SetDrawColor(self.Cr,self.Cg,self.Cb,255)
 	end
 	
 	local angle = math.rad(group.Rotation or 0)
@@ -290,7 +286,6 @@ function ENT:CountTris(node)
 	elseif node.Type == MATRIX then
 		return node.W*node.H*4
 	elseif node.Type == POLY then
-		--print(#node.Poly)
 		return (#node.Poly-2)*3
 	end
 	return 12
@@ -322,24 +317,20 @@ function ENT:Draw()
 				if self2.BitIndex ~= 0 then
 					mesh.Begin(MATERIAL_LINES,math.min(self2.BitIndex*2,16384))
 					for i=0,self2.BitIndex-1 do
-						
 						local x = (bit.bxor(i,0)+1)%1024
 						local y = math.floor((bit.bxor(i,0)+1)/1024)
 						fade[i] = (fade[i] or 0)*0.92 + 0.01
 						if bit.band(self2.Memory[bit.rshift(i,3)] or 0,bit.lshift(1,bit.band(i,7))) ~= 0 then
 							fade[i] = fade[i] + 0.07
 						end
-						--if fade[i] < 0.1 or (fade[i] > 0.14 and fade[i] < 0.95) then
-							local color = self2.Colors[i] or {self2.Fgred,self2.Fggreen,self2.Fgblue,self2.Fgalpha}
-							mesh.Position(x,y,0)
-							local r,g,b,a = color[1]*fade[i]+self2.Bgred*(1-fade[i]),color[2]*fade[i]+self2.Bggreen*(1-fade[i]),color[3]*fade[i]+self2.Bgblue*(1-fade[i]),fade[i]*color[4]+self2.Bgalpha*(1-fade[i])*0.15
-							mesh.Color(r,g,b,a)
-							mesh.AdvanceVertex()
-							mesh.Position(x+1,y+1,0)
-							mesh.Color(r,g,b,a)
-							mesh.AdvanceVertex()
-							--surface.DrawRect( x, y, 1, 1 )
-						--end
+						local color = self2.Colors[i] or {self2.Fgred,self2.Fggreen,self2.Fgblue,self2.Fgalpha}
+						mesh.Position(x,y,0)
+						local r,g,b,a = color[1]*fade[i]+self2.Bgred*(1-fade[i]),color[2]*fade[i]+self2.Bggreen*(1-fade[i]),color[3]*fade[i]+self2.Bgblue*(1-fade[i]),fade[i]*color[4]+self2.Bgalpha*(1-fade[i])*0.15
+						mesh.Color(r,g,b,a)
+						mesh.AdvanceVertex()
+						mesh.Position(x+1,y+1,0)
+						mesh.Color(r,g,b,a)
+						mesh.AdvanceVertex()
 						if (i%16384) == 16383 then
 							mesh.End()
 							mesh.Begin(MATERIAL_LINES,math.min((self2.BitIndex*2)-i,16384))
@@ -347,7 +338,6 @@ function ENT:Draw()
 					end
 					mesh.End()
 				end
-				--self2.RTMesh:Draw()
 				render.OverrideBlend( false )
 			cam.End2D()
 		end
@@ -366,19 +356,13 @@ function ENT:Draw()
 		m:SetAngles( ang )
 		m:SetTranslation( pos )
 		m:SetScale( Vector( scale, -scale, 1 ) )
-		--cam.PushModelMatrix( self:GetWorldTransformMatrix() )
 		cam.PushModelMatrix( m )
-
-		
 		for i=1,#self2.TreeMesh do
 			if self2.TreeMesh[i] and self2.TreeMesh[i]:IsValid() then
 				self2.TreeMesh[i]:Draw()
 			end
 		end
 		cam.PopModelMatrix()
-		
-		
-		--cam.PopModelMatrix()
 		
 		WireGPU_matSegment:SetTexture("$basetexture", OldTex)
 	end
@@ -394,7 +378,20 @@ function ENT:Receive()
 	local ent = net.ReadEntity()
 	local sz = net.ReadUInt(16)
 	
-	self.Tree = WireLib.von.deserialize(util.Decompress(net.ReadData(sz)))
+	local data = net.ReadData(sz)
+	local ok,data = pcall(util.Decompress, data, 1024*1024)
+	
+	if not ok then
+		return 
+	end
+	
+	local ok,tree = pcall(WireLib.von.deserialize,data)
+	
+	if not ok then
+		return 
+	end
+	
+	self.Tree = tree
 	self.ResolutionW = net.ReadUInt(16)
 	self.ResolutionH = net.ReadUInt(16)
 	self.Fgblue = net.ReadUInt(8)

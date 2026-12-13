@@ -190,8 +190,6 @@ function LoopToTris(poly)
 		tris[#tris+1] = c
 		table.remove(poly,i%#poly+1)
 		tries = 0
-		--i = (i-2)%#poly+1
-		--i = 0
 		
 		::fail::
 		if tries > #poly then
@@ -214,8 +212,6 @@ local function DrawPoly(self,poly)
 	local origdraw = surface.GetDrawColor()
 	if selected then
 		surface.SetDrawColor(255,192,192,255)
-	else
-		--surface.SetDrawColor(255,255,255,255)
 	end
 	
 	for i,p in ipairs(poly.Poly) do
@@ -276,8 +272,6 @@ local function DrawMatrix(self,matrix)
 	
 	if selected then
 		surface.SetDrawColor(255,192,192,255)
-	else
-		--surface.SetDrawColor(255,255,255,255)
 	end
 	
 	for y = 0,matrix.H-1 do
@@ -293,7 +287,6 @@ local function DrawMatrix(self,matrix)
 			surface.DrawLine(x2,y2,x3,y3)
 			surface.DrawLine(x3,y3,x4,y4)
 			surface.DrawLine(x4,y4,x1,y1)
-			--surface.DrawRect(x*matrix.OffsetX,y*matrix.OffsetY,matrix.ScaleW,matrix.ScaleH)
 		end
 	end
 	if hovered then
@@ -867,7 +860,6 @@ function Editor:SelectSegmentsAtGroup(x1, y1, x2, y2, group)
 			sel.Children[#sel.Children+1] = self:SelectSegmentsAtGroup(x1, y1, x2, y2, v)
 		elseif v.Type == POLY or v.Type == MATRIX then
 			local vx,vy = Transform(self,v.X,v.Y)
-			print(vx,vy)
 			if vx >= x1 and vy >= y1 and vx <= x2 and vy <= y2 then
 				sel.Children[#sel.Children+1] = v
 			end
@@ -876,9 +868,6 @@ function Editor:SelectSegmentsAtGroup(x1, y1, x2, y2, group)
 	if #sel.Children > 0 then
 		return sel
 	end
-	--if #sel.Children == 1 then
-	--	return sel.Children[1]
-	--end
 	PopTransform(self)
 	PopTransform(self)
 	return nil
@@ -1019,10 +1008,6 @@ end
 
 function Editor:AlignPosToGrid(x, y)
 	return math.Round(x / self.GateSize) * self.GateSize, math.Round(y / self.GateSize) * self.GateSize
-end
-
-function Editor:DragHoverClick(hoverTime)
-	--print(hoverTime)
 end
 
 vgui.Register("MSLCDEditor", Editor, "Panel");

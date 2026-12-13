@@ -46,8 +46,7 @@ end
 function ENT:SendSerializedTree(ply)
 	if self.Tree == nil then return end
 	local serialized = util.Compress(WireLib.von.serialize(self.Tree))
-	print(#serialized)
-	if #serialized > 65535 then
+	if #serialized > 60000 then
 		return
 	end
 	WireLib.netStart(self)

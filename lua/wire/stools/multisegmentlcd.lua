@@ -51,7 +51,7 @@ if CLIENT then
 			MSLCD_Editor:Setup("MSLCD Editor", "multisegmentlcd")
 		end
 		local serialized = util.Compress(MSLCD_Editor:GetData())
-		if #serialized > 65535 then
+		if #serialized > 60000 then
 			return
 		end
 		net.Start("wire_multisegmentlcd_tool_upload")
@@ -59,7 +59,6 @@ if CLIENT then
 			net.WriteUInt(#serialized,16)
 			net.WriteData(serialized)
 		net.SendToServer()
-		--ent.Tree = table.Copy(WireLib.SegmentLCD_Tree)
 	end)
 end
 WireToolSetup.BaseLang()
@@ -95,10 +94,12 @@ if SERVER then
 		local ent = ents.GetByIndex(net.ReadUInt(16))
 		local sz = net.ReadUInt(16)
 		local data = net.ReadData(sz)
-		local ok, data = pcall(util.Decompress, data)
+		local ok, data = pcall(util.Decompress, data, 1024*1024)
 		if not ok then return end
 
 		ok, data = pcall(WireLib.von.deserialize, data)
+		if not ok then return end
+		
 		ent.Tree = data.SegmentTree
 		ent:Retransmit()
 	end)
