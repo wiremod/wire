@@ -171,14 +171,14 @@ function TOOL:RightClick( trace )
 
 	local tr = {}
 	tr.start = trace.HitPos
-	tr.endpos = tr.start + (trace.HitNormal * 16384)
+	tr.endpos = tr.start + (trace.HitNormal * 32768)
 	tr.filter = {self:GetOwner()}
 	if IsValid(trace.Entity) then
 		tr.filter[2] = trace.Entity
 	end
 	local trace2 = util.TraceLine( tr )
 
-	if CLIENT or not WireLib.CanTool(self:GetOwner(), trace2.Entity, "wire_hydraulic") then return false end
+	if CLIENT or (not trace.Entity:IsValid() and not trace2.Entity:IsValid()) or not WireLib.CanTool(self:GetOwner(), trace2.Entity, "wire_hydraulic") then return false end
 
 	return self:LeftClick(trace) and self:LeftClick(trace2)
 end

@@ -9,6 +9,7 @@ e2_hardquota = nil
 e2_tickquota = nil
 e2_timequota = nil
 e2_timeaverage = nil
+e2_globalmax = nil
 
 do
 	local wire_expression2_unlimited = GetConVar("wire_expression2_unlimited")
@@ -16,6 +17,7 @@ do
 	local wire_expression2_quotahard = GetConVar("wire_expression2_quotahard")
 	local wire_expression2_quotatick = GetConVar("wire_expression2_quotatick")
 	local wire_expression2_quotatime = GetConVar("wire_expression2_quotatime")
+	local wire_expression2_quota_global = GetConVar("wire_expression2_quota_global")
 	local wire_expression2_quota_average = GetConVar("wire_expression2_quota_average")
 
 	local function updateQuotas()
@@ -24,11 +26,13 @@ do
 			e2_hardquota = 1000000
 			e2_tickquota = 100000
 			e2_timequota = -1
+			e2_globalmax = -1
 		else
 			e2_softquota = wire_expression2_quotasoft:GetFloat()
 			e2_hardquota = wire_expression2_quotahard:GetFloat()
 			e2_tickquota = wire_expression2_quotatick:GetFloat()
 			e2_timequota = wire_expression2_quotatime:GetFloat() * 0.001
+			e2_globalmax = wire_expression2_quota_global:GetFloat() * 0.001
 		end
 
 		e2_timeaverage = 1 / wire_expression2_quota_average:GetFloat()
@@ -39,31 +43,31 @@ do
 	cvars.AddChangeCallback("wire_expression2_quotatick", updateQuotas)
 	cvars.AddChangeCallback("wire_expression2_quotatime", updateQuotas)
 	cvars.AddChangeCallback("wire_expression2_quota_average", updateQuotas)
+	cvars.AddChangeCallback("wire_expression2_quota_global", updateQuotas)
 	updateQuotas()
 end
 
 local fixDefault = E2Lib.fixDefault
 
-function ENT:UpdateOverlay(clear)
+function ENT:PrepareOverlayData()
 	local selfTbl = self:GetTable()
+	local context = selfTbl.context
 
-	if clear then
-		self:SetOverlayData({
-			txt = "(none)",
-			error = selfTbl.error,
-			prfbench = 0,
-			prfcount = 0,
-			timebench = 0
-		})
-	else
-		local context = selfTbl.context
-
+	if context then
 		self:SetOverlayData({
 			txt = selfTbl.name, -- name/error
 			error = selfTbl.error, -- error bool
 			prfbench = context.prfbench,
 			prfcount = context.prfcount,
 			timebench = context.timebench
+		})
+	else
+		self:SetOverlayData({
+			txt = "(none)",
+			error = selfTbl.error,
+			prfbench = 0,
+			prfcount = 0,
+			timebench = 0
 		})
 	end
 end
@@ -78,7 +82,6 @@ function ENT:Initialize()
 	self.Outputs = WireLib.CreateOutputs(self, {})
 
 	self.error = true
-	self:UpdateOverlay(true)
 	self:SetColor(Color(255, 0, 0, self:GetColor().a))
 
 	local owner = self.player
@@ -127,8 +130,6 @@ function ENT:UpdatePerf(selfTbl)
 
 	if context.prfcount < 0 then context.prfcount = 0 end
 
-	self:UpdateOverlay()
-
 	context.prf = 0
 	context.time = 0
 end
@@ -139,6 +140,7 @@ function ENT:Execute(script, context)
 	script = script or selfTbl.script
 	if not context or selfTbl.error or context.resetting then return end
 
+	local bench = SysTime()
 	self:PCallHook("preexecute")
 
 	context.stackdepth = context.stackdepth + 1
@@ -147,30 +149,25 @@ function ENT:Execute(script, context)
 		self:Error("Expression 2 (" .. selfTbl.name .. "): stack quota exceeded", "stack quota exceeded")
 	end
 
-	local bench = SysTime()
-
 	local ok, msg = pcall(script, context)
 
 	if not ok then
 		local _catchable, msg, trace = E2Lib.unpackException(msg)
 
-		if msg == "exit" then
-			self:UpdatePerf(selfTbl)
-		elseif msg == "perf" then
-			local trace = context.trace or trace
-
+		if msg == "perf" then
+			trace = context.trace or trace
 			self:UpdatePerf(selfTbl)
 			self:Error("Expression 2 (" .. selfTbl.name .. "): tick quota exceeded (at line " .. trace.start_line .. ", char " .. trace.start_col .. ")", "tick quota exceeded")
-		elseif trace then
-			self:Error("Expression 2 (" .. selfTbl.name .. "): Runtime error '" .. msg .. "' at line " .. trace.start_line .. ", char " .. trace.start_col, "script error")
-		else
-			local trace = context.trace or trace
-
-			self:Error("Expression 2 (" .. selfTbl.name .. "): Internal error '" .. msg .. "' at line " .. trace.start_line .. ", char " .. trace.start_col, "script error")
+		elseif msg ~= "exit" then
+			if trace then
+				self:Error("Expression 2 (" .. selfTbl.name .. "): Runtime error '" .. msg .. "' at line " .. trace.start_line .. ", char " .. trace.start_col, "script error")
+			else
+				trace = context.trace or trace
+				self:Error("Expression 2 (" .. selfTbl.name .. "): Internal error '" .. msg .. "' at line " .. trace.start_line .. ", char " .. trace.start_col, "script error")
+			end
 		end
 	end
 
-	context.time = context.time + (SysTime() - bench)
 	context.stackdepth = context.stackdepth - 1
 
 	local forceTriggerOutputs = selfTbl.first or selfTbl.duped
@@ -202,6 +199,9 @@ function ENT:Execute(script, context)
 		end
 	end
 
+	local bench_end = SysTime()
+	context.time = context.time + (bench_end - bench)
+
 	if context.prfcount + context.prf - e2_softquota > e2_hardquota then
 		local trace = context.trace
 		self:Error("Expression 2 (" .. selfTbl.name .. "): tick quota exceeded (at line " .. trace.start_line .. ", char " .. trace.start_col .. ")", "hard quota exceeded")
@@ -224,6 +224,7 @@ function ENT:ExecuteEvent(evt, args)
 	local handlers = selfTbl.registered_events[evt]
 	if not handlers then return end
 
+	local bench = SysTime()
 	self:PCallHook("preexecute")
 
 	for name, handler in pairs(handlers) do
@@ -233,27 +234,25 @@ function ENT:ExecuteEvent(evt, args)
 			self:Error("Expression 2 (" .. selfTbl.name .. "): stack quota exceeded", "stack quota exceeded")
 		end
 
-		local bench = SysTime()
 		local ok, msg = pcall(handler, context, args)
 
 		if not ok then
 			local _catchable, msg, trace = E2Lib.unpackException(msg)
 
-			if msg == "exit" then
-				self:UpdatePerf(selfTbl)
-			elseif msg == "perf" then
-				local trace = context.trace
+			if msg == "perf" then
+				trace = context.trace
 				self:UpdatePerf(selfTbl)
 				self:Error("Expression 2 (" .. selfTbl.name .. "): tick quota exceeded (at line " .. trace.start_line .. ", char " .. trace.start_col .. ")", "tick quota exceeded")
-			elseif trace then
-				self:Error("Expression 2 (" .. selfTbl.name .. "): Runtime error '" .. msg .. "' at line " .. trace.start_line .. ", char " .. trace.start_col, "script error")
-			else
-				local trace = context.trace
-				self:Error("Expression 2 (" .. selfTbl.name .. "): Internal error '" .. msg .. "' at line " .. trace.start_line .. ", char " .. trace.start_col, "script error")
+			elseif msg ~= "exit" then
+				if trace then
+					self:Error("Expression 2 (" .. selfTbl.name .. "): Runtime error '" .. msg .. "' at line " .. trace.start_line .. ", char " .. trace.start_col, "script error")
+				else
+					trace = context.trace
+					self:Error("Expression 2 (" .. selfTbl.name .. "): Internal error '" .. msg .. "' at line " .. trace.start_line .. ", char " .. trace.start_col, "script error")
+				end
 			end
 		end
 
-		context.time = context.time + (SysTime() - bench)
 		context.stackdepth = context.stackdepth - 1
 	end
 
@@ -270,6 +269,9 @@ function ENT:ExecuteEvent(evt, args)
 			globalScope[k] = fixDefault(wire_expression_types2[var.type][2])
 		end
 	end
+
+	local bench_end = SysTime()
+	context.time = context.time + (bench_end - bench)
 
 	if context.prfcount + context.prf - e2_softquota > e2_hardquota then
 		local trace = context.trace
@@ -293,8 +295,6 @@ function ENT:Think()
 	self:UpdatePerf(selfTbl)
 
 	if context.prfcount < 0 then context.prfcount = 0 end
-
-	self:UpdateOverlay()
 
 	context.prf = 0
 	context.time = 0
@@ -359,6 +359,8 @@ function PlayerChips:checkCpuTime()
 			break
 		end
 	end
+
+	return total_time
 end
 
 local GlobalChips = {}
@@ -395,9 +397,24 @@ end
 E2Lib.PlayerChips = E2Lib.PlayerChips or setmetatable({}, GlobalChips)
 
 hook.Add("Think", "E2_Think", function()
-	if e2_timequota > 0 then
-		for ply, chips in pairs(E2Lib.PlayerChips) do
-			chips:checkCpuTime()
+	local global_time = 0
+	local worst_ply, worst_time = nil, 0
+
+	for ply, chips in pairs(E2Lib.PlayerChips) do
+		local time = e2_timequota > 0 and chips:checkCpuTime() or chips:getTotalTime()
+		global_time = global_time + time
+
+		if time > worst_time then
+			worst_ply, worst_time = ply, time
+		end
+	end
+
+	if e2_globalmax > 0 and global_time > e2_globalmax and worst_ply then
+		local max_chip = E2Lib.PlayerChips[worst_ply]:findMaxTimeChip()
+
+		if max_chip then
+			max_chip:Error("Expression 2 (" .. max_chip.name .. "): Global time quota exceeded", "global time quota exceeded")
+			max_chip:Destruct()
 		end
 	end
 end)
@@ -778,6 +795,11 @@ function ENT:ApplyDupeInfo(ply, ent, info, GetEntByID, GetConstByID)
 				self.GlobalScope[k] = istable(v) and Angle(v[1], v[2], v[3]) or v
 			elseif vartype == "v" then
 				self.GlobalScope[k] = istable(v) and Vector(v[1], v[2], v[3]) or v
+			elseif vartype == "t" then
+				if istable(v) and getmetatable(v) == nil then
+					setmetatable(v, WireLib.E2Table)
+				end
+				self.GlobalScope[k] = v
 			else
 				self.GlobalScope[k] = v
 			end

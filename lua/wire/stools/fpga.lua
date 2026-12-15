@@ -190,13 +190,17 @@ if SERVER then
 			return
 		end
 
-		local dataLength = net.ReadUInt(16)
-		local data = net.ReadData(dataLength)
+		local ok
+		local data = net.ReadData(net.ReadUInt(16))
+		data = util.Decompress(data, 1048576)
 
-		local ok, data = pcall(util.Decompress, data)
-		if not ok then return end
+		if data then
+			ok, data = pcall(WireLib.von.deserialize, data)
+		else
+			-- To have propper fail reason
+			ok, data = false, "Failed to decompress data"
+		end
 
-		ok, data = pcall(WireLib.von.deserialize, data)
 		if ok then
 			chip:Upload(data)
 		else
@@ -269,10 +273,10 @@ if CLIENT then
 	------------------------------------------------------------------------------
 	-- Tool screen
 	------------------------------------------------------------------------------
-	tool_program_name = ""
-	tool_program_start = 0
-	tool_program_size = 0
-	tool_program_bytes = ""
+	local tool_program_name = ""
+	local tool_program_start = 0
+	local tool_program_size = 0
+	local tool_program_bytes = ""
 	function FPGASetToolInfo(name, size, last_bytes)
 		if #name > 18 then
 			tool_program_name = name:sub(1,15) .. "..."

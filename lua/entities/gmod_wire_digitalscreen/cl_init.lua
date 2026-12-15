@@ -1,6 +1,6 @@
 include("shared.lua")
 
-
+DEFINE_BASECLASS("base_wire_entity")
 
 function ENT:SendData()
 	net.Start("wire_interactiveprop_action")
@@ -78,6 +78,7 @@ end
 function ENT:OnRemove()
 	self.GPU:Finalize()
 	self.NeedRefresh = true
+	BaseClass.OnRemove(self)
 end
 
 local function stringToNumber(index, str, bytes)
@@ -240,25 +241,13 @@ transformcolor[0] = function(c) -- RGBXXX
 	local crgb = math.floor(c / 1000)
 	local cgray = c - math.floor(c / 1000)*1000
 
-	cb = cgray+28*math.fmod(crgb, 10)
-	cg = cgray+28*math.fmod(math.floor(crgb / 10), 10)
-	cr = cgray+28*math.fmod(math.floor(crgb / 100), 10)
-
-	return cr, cg, cb
+	return cgray+28*math.fmod(math.floor(crgb / 100), 10), cgray+28*math.fmod(math.floor(crgb / 10), 10), cgray+28*math.fmod(crgb, 10)
 end
 transformcolor[2] = function(c) -- 24 bit mode
-	cb = math.fmod(c, 256)
-	cg = math.fmod(math.floor(c / 256), 256)
-	cr = math.fmod(math.floor(c / 65536), 256)
-
-	return cr, cg, cb
+	return math.fmod(math.floor(c / 65536), 256), math.fmod(math.floor(c / 256), 256), math.fmod(c, 256)
 end
 transformcolor[3] = function(c) -- RRRGGGBBB
-	cb = math.fmod(c, 1000)
-	cg = math.fmod(math.floor(c / 1e3), 1000)
-	cr = math.fmod(math.floor(c / 1e6), 1000)
-
-	return cr, cg, cb
+	return math.fmod(math.floor(c / 1e6), 1000), math.fmod(math.floor(c / 1e3), 1000), math.fmod(c, 1000)
 end
 transformcolor[4] = function(c) -- XXX
 	return c, c, c
@@ -312,8 +301,8 @@ function ENT:RedrawRow(y)
 end
 
 local VECTOR_1_1_1 = Vector(1, 1, 1)
-function ENT:Draw()
-	self:DrawModel()
+function ENT:Draw(flags)
+	self:DrawModel(flags)
 
 	local tone = render.GetToneMappingScaleLinear()
 	render.SetToneMappingScaleLinear(VECTOR_1_1_1)

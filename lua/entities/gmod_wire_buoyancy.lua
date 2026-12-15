@@ -117,6 +117,7 @@ end
 
 function ENT:OnRemove()
 	self:ClearEntities()
+	BaseClass.OnRemove(self)
 end
 
 function ENT:BuildDupeInfo()
@@ -142,7 +143,7 @@ function ENT:ApplyDupeInfo(ply, ent, info, GetEntByID)
 		for index, entid in ipairs(info.marks) do
 			local ent = GetEntByID(entid)
 
-			if ent:IsValid() then
+			if IsValid(ent) then
 				self:LinkEnt(ent)
 			end
 		end

@@ -38,6 +38,7 @@ if CLIENT then
 
 	function ENT:OnRemove()
 		self.GPU:Finalize()
+		BaseClass.OnRemove(self)
 	end
 
 	local large_font = "Trebuchet36"
@@ -87,8 +88,8 @@ if CLIENT then
 		surface.DrawText( value )
 	end
 
-	function ENT:Draw()
-		self:DrawModel()
+	function ENT:Draw(flags)
+		self:DrawModel(flags)
 
 		self.GPU:RenderToWorld(nil, 188, function(x, y, w, h)
 			surface.SetDrawColor(0, 0, 0, 255)

@@ -62,7 +62,7 @@ local function entitiesAndWaterTrace( tracedata, tracefunc )
 	local trace2 = tracefunc()
 	if not trace1.Hit then return trace2 end
 	if not trace2.Hit then return trace1 end
-	return trace1.fraction < trace2.fraction and trace1 or trace2
+	return trace1.Fraction < trace2.Fraction and trace1 or trace2
 end
 
 local function ranger(self, rangertype, range, p1, p2, hulltype, mins, maxs, traceEntity)
@@ -306,7 +306,7 @@ end
 
 __e2setcost(20) -- temporary
 
---- Equivalent to rangerOffset(16384, <this>:shootPos(), <this>:eye()), but faster (causing less lag)
+--- Equivalent to rangerOffset(32768, <this>:shootPos(), <this>:eye()), but faster (causing less lag)
 e2function ranger entity:eyeTrace()
 	if not IsValid(this) then return nil end
 	if not this:IsPlayer() then return nil end

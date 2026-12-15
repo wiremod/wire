@@ -91,11 +91,10 @@ TOOL.ClientConVar = {
 }
 
 function TOOL:Reload(trace)
-	if trace.Entity:IsValid() then
-		self:GetOwner():ConCommand("wire_target_finder_entityfil " .. trace.Entity:GetClass() .. "\n")
-	else
-		self:GetOwner():ConCommand("wire_target_finder_entityfil \n")
+	if SERVER then
+		WireLib.SetConvar(self:GetOwner(), "wire_target_finder_entityfil", trace.Entity:IsValid() and trace.Entity:GetClass() or "")
 	end
+
 	return true
 end
 

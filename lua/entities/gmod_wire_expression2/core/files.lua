@@ -361,7 +361,7 @@ flushFileBuffer = function()
 						net.WriteUInt(0, 32)
 						finished_cb()
 					else
-						net.WriteStream(data, finished_cb)
+						net.WriteStream(data, finished_cb, nil, {ply})
 					end
 				net.Send(ply)
 			end
@@ -414,13 +414,17 @@ net.Receive("wire_expression2_file_upload", function(_, ply)
 	if pfile then
 		if net.ReadBool() and not pfile.uploading and not pfile.uploaded then
 			local len = net.ReadUInt(32)
-			if len / 1024 > cv_max_transfer_size:GetInt() then
+			if len > cv_max_transfer_size:GetInt() * 1024 then
 				pfile.uploading = false
 				pfile.uploaded = false
 				file_execute(ply, pfile, FILE_TRANSFER_ERROR)
 			else
 				pfile.uploading = true
 				pfile.Stream = net.ReadStream(ply, function(data)
+					if not data or #data > cv_max_transfer_size:GetInt() * 1024 then
+        				return file_execute(ply, pfile, FILE_TRANSFER_ERROR)
+    				end
+
 					pfile.data = data
 					pfile.uploading = false
 					pfile.uploaded = true
@@ -443,8 +447,8 @@ net.Receive("wire_expression2_file_list", function(_, ply)
 
 	timer.Remove("wire_expression2_filelist_check_timeout_" .. ply:EntIndex())
 
-	for i=1, net.ReadUInt(16) do
-		table.insert(plist.data, net.ReadData(net.ReadUInt(16)))
+	while net.BytesLeft() > 0 do
+		table.insert(plist.data, net.ReadString())
 	end
 
 	plist.uploaded = true

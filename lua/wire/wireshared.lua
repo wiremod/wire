@@ -11,6 +11,7 @@ local Entity = Entity
 local string = string
 local string_gsub = string.gsub
 local string_char = string.char
+local string_byte = string.byte
 local string_match = string.match
 local string_sub = string.sub
 local utf8_char = utf8.char
@@ -74,6 +75,74 @@ function string.GetNormalizedFilepath( path ) -- luacheck: ignore
 		end
 	end
 	return table.concat(tbl, "/")
+end
+
+-- Cheaper string.Trim* functions (when pattern is not used)
+function WireLib.Trim(line, char)
+	if char then
+		return string.Trim(line, char)
+	end
+
+	local length = #line
+	local first
+
+	for i = 1, length do
+		local b = string_byte(line, i)
+
+		if b ~= 32 and (b < 9 or b > 13) then
+			first = i
+			break
+		end
+	end
+
+	if not first then
+		return ""
+	end
+
+	local last
+
+	for i = length, 1, -1 do
+		local b = string_byte(line, i)
+
+		if b ~= 32 and (b < 9 or b > 13) then
+			last = i
+			break
+		end
+	end
+
+	return string_sub(line, first, last)
+end
+
+function WireLib.TrimLeft(line, char)
+	if char then
+		return string.TrimLeft(line, char)
+	end
+
+	for i = 1, #line do
+		local b = string_byte(line, i)
+
+		if b ~= 32 and (b < 9 or b > 13) then
+			return string_sub(line, i)
+		end
+	end
+
+	return ""
+end
+
+function WireLib.TrimRight(line, char)
+	if char then
+		return string.TrimRight(line, char)
+	end
+
+	for i = #line, 1, -1 do
+		local b = string_byte(line, i)
+
+		if b ~= 32 and (b < 9 or b > 13) then
+			return string_sub(line, 1, i)
+		end
+	end
+
+	return ""
 end
 
 -- works like pairs() except that it iterates sorted by keys.
@@ -407,13 +476,6 @@ WireLib.NetQueue = {
 setmetatable(WireLib.NetQueue, WireLib.NetQueue)
 end
 
-function WireLib.ErrorNoHalt(message)
-	-- ErrorNoHalt clips messages to 512 characters, so chain calls if necessary
-	for i=1,#message, 511 do
-		ErrorNoHalt(message:sub(i,i+510))
-	end
-end
-
 --- Generate a random version 4 UUID and return it as a string.
 function WireLib.GenerateUUID()
 	-- It would be easier to generate this by word rather than by byte, but
@@ -503,6 +565,21 @@ elseif CLIENT then
 	end)
 end
 
+if SERVER then
+	util.AddNetworkString("wire_set_convar")
+
+	function WireLib.SetConvar(ply, convar, value)
+		net.Start("wire_set_convar")
+		net.WriteString(convar)
+		net.WriteString(tostring(value))
+		net.Send(ply)
+	end
+else
+	net.Receive("wire_set_convar", function()
+		RunConsoleCommand(net.ReadString(), net.ReadString())
+	end)
+end
+
 --[[ wire_ports: client-side input/output names/types/descs
 	umsg format:
 	any number of the following:
@@ -520,22 +597,42 @@ end
 -- Checks if the entity has wire ports.
 -- Works for every entity that has wire in-/output.
 -- Very important and useful for checks!
-function WireLib.HasPorts(ent)
-	local entTbl = ent:GetTable()
-	if entTbl.IsWire then return true end
-	if entTbl.Base == "base_wire_entity" then return true end
+local EntityMeta = FindMetaTable("Entity")
+local entGetTable = EntityMeta.GetTable
 
-	-- Checks if the entity is in the list, it checks if the entity has self.in-/outputs too.
-	local In, Out = WireLib.GetPorts(ent)
-	if In and (entTbl.Inputs or CLIENT) then return true end
-	if Out and (entTbl.Outputs or CLIENT) then return true end
+if SERVER then
+	function WireLib.HasPorts(ent)
+		local entTbl = entGetTable(ent)
+		if entTbl.IsWire then return true end
+		if entTbl.Base == "base_wire_entity" then return true end
 
-	return false
+		-- Checks if the entity is in the list, it checks if the entity has self.in-/outputs too.
+		local In, Out = WireLib.GetPorts(ent)
+		if In and entTbl.Inputs then return true end
+		if Out and entTbl.Outputs then return true end
+
+		return false
+	end
+else
+	function WireLib.HasPorts(ent)
+		local entTbl = entGetTable(ent)
+		if entTbl.IsWire then return true end
+		if entTbl.Base == "base_wire_entity" then return true end
+
+		-- Checks if the entity is in the list, it checks if the entity has self.in-/outputs too.
+		local In, Out = WireLib.GetPorts(ent)
+		if In then return true end
+		if Out then return true end
+
+		return false
+	end
 end
 
 local WirePortQueue = WireLib.NetQueue("wire_ports")
 local CMD_DELETE,CMD_PORT,CMD_LINK = 0,1,2
 local PORT_TYPE_INPUT,PORT_TYPE_OUTPUT = 0,1
+local entEntIndex = EntityMeta.EntIndex
+
 if SERVER then
 
 	local ents_with_inputs = {}
@@ -549,12 +646,12 @@ if SERVER then
 	end)
 
 	function WireLib.GetPorts(ent)
-		local eid = ent:EntIndex()
+		local eid = entEntIndex(ent)
 		return ents_with_inputs[eid], ents_with_outputs[eid]
 	end
 
 	function WireLib.RemoveOutPort(ent, name)
-		local outputs = ents_with_outputs[ent:EntIndex()]
+		local outputs = ents_with_outputs[entEntIndex(ent)]
 		if outputs then
 			for k, v in ipairs(outputs) do
 				if v[1] == name then
@@ -612,7 +709,7 @@ if SERVER then
 	end
 
 	function WireLib._SetInputs(ent)
-		local eid = ent:EntIndex()
+		local eid = entEntIndex(ent)
 		local inputs = ent.Inputs
 
 		local ent_input_array = {}
@@ -627,7 +724,7 @@ if SERVER then
 	end
 
 	function WireLib._SetOutputs(ent)
-		local eid = ent:EntIndex()
+		local eid = entEntIndex(ent)
 		local outputs = ent.Outputs
 
 		local ent_output_array = {}
@@ -642,7 +739,7 @@ if SERVER then
 	end
 
 	function WireLib._SetLink(input)
-		SendLinkInfo(WirePortQueue, input.Entity:EntIndex(), input.Num, input.SrcId and true or false)
+		SendLinkInfo(WirePortQueue, entEntIndex(input.Entity), input.Num, input.SrcId and true or false)
 	end
 
 	hook.Add("PlayerInitialSpawn", "wire_ports", function(ply)
@@ -664,7 +761,7 @@ if SERVER then
 		if ent:IsPlayer() then
 			WirePortQueue:cleanup(ent)
 		else
-			WireLib._RemoveWire(ent:EntIndex())
+			WireLib.Remove(ent)
 		end
 	end)
 
@@ -711,7 +808,7 @@ elseif CLIENT then
 	end
 
 	function WireLib.GetPorts(ent)
-		local eid = ent:EntIndex()
+		local eid = entEntIndex(ent)
 		return ents_with_inputs[eid], ents_with_outputs[eid]
 	end
 
@@ -1230,8 +1327,6 @@ hook.Add("PlayerDisconnected", "WireLib_PlayerDisconnect", function(ply)
   end
 end)
 
-
-local EntityMeta   = FindMetaTable("Entity") -- direct references are faster
 local GetPos       = EntityMeta.GetPos
 local GetAngles    = EntityMeta.GetAngles
 

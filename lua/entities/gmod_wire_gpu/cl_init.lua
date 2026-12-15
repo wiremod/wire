@@ -1,6 +1,7 @@
 include("cl_gpuvm.lua")
 include("shared.lua")
 
+DEFINE_BASECLASS("base_wire_entity")
 local Monitors = {}
 local MonitorLookup = {}
 local HUDLookup = {}
@@ -134,6 +135,7 @@ function ENT:OnRemove()
   GPULib.ClientCacheCallback(self,nil)
   self.GPU:Finalize()
   if self.SpriteGPU then self.SpriteGPU:Finalize() end
+  BaseClass.OnRemove(self)
 end
 
 
@@ -335,8 +337,8 @@ function ENT:RenderMisc(pos, ang, resolution, aspect, monitor)
   local ply = LocalPlayer()
   local trace = ply:GetEyeTraceNoCursor()
   if (trace.Entity and trace.Entity:IsValid() and trace.Entity == self) then
-    local dist = trace.Normal:Dot(trace.HitNormal)*trace.Fraction*(-16384)
-    dist = math.max(dist, trace.Fraction*16384-self:BoundingRadius())
+    local dist = trace.Normal:Dot(trace.HitNormal)*trace.Fraction*(-32768)
+    dist = math.max(dist, trace.Fraction*32768-self:BoundingRadius())
 
     if (dist < 256) then
       local pos = WorldToLocal( trace.HitPos, Angle(), pos, ang )
@@ -366,22 +368,22 @@ end
 local VECTOR_1_1_1 = Vector(1, 1, 1)
 --------------------------------------------------------------------------------
 -- Entity drawing function
-function ENT:Draw()
+function ENT:Draw(flags)
 	-- Calculate time-related variables
 	self.CurrentTime = CurTime()
 	self.DeltaTime = math.min(1/30,self.CurrentTime - (self.PreviousTime or 0))
 	self.PreviousTime = self.CurrentTime
 
 	-- Draw GPU itself
-	self:DrawModel()
-  
+	self:DrawModel(flags)
+
 	local tone = render.GetToneMappingScaleLinear()
 	render.SetToneMappingScaleLinear(VECTOR_1_1_1)
 
 	-- Draw image from another GPU
 	local videoSource = MonitorLookup[self:EntIndex()]
 	if videoSource then
-		videoGPU = ents.GetByIndex(videoSource)
+		local videoGPU = ents.GetByIndex(videoSource)
 		if videoGPU and videoGPU:IsValid() and videoGPU.GPU then
 			videoGPU.GPU.Entity = self
 			videoGPU.GPU:Render(
@@ -452,13 +454,13 @@ function ENT:Draw()
 					self:RenderVertex(1024,1024*monitor.RatioX)
 					self:RenderMisc(pos, ang, res, 1/monitor.RatioX, monitor)
 					end, debug.traceback)
-					if not ok then WireLib.ErrorNoHalt(err) end
+					if not ok then ErrorNoHalt(err) end
 				if self.In3D2D then self.In3D2D = false cam.End3D2D() end
 				self.VertexCamSettings = nil
 			end
 		end
 	end
-  
+
 	render.SetToneMappingScaleLinear(tone)
 	Wire_Render(self)
 end

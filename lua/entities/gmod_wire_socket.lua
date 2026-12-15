@@ -18,6 +18,12 @@ end
 function ENT:CanLink( Target )
 	if (Target.Socket and Target.Socket:IsValid()) then return false end
 	if (self.SockData.plug ~= Target:GetModel()) then return false end
+
+	if SERVER then
+		local ply = WireLib.GetOwner(self)
+		if not IsValid(ply) or not WireLib.CanTool(ply, Target, "weld") then return false end
+	end
+
 	return true
 end
 
@@ -89,6 +95,7 @@ if CLIENT then
 		if #sockets == 0 then
 			hook.Remove("HUDPaint", "Wire_Socket_DrawLinkHelperLine")
 		end
+		BaseClass.OnRemove(self)
 	end
 
 	return  -- No more client

@@ -1,5 +1,6 @@
 include('shared.lua')
 
+DEFINE_BASECLASS("base_wire_entity")
 ENT.gmod_wire_egp = true
 
 function ENT:Initialize()
@@ -33,8 +34,8 @@ end
 function ENT:DrawEntityOutline() end
 
 local VECTOR_1_1_1 = Vector(1, 1, 1)
-function ENT:Draw()
-	self:DrawModel()
+function ENT:Draw(flags)
+	self:DrawModel(flags)
 	Wire_Render(self)
 
 	local tone = render.GetToneMappingScaleLinear()
@@ -48,5 +49,6 @@ function ENT:Draw()
 end
 
 function ENT:OnRemove()
-	self.GPU:Finalize()
+	if self.GPU then self.GPU:Finalize() end
+	BaseClass.OnRemove(self)
 end

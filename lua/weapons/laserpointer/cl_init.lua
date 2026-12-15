@@ -32,8 +32,8 @@ function SWEP:PostDrawViewModel(vm, wep, ply)
 	end
 end
 
-function SWEP:DrawWorldModel()
-	self:DrawModel()
+function SWEP:DrawWorldModel(flags)
+	self:DrawModel(flags)
 
 	if self:GetLaserEnabled() then
 		local att = self:GetAttachment(self:LookupAttachment("muzzle") or 0)
@@ -46,7 +46,7 @@ function SWEP:DrawWorldModel()
 		if IsValid(owner) then
 			endpos = owner:GetEyeTrace().HitPos
 		else
-			local tr = util.TraceLine({ start = startpos, endpos = startpos + att.Ang:Forward() * 16384, filter = self })
+			local tr = util.TraceLine({ start = startpos, endpos = startpos + att.Ang:Forward() * 32768, filter = self })
 			endpos = tr.HitPos
 		end
 

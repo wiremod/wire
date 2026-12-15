@@ -150,6 +150,10 @@ if SERVER then
 
 		for i=1,#wirings do
 			local wiring = wirings[i]
+			if not istable(wiring) then continue end
+
+			local nodes = wiring[4]
+			if not istable(nodes) or #nodes > 64 then continue end
 
 			local inputentity = wiring[3]
 			local outputentity = wiring[5]
@@ -161,9 +165,11 @@ if SERVER then
 				local inputname = wiring[1]
 				local inputpos = wiring[2]
 				if WireLib.Link_Start( uid, inputentity, inputpos, inputname, material, color, width ) then
-					for i=1,#wiring[4] do
-						local node = wiring[4][i]
-						WireLib.Link_Node( uid, node[1], node[2] )
+					for j=1,#nodes do
+						local node = nodes[j]
+						if istable(node) and isvector(node[2]) then
+							WireLib.Link_Node( uid, node[1], node[2] )
+						end
 					end
 					local outputpos = wiring[6]
 					local outputname = wiring[7]
@@ -213,18 +219,9 @@ if SERVER then
 			wireAdvUnwire(ply, net.ReadEntity(), net.ReadTable())
 		elseif flag == 3 then
 			wireAdvRemoveUGLinks(ply, net.ReadEntity())
-		else
-			ErrorNoHalt("Tried to call wire_adv_upload without a proper message flag")
 		end
 	end
 	net.Receive("wire_adv_upload", wireAdvReceiver)
-
-	util.AddNetworkString("wire_adv_unwire")
-	net.Receive( "wire_adv_unwire", function(len, ply)
-		ErrorNoHalt("wire_adv_unwire is deprecated, use wire_adv_upload with an unsigned byte 2 at the start")
-
-		wireAdvUnwire(ply, net.ReadEntity(), net.ReadTable())
-	end)
 
 	WireToolHelpers.SetupSingleplayerClickHacks(TOOL)
 elseif CLIENT then
@@ -517,7 +514,7 @@ elseif CLIENT then
 			local traceData = util.GetPlayerTrace(LocalPlayer())
 			traceData.filter = { LocalPlayer(), trace.Entity }
 			traceData.collisiongroup = LAST_SHARED_COLLISION_GROUP
-			newTrace = util.TraceLine(traceData)
+			local newTrace = util.TraceLine(traceData)
 			parent = newTrace.Entity
 			if not IsValid(parent) or parent == game.GetWorld() then
 				-- Hit the world, don't update the trace.
@@ -626,6 +623,9 @@ elseif CLIENT then
 			end
 
 			local _, outputs = self:GetPorts( self.CurrentEntity )
+			if isTableEmpty(outputs) then
+				self.CurrentWireIndex = math.Clamp( self.CurrentWireIndex, 1, #outputs )
+			end
 
 			if alt then -- Auto wiring
 				local notwired = 0
@@ -868,7 +868,7 @@ elseif CLIENT then
 				-- Clamp index
 				local inputs, outputs = self:GetPorts( ent )
 				local check = self:GetStage() == 0 and inputs or outputs
-				if check then
+				if check and #check > 0 then
 					self.CurrentWireIndex = math.Clamp(	self.CurrentWireIndex, 1, #check )
 
 					-- Set blinking wire
@@ -1109,7 +1109,7 @@ elseif CLIENT then
 						local w = 0
 						local h = 0
 						for i=1,#lines do
-							lines[i] = string.Trim(lines[i])
+							lines[i] = WireLib.Trim(lines[i])
 							local ww, hh = surface.GetTextSize( lines[i] )
 							w = math.max(w,ww)
 							h = h + hh + 2

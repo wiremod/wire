@@ -113,7 +113,6 @@ local function GPU_PlayerRespawn(player)
   end
 end
 hook.Add("PlayerInitialSpawn", "GPUPlayerRespawn", GPU_PlayerRespawn)
-concommand.Add("wire_gpu_resendcache", GPU_PlayerRespawn)
 
 
 
@@ -361,8 +360,8 @@ function ENT:Think()
     local trace = player:GetEyeTraceNoCursor()
     local ent = trace.Entity
     if ent:IsValid() then
-      local dist = trace.Normal:Dot(trace.HitNormal)*trace.Fraction*(-16384)
-      dist = math.max(dist, trace.Fraction*16384-ent:BoundingRadius())
+      local dist = trace.Normal:Dot(trace.HitNormal)*trace.Fraction*(-32768)
+      dist = math.max(dist, trace.Fraction*32768-ent:BoundingRadius())
 
       if dist < 64 and ent == self then
         if player:KeyDown(IN_ATTACK) or player:KeyDown(IN_USE) then
@@ -388,12 +387,11 @@ end
 --------------------------------------------------------------------------------
 concommand.Add("wgm", function(player, command, args)
   -- Find the referenced GPU
-  local GPU = ents.GetByIndex(args[1])
-  if not GPU then return end
-  if not GPU:IsValid() then return end
+  local GPU = Entity(args[1])
+  if not GPU:IsValid() or GPU:GetClass() ~= "gmod_wire_gpu" then return end
 
   -- Must be a valid GPU, and belong to the caller
---  if GPU.player ~= player then return end
+  if GPU:GetPlayer() ~= player then return end
 
   -- Write on membus
   local Address = tonumber(args[2]) or 0

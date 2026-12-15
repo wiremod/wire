@@ -49,6 +49,7 @@ if CLIENT then
 
 	function ENT:OnRemove()
 		self.GPU:Finalize()
+		BaseClass.OnRemove(self)
 	end
 
 	function ENT:GetNodeList()
@@ -78,8 +79,8 @@ if CLIENT then
 		end
 	end)
 
-	function ENT:Draw()
-		self:DrawModel()
+	function ENT:Draw(flags)
+		self:DrawModel(flags)
 
 		local length = self:GetNWFloat("Length", 50)
 		local r,g,b = self:GetNWFloat("R"), self:GetNWFloat("G"), self:GetNWFloat("B")
@@ -179,7 +180,7 @@ function ENT:UpdateOverlay()
 		return
 	end
 
-	txt = ""
+	local txt = ""
 	if IsValid(self.User) then
 		txt = "In use by: " .. self.User:Nick()
 	end

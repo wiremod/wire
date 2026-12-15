@@ -151,11 +151,11 @@ if CLIENT then
 	 	end
 	end
 
-	function ENT:Draw()
+	function ENT:Draw(flags)
 		if self.GPU then -- if we're rendering on RT, use base EGP's draw function instead
-			BaseClass.Draw(self)
+			BaseClass.Draw(self, flags)
 		else
-			self:DrawModel()
+			self:DrawModel(flags)
 			self:DrawNoRT()
 			Wire_Render(self)
 		end
@@ -166,11 +166,6 @@ if CLIENT then
 	function ENT:Think()
 		local dist = Vector(1,0,1)*wire_egp_emitter_drawdist:GetInt()
 		self:SetRenderBounds(Vector(-64,0,0)-dist,Vector(64,0,135)+dist)
-	end
-
-
-	function ENT:OnRemove()
-		if self.GPU then self.GPU:Finalize() end
 	end
 end
 

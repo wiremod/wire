@@ -49,13 +49,18 @@ if SERVER then
 				local data = table.concat(tbl)
 
 				if #data < 4096 then
-					data = util.Compress(data)
+					local compressed = util.Compress(data)
 					net.WriteBool(false)
-					net.WriteUInt(#data, 12)
-					net.WriteData(data)
+
+					if compressed then
+						net.WriteUInt(#compressed, 12)
+						net.WriteData(compressed)
+					else
+						net.WriteUInt(0, 12)
+					end
 				else
 					net.WriteBool(true)
-					net.WriteStream(data, nil, false)
+					net.WriteStream(data, nil, false, ply and {ply} or nil)
 				end
 			if ply then net.Send(ply) else net.Broadcast() end
 

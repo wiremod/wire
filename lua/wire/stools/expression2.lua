@@ -267,7 +267,7 @@ if SERVER then
 			net.Start("wire_expression2_download")
 				net.WriteEntity(targetEnt)
 				net.WriteBit(uploadandexit or false)
-				net.WriteStream(datastr)
+				net.WriteStream(datastr, nil, nil, {ply})
 			net.Send(ply)
 			return
 		end
@@ -282,7 +282,7 @@ if SERVER then
 			net.Start("wire_expression2_download_wantedfiles_list")
 				net.WriteEntity(targetEnt)
 				net.WriteBit(uploadandexit or false)
-				net.WriteStream(datastr)
+				net.WriteStream(datastr, nil, nil, {ply})
 			net.Send(ply)
 
 			targetEnt.DownloadAllowedPlayers = targetEnt.DownloadAllowedPlayers or {}
@@ -309,7 +309,7 @@ if SERVER then
 		net.Start("wire_expression2_download")
 			net.WriteEntity(targetEnt)
 			net.WriteBit(uploadandexit or false)
-			net.WriteStream(datastr)
+			net.WriteStream(datastr, nil, nil, {ply})
 		net.Send(ply)
 	end
 
@@ -939,7 +939,7 @@ if CLIENT then
 			name = string.sub(name, 1, -2)
 		end
 
-		name = string.Trim(name) .. "..."
+		name = WireLib.Trim(name) .. "..."
 	end
 
 	function Expression2SetProgress(p, p2, w)
@@ -948,7 +948,7 @@ if CLIENT then
 		percent2 = p2 and math.Clamp(p2,0,100) or nil
 	end
 
-	function DrawTextOutline(text, font, x, y, color, xalign, yalign, bordercolor, border)
+	local function DrawTextOutline(text, font, x, y, color, xalign, yalign, bordercolor, border)
 		for i = 0, 8 do
 			draw.SimpleText(text, font, x + border * math.sin(i * math.pi / 4), y + border * math.cos(i * math.pi / 4), bordercolor, xalign, yalign)
 		end
@@ -1083,7 +1083,7 @@ elseif CLIENT then
 end
 
 local prevmodel, prevvalid
-function validModelCached(model)
+local function validModelCached(model)
 	if model ~= prevmodel then
 		prevmodel = model
 		prevvalid = util.IsValidModel(model)

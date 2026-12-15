@@ -26,18 +26,14 @@ local function expandall( bool, nodes )
 	end
 end
 
-local function expandbycookie( nodes )
-	for i=1,#nodes do
-		local b = cookie.GetNumber( nodes[i].WireCookieText )
+local function expandbycookie(nodes)
+	for _, node in ipairs(nodes) do
+		if node.WireCookieText then
+			node:SetExpanded(cookie.GetNumber(node.WireCookieText) == 1)
+		end
 
-		if b and b == 1 then
-			nodes[i]:SetExpanded( b and b == 1 )
-
-			if nodes[i].ChildNodes then
-				expandbycookie( nodes[i].ChildNodes:GetChildren() )
-			end
-		else
-			nodes[i]:SetExpanded( false )
+		if node.ChildNodes then
+			expandbycookie(node.ChildNodes:GetChildren())
 		end
 	end
 end
@@ -565,13 +561,14 @@ function PANEL:AddCategory( Name, Label, tItems, CategoryID )
 		v.Category = Label
 		v.CategoryID = CategoryID
 
-		local icon = "icon16/wrench.png"
+		local icon = Label == "Options" and "icon16/cog.png" or "icon16/wrench.png"
 
 		if custom_icons:GetBool() then
-			local tooltbl = weapons.Get("gmod_tool").Tool[v.ItemName]
-			if tooltbl then
-				if tooltbl.Wire_ToolMenuIcon then
-					icon = tooltbl.Wire_ToolMenuIcon
+			local tool = weapons.GetStored("gmod_tool").Tool[v.ItemName]
+
+			if tool then
+				if tool.Wire_ToolMenuIcon then
+					icon = tool.Wire_ToolMenuIcon
 				end
 			end
 		end

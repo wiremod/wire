@@ -1,5 +1,6 @@
 include("shared.lua")
 
+DEFINE_BASECLASS("base_wire_entity")
 
 function ENT:Initialize()
 	local mem = {}
@@ -119,6 +120,7 @@ end
 
 function ENT:OnRemove()
 	self.GPU:Finalize()
+	BaseClass.OnRemove(self)
 end
 
 function ENT:ReadCell(Address,value)
@@ -456,8 +458,8 @@ function ENT:DrawSpecialCharacter(c,x,y,w,h,r,g,b)
 end
 
 local VECTOR_1_1_1 = Vector(1, 1, 1)
-function ENT:Draw()
-	self:DrawModel()
+function ENT:Draw(flags)
+	self:DrawModel(flags)
 
 	local tone = render.GetToneMappingScaleLinear()
 	render.SetToneMappingScaleLinear(VECTOR_1_1_1)
