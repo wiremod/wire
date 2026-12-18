@@ -36,8 +36,10 @@ function ENT:Initialize()
 		self.Outputs = WireLib.CreateOutputs(self, { "Memory" })
 	end
 
-	self.ResolutionW = 1024
-	self.ResolutionH = 1024
+	self.ScreenMinX = -256
+	self.ScreenMinY = -256
+	self.ScreenMaxX = 256
+	self.ScreenMaxY = 256
 	
 	self.Memory = {}
 	self.Cache = GPUCacheManager(self,true)
@@ -53,8 +55,10 @@ function ENT:SendSerializedTree(ply)
 		net.WriteEntity(self)
 		net.WriteUInt(#serialized,16)
 		net.WriteData(serialized)
-		net.WriteUInt(self.ResolutionW,16)
-		net.WriteUInt(self.ResolutionH,16)
+		net.WriteInt(self.ScreenMaxX,16)
+		net.WriteInt(self.ScreenMaxY,16)
+		net.WriteInt(self.ScreenMinX,16)
+		net.WriteInt(self.ScreenMinY,16)
 		net.WriteUInt(self.Fgblue,8)
 		net.WriteUInt(self.Fggreen,8)
 		net.WriteUInt(self.Fgred,8)
@@ -77,10 +81,8 @@ function ENT:Retransmit(ply)
 	self.Cache:Flush(ply)
 end
 
-function ENT:Setup(IsInteractive, ResolutionW, ResolutionH, Bgred,Bggreen,Bgblue,Bgalpha,Fgred,Fggreen,Fgblue,Fgalpha,XorMask)
+function ENT:Setup(IsInteractive, Bgred,Bggreen,Bgblue,Bgalpha,Fgred,Fggreen,Fgblue,Fgalpha,XorMask)
 	self.IsInteractive = WireLib.IsValidInteractiveModel(self:GetModel()) and (IsInteractive)
-	self.ResolutionW = ResolutionW
-	self.ResolutionH = ResolutionH
 	self.Fgblue = Fgblue or 45
 	self.Fggreen = Fggreen or 91
 	self.Fgred = Fgred or 45
@@ -188,4 +190,4 @@ function ENT:ApplyDupeInfo(ply, ent, info, GetEntByID)
 	ent:Retransmit()
 end
 
-duplicator.RegisterEntityClass("gmod_wire_multisegmentlcd", WireLib.MakeWireEnt, "Data", "IsInteractive", "ResolutionW", "ResolutionH", "Bgred", "Bggreen", "Bgblue", "Bgalpha", "Fgred", "Fggreen", "Fgblue", "Fgalpha", "XorMask")
+duplicator.RegisterEntityClass("gmod_wire_multisegmentlcd", WireLib.MakeWireEnt, "Data", "IsInteractive", "ScreenMaxX", "ScreenMaxY","ScreenMinX", "ScreenMinY", "Bgred", "Bggreen", "Bgblue", "Bgalpha", "Fgred", "Fggreen", "Fgblue", "Fgalpha", "XorMask")

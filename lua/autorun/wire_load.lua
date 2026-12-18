@@ -64,7 +64,7 @@ if SERVER then
 	AddCSLuaFile("wire/client/node_editor/nodeeditor.lua")
 	AddCSLuaFile("wire/client/node_editor/wire_fpga_editor.lua")
 	
-	-- node editor
+	-- segment editor
 	AddCSLuaFile("wire/client/segment_editor/mslcdeditor.lua")
 	AddCSLuaFile("wire/client/segment_editor/wire_mslcd_editor.lua")
 

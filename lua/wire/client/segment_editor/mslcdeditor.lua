@@ -66,6 +66,11 @@ function Editor:Init()
 	self.LocalYY = self.Zoom
 	self.LocalX = self:GetWide() / 2 - self.Position[1]*self.Zoom
 	self.LocalY = self:GetTall() / 2 - self.Position[2]*self.Zoom
+	
+	self.ScreenMinX = -256
+	self.ScreenMinY = -256
+	self.ScreenMaxX = 256
+	self.ScreenMaxY = 256
 end
 
 function Editor:SetMode(mode)
@@ -418,6 +423,44 @@ local function MoveSelectGroup(self,group, deltaX, deltaY, exclude)
 	PopTransform(self)
 end
 
+function Editor:PaintHelp()
+	local x, y = self:PosToScr(0, 0)
+
+	surface.SetFont("FPGAText")
+	surface.SetTextColor(255, 255, 255)
+
+	local helpText = [[Drag segments and draw selections with the left mouse button,
+		and drag around the plane with the right mouse button.
+
+		'C' creates a segement at the cursor position (select which type of segment at the top bar)
+		'Ctrl+left click' or 'X' deletes the segment or the vertex under the cursor
+
+		'Ctrl + C' copies the selected segments (relative to mouse position)
+		'Ctrl + V' pastes the copied segments (relative to mouse position)
+
+		The tree view on the top right shows what order the segments are in memory
+
+		Each segment is is a bit in the memory of the display, there are 8 bits (segments) per cell.
+		By default, the LSB is the first segment. You can use the XOR mask to change the order of the bits. (7 makes it MSB)
+		Polys are filled shapes, they can be concave.
+		Matrices generate a grid of squares with specified dimensions in a raster order. (left to right, top to bottom)
+		
+		Groups lay the members linearly one after another ends. Like C structs
+		Unions lay the members in the same spot for every one. Segments with multiple bits still have their internal order. Like C unions.
+		Both of them can be rotated, sheared, and change color of the segments they contain.
+		
+		Align will pad the current bit index to the nearest multiple of what the alignment value is.
+		Offset is just a blank segment that occupies whatever number of bits.
+	]]
+
+	for line in helpText:gmatch("([^\n]*)\n?") do
+		local tx, ty = surface.GetTextSize(line)
+		surface.SetTextPos(x - tx / 2, y - ty / 2)
+		surface.DrawText(line)
+		y = y + ty
+	end
+end
+
 function Editor:Paint()
 	local width = self:GetWide()
 	local height = self:GetTall()
@@ -494,9 +537,11 @@ function Editor:Paint()
 	
 	surface.SetDrawColor(255, 255, 255, 255)
 	self.TransformStack = {}
-	DisableClipping(true)
 	self.SegmentTree.X = 0
 	self.SegmentTree.Y = 0
+	if #self.SegmentTree.Children == 0 then
+		self:PaintHelp()
+	end
 	self.minx,self.miny,self.maxx,self.maxy = DrawGroup(self,self.SegmentTree)
 	
 	if self.SelectedSegments then
@@ -517,7 +562,30 @@ function Editor:Paint()
 		surface.DrawOutlinedRect(sminx-1,sminy-1,smaxx-sminx+2,smaxy-sminy+2)
 	end
 	
-	DisableClipping(false)
+	self.ScreenMaxX = self.DraggingMaxX and wx or self.ScreenMaxX
+	self.ScreenMaxY = self.DraggingMaxY and wy or self.ScreenMaxY
+	self.ScreenMinX = self.DraggingMinX and wx or self.ScreenMinX
+	self.ScreenMinY = self.DraggingMinY and wy or self.ScreenMinY
+	
+	local screenminx,screenminy = self:PosToScr(self.ScreenMinX,self.ScreenMinY)
+	local screenmaxx,screenmaxy = self:PosToScr(self.ScreenMaxX,self.ScreenMaxY)
+	
+	surface.DrawOutlinedRect(screenminx-1,screenminy-1,screenmaxx-screenminx+2,screenmaxy-screenminy+2)
+	
+	if math.abs(x-screenmaxx-4) < 4 and math.abs(y-screenmaxy-4) < 4 then 
+		surface.SetDrawColor(255, 0, 255, 255)
+	else
+		surface.SetDrawColor(255, 255, 255, 255)
+	end
+	surface.DrawRect(screenmaxx,screenmaxy,8,8)
+	
+	if math.abs(x-screenminx+4) < 4 and math.abs(y-screenminy+4) < 4 then 
+		surface.SetDrawColor(255, 0, 255, 255)
+	else
+		surface.SetDrawColor(255, 255, 255, 255)
+	end
+	surface.DrawRect(screenminx-8,screenminy-8,8,8)
+	
 	local x, y = self:CursorPos()
 	self.LastMousePos = { x, y }
 	
@@ -587,12 +655,16 @@ function Editor:SetData(data)
 end
 
 function Editor:GetData()
-	self.SegmentTree.X = -((self.minx or 0)-self.LocalX)/self.Zoom
-	self.SegmentTree.Y = -((self.miny or 0)-self.LocalY)/self.Zoom
+	self.SegmentTree.X = 0 -- -((self.minx or 0)-self.LocalX)/self.Zoom
+	self.SegmentTree.Y = 0 -- -((self.miny or 0)-self.LocalY)/self.Zoom
 	return WireLib.von.serialize({
 			SegmentTree = self.SegmentTree,
 			Position = self.Position,
-			Zoom = self.Zoom
+			Zoom = self.Zoom,
+			ScreenMaxX = self.ScreenMaxX,
+			ScreenMaxY = self.ScreenMaxY,
+			ScreenMinX = self.ScreenMinX,
+			ScreenMinY = self.ScreenMinY
 		}, false)
 end
 
@@ -688,6 +760,11 @@ function Editor:OnKeyCodePressed(code)
 	end
 	local control = input.IsKeyDown(KEY_LCONTROL) or input.IsKeyDown(KEY_RCONTROL)
 	local shift = input.IsKeyDown(KEY_LSHIFT) or input.IsKeyDown(KEY_RSHIFT)
+	
+	ResetTransform(self)
+	local pvKey, pvIndex, pvGroup, pvGroupIndex = self:GetPolyVertAt(gx, gy)
+	
+	
 	if control then
 		if code == KEY_C then
 			if self.SelectedSegments then
@@ -711,6 +788,21 @@ function Editor:OnKeyCodePressed(code)
 			self:CreatePoly(gx, gy)
 		end
 		self.ParentPanel:RebuildNodes()
+	elseif code == KEY_X then
+		if pvKey then
+			if pvIndex ~= 0 then
+				table.remove(pvKey.Poly,pvIndex)
+				if #pvKey.Poly < 3 then
+					table.remove(pvGroup.Children,pvGroupIndex)
+					self:PruneGroups(self.SegmentTree.Children)
+					self.ParentPanel:RebuildNodes()
+				end
+			else
+				table.remove(pvGroup.Children,pvGroupIndex)
+				self:PruneGroups(self.SegmentTree.Children)
+				self.ParentPanel:RebuildNodes()
+			end
+		end
 	end
 end
 
@@ -927,7 +1019,7 @@ function Editor:OnMousePressed(code)
 		local control = input.IsKeyDown(KEY_LCONTROL) or input.IsKeyDown(KEY_RCONTROL)
 		
 		local pvKey, pvIndex, pvGroup, pvGroupIndex = self:GetPolyVertAt(x, y)
-		
+		local canselect = true
 		if pvKey then
 			local px,py = Transform(self,x,y)
 			if control then
@@ -960,17 +1052,43 @@ function Editor:OnMousePressed(code)
 			if peKey then
 				table.insert(peKey.Poly,peIndex+1,{x=ex,y=ey})
 				self.DraggingPolyVert = {peKey,peIndex+1,px-ex,py-ey,{self.LocalX,self.LocalY,self.LocalXX,self.LocalXY,self.LocalYX,self.LocalYY}}
+			else 
+				local cx, cy = self:CursorPos()
+				local screenminx,screenminy = self:PosToScr(self.ScreenMinX,self.ScreenMinY)
+				local screenmaxx,screenmaxy = self:PosToScr(self.ScreenMaxX,self.ScreenMaxY)
+				
+				
+				
+				if math.abs(cx-screenmaxx-4) < 4 then 
+					self.DraggingMaxX = true
+					canselect = false
+				end
+				if math.abs(cy-screenmaxy-4) < 4 then
+					self.DraggingMaxY = true
+					canselect = false
+				end
+				if math.abs(cx-screenminx+4) < 4 then 
+					self.DraggingMinX = true
+					canselect = false
+				end
+				if math.abs(cy-screenminy+4) < 4 then
+					self.DraggingMinY = true
+					canselect = false
+				end
+				
 			end
 		end
+		
 		self.SelectedSegment = nil
 		self.SelectedVert = nil
-		if self.DraggingPolyVert then
-			self.SelectedSegment = self.DraggingPolyVert[1]
-			self.SelectedVert = self.DraggingPolyVert[2]
-		else
-			self.Selecting = {x=x,y=y}
-		end
-		
+		if canselect then
+			if self.DraggingPolyVert then
+				self.SelectedSegment = self.DraggingPolyVert[1]
+				self.SelectedVert = self.DraggingPolyVert[2]
+			else
+				self.Selecting = {x=x,y=y}
+			end
+		end 
 	
 	elseif code == MOUSE_RIGHT then
 		-- PLANE DRAGGING
@@ -989,6 +1107,12 @@ function Editor:OnMouseReleased(code)
 		if self.Selecting ~= nil then
 			self:SelectSegments(self.Selecting.x,self.Selecting.y,x,y)
 		end
+		
+		self.DraggingMaxX = false
+		self.DraggingMaxY = false
+		self.DraggingMinX = false
+		self.DraggingMinY = false
+		
 		self.Selecting = nil
 	elseif code == MOUSE_RIGHT then
 		self.DraggingWorld = false

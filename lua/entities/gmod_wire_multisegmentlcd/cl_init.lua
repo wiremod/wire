@@ -28,8 +28,10 @@ function ENT:Initialize()
 	self.Colors = {}
 	
 	self.GPU = WireGPU(self)
-	self.ResolutionW = 1024
-	self.ResolutionH = 1024
+	self.ScreenMinX = -256
+	self.ScreenMinY = -256
+	self.ScreenMaxX = 256
+	self.ScreenMaxY = 256
 
 	GPULib.ClientCacheCallback(self,function(Address,Value)
 		self:WriteCell(Address,Value)
@@ -350,12 +352,14 @@ function ENT:Draw()
 		render.SetMaterial( WireGPU_matSegment )
 		
 		local monitor, pos, ang = self2.GPU:GetInfo()
-		local h = self2.ResolutionH
-		local scale = monitor.RS*1024/h
+		local w = self2.ScreenMaxX-self2.ScreenMinX
+		local h = self2.ScreenMaxY-self2.ScreenMinY
+		local scalew = monitor.RS*1024/w
+		local scaleh = monitor.RS*1024/h
 		local m = Matrix()
 		m:SetAngles( ang )
 		m:SetTranslation( pos )
-		m:SetScale( Vector( scale, -scale, 1 ) )
+		m:SetScale( Vector( scalew, -scaleh, 1 ) )
 		cam.PushModelMatrix( m )
 		for i=1,#self2.TreeMesh do
 			if self2.TreeMesh[i] and self2.TreeMesh[i]:IsValid() then
@@ -392,8 +396,10 @@ function ENT:Receive()
 	end
 	
 	self.Tree = tree
-	self.ResolutionW = net.ReadUInt(16)
-	self.ResolutionH = net.ReadUInt(16)
+	self.ScreenMaxX = net.ReadInt(16)
+	self.ScreenMaxY = net.ReadInt(16)
+	self.ScreenMinX = net.ReadInt(16)
+	self.ScreenMinY = net.ReadInt(16)
 	self.Fgblue = net.ReadUInt(8)
 	self.Fggreen = net.ReadUInt(8)
 	self.Fgred = net.ReadUInt(8)
@@ -416,12 +422,12 @@ function ENT:Receive()
 	self.TransformStack = {}
 	self.Colors = {}
 	local monitor, pos, ang = self.GPU:GetInfo()
-	local h = self.ResolutionH
-	local w = h/monitor.RatioX
+	local w = self.ScreenMaxX-self.ScreenMinX
+	local h = self.ScreenMaxY-self.ScreenMinY
 	
 	self.ZOffset = monitor.RS*1024/h
-	self.LocalX = -w/2
-	self.LocalY = -h/2
+	self.LocalX = -w/2-self.ScreenMinX
+	self.LocalY = -h/2-self.ScreenMinY
 	self.TreeMesh = self.TreeMesh or {}
 	for i=#self.TreeMesh,1,-1 do
 		if self.TreeMesh[i] and self.TreeMesh[i]:IsValid() then
@@ -434,13 +440,13 @@ function ENT:Receive()
 	self.Tris = self:CountTris(self.Tree) + 2
 	mesh.Begin(self.TreeMesh[#self.TreeMesh],MATERIAL_TRIANGLES,math.min(10922,self.Tris))
 	self.Tris = self.Tris - 10922
-	mesh.Position(self.LocalX,self.LocalY,0) mesh.Color(255,255,255,255) mesh.TexCoord(0, 1/2048, 1/2048, 1/2048, 1/2048) mesh.AdvanceVertex()
-	mesh.Position(self.LocalX+w,self.LocalY,0) mesh.Color(255,255,255,255) mesh.TexCoord(0, 1/2048, 1/2048, 1/2048, 1/2048) mesh.AdvanceVertex()
-	mesh.Position(self.LocalX+w,self.LocalY+h,0) mesh.Color(255,255,255,255) mesh.TexCoord(0, 1/2048, 1/2048, 1/2048, 1/2048) mesh.AdvanceVertex()
+	mesh.Position(-w/2,-h/2,0) mesh.Color(255,255,255,255) mesh.TexCoord(0, 1/2048, 1/2048, 1/2048, 1/2048) mesh.AdvanceVertex()
+	mesh.Position(w/2,-h/2,0) mesh.Color(255,255,255,255) mesh.TexCoord(0, 1/2048, 1/2048, 1/2048, 1/2048) mesh.AdvanceVertex()
+	mesh.Position(w/2,h/2,0) mesh.Color(255,255,255,255) mesh.TexCoord(0, 1/2048, 1/2048, 1/2048, 1/2048) mesh.AdvanceVertex()
 	
-	mesh.Position(self.LocalX,self.LocalY,0) mesh.Color(255,255,255,255) mesh.TexCoord(0, 1/2048, 1/2048, 1/2048, 1/2048) mesh.AdvanceVertex()
-	mesh.Position(self.LocalX+w,self.LocalY+h,0) mesh.Color(255,255,255,255) mesh.TexCoord(0, 1/2048, 1/2048, 1/2048, 1/2048) mesh.AdvanceVertex()
-	mesh.Position(self.LocalX,self.LocalY+h,0) mesh.Color(255,255,255,255) mesh.TexCoord(0, 1/2048, 1/2048, 1/2048, 1/2048) mesh.AdvanceVertex()
+	mesh.Position(-w/2,-h/2,0) mesh.Color(255,255,255,255) mesh.TexCoord(0, 1/2048, 1/2048, 1/2048, 1/2048) mesh.AdvanceVertex()
+	mesh.Position(w/2,h/2,0) mesh.Color(255,255,255,255) mesh.TexCoord(0, 1/2048, 1/2048, 1/2048, 1/2048) mesh.AdvanceVertex()
+	mesh.Position(-w/2,h/2,0) mesh.Color(255,255,255,255) mesh.TexCoord(0, 1/2048, 1/2048, 1/2048, 1/2048) mesh.AdvanceVertex()
 	self.CurTris = 6
 	self:DrawGroup(self.Tree)
 	mesh.End()

@@ -33,8 +33,6 @@ if CLIENT then
 	language.Add( "tool.wire_multisegmentlcd.name", "Multi-segment LCD Tool (Wire)" )
 	language.Add( "tool.wire_multisegmentlcd.desc", "Spawns a Multi-segment LCD, which can be used to display numbers and miscellaneous graphics" )
 	language.Add( "tool.wire_multisegmentlcd.interactive", "Interactive (if available):" )
-	language.Add( "tool.wire_multisegmentlcd.resw", "Canvas width:" )
-	language.Add( "tool.wire_multisegmentlcd.resh", "Canvas height:" )
 	language.Add( "tool.wire_multisegmentlcd.xormask", "Xor segment order mask:" )
 	language.Add( "tool.wire_multisegmentlcd.fgcolor", "Segment color:" )
 	language.Add( "tool.wire_multisegmentlcd.bgcolor", "Background color:" )
@@ -67,7 +65,7 @@ WireToolSetup.SetupMax( 20 )
 if SERVER then
 	
 	function TOOL:GetConVars()
-		return self:GetClientNumber("interactive") == 1, math.Clamp(self:GetClientNumber("resw"),0,1024), math.Clamp(self:GetClientNumber("resh"),0,1024),
+		return self:GetClientNumber("interactive") == 1,
 			math.Clamp(self:GetClientNumber("bgred"), 0, 255),
 			math.Clamp(self:GetClientNumber("bggreen"), 0, 255),
 			math.Clamp(self:GetClientNumber("bgblue"), 0, 255),
@@ -101,6 +99,10 @@ if SERVER then
 		if not ok then return end
 		
 		ent.Tree = data.SegmentTree
+		ent.ScreenMaxX = data.ScreenMaxX
+		ent.ScreenMaxY = data.ScreenMaxY
+		ent.ScreenMinX = data.ScreenMinX
+		ent.ScreenMinY = data.ScreenMinY
 		ent:Retransmit()
 	end)
 	
@@ -118,8 +120,6 @@ TOOL.ClientConVar = {
 	model		= "models/props_lab/monitor01b.mdl",
 	createflat	= 0,
 	interactive = 1,
-	resw		= 1024,
-	resh		= 1024,
 	bgred		= 148,
 	bggreen		= 178,
 	bgblue		= 15,
@@ -132,35 +132,6 @@ TOOL.ClientConVar = {
 	snapinc		= 0
 }
 
-
-function BuildNode(v,node,group)
-	local new = nil
-	if v.Type == GROUP then
-		new = node:AddNode( v.Text or "Group", "icon16/text_list_numbers.png" )
-		BuildNodes(new,v)
-	elseif v.Type == UNION then
-		new = node:AddNode( v.Text or "Union", "icon16/text_list_bullets.png" )
-		BuildNodes(new,v)
-	elseif v.Type == TEXT then
-		new = node:AddNode( v.Text or "Text", "icon16/bullet_yellow.png" )
-	elseif v.Type == MATRIX then
-		new = node:AddNode( v.Text or "Matrix", "icon16/bullet_red.png" )
-	elseif v.Type == ALIGN then
-		new = node:AddNode( v.Text or "Text", "icon16/bullet_pink.png" )
-	elseif v.Type == OFFSET then
-		new = node:AddNode( v.Text or "Text", "icon16/bullet_white.png" )
-	else
-		new = node:AddNode( v.Text or "Segment", "icon16/bullet_green.png" )
-	end
-	new.group = v
-	new.parentgroup = group
-end
-
-function BuildNodes(node,group)
-	for i,v in ipairs(group.Children) do
-		BuildNode(v,node,group)
-	end
-end
 
 local invalid_filename_chars = {
 	["*"] = "",
@@ -175,9 +146,13 @@ local invalid_filename_chars = {
 
 if CLIENT then
 	function TOOL:RightClick( trace )
-		if not IsValid( trace.Entity ) then return end
+		if not IsValid( trace.Entity ) then MSLCD_OpenEditor() return end
 		local ent = trace.Entity
-		if ent:GetClass() ~= "gmod_wire_multisegmentlcd" then return end
+		if ent:GetClass() ~= "gmod_wire_multisegmentlcd" then MSLCD_OpenEditor() return end
+		if MSLCD_Editor == nil then
+			MSLCD_Editor = vgui.Create("MSLCDEditorFrame")
+			MSLCD_Editor:Setup("MSLCD Editor", "multisegmentlcd")
+		end
 		MSLCD_Editor:SetDataFromEnt(ent.Tree)
 		MSLCD_OpenEditor()
 	end
@@ -232,7 +207,6 @@ if CLIENT then
 		OpenEditor:SetText("Open Editor")
 		OpenEditor.DoClick = MSLCD_OpenEditor
 		
-		
 		local NewEditor = vgui.Create("DButton", panel)
 		panel:AddPanel(NewEditor)
 		NewEditor:SetText("New Editor")
@@ -247,8 +221,6 @@ if CLIENT then
 		WireDermaExts.ModelSelect(panel, "wire_multisegmentlcd_model", list.Get("WireScreenModels"), 5)
 		panel:CheckBox("#tool.wire_multisegmentlcd.interactive", "wire_multisegmentlcd_interactive")
 		panel:CheckBox("#Create Flat to Surface", "wire_multisegmentlcd_createflat")
-		panel:TextEntry("#tool.wire_multisegmentlcd.resw", "wire_multisegmentlcd_resw")
-		panel:TextEntry("#tool.wire_multisegmentlcd.resh", "wire_multisegmentlcd_resh")
 		panel:TextEntry("#tool.wire_multisegmentlcd.xormask", "wire_multisegmentlcd_xormask")
 		panel:AddControl("Label", {Text = ""})
 	end

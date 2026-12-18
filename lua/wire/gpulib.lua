@@ -139,13 +139,13 @@ if CLIENT then
 	surface.CreateFont("WireGPU_ConsoleFont", fontData)
   surface.CreateFont("LCDFontBlur", {
         font = "Alphanumeric LCD",
-        size = 26,
+        size = 27,
         antialias = false,
         blursize = 1
       })
   surface.CreateFont("LCDFont", {
     font = "Alphanumeric LCD",
-    size = 26,
+    size = 27,
     antialias = false
   })
 	//
