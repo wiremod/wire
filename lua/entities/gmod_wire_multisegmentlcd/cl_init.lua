@@ -352,7 +352,7 @@ function ENT:Draw()
 		render.SetMaterial( WireGPU_matSegment )
 		
 		local monitor, pos, ang = self2.GPU:GetInfo()
-		local w = self2.ScreenMaxX-self2.ScreenMinX
+		local w = (self.ScreenMaxX-self.ScreenMinX)*monitor.RatioX
 		local h = self2.ScreenMaxY-self2.ScreenMinY
 		local scalew = monitor.RS*1024/w
 		local scaleh = monitor.RS*1024/h
@@ -422,7 +422,7 @@ function ENT:Receive()
 	self.TransformStack = {}
 	self.Colors = {}
 	local monitor, pos, ang = self.GPU:GetInfo()
-	local w = self.ScreenMaxX-self.ScreenMinX
+	local w = (self.ScreenMaxX-self.ScreenMinX)
 	local h = self.ScreenMaxY-self.ScreenMinY
 	
 	self.ZOffset = monitor.RS*1024/h

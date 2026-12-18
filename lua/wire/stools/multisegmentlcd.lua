@@ -223,5 +223,28 @@ if CLIENT then
 		panel:CheckBox("#Create Flat to Surface", "wire_multisegmentlcd_createflat")
 		panel:TextEntry("#tool.wire_multisegmentlcd.xormask", "wire_multisegmentlcd_xormask")
 		panel:AddControl("Label", {Text = ""})
+		
+		panel:AddControl("Color", {
+			Label = "#tool.wire_multisegmentlcd.bgcolor",
+			Red = "wire_multisegmentlcd_bgred",
+			Green = "wire_multisegmentlcd_bggreen",
+			Blue = "wire_multisegmentlcd_bgblue",
+			Alpha = "wire_multisegmentlcd_bgalpha",
+			ShowAlpha = "1",
+			ShowHSV = "1",
+			ShowRGB = "1",
+			Multiplier = "255"
+		})
+		panel:AddControl("Color", {
+			Label = "#tool.wire_multisegmentlcd.fgcolor",
+			Red = "wire_multisegmentlcd_fgred",
+			Green = "wire_multisegmentlcd_fggreen",
+			Blue = "wire_multisegmentlcd_fgblue",
+			Alpha = "wire_multisegmentlcd_fgalpha",
+			ShowAlpha = "1",
+			ShowHSV = "1",
+			ShowRGB = "1",
+			Multiplier = "255"
+		})
 	end
 end

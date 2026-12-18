@@ -439,6 +439,7 @@ function Editor:PaintHelp()
 		'Ctrl + V' pastes the copied segments (relative to mouse position)
 
 		The tree view on the top right shows what order the segments are in memory
+		The properties view on the bottom right gives you global properties (like snapping) and properties of the thing you selected
 
 		Each segment is is a bit in the memory of the display, there are 8 bits (segments) per cell.
 		By default, the LSB is the first segment. You can use the XOR mask to change the order of the bits. (7 makes it MSB)

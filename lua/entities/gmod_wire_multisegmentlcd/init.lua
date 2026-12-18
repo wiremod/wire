@@ -55,10 +55,10 @@ function ENT:SendSerializedTree(ply)
 		net.WriteEntity(self)
 		net.WriteUInt(#serialized,16)
 		net.WriteData(serialized)
-		net.WriteInt(self.ScreenMaxX,16)
-		net.WriteInt(self.ScreenMaxY,16)
-		net.WriteInt(self.ScreenMinX,16)
-		net.WriteInt(self.ScreenMinY,16)
+		net.WriteUInt(self.ScreenMaxX,16)
+		net.WriteUInt(self.ScreenMaxY,16)
+		net.WriteUInt(self.ScreenMinX,16)
+		net.WriteUInt(self.ScreenMinY,16)
 		net.WriteUInt(self.Fgblue,8)
 		net.WriteUInt(self.Fggreen,8)
 		net.WriteUInt(self.Fgred,8)
@@ -81,8 +81,12 @@ function ENT:Retransmit(ply)
 	self.Cache:Flush(ply)
 end
 
-function ENT:Setup(IsInteractive, Bgred,Bggreen,Bgblue,Bgalpha,Fgred,Fggreen,Fgblue,Fgalpha,XorMask)
+function ENT:Setup(IsInteractive, ScreenMaxX, ScreenMaxY,ScreenMinX,ScreenMinY, Bgred,Bggreen,Bgblue,Bgalpha,Fgred,Fggreen,Fgblue,Fgalpha,XorMask)
 	self.IsInteractive = WireLib.IsValidInteractiveModel(self:GetModel()) and (IsInteractive)
+	self.ScreenMaxX = ScreenMaxX
+	self.ScreenMaxY = ScreenMaxY
+	self.ScreenMinX = ScreenMinX
+	self.ScreenMinY = ScreenMinY
 	self.Fgblue = Fgblue or 45
 	self.Fggreen = Fggreen or 91
 	self.Fgred = Fgred or 45
