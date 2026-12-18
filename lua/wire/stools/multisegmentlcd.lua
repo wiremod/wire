@@ -66,6 +66,10 @@ if SERVER then
 	
 	function TOOL:GetConVars()
 		return self:GetClientNumber("interactive") == 1,
+			nil,
+			nil,
+			nil,
+			nil,
 			math.Clamp(self:GetClientNumber("bgred"), 0, 255),
 			math.Clamp(self:GetClientNumber("bggreen"), 0, 255),
 			math.Clamp(self:GetClientNumber("bgblue"), 0, 255),

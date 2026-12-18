@@ -83,10 +83,10 @@ end
 
 function ENT:Setup(IsInteractive, ScreenMaxX, ScreenMaxY,ScreenMinX,ScreenMinY, Bgred,Bggreen,Bgblue,Bgalpha,Fgred,Fggreen,Fgblue,Fgalpha,XorMask)
 	self.IsInteractive = WireLib.IsValidInteractiveModel(self:GetModel()) and (IsInteractive)
-	self.ScreenMaxX = ScreenMaxX
-	self.ScreenMaxY = ScreenMaxY
-	self.ScreenMinX = ScreenMinX
-	self.ScreenMinY = ScreenMinY
+	self.ScreenMaxX = ScreenMaxX or self.ScreenMaxX
+	self.ScreenMaxY = ScreenMaxY or self.ScreenMaxY
+	self.ScreenMinX = ScreenMinX or self.ScreenMinX
+	self.ScreenMinY = ScreenMinY or self.ScreenMinY
 	self.Fgblue = Fgblue or 45
 	self.Fggreen = Fggreen or 91
 	self.Fgred = Fgred or 45
