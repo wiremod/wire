@@ -858,7 +858,7 @@ local CompileVisitors = {
 			block = self:CompileStmt(data[5])
 
 			if fn.ret then -- Ensure function either returns or errors (also covers inferred return types)
-				self:Assert(scope.data.dead, "This function must return a value of type '" .. fn.ret .. "' on all code paths", data[1] and data[1].trace or trace)
+				self:Assert(scope.data.dead, "This function must return a value of type '" .. E2Lib.typeName(fn.ret) .. "' on all code paths", data[1] and data[1].trace or trace)
 			end
 		end)
 
