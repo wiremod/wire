@@ -1586,6 +1586,7 @@ function Editor:GetNodeOfSegment(segment, tree)
 end
 
 function Editor:SetDataFromEnt(data)
+	self:SetActiveTab(self:CreateTab("Download").Tab)
 	self:GetCurrentEditor().SegmentTree = table.Copy(data.Tree)
 	self:GetCurrentEditor().ScreenMaxX = data.ScreenMaxX
 	self:GetCurrentEditor().ScreenMaxY = data.ScreenMaxY
