@@ -211,6 +211,23 @@ local function handleInfixOperation(self, trace, data)
 	end
 end
 
+---Validates the return type of a string call. Discarding a return value (ret_type == nil) is allowed,
+---but a void callee (nil or "") may never be cast to a non-void type, and types must otherwise match exactly.
+---@param state RuntimeContext
+---@param ret string? Return type of the callee
+---@param ret_type string? Return type annotation at the call site
+local function check_dyn_call_return(state, ret, ret_type)
+	if ret_type ~= nil then
+		if ret == "" then
+			ret = nil
+		end
+
+		if ret ~= ret_type then
+			state:forceThrow("Mismatching return types. Got " .. (ret or "void") .. ", expected " .. ret_type)
+		end
+	end
+end
+
 local function table_perf_inc(state)
 	local prf = state.prf + 1
 	if prf > e2_tickquota then
@@ -772,7 +789,9 @@ local CompileVisitors = {
 					state.Scopes, state.ScopeID, state.Scope = s_scopes, s_scopeid, s_scope
 
 					state.__return__ = false
-					return state.__returnval__
+					local retval = state.__returnval__
+					state.__returnval__ = nil
+					return retval
 				end
 			else -- table
 				function fn.op(state, args, arg_types) ---@param state RuntimeContext
@@ -799,7 +818,9 @@ local CompileVisitors = {
 					state.Scopes, state.ScopeID, state.Scope = s_scopes, s_scopeid, s_scope
 
 					state.__return__ = false
-					return state.__returnval__
+					local retval = state.__returnval__
+					state.__returnval__ = nil
+					return retval
 				end
 			end
 		else -- Todo: Make this output a different function when it doesn't early return, and/or has no parameters as an optimization.
@@ -821,7 +842,9 @@ local CompileVisitors = {
 				state.Scopes, state.ScopeID, state.Scope = s_scopes, s_scopeid, s_scope
 
 				state.__return__ = false
-				return state.__returnval__
+				local retval = state.__returnval__
+				state.__returnval__ = nil
+				return retval
 			end
 		end
 
@@ -834,10 +857,14 @@ local CompileVisitors = {
 
 			block = self:CompileStmt(data[5])
 
-			if return_type then -- Ensure function either returns or errors
-				self:Assert(scope.data.dead, "This function marked to return '" .. data[1].value .. "' must return a value", data[1].trace)
+			if fn.ret then -- Ensure function either returns or errors (also covers inferred return types)
+				self:Assert(scope.data.dead, "This function must return a value of type '" .. E2Lib.typeName(fn.ret) .. "' on all code paths", data[1] and data[1].trace or trace)
 			end
 		end)
+
+		if fn_data and userfunction then -- Overrides must keep the exact return type, including inferred ones.
+			self:Assert(fn.ret == fn_data.ret, "Cannot override with differing return type", trace)
+		end
 
 		if return_type then
 			self:Assert(fn.ret == return_type, "Function " .. name.value .. " expects to return type (" .. return_type .. ") but got type (" .. (fn.ret or "void") .. ")", trace)
@@ -1487,7 +1514,9 @@ local CompileVisitors = {
 					state.ScopeID, state.Scope, state.Scopes = s_scopeid, s_scope, s_scopes
 
 					state.__return__ = false
-					return state.__returnval__
+					local retval = state.__returnval__
+					state.__returnval__ = nil
+					return retval
 				end
 			)
 		end, "f"
@@ -1823,19 +1852,13 @@ local CompileVisitors = {
 
 				local fn = state.funcs[sig] or state.funcs[meta_sig]
 				if fn then -- first check if user defined any functions that match signature
-					local r = state.funcs_ret[sig] or state.funcs_ret[meta_sig]
-					if r ~= ret_type and not (ret_type == nil or r == "") then
-						state:forceThrow( "Mismatching return types. Got " .. (r or "void") .. ", expected " .. (ret_type or "void"))
-					end
+					check_dyn_call_return(state, state.funcs_ret[sig] or state.funcs_ret[meta_sig], ret_type)
 
 					return fn(state, rargs, arg_types)
 				else -- no user defined functions, check builtins
 					fn = wire_expression2_funcs[sig] or wire_expression2_funcs[meta_sig]
 					if fn then
-						local r = fn[2]
-						if r ~= ret_type and not (ret_type == nil or r == "") then
-							state:forceThrow( "Mismatching return types. Got " .. (r or "void") .. ", expected " .. (ret_type or "void"))
-						end
+						check_dyn_call_return(state, fn[2], ret_type)
 
 						if fn.attributes.legacy then
 							local largs = { [1] = {}, [nargs + 2] = arg_types }
@@ -1888,11 +1911,13 @@ local CompileVisitors = {
 										end
 									end
 
+									check_dyn_call_return(state, state.funcs_ret[varsig], ret_type)
 									return fn(state, rargs, arg_types)
 								else
 									local varsig = fn_name .. "(" .. type_sig:sub(1, i) .. "..t)"
 									local fn = state.funcs[varsig]
 									if fn then
+										check_dyn_call_return(state, state.funcs_ret[varsig], ret_type)
 										return fn(state, rargs, arg_types)
 									end
 								end
