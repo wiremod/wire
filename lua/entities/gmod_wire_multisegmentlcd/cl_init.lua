@@ -298,6 +298,12 @@ function ENT:Draw()
 	
 	local self2 = self:GetTable()
 	
+	if self2.GPU.RT == nil then
+		self2.GPU:Initialize()
+	end
+	if self2.GPU.RT == nil then
+		return
+	end
 	
 	
 	if self2.Tree then
@@ -351,6 +357,7 @@ function ENT:Draw()
 		
 		
 	    local OldTex = WireGPU_matSegment:GetTexture("$basetexture")
+		
 	    WireGPU_matSegment:SetTexture("$basetexture", self2.GPU.RT)
 		render.SetMaterial( WireGPU_matSegment )
 		
