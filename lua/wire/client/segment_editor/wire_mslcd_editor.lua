@@ -1577,7 +1577,7 @@ function Editor:GetNodeOfSegment(segment, tree)
 		if v.group == segment then
 			return v
 		end
-		if v.group.Type == GROUP or v.Type == UNION then
+		if v.group.Type == GROUP or v.group.Type == UNION then
 			local try = self:GetNodeOfSegment(segment, v)
 			if try ~= nil then return try end
 		end
@@ -1586,7 +1586,11 @@ function Editor:GetNodeOfSegment(segment, tree)
 end
 
 function Editor:SetDataFromEnt(data)
-	self:GetCurrentEditor().SegmentTree = table.Copy(data)
+	self:GetCurrentEditor().SegmentTree = table.Copy(data.Tree)
+	self:GetCurrentEditor().ScreenMaxX = data.ScreenMaxX
+	self:GetCurrentEditor().ScreenMaxY = data.ScreenMaxY
+	self:GetCurrentEditor().ScreenMinX = data.ScreenMinX
+	self:GetCurrentEditor().ScreenMinY = data.ScreenMinY
 	self:RebuildNodes()
 	self.savebuffer = self:GetData()
 	self:ExtractName()

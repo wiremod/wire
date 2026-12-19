@@ -327,7 +327,10 @@ function ENT:Draw()
 						end
 						local color = self2.Colors[i] or {self2.Fgred,self2.Fggreen,self2.Fgblue,self2.Fgalpha}
 						mesh.Position(x,y,0)
-						local r,g,b,a = color[1]*fade[i]+self2.Bgred*(1-fade[i]),color[2]*fade[i]+self2.Bggreen*(1-fade[i]),color[3]*fade[i]+self2.Bgblue*(1-fade[i]),fade[i]*color[4]+self2.Bgalpha*(1-fade[i])*0.15
+						local r,g,b,a = (color[1] or self2.Fgred)*fade[i]+self2.Bgred*(1-fade[i]),
+						(color[2] or self2.Fggreen)*fade[i]+self2.Bggreen*(1-fade[i]),
+						(color[3] or self2.Fgblue)*fade[i]+self2.Bgblue*(1-fade[i]),
+						(color[4] or self2.Fgalpha)*fade[i]+self2.Bgalpha*(1-fade[i])*0.15
 						mesh.Color(r,g,b,a)
 						mesh.AdvanceVertex()
 						mesh.Position(x+1,y+1,0)

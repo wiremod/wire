@@ -157,7 +157,7 @@ if CLIENT then
 			MSLCD_Editor = vgui.Create("MSLCDEditorFrame")
 			MSLCD_Editor:Setup("MSLCD Editor", "multisegmentlcd")
 		end
-		MSLCD_Editor:SetDataFromEnt(ent.Tree)
+		MSLCD_Editor:SetDataFromEnt(ent)
 		MSLCD_OpenEditor()
 	end
 	------------------------------------------------------------------------------
