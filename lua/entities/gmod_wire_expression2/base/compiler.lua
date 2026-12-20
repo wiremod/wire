@@ -10,7 +10,28 @@ local Token, TokenVariant = E2Lib.Tokenizer.Token, E2Lib.Tokenizer.Variant
 local Node, NodeVariant = E2Lib.Parser.Node, E2Lib.Parser.Variant
 local Operator = E2Lib.Operator
 local newE2Table = E2Lib.newE2Table
-local pairs, ipairs = pairs, ipairs
+local E2Table = WireLib.E2Table
+local typeName = E2Lib.typeName
+local pairs, ipairs, unpack, setmetatable = pairs, ipairs, unpack, setmetatable
+
+---@param ids string[]
+local function typeNames(ids)
+	local names = {}
+
+	for i, id in ipairs(ids) do
+		names[i] = typeName(id)
+	end
+
+	return table.concat(names, ", ")
+end
+
+-- For signatures kept as one string, like "nxwl"
+local function sigNames(sig)
+	return table.concat(E2Lib.splitType(sig), ", ")
+end
+
+-- Shared by call scopes, nothing reads their vclk
+local NO_VCLK = {}
 
 ---@class ScopeData
 ---@field dead "ret"|true?
@@ -25,14 +46,24 @@ local pairs, ipairs = pairs, ipairs
 ---@field parent Scope?
 ---@field data ScopeData
 ---@field vars table<string, VarData>
+---@field id integer # Index in RuntimeContext.Scopes, can be lower than the depth
+---@field inline boolean? # Shares its parent's runtime scope, so it can't declare variables
 local Scope = {}
 Scope.__index = Scope
 
 ---@param parent Scope?
-function Scope.new(parent)
-	return setmetatable({ data = { ops = 0 }, vars = {}, parent = parent }, Scope)
+---@param inline boolean?
+function Scope.new(parent, inline)
+	local id = parent and (inline and parent.id or parent.id + 1) or 0
+	return setmetatable({ data = { ops = 0 }, vars = {}, parent = parent, id = id, inline = inline }, Scope)
 end
 
+--- Gives an inline scope a runtime scope of its own
+function Scope:AddRuntimeScope()
+	self.id, self.inline = self.parent.id + 1, false
+end
+
+--- Lexical depth, see Scope.id
 function Scope:Depth()
 	return self.parent and (1 + self.parent:Depth()) or 0
 end
@@ -41,7 +72,8 @@ end
 ---@param data VarData
 function Scope:DeclVar(name, data)
 	if name ~= "_" then
-		data.depth = self:Depth()
+		assert(not self.inline, "Declared a variable in a scope with no runtime storage")
+		data.depth = self.id
 		self.vars[name] = data
 	end
 end
@@ -160,9 +192,10 @@ end
 ---@generic T2
 ---@generic T3
 ---@param fn fun(scope: Scope): T?, T2?, T3?
+---@param inline boolean?
 ---@return T?, T2?, T3?
-function Compiler:Scope(fn)
-	self.scope = Scope.new(self.scope)
+function Compiler:Scope(fn, inline)
+	self.scope = Scope.new(self.scope, inline)
 	local ret, ret2, ret3 = fn(self.scope)
 	self.scope = self.scope.parent
 	return ret, ret2, ret3
@@ -204,11 +237,115 @@ local function handleInfixOperation(self, trace, data)
 		return function(state)
 			return op(state, largs)
 		end, op_ret
+	end
+
+	-- Read a variable or literal operand in place
+	local name = data[1].variant == NodeVariant.ExprIdent and data[1].data.value
+	local id = name and self.scope:LookupVar(name).depth
+	local literal = data[3].variant == NodeVariant.ExprLiteral and data[3].data[2]
+
+	if name and literal then
+		return function(state)
+			return op(state, state.Scopes[id][name], literal)
+		end, op_ret
+	elseif literal then
+		return function(state)
+			return op(state, lhs(state), literal)
+		end, op_ret
+	elseif name then
+		return function(state)
+			return op(state, state.Scopes[id][name], rhs(state))
+		end, op_ret
 	else
 		return function(state)
 			return op(state, lhs(state), rhs(state))
 		end, op_ret
 	end
+end
+
+-- Like compileCall, but builds the callee's scope from the arguments
+local function compileDirectCall(enter, params, args)
+	local nargs, a1, a2, a3 = #args, args[1], args[2], args[3]
+	local p1, p2, p3 = params[1], params[2], params[3]
+
+	if nargs == 0 then
+		return function(state) return enter(state, { vclk = NO_VCLK }) end
+	elseif nargs == 1 then
+		return function(state) return enter(state, { vclk = NO_VCLK, [p1] = a1(state) }) end
+	elseif nargs == 2 then
+		return function(state) return enter(state, { vclk = NO_VCLK, [p1] = a1(state), [p2] = a2(state) }) end
+	elseif nargs == 3 then
+		return function(state) return enter(state, { vclk = NO_VCLK, [p1] = a1(state), [p2] = a2(state), [p3] = a3(state) }) end
+	end
+
+	return function(state)
+		local scope = { vclk = NO_VCLK }
+		for i = 1, nargs do
+			scope[params[i]] = args[i](state)
+		end
+		return enter(state, scope)
+	end
+end
+
+-- Evaluates args left to right into a new table
+local function compilePack(args)
+	local nargs, a1, a2, a3 = #args, args[1], args[2], args[3]
+
+	if nargs == 0 then
+		return function() return {} end
+	elseif nargs == 1 then
+		return function(state) return { (a1(state)) } end
+	elseif nargs == 2 then
+		return function(state) return { (a1(state)), (a2(state)) } end
+	elseif nargs == 3 then
+		return function(state) return { (a1(state)), (a2(state)), (a3(state)) } end
+	end
+
+	return function(state)
+		local rargs = {}
+		for k = 1, nargs do
+			rargs[k] = args[k](state)
+		end
+		return rargs
+	end
+end
+
+-- Calls fn with args packed in a new table. Not for variadics, which use # and unpack.
+-- types must stay unique to the call site, changed() keys on it.
+local function compileCall(fn, args, types)
+	local nargs, a1, a2, a3, a4 = #args, args[1], args[2], args[3], args[4]
+
+	-- Parentheses keep one value per argument
+	if nargs == 0 then
+		return function(state) return fn(state, {}, types) end
+	elseif nargs == 1 then
+		return function(state) return fn(state, { (a1(state)) }, types) end
+	elseif nargs == 2 then
+		return function(state) return fn(state, { (a1(state)), (a2(state)) }, types) end
+	elseif nargs == 3 then
+		return function(state) return fn(state, { (a1(state)), (a2(state)), (a3(state)) }, types) end
+	elseif nargs == 4 then
+		return function(state) return fn(state, { (a1(state)), (a2(state)), (a3(state)), (a4(state)) }, types) end
+	end
+
+	return function(state)
+		local rargs = {}
+		for k = 1, nargs do
+			rargs[k] = args[k](state)
+		end
+		return fn(state, rargs, types)
+	end
+end
+
+-- Whether a block declares variables, which only local and const do
+---@param block Node
+local function declaresLocals(block)
+	for _, node in ipairs(block.data) do
+		if node.variant == NodeVariant.Const or (node.variant == NodeVariant.Assignment and node.data[1]) then
+			return true
+		end
+	end
+	return false
 end
 
 ---Validates the return type of a string call. Discarding a return value (ret_type == nil) is allowed,
@@ -223,7 +360,7 @@ local function check_dyn_call_return(state, ret, ret_type)
 		end
 
 		if ret ~= ret_type then
-			state:forceThrow("Mismatching return types. Got " .. (ret or "void") .. ", expected " .. ret_type)
+			state:forceThrow("Mismatching return types. Got " .. typeName(ret) .. ", expected " .. typeName(ret_type))
 		end
 	end
 end
@@ -271,6 +408,17 @@ local CompileVisitors = {
 		local cost, nstmts = self.scope.data.ops, #stmts
 		self.scope.data.ops = 0
 
+		if nstmts == 1 then -- No flags to check after a lone statement
+			local stmt, stmt_trace = stmts[1], traces[1]
+			return function(state) ---@param state RuntimeContext
+				state.prf = state.prf + cost
+				if state.prf > e2_tickquota then error("perf", 0) end
+
+				state.trace = stmt_trace
+				stmt(state)
+			end
+		end
+
 		if self.scope:ResolveData("loop") or self.scope:ResolveData("switch_case") then -- Inside loop or switch case, check if continued or broken
 			return function(state) ---@param state RuntimeContext
 				state.prf = state.prf + cost
@@ -308,57 +456,70 @@ local CompileVisitors = {
 
 	---@param data { [1]: Node?, [2]: Node }[]
 	[NodeVariant.If] = function (self, trace, data)
-		local chain = {} ---@type { [1]: RuntimeOperator?, [2]: RuntimeOperator }[]
+		local chain = {} ---@type { [1]: RuntimeOperator?, [2]: RuntimeOperator, [3]: boolean }[]
 		local dead, els = true, false
 
 		for i, ifeif in ipairs(data) do
+			-- No runtime scope if the branch declares nothing
+			local push = declaresLocals(ifeif[2])
+
 			self:Scope(function(scope)
+				local cond
 				if ifeif[1] then -- if or elseif
 					local expr, expr_ty = self:CompileExpr(ifeif[1])
 
-					if expr_ty == "n" then -- Optimization: Don't need to run operator_is on number (since we already check if ~= 0 here.)
-						chain[i] = {
-							expr,
-							self:CompileStmt(ifeif[2])
-						}
+					if expr_ty == "n" then -- Don't need to run operator_is on number (since we already check if ~= 0 here.)
+						cond = expr
 					else
 						local op = self:GetOperator("is", { expr_ty }, trace)
-
-						chain[i] = {
-							function(state)
-								return op(state, expr(state))
-							end,
-							self:CompileStmt(ifeif[2])
-						}
+						cond = function(state)
+							return op(state, expr(state))
+						end
 					end
-
-					dead = dead and scope.data.dead
 				else -- else block
-					chain[i] = { nil, self:CompileStmt(ifeif[2]) }
-					dead, els = dead and scope.data.dead, true
+					els = true
 				end
-			end)
+
+				-- The condition runs before the push
+				if push then scope:AddRuntimeScope() end
+
+				chain[i] = { cond, self:CompileStmt(ifeif[2]), push }
+				dead = dead and scope.data.dead
+			end, true)
 		end
 
 		if els and dead then -- if (0) { return } else { return } mark any code after as dead
 			self.scope.data.dead = "ret"
 		end
 
-		return function(state) ---@param state RuntimeContext
-			for _, data in ipairs(chain) do
-				local cond, block = data[1], data[2]
-				if cond then
-					if cond(state) ~= 0 then
+		if #chain == 1 then -- Lone if
+			local cond, block, push = chain[1][1], chain[1][2], chain[1][3]
+			return function(state) ---@param state RuntimeContext
+				if cond(state) ~= 0 then
+					if push then
 						state:PushScope()
 						block(state)
 						state:PopScope()
-						break
+					else
+						block(state)
 					end
-				else
-					-- Else block
-					state:PushScope()
-					block(state)
-					state:PopScope()
+				end
+			end
+		end
+
+		local nchain = #chain
+		return function(state) ---@param state RuntimeContext
+			for i = 1, nchain do
+				local branch = chain[i]
+				local cond = branch[1]
+				if not cond or cond(state) ~= 0 then -- No condition means this is the else block
+					if branch[3] then
+						state:PushScope()
+						branch[2](state)
+						state:PopScope()
+					else
+						branch[2](state)
+					end
 					break
 				end
 			end
@@ -552,6 +713,12 @@ local CompileVisitors = {
 		local expr, expr_ty = self:CompileExpr(data[1])
 		local dead = true
 
+		-- The cases share a runtime scope, only needed if one declares something
+		local push = data[3] and declaresLocals(data[3])
+		for _, case in ipairs(data[2]) do
+			push = push or declaresLocals(case[2])
+		end
+
 		local cases = {} ---@type { [1]: RuntimeOperator, [2]: RuntimeOperator }[]
 		for i, case in ipairs(data[2]) do
 			local cond, cond_ty = self:CompileExpr(case[1])
@@ -560,7 +727,7 @@ local CompileVisitors = {
 				local b = self:CompileStmt(case[2])
 				dead = dead and scope.data.dead == "ret"
 				return b
-			end)
+			end, not push)
 
 			local eq =  self:GetOperator("eq", { expr_ty, cond_ty }, case[1].trace)
 			cases[i] = {
@@ -576,7 +743,7 @@ local CompileVisitors = {
 			local b = self:CompileStmt(data[3])
 			dead = dead and scope.data.dead == "ret"
 			return b
-		end)
+		end, not push)
 
 		if dead and default then -- if all cases dead and has default case, mark scope as dead.
 			self.scope.data.dead = true
@@ -586,7 +753,7 @@ local CompileVisitors = {
 
 		return function(state) ---@param state RuntimeContext
 			local expr = expr(state)
-			state:PushScope()
+			if push then state:PushScope() end
 
 			for i = 1, ncases do
 				local case = cases[i]
@@ -618,7 +785,7 @@ local CompileVisitors = {
 			end
 
 			::exit::
-			state:PopScope()
+			if push then state:PopScope() end
 		end
 	end,
 
@@ -712,7 +879,7 @@ local CompileVisitors = {
 		if fn_data then
 			if not userfunction then
 				if not lookup_variadic or variadic_ind == 1 then -- Allow overrides like print(nnn) and print(n..r) to override print(...), but not print(...r)
-					self:Error("Cannot overwrite existing function: " .. (meta_type and (meta_type .. ":") or "") .. name.value .. "(" .. table.concat(fn_data.args, ", ") .. ")", name.trace)
+					self:Error("Cannot overwrite existing function: " .. (meta_type and (typeName(meta_type) .. ":") or "") .. name.value .. "(" .. typeNames(fn_data.args) .. ")", name.trace)
 				end
 			else
 				if return_type then
@@ -740,7 +907,7 @@ local CompileVisitors = {
 			if variadic_ty then
 				local opposite = variadic_ty == "r" and "t" or "r"
 				if self.user_methods[meta_type][name.value][sig:gsub(".." .. variadic_ty, ".." .. opposite)] then
-					self:Error("Cannot override variadic " .. opposite .. " function with variadic " .. variadic_ty .. " function to avoid ambiguity.", trace)
+					self:Error("Cannot override variadic " .. typeName(opposite) .. " function with variadic " .. typeName(variadic_ty) .. " function to avoid ambiguity.", trace)
 				end
 			end
 
@@ -754,7 +921,7 @@ local CompileVisitors = {
 			if variadic_ty then
 				local opposite = variadic_ty == "r" and "t" or "r"
 				if self.user_functions[name.value][sig:gsub(".." .. variadic_ty, ".." .. opposite)] then
-					self:Error("Cannot override variadic " .. opposite .. " function with variadic " .. variadic_ty .. " function to avoid ambiguity.", trace)
+					self:Error("Cannot override variadic " .. typeName(opposite) .. " function with variadic " .. typeName(variadic_ty) .. " function to avoid ambiguity.", trace)
 				end
 			end
 			self.user_functions[name.value][sig] = fn
@@ -825,17 +992,12 @@ local CompileVisitors = {
 			end
 		else -- Todo: Make this output a different function when it doesn't early return, and/or has no parameters as an optimization.
 			local nargs = #param_types
-			function fn.op(state, args) ---@param state RuntimeContext
+			local function enter(state, scope) ---@param state RuntimeContext
 				local s_scopes, s_scopeid, s_scope = state.Scopes, state.ScopeID, state.Scope
 
-				local scope = { vclk = {} } -- Hack in the fact that functions don't have upvalues right now.
-				state.Scopes = { [0] = state.GlobalScope, [1] = scope }
+				state.Scopes = { [0] = state.GlobalScope, scope }
 				state.Scope = scope
 				state.ScopeID = 1
-
-				for i = 1, nargs do
-					scope[param_names[i]] = args[i]
-				end
 
 				block(state)
 
@@ -845,6 +1007,16 @@ local CompileVisitors = {
 				local retval = state.__returnval__
 				state.__returnval__ = nil
 				return retval
+			end
+			fn.enter, fn.params = enter, param_names
+
+			function fn.op(state, args) ---@param state RuntimeContext
+				local scope = { vclk = NO_VCLK } -- Hack in the fact that functions don't have upvalues right now.
+				for i = 1, nargs do
+					scope[param_names[i]] = args[i]
+				end
+
+				return enter(state, scope)
 			end
 		end
 
@@ -858,7 +1030,7 @@ local CompileVisitors = {
 			block = self:CompileStmt(data[5])
 
 			if fn.ret then -- Ensure function either returns or errors (also covers inferred return types)
-				self:Assert(scope.data.dead, "This function must return a value of type '" .. E2Lib.typeName(fn.ret) .. "' on all code paths", data[1] and data[1].trace or trace)
+				if not scope.data.dead then self:Error("This function must return a value of type '" .. typeName(fn.ret) .. "' on all code paths", data[1] and data[1].trace or trace) end
 			end
 		end)
 
@@ -867,7 +1039,7 @@ local CompileVisitors = {
 		end
 
 		if return_type then
-			self:Assert(fn.ret == return_type, "Function " .. name.value .. " expects to return type (" .. return_type .. ") but got type (" .. (fn.ret or "void") .. ")", trace)
+			if fn.ret ~= return_type then self:Error("Function " .. name.value .. " expects to return type (" .. typeName(return_type) .. ") but got type (" .. typeName(fn.ret) .. ")", trace) end
 		else
 			return_type = fn.ret
 		end
@@ -971,7 +1143,7 @@ local CompileVisitors = {
 		local name, fn = fn[1], fn[2]
 
 		if fn.ret then
-			self:Assert(fn.ret == ret_ty, "Function " .. name .. " expects return type (" .. (fn.ret or "void") .. ") but was given (" .. (ret_ty or "void") .. ")", trace)
+			if fn.ret ~= ret_ty then self:Error("Function " .. name .. " expects return type (" .. typeName(fn.ret) .. ") but was given (" .. typeName(ret_ty) .. ")", trace) end
 		else
 			fn.ret = ret_ty
 		end
@@ -1042,7 +1214,7 @@ local CompileVisitors = {
 					local op
 					if setter[2] then -- <EXPR>[<EXPR>, <type>]
 						local ty = self:CheckType(setter[2])
-						self:Assert(ty == value_ty, "Cannot assign type " .. value_ty .. " to object expecting " .. ty, trace)
+						if ty ~= value_ty then self:Error("Cannot assign type " .. typeName(value_ty) .. " to object expecting " .. typeName(ty), trace) end
 						op, expr_ty = self:GetOperator("indexset", { expr_ty, key_ty, ty }, setter[3])
 					else -- <EXPR>[<EXPR>]
 						op, expr_ty = self:GetOperator("indexset", { expr_ty, key_ty, value_ty }, setter[3])
@@ -1053,7 +1225,7 @@ local CompileVisitors = {
 						op(state, handle(state), key(state), val)
 					end
 				else
-					self:Assert(existing.type == value_ty, "Cannot assign type (" .. value_ty .. ") to variable of type (" .. existing.type .. ")", trace)
+					if existing.type ~= value_ty then self:Error("Cannot assign type (" .. typeName(value_ty) .. ") to variable of type (" .. typeName(existing.type) .. ")", trace) end
 					self:Assert(not existing.const, "Cannot assign to constant variable " .. var, trace)
 					existing.initialized = true
 
@@ -1139,10 +1311,18 @@ local CompileVisitors = {
 			end
 		end
 
+		local nstmts = #stmts
+		if nstmts == 1 then -- Not a chained assignment
+			local stmt = stmts[1]
+			return function(state) ---@param state RuntimeContext
+				stmt(state, value(state))
+			end
+		end
+
 		return function(state) ---@param state RuntimeContext
 			local val = value(state)
-			for _, stmt in ipairs(stmts) do
-				stmt(state, val)
+			for i = 1, nstmts do
+				stmts[i](state, val)
 			end
 		end
 	end,
@@ -1220,6 +1400,13 @@ local CompileVisitors = {
 		self:Assert(cond_ty == expr_ty, "Cannot use default (?:) operator with differing types", trace)
 
 		local op = self:GetOperator("is", { cond_ty }, trace)
+		if cond_ty == "n" then -- operator_is on a number is just ~= 0
+			return function(state) ---@param state RuntimeContext
+				local iff = cond(state)
+				return iff ~= 0 and iff or expr(state)
+			end, cond_ty
+		end
+
 		return function(state) ---@param state RuntimeContext
 			local iff = cond(state)
 			return op(state, iff) ~= 0 and iff or expr(state)
@@ -1235,6 +1422,12 @@ local CompileVisitors = {
 		self:Assert(iff_ty == els_ty, "Cannot use ternary (A ? B : C) operator with differing types", trace)
 
 		local op = self:GetOperator("is", { cond_ty }, trace)
+		if cond_ty == "n" then
+			return function(state) ---@param state RuntimeContext
+				return cond(state) ~= 0 and iff(state) or els(state)
+			end, iff_ty
+		end
+
 		return function(state) ---@param state RuntimeContext
 			return op(state, cond(state)) ~= 0 and iff(state) or els(state)
 		end, iff_ty
@@ -1344,10 +1537,10 @@ local CompileVisitors = {
 
 				if key_ty == "n" then
 					local value, ty = self:CompileExpr(kvpair[2])
-					self:Assert(not BLOCKED_ARRAY_TYPES[ty], "Cannot use type " .. ty .. " as array value", kvpair[2].trace)
+					if BLOCKED_ARRAY_TYPES[ty] then self:Error("Cannot use type " .. typeName(ty) .. " as array value", kvpair[2].trace) end
 					numbers[key] = value
 				else
-					self:Error("Cannot use type " .. key_ty .. " as array key", kvpair[1].trace)
+					self:Error("Cannot use type " .. typeName(key_ty) .. " as array key", kvpair[1].trace)
 				end
 			end
 
@@ -1366,7 +1559,7 @@ local CompileVisitors = {
 			local args = {}
 			for k, arg in ipairs(data) do
 				local value, ty = self:CompileExpr(arg)
-				self:Assert(not BLOCKED_ARRAY_TYPES[ty], "Cannot use type " .. ty .. " as array value", trace)
+				if BLOCKED_ARRAY_TYPES[ty] then self:Error("Cannot use type " .. typeName(ty) .. " as array value", trace) end
 				args[k] = value
 			end
 
@@ -1400,7 +1593,7 @@ local CompileVisitors = {
 					nnumbers = nnumbers + 1
 					numbers[nnumbers] = { key, value, value_ty }
 				else
-					self:Error("Cannot use type " .. key_ty .. " as table key", kvpair[1].trace)
+					self:Error("Cannot use type " .. typeName(key_ty) .. " as table key", kvpair[1].trace)
 				end
 			end
 
@@ -1423,13 +1616,8 @@ local CompileVisitors = {
 					n[key], ntypes[key] = value(state), valuetype
 				end
 
-				local ret = newE2Table()
-				ret.s = s
-				ret.stypes = stypes
-				ret.n = n
-				ret.ntypes = ntypes
-				ret.size = size
-				return ret
+				-- Built directly, newE2Table() would allocate tables just to replace them
+				return setmetatable({ n = n, ntypes = ntypes, s = s, stypes = stypes, size = size }, E2Table)
 			end, "t"
 		else
 			---@cast data Node[]
@@ -1447,11 +1635,7 @@ local CompileVisitors = {
 					arraytypes[i] = argtypes[i]
 				end
 
-				local ret = newE2Table()
-				ret.n = array
-				ret.ntypes = arraytypes
-				ret.size = len
-				return ret
+				return setmetatable({ n = array, ntypes = arraytypes, s = {}, stypes = {}, size = len }, E2Table)
 			end, "t"
 		end
 	end,
@@ -1474,7 +1658,7 @@ local CompileVisitors = {
 			local block = self:CompileStmt(data[2])
 
 			if fn.ret then -- Ensure function either returns or errors
-				self:Assert(scope.data.dead, "Not all codepaths return a value of type '" .. fn.ret .. "'", trace)
+				if not scope.data.dead then self:Error("Not all codepaths return a value of type '" .. typeName(fn.ret) .. "'", trace) end
 			end
 
 			return block
@@ -1499,7 +1683,7 @@ local CompileVisitors = {
 
 					state.prf = state.prf + 10
 
-					local scope = { vclk = {} }
+					local scope = { vclk = NO_VCLK }
 					state.Scopes = inherited_scopes
 					state.ScopeID = after
 					state.Scopes[after] = scope
@@ -1534,8 +1718,20 @@ local CompileVisitors = {
 		local op_lhs, op_lhs_ret = self:GetOperator("is", { lhs_ty }, trace)
 		local op_rhs, op_rhs_ret = self:GetOperator("is", { rhs_ty }, trace)
 
-		self:Assert(op_lhs_ret == "n", "Cannot perform logical operation on type " .. op_lhs_ret, trace)
-		self:Assert(op_rhs_ret == "n", "Cannot perform logical operation on type " .. op_rhs_ret, trace)
+		if op_lhs_ret ~= "n" then self:Error("Cannot perform logical operation on type " .. typeName(op_lhs_ret), trace) end
+		if op_rhs_ret ~= "n" then self:Error("Cannot perform logical operation on type " .. typeName(op_rhs_ret), trace) end
+
+		if lhs_ty == "n" and rhs_ty == "n" then -- operator_is on a number is just ~= 0
+			if data[2] == Operator.Or then
+				return function(state)
+					return (lhs(state) ~= 0 or rhs(state) ~= 0) and 1 or 0
+				end, "n"
+			else -- Operator.And
+				return function(state)
+					return (lhs(state) ~= 0 and rhs(state) ~= 0) and 1 or 0
+				end, "n"
+			end
+		end
 
 		if data[2] == Operator.Or then
 			return function(state)
@@ -1557,8 +1753,23 @@ local CompileVisitors = {
 
 		self:Assert(lhs_ty == rhs_ty, "Cannot perform equality operation on differing types", trace)
 
-		local op, op_ret, legacy = self:GetOperator("eq", { lhs_ty, rhs_ty }, trace)
-		self:Assert(op_ret == "n", "Cannot use perform equality operation on type " .. lhs_ty, trace)
+		local op, op_ret, legacy, default = self:GetOperator("eq", { lhs_ty, rhs_ty }, trace)
+		if op_ret ~= "n" then self:Error("Cannot use perform equality operation on type " .. typeName(lhs_ty), trace) end
+
+		if default then -- Compare here rather than calling DEFAULT_EQUALS
+			local literal = data[3].variant == NodeVariant.ExprLiteral and data[3].data[2]
+			if data[2] == Operator.Eq then
+				if literal then
+					return function(state) return lhs(state) == literal and 1 or 0 end, "n"
+				end
+				return function(state) return lhs(state) == rhs(state) and 1 or 0 end, "n"
+			else
+				if literal then
+					return function(state) return lhs(state) ~= literal and 1 or 0 end, "n"
+				end
+				return function(state) return lhs(state) ~= rhs(state) and 1 or 0 end, "n"
+			end
+		end
 
 		if data[2] == Operator.Eq then
 			if legacy then
@@ -1593,6 +1804,11 @@ local CompileVisitors = {
 
 		if data[1] == Operator.Not then -- Return opposite of operator_is result
 			local op = self:GetOperator("is", { ty }, trace)
+			if ty == "n" then
+				return function(state)
+					return exp(state) == 0 and 1 or 0
+				end, "n"
+			end
 			return function(state)
 				return op(state, exp(state)) == 0 and 1 or 0
 			end, "n"
@@ -1688,7 +1904,8 @@ local CompileVisitors = {
 		end
 
 		local arg_sig = table.concat(types)
-		local fn_data = self:Assert(self:GetFunction(data[1].value, types), "No such function: " .. name.value .. "(" .. table.concat(types, ", ") .. ")", name.trace)
+		local fn_data, variadic = self:GetFunction(data[1].value, types)
+		if not fn_data then self:Error("No such function: " .. name.value .. "(" .. typeNames(types) .. ")", name.trace) end
 		self.scope.data.ops = self.scope.data.ops + fn_data.cost
 
 		self:AssertW(not (used_as_stmt and fn_data.attrs.nodiscard), "The return value of this function cannot be discarded", trace)
@@ -1706,29 +1923,18 @@ local CompileVisitors = {
 		local user_function = self.user_functions[name.value] and self.user_functions[name.value][arg_sig]
 		if user_function then
 			if self.strict then -- If @strict, functions are compile time constructs (like events).
-				local fn = user_function.op
-				return function(state)
-					local rargs = {}
-					for k = 1, nargs do
-						rargs[k] = args[k](state)
-					end
-					return fn(state, rargs, types)
-				end, fn_data.ret and (fn_data.ret ~= "" and fn_data.ret or nil)
+				return compileDirectCall(user_function.enter, user_function.params, args), fn_data.ret and (fn_data.ret ~= "" and fn_data.ret or nil)
 			else
 				local full_sig = name.value .. "(" .. arg_sig .. ")"
-				return function(state) ---@param state RuntimeContext
-					local rargs = {}
-					for k = 1, nargs do
-						rargs[k] = args[k](state)
-					end
-
+				local function dispatch(state, rargs, arg_types) ---@param state RuntimeContext
 					local fn = state.funcs[full_sig]
 					if fn then
-						return state.funcs[full_sig](state, rargs, types)
+						return fn(state, rargs, arg_types)
 					else
 						state:forceThrow("No such function defined at runtime: " .. full_sig)
 					end
-				end, fn_data.ret and (fn_data.ret ~= "" and fn_data.ret or nil)
+				end
+				return compileCall(dispatch, args, types), fn_data.ret and (fn_data.ret ~= "" and fn_data.ret or nil)
 			end
 		elseif fn_data.attrs["legacy"] then -- Not a user function. Can get function to call at compile time.
 			local fn, largs = fn_data.op, { [1] = {}, [nargs + 2] = types }
@@ -1740,6 +1946,11 @@ local CompileVisitors = {
 			end, fn_data.ret and (fn_data.ret ~= "" and fn_data.ret or nil)
 		else
 			local fn = fn_data.op
+			if not variadic then -- Fixed arity
+				return compileCall(fn, args, types), fn_data.ret and (fn_data.ret ~= "" and fn_data.ret or nil)
+			end
+
+			-- Variadics use # and unpack on the table, so it's built as before
 			return function(state) ---@param state RuntimeContext
 				local rargs = {}
 				for k = 1, nargs do
@@ -1761,7 +1972,8 @@ local CompileVisitors = {
 		local arg_sig = table.concat(types)
 		local meta, meta_type = self:CompileExpr(data[1])
 
-		local fn_data = self:Assert(self:GetFunction(name.value, types, meta_type), "No such method: " .. (meta_type or "void") .. ":" .. name.value .. "(" .. table.concat(types, ", ") .. ")", name.trace)
+		local fn_data, variadic = self:GetFunction(name.value, types, meta_type)
+		if not fn_data then self:Error("No such method: " .. typeName(meta_type) .. ":" .. name.value .. "(" .. typeNames(types) .. ")", name.trace) end
 		self.scope.data.ops = self.scope.data.ops + fn_data.cost
 
 		self:AssertW(not (used_as_stmt and fn_data.attrs.nodiscard), "The return value of this function cannot be discarded", trace)
@@ -1775,29 +1987,18 @@ local CompileVisitors = {
 		local user_method = self.user_methods[meta_type] and self.user_methods[meta_type][name.value] and self.user_methods[meta_type][name.value][arg_sig]
 		if user_method then
 			if self.strict then -- If @strict, functions are compile time constructs (like events).
-				local fn = user_method.op
-				return function(state)
-					local rargs = { meta(state) }
-					for k = 1, nargs do
-						rargs[k + 1] = args[k](state)
-					end
-					return fn(state, rargs, types)
-				end, fn_data.ret and (fn_data.ret ~= "" and fn_data.ret or nil)
+				return compileDirectCall(user_method.enter, user_method.params, { meta, unpack(args) }), fn_data.ret and (fn_data.ret ~= "" and fn_data.ret or nil)
 			else
 				local full_sig = name.value .. "(" .. meta_type .. ":" .. arg_sig .. ")"
-				return function(state) ---@param state RuntimeContext
-					local rargs = { meta(state) }
-					for k = 1, nargs do
-						rargs[k + 1] = args[k](state)
-					end
-
+				local function dispatch(state, rargs, arg_types) ---@param state RuntimeContext
 					local fn = state.funcs[full_sig]
 					if fn then
-						return state.funcs[full_sig](state, rargs, types)
+						return fn(state, rargs, arg_types)
 					else
 						state:forceThrow("No such method defined at runtime: " .. full_sig)
 					end
-				end, fn_data.ret and (fn_data.ret ~= "" and fn_data.ret or nil)
+				end
+				return compileCall(dispatch, { meta, unpack(args) }, types), fn_data.ret and (fn_data.ret ~= "" and fn_data.ret or nil)
 			end
 		elseif fn_data.attrs["legacy"] then
 			local fn, largs = fn_data.op, { [nargs + 3] = types, [2] = { [1] = meta } }
@@ -1810,6 +2011,10 @@ local CompileVisitors = {
 			end, fn_data.ret
 		else
 			local fn = fn_data.op
+			if not variadic then
+				return compileCall(fn, { meta, unpack(args) }, types), fn_data.ret
+			end
+
 			return function(state) ---@param state RuntimeContext
 				local rargs = { meta(state) }
 				for k = 1, nargs do
@@ -1876,7 +2081,7 @@ local CompileVisitors = {
 							if fn then
 								local r = fn[2]
 								if r ~= ret_type and not (ret_type == nil and r == "") then
-									state:forceThrow("Mismatching return types. Got " .. (r or "void") .. ", expected " .. (ret_type or "void"))
+									state:forceThrow("Mismatching return types. Got " .. typeName(r) .. ", expected " .. typeName(ret_type))
 								end
 
 								if fn.attributes.legacy then
@@ -1892,7 +2097,7 @@ local CompileVisitors = {
 										if BLOCKED_ARRAY_TYPES[ty] then
 											table.remove(rargs, i)
 											table.remove(arg_types, i)
-											state:forceThrow("Cannot use type " .. ty .. " for argument #" .. i .. " in stringcall array creation")
+											state:forceThrow("Cannot use type " .. typeName(ty) .. " for argument #" .. i .. " in stringcall array creation")
 										else
 											i = i + 1
 										end
@@ -1924,12 +2129,12 @@ local CompileVisitors = {
 							end
 						end
 
-						state:forceThrow("No such function: " .. fn_name .. arg_sig)
+						state:forceThrow("No such function: " .. fn_name .. "(" .. typeNames(arg_types) .. ")")
 					end
 				end
 			end, ret_type
 		elseif expr_ty == "f" then
-			local nargs = #args
+			local pack = compilePack(args)
 			local sig = table.concat(arg_types)
 
 			return function(state)
@@ -1941,19 +2146,15 @@ local CompileVisitors = {
                 end
 
 				if f.arg_sig ~= sig then
-					state:forceThrow("Incorrect arguments passed to lambda, expected (" .. f.arg_sig .. ") got (" .. sig .. ")")
+					state:forceThrow("Incorrect arguments passed to lambda, expected (" .. sigNames(f.arg_sig) .. ") got (" .. typeNames(arg_types) .. ")")
 				elseif f.ret ~= ret_type then
-					state:forceThrow("Expected type " .. (ret_type or "void") .. " from lambda, got " .. (f.ret or "void"))
+					state:forceThrow("Expected type " .. typeName(ret_type) .. " from lambda, got " .. typeName(f.ret))
 				else
-					local rargs = {}
-					for k = 1, nargs do
-						rargs[k] = args[k](state)
-					end
-					return f.fn(rargs)
+					return f.fn(pack(state))
 				end
 			end, ret_type
 		else
-			self:Error("Cannot call type of " .. expr_ty, trace)
+			self:Error("Cannot call type of " .. typeName(expr_ty), trace)
 		end
 	end,
 
@@ -1980,17 +2181,17 @@ local CompileVisitors = {
 				extra_arg_types[#extra_arg_types + 1] = params[i][2]
 			end
 
-			self:Error("Event '" .. name .. "' does not take arguments (" .. table.concat(extra_arg_types, ", ") .. ")", trace)
+			self:Error("Event '" .. name .. "' does not take arguments (" .. typeNames(extra_arg_types) .. ")", trace)
 		end
 
 		for k, arg in ipairs(event.args) do
 			if not params[k] then
 				-- TODO: Maybe this should be a warning so that events can have extra params added without breaking old code?
-				self:Error("Event '" .. name .. "' missing argument #" .. k .. " of type " .. tostring(arg), trace)
+				self:Error("Event '" .. name .. "' missing argument #" .. k .. " of type " .. typeName(arg.type), trace)
 			end
 
 			if arg.type ~= params[k][2] then
-				self:Error("Mismatched event argument: " .. arg.type .. " vs " .. tostring(params[k][2]), trace)
+				self:Error("Mismatched event argument: " .. typeName(arg.type) .. " vs " .. typeName(params[k][2]), trace)
 			end
 		end
 
@@ -2053,7 +2254,7 @@ function Compiler:GetOperator(variant, types, trace)
 		return DEFAULT_EQUALS, "n", false, true
 	end
 
-	self:Error("No such operator: " .. variant .. " (" .. table.concat(types, ", ") .. ")", trace)
+	self:Error("No such operator: " .. variant .. " (" .. typeNames(types) .. ")", trace)
 end
 
 ---@param name string
@@ -2083,7 +2284,8 @@ function Compiler:GetUserFunction(name, types, method)
 		if fn then
 			for j = i, #types do
 				if BLOCKED_ARRAY_TYPES[types[j]] then
-					self:Error("Cannot call variadic array function (" .. name .. ") with a " .. tostring(types[j]) .. " value.", trace)
+					local ty = typeName(types[j])
+					self:Error("Cannot call variadic array function (" .. name .. ") with " .. (ty:find("^[aeiou]") and "an " or "a ") .. ty .. " value.", trace)
 				end
 			end
 			return fn, true
