@@ -658,7 +658,6 @@ ModelPlug.ListAddModels("Wire_speaker_Models",{
 	"models/cheeze/wires/speaker.mdl",
 	"models/killa-x/speakers/speaker_medium.mdl",
 	"models/killa-x/speakers/speaker_small.mdl",
-	"models/props_junk/garbage_metalcan002a.mdl",
 	"models/props_junk/garbage_metalcan002a.mdl"
 })
 
