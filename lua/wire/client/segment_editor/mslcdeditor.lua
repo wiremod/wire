@@ -603,7 +603,7 @@ function Editor:Paint()
 		self.ParentPanel.C.Prop_Name:SetValue(self.SelectedSegment.Text or "")
 		
 		
-		if self.SelectedSegment.Type == POLY and self.SelectedVert ~= 0 then
+		if self.SelectedSegment.Type == POLY and self.SelectedVert ~= nil then
 			self.ParentPanel.C.VertProps:SetParent(self.ParentPanel.C.PropList)
 			self.ParentPanel.C.Vert_X:SetValue(self.SelectedSegment.Poly[self.SelectedVert].x)
 			self.ParentPanel.C.Vert_Y:SetValue(self.SelectedSegment.Poly[self.SelectedVert].y)
@@ -1024,7 +1024,9 @@ function Editor:OnMousePressed(code)
 		if pvKey then
 			local px,py = Transform(self,x,y)
 			if control then
+				canselect = false
 				if pvIndex ~= 0 then
+					self.SelectedVert = nil
 					table.remove(pvKey.Poly,pvIndex)
 					if #pvKey.Poly < 3 then
 						table.remove(pvGroup.Children,pvGroupIndex)
