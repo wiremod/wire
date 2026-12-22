@@ -3,7 +3,7 @@ gvars v2
 Made by Divran
 ]]
 
-E2Lib.RegisterExtension( "gtable", true, "Allows users to create gTables to transmit data between E2 chips.", "!!! Very easy to exploit to use a ton of server memory. Superceded by event remote." )
+E2Lib.RegisterExtension( "gtable", false, "Allows users to create gTables to transmit data between E2 chips.", "Contains vulnerabilities and kept only for backward compatibility (not recommended for use on servers)." )
 
 local gvars = {}
 gvars.shared = {}
