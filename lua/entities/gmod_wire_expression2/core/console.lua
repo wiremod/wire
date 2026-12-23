@@ -70,7 +70,7 @@ local function getWhitelist(ply, cvar)
 	local whitelist = {}
 
 	for _, v in ipairs(string.Split(WireLib.Trim(ply:GetInfo(cvar)), ",")) do
-		v = string.lower(string.Trim(v))
+		v = string.lower(WireLib.Trim(v))
 
 		if v ~= "" then
 			whitelist[v] = true

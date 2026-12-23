@@ -107,6 +107,7 @@ ModelPlug.ListAddModels("WireScreenModels", {
 	"models/props_lab/securitybank.mdl",
 	"models/beer/wiremod/gate_e2.mdl",
 	"models/beer/wiremod/targetfinder.mdl",
+    "models/beer/wiremod/gps.mdl",
 	"models/bull/gates/microcontroller1.mdl",
 	"models/bull/gates/microcontroller2.mdl",
 	"models/jaanus/wiretool/wiretool_gate.mdl",
@@ -139,7 +140,6 @@ ModelPlug.ListAddModels("WireScreenModels", {
 	"models/hunter/plates/plate8x8.mdl",
 	"models/hunter/plates/plate05x05.mdl",
 	"models/hunter/blocks/cube1x1x1.mdl",
-	"models/props_lab/reciever01b.mdl",
 	"models/fasteroid/bull/lcd1.mdl",
 	"models/fasteroid/bull/lcd2.mdl",
 	"models/fasteroid/bull/lcd3.mdl",
@@ -658,7 +658,6 @@ ModelPlug.ListAddModels("Wire_speaker_Models",{
 	"models/cheeze/wires/speaker.mdl",
 	"models/killa-x/speakers/speaker_medium.mdl",
 	"models/killa-x/speakers/speaker_small.mdl",
-	"models/props_junk/garbage_metalcan002a.mdl",
 	"models/props_junk/garbage_metalcan002a.mdl"
 })
 
