@@ -653,6 +653,10 @@ function Editor:SetData(data)
 	if data.Position then self.Position = data.Position else self.Position = { 0, 0 } end
 	if data.Zoom then self.Zoom = data.Zoom else self.Zoom = 5 end
 	if data.SegmentTree then self.SegmentTree = data.SegmentTree end
+	if data.ScreenMaxX then self.ScreenMaxX = data.ScreenMaxX end
+	if data.ScreenMaxY then self.ScreenMaxY = data.ScreenMaxY end
+	if data.ScreenMinX then self.ScreenMinX = data.ScreenMinX end
+	if data.ScreenMinY then self.ScreenMinY = data.ScreenMinY end
 end
 
 function Editor:GetData()
