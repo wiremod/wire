@@ -49,6 +49,7 @@ function PANEL:Init()
                 self.Hovered = false
                 base:SetTall(base.CollapseSize)
             end
+
             return
         end
 
@@ -60,13 +61,16 @@ function PANEL:Init()
         else
             base:Collapse(true)
         end
+
         if not base.IsCollapsed then
             base:SetTall(self.OldSize + sizing)
         end
     end
 
     function self.Dragger:OnMousePressed(btn)
-        if btn ~= MOUSE_LEFT then return end
+        if btn ~= MOUSE_LEFT then
+            return
+        end
 
         self.OldSize = base:GetTall()
         self.MouseY = gui_MouseY()
@@ -76,7 +80,9 @@ function PANEL:Init()
     end
 
     function self.Dragger:OnMouseReleased(btn)
-        if btn ~= MOUSE_LEFT then return end
+        if btn ~= MOUSE_LEFT then
+            return
+        end
 
         self:MouseCapture(false)
         self.Held = false
@@ -94,9 +100,11 @@ function PANEL:Init()
 
     self.IssuesView:Hide()
     self.IssuesView.OldAddNode = self.IssuesView.AddNode
+
     function self.IssuesView:AddNode(text)
         local n = self:OldAddNode(text)
         n.Label:SetTextColor(color_white)
+
         n.Paint = function(node, w, h)
             if self:GetSelectedItem() == node then
                 surface_SetDrawColor(100, 100, 100, 75)
@@ -104,15 +112,18 @@ function PANEL:Init()
 
                 return
             end
+
             if node.Label.Hovered then
                 surface_SetDrawColor(100, 100, 100, 25)
                 surface_DrawRect(0, 0, w, h)
             end
         end
+
         n.Label.Paint = function(_, _, _) end
+
         return n
     end
-	
+
     function self.IssuesView:Paint(w, h)
         surface_SetDrawColor(32, 32, 32)
         surface_DrawRect(0, 0, w, h)
@@ -133,15 +144,16 @@ function PANEL:Init()
         else
             validation_color = base.ValidationColorBackground
         end
-		
+
         surface_SetDrawColor(validation_color.r, validation_color.g, validation_color.b, validation_color.a)
         surface_DrawRect(0, 0, w, h)
-	
+
 		local color = base.ValidationColorOutline
         surface_SetDrawColor(color.r, color.g, color.b, color.a)
         surface_DrawOutlinedRect(0, 0, w, h, 2)
 
         draw_SimpleText(base.ValidationText, "DermaDefault", w / 2, h / 2, color_white, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER )
+
         if base.ShowWhatPopupDoes > 0 then
             draw_SimpleText((base.IsCollapsed and "Show" or "Hide") .. " Code Problems", "DermaDefault", 36, h / 2, Color(255, 255, 255, base.ShowWhatPopupDoes * 255), TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER )
         end
@@ -190,51 +202,60 @@ function PANEL:Init()
     function self.TogglePopupButton:Paint(w, h)
 
         surface_SetDrawColor(255, 255, 255)
-        local centerX, centerY = w / 2, h / 2
-        local arrowWidth, arrowHeight = 6, 3 * (base.IsCollapsed and -1 or 1)
+        local center_x, center_y = w / 2, h / 2
+        local arrow_width, arrow_height = 6, 3 * (base.IsCollapsed and -1 or 1)
 
-        surface_DrawLine(centerX - arrowWidth, centerY - arrowHeight, centerX, centerY + arrowHeight)
-        surface_DrawLine(centerX + arrowWidth, centerY - arrowHeight, centerX, centerY + arrowHeight)
+        surface_DrawLine(center_x - arrow_width, center_y - arrow_height, center_x, center_y + arrow_height)
+        surface_DrawLine(center_x + arrow_width, center_y - arrow_height, center_x, center_y + arrow_height)
     end
 
     function self.TogglePopupButton:DoClick()
         base:Toggle()
     end
+
     function self.TogglePopupButton:Think()
-        local isHovered = self:IsHovered() and 1 or -1
-        base.ShowWhatPopupDoes = math.Clamp(base.ShowWhatPopupDoes + (0.025 * isHovered), 0, 1)
+        local is_hovered = self:IsHovered() and 1 or -1
+        base.ShowWhatPopupDoes = math.Clamp(base.ShowWhatPopupDoes + (0.025 * is_hovered), 0, 1)
     end
 end
 
 function PANEL:Paint(w, h)
 
 end
+
 function PANEL:GetValue()
     return self.ValidationText
 end
 
 function PANEL:Collapse(triggered_by_drag)
-    if self.IsCollapsed then return end
+    if self.IsCollapsed then
+        return
+    end
 
     if triggered_by_drag then
         self.Dragger.Held = false
         self.Dragger:MouseCapture(false)
         self.Dragger.UnheldDueToCollapse = true
     end
+
     self.Dragger.OldSize = self:GetTall()
     self:SetTall(self.CollapseSize)
 
     self.IssuesView:Hide()
     self.IsCollapsed = true
 end
+
 function PANEL:Expand(triggered_by_drag)
-    if not self.IsCollapsed then return end
+    if not self.IsCollapsed then
+        return
+    end
 
     self:SetTall(self.Dragger.OldSize)
 
     self.IssuesView:Show()
     self.IsCollapsed = false
 end
+
 function PANEL:Toggle()
     if self.IsCollapsed then
         self:Expand()
@@ -265,7 +286,10 @@ end
 ---@param warnings Warning[],
 function PANEL:Update(errors, warnings, header_text, header_color)
     self.ValidationText = header_text or self.ValidationText
-    if header_color ~= nil then self:SetValidationColors(header_color) end
+
+    if header_color ~= nil then
+        self:SetValidationColors(header_color)
+    end
 
     self.Errors = errors
     self.Warnings = warnings
@@ -284,6 +308,7 @@ function PANEL:Update(errors, warnings, header_text, header_color)
                 node.quick_fix = v.quick_fix
             end
         end
+
         failed = true
     end
 
@@ -294,6 +319,7 @@ function PANEL:Update(errors, warnings, header_text, header_color)
             node.trace = v.trace
             node.quick_fix = v.quick_fix
         end
+
         failed = true
     end
 

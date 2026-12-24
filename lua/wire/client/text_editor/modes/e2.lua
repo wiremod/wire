@@ -1,6 +1,3 @@
-local table_concat = table.concat
-local string_sub = string.sub
-local string_gmatch = string.gmatch
 local string_gsub = string.gsub
 
 local EDITOR = {
@@ -11,8 +8,8 @@ local EDITOR = {
 	UseSoundBrowser = true,
 }
 
-local function istype(tp)
-	return wire_expression_types[tp:upper()] or tp == "number"
+local function is_type(tp)
+	return wire_expression_types[string.upper(tp)] or tp == "number"
 end
 
 -- keywords[name][nextchar!="("]
@@ -88,15 +85,24 @@ function EDITOR:GetSyntaxColor(name)
 end
 
 function EDITOR:SetSyntaxColor( colorname, colr )
-	if not colors[colorname] then return end
+	if not colors[colorname] then
+		return
+	end
+
 	colors[colorname][1] = colr
 end
 
 -- cols[n] = { tokendata, color }
 local cols = {}
 local lastcol
-local function addToken(tokenname, tokendata)
+
+local function add_token(tokenname, tokendata)
 	local color = colors[tokenname]
+
+	if tokendata == "" then
+		return
+	end
+
 	if lastcol and color == lastcol[2] then
 		lastcol[1] = lastcol[1] .. tokendata
 	else
@@ -105,87 +111,64 @@ local function addToken(tokenname, tokendata)
 	end
 end
 
-local function acceptIdent(self)
+local function accept_ident(self)
 	return self:NextPattern("^[A-Z][a-zA-Z0-9_]*") or self:NextPattern("^_")
 end
 
-local function addOptional(self, pattern, tokendata)
-	local s = self:SkipPattern(pattern)
-	if s then
+local function add_optional(self, pattern, name)
+	local token = self:SkipPattern(pattern)
+
+	if token then
 		self.tokendata = ""
-		addToken(tokendata, s)
+		add_token(name, token)
 	end
 end
 
 function EDITOR:CommentSelection(removecomment)
-	local sel_start, sel_caret = self:MakeSelection( self:Selection() )
 	local mode = self:GetParent().BlockCommentStyleConVar:GetInt()
 
-	if mode == 0 then -- New (alt 1)
-		local str = self:GetSelection()
-		if removecomment then
-			if str:find( "^#%[\n" ) and str:find( "\n%]#$" ) then
-				self:SetSelection( str:gsub( "^#%[\n(.+)\n%]#$", "%1" ) )
-				sel_caret[1] = sel_caret[1] - 2
-			end
-		else
-			self:SetSelection( "#[\n" .. str .. "\n]#" )
-			sel_caret[1] = sel_caret[1] + 1
-			sel_caret[2] = 3
-		end
-	elseif mode == 1 then -- New (alt 2)
-		local str = self:GetSelection()
-		if removecomment then
-			if str:find( "^#%[" ) and str:find( "%]#$" ) then
-				self:SetSelection( str:gsub( "^#%[(.+)%]#$", "%1" ) )
-
-				sel_caret[2] = sel_caret[2] - 4
-			end
-		else
-			self:SetSelection( "#[" .. self:GetSelection() .. "]#" )
-		end
-	elseif mode == 2 then -- Old
-		local comment_char = "#"
-		if removecomment then
-			-- shift-TAB with a selection --
-			local tmp = string_gsub("\n"..self:GetSelection(), "\n"..comment_char, "\n")
-
-			-- makes sure that the first line is outdented
-			self:SetSelection(tmp:sub(2))
-		else
-			-- plain TAB with a selection --
-			self:SetSelection(comment_char .. self:GetSelection():gsub("\n", "\n"..comment_char))
-		end
-	else
-		ErrorNoHalt( "Invalid block comment style" )
+	if mode == 1 then
+		return self:DoAction("BlockCommentSelection", removecomment)
 	end
 
-	return { sel_start, sel_caret }
+	local start = self:MakeSelection(self:Selection())
+	local text = self:GetSelection()
+
+	if mode == 0 then
+		if removecomment then
+			text = string_gsub(text, "^#%[\n(.*)\n%]#$", "%1")
+		else
+			text = "#[\n" .. text .. "\n]#"
+		end
+	elseif mode == 2 then
+		if removecomment then
+			text = string.sub(string_gsub("\n" .. text, "\n#", "\n"), 2)
+		else
+			text = "#" .. string_gsub(text, "\n", "\n#")
+		end
+	else
+		ErrorNoHalt("Invalid block comment style")
+		return
+	end
+
+	self:SetSelection(text)
+
+	return { start, self:CopyPosition(self.Caret) }
 end
 
 function EDITOR:BlockCommentSelection(removecomment)
-	local sel_start, sel_caret = self:MakeSelection( self:Selection() )
-	local str = self:GetSelection()
+	local start = self:MakeSelection(self:Selection())
+	local text = self:GetSelection()
+
 	if removecomment then
-		if str:find( "^#%[" ) and str:find( "%]#$" ) then
-			self:SetSelection( str:gsub( "^#%[(.+)%]#$", "%1" ) )
-
-			if sel_caret[1] == sel_start[1] then
-				sel_caret[2] = sel_caret[2] - 4
-			else
-				sel_caret[2] = sel_caret[2] - 2
-			end
-		end
+		text = string_gsub(text, "^#%[(.*)%]#$", "%1")
 	else
-		self:SetSelection( "#[" .. str .."]#" )
-
-		if sel_caret[1] == sel_start[1] then
-			sel_caret[2] = sel_caret[2] + 4
-		else
-			sel_caret[2] = sel_caret[2] + 2
-		end
+		text = "#[" .. text .. "]#"
 	end
-	return { sel_start, sel_caret }
+
+	self:SetSelection(text)
+
+	return { start, self:CopyPosition(self.Caret) }
 end
 
 function EDITOR:ShowContextHelp(word)
@@ -194,52 +177,134 @@ function EDITOR:ShowContextHelp(word)
 	E2Helper.Show(word)
 end
 
-function EDITOR:ResetTokenizer(row)
-	if row == self.Scroll[1] then
-
-		-- This code checks if the visible code is inside a string or a block comment
-		self.blockcomment = nil
-		self.multilinestring = nil
-		local singlelinecomment = false
-
-		local str = string_gsub( table_concat( self.Rows, "\n", 1, self.Scroll[1]-1 ), "\r", "" )
-
-		for pos, char in string_gmatch( str, '()([#"\n])' ) do
-			if not self.blockcomment and not self.multilinestring and not singlelinecomment then
-				if char == '"' then
-					self.multilinestring = true
-				elseif char == "#" and string_sub( str, pos + 1, pos + 1 ) == "[" then
-					self.blockcomment = true
-				elseif char == "#" then
-					singlelinecomment = true
-				end
-			elseif self.multilinestring and char == '"' then
-				local escapecount = 0
-				while pos - escapecount - 1 > 0 and string_sub( str, pos - escapecount - 1, pos - escapecount -1 ) == "\\" do
-					escapecount = escapecount + 1
-				end
-				if escapecount % 2 == 0 then
-					self.multilinestring = nil
-				end
-			elseif self.blockcomment and char == "#" and string_sub( str, pos - 1, pos - 1  ) == "]" then
-				self.blockcomment = nil
-			elseif singlelinecomment and char == "\n" then
-				singlelinecomment = false
-			end
+-- Use the full tokenizer for declarations and ambiguous delimiters.
+function EDITOR.ScanLine(text, state)
+	if state == "comment" then
+		if string.find(text, "]#", 1, true) then
+			return false
 		end
+
+		return state
 	end
 
+	if state == "string" then
+		if string.find(text, "\"", 1, true) then
+			return false
+		end
 
-	for k,v in pairs( self.e2fs_functions ) do
-		if v == row then
-			self.e2fs_functions[k] = nil
+		return state
+	end
+
+	if string.find(text, "^%s*function") or string.find(text, "#[", 1, true) then
+		return false
+	end
+
+	local quote = string.find(text, "\"", 1, true)
+
+	if not quote then
+		return
+	end
+
+	if string.find(text, "[\\@]") or string.find(text, "^%s*event") or string.find(text, "#include", 1, true) then
+		return false
+	end
+
+	local comment = string.find(text, "#", 1, true)
+
+	while quote and (not comment or quote < comment) do
+		local closing = string.find(text, "\"", quote + 1, true)
+
+		if not closing or (comment and closing > comment) then
+			return false
+		end
+
+		quote = string.find(text, "\"", closing + 1, true)
+	end
+end
+
+function EDITOR:InvalidateSyntax(old_first, old_last, removed, parts, inserted)
+	local before = string.find(old_first, "^%s*function") or string.find(old_last, "^%s*function")
+	local after = string.find(parts[1], "^%s*function") or string.find(parts[#parts], "^%s*function")
+	local changed = string.find(removed, "function", 1, true) or string.find(inserted, "function", 1, true)
+	local delimiters = "[#%[%]\\\"\n]"
+
+	if before or after or changed or (next(self.LocalFunctions) and (string.find(removed, delimiters) or string.find(inserted, delimiters))) then
+		self.LocalFunctions = {}
+		self.PaintRows = {}
+	end
+end
+
+local function read_function(self, row)
+	local result = self:SkipPattern("[a-z][a-zA-Z0-9]*%s+%f[a-z]")
+
+	if result then
+		local name, spaces = string.match(result, "^(%S+)(%s+)$")
+		add_token((is_type(name) or name == "void") and "typename" or "notfound", name)
+		add_token("comment", spaces)
+	end
+
+	local receiver = self:SkipPattern("([a-z][a-zA-Z0-9]*):%f[a-z]")
+
+	if receiver then
+		add_token(is_type(receiver) and "typename" or "notfound", receiver)
+		add_token("operator", ":")
+	end
+
+	local name = self:SkipPattern("[a-z][a-zA-Z0-9_]*")
+
+	if name then
+		add_token("userfunction", name)
+
+		if not wire_expression2_funclist[name] then
+			self.LocalFunctions[name] = row
 		end
 	end
 end
 
-function EDITOR:SyntaxColorLine(row)
-	cols,lastcol = {}, nil
+local function read_parameters(self)
+	if not self:SkipPattern("%(") then
+		return
+	end
 
+	add_token("operator", "(")
+
+	while self.character and self.character ~= ")" do
+		self.tokendata = ""
+		add_optional(self, "%s+", "comment")
+		add_optional(self, "%.%.%.", "operator")
+		add_optional(self, "[^A-Z:%[_)]+", "notfound")
+
+		if self:SkipPattern("%[") then
+			add_token("operator", "[")
+
+			while accept_ident(self) do
+				add_token("variable", self.tokendata)
+				self.tokendata = ""
+				add_optional(self, "%s+", "comment")
+			end
+
+			add_optional(self, "%]", "operator")
+		elseif accept_ident(self) then
+			add_token("variable", self.tokendata)
+			self.tokendata = ""
+		end
+
+		add_optional(self, ":", "operator")
+		local name = self:SkipPattern("[a-z][a-zA-Z0-9_]*")
+
+		if name then
+			add_token((is_type(name) or name == "void") and "typename" or "notfound", name)
+		end
+
+		add_optional(self, "%s+", "comment")
+		add_optional(self, ",", "operator")
+	end
+
+	add_optional(self, "%)%s*{?", "operator")
+end
+
+function EDITOR:SyntaxColorLine(row)
+	cols, lastcol = {}, nil
 
 	self:ResetTokenizer(row)
 	self:NextCharacter()
@@ -248,297 +313,80 @@ function EDITOR:SyntaxColorLine(row)
 	local highlightmode = nil
 
 	if self.blockcomment then
-		if self:NextPattern(".-]#") then
-			self.blockcomment = nil
-		else
-			self:NextPattern(".*")
-		end
-
-		addToken("comment", self.tokendata)
+		self.blockcomment = not self:ReadUntil("]#", true)
+		add_token("comment", self.tokendata)
 	elseif self.multilinestring then
-		while self.character do -- Find the ending "
-			if self.character == '"' then
-				self.multilinestring = nil
-				self:NextCharacter()
-				break
-			end
-			if self.character == "\\" then self:NextCharacter() end
-			self:NextCharacter()
-		end
+		self.multilinestring = not self:ReadUntil("\"", true)
+		add_token("string", self.tokendata)
 
-		addToken("string", self.tokendata)
-	elseif self:NextPattern("^@[^ ]*") then
+	elseif self:NextPattern("^@%S*") then
 		highlightmode = directives[self.tokendata]
 
 		-- check for unknown directives
 		if not highlightmode then
 			return {
 				{ "@", colors.directive },
-				{ self.line:sub(2), colors.notfound }
+				{ string.sub(self.line, 2), colors.notfound }
 			}
 		end
 
 		-- check for plain text directives
-		if highlightmode == 0 then return {{ self.line, colors.directive }} end
+		if highlightmode == 0 then
+			return {{ self.line, colors.directive }}
+		end
 
 		-- parse the rest like regular code
 		cols = {{ self.tokendata, colors.directive }}
 	end
 
-	local found = self:SkipPattern( "( *function)" )
-	if found then
-		addToken( "keyword", found ) -- Add "function"
-		self.tokendata = "" -- Reset tokendata
+	local declaration = self:SkipPattern("%s*function%f[^%w_]") or self:SkipPattern("%s*event%f[^%w_]")
 
-		local spaces = self:SkipPattern( " *" )
-		if spaces then addToken( "comment", spaces ) end
-
-		if self:NextPattern( "[a-z][a-zA-Z0-9]*%s%s*[a-z][a-zA-Z0-9]*:[a-z][a-zA-Z0-9_]*" ) then -- Everything specified (returntype typeindex:funcname)
-			local returntype, spaces, typeindex, funcname = self.tokendata:match( "([a-z][a-zA-Z0-9]*)(%s%s*)([a-z][a-zA-Z0-9]*):([a-z][a-zA-Z0-9_]*)" )
-
-			if istype( returntype ) or returntype == "void" then
-				addToken( "typename", returntype )
-			else
-				addToken( "notfound", returntype )
-			end
-			addToken( "comment", spaces )
-			if istype( typeindex ) then
-				addToken( "typename", typeindex )
-			else
-				addToken( "notfound", typeindex )
-			end
-			addToken( "operator", ":" )
-			addToken( "userfunction", funcname )
-
-			if not wire_expression2_funclist[funcname] then
-				self.e2fs_functions[funcname] = row
-			end
-
-			self.tokendata = ""
-		elseif self:NextPattern( "[a-z][a-zA-Z0-9]*%s%s*[a-z][a-zA-Z0-9_]*" ) then -- returntype funcname
-			local returntype, spaces, funcname = self.tokendata:match( "([a-z][a-zA-Z0-9]*)(%s%s*)([a-z][a-zA-Z0-9_]*)" )
-
-			if istype( returntype ) or returntype == "void" then
-				addToken( "typename", returntype )
-			else
-				addToken( "notfound", returntype )
-			end
-			addToken( "comment", spaces )
-			addToken( "userfunction", funcname )
-
-			if not wire_expression2_funclist[funcname] then
-				self.e2fs_functions[funcname] = row
-			end
-
-			self.tokendata = ""
-		elseif self:NextPattern( "[a-z][a-zA-Z0-9]*:[a-z][a-zA-Z0-9_]*" ) then -- typeindex:funcname
-			local typeindex, funcname = self.tokendata:match( "([a-z][a-zA-Z0-9]*):([a-z][a-zA-Z0-9_]*)" )
-
-			if istype( typeindex ) then
-				addToken( "typename", typeindex )
-			else
-				addToken( "notfound", typeindex )
-			end
-			addToken( "operator", ":" )
-			addToken( "userfunction", funcname )
-
-			if not wire_expression2_funclist[funcname] then
-				self.e2fs_functions[funcname] = row
-			end
-
-			self.tokendata = ""
-		elseif self:NextPattern( "[a-z][a-zA-Z0-9_]*" ) then -- funcname
-			local funcname = self.tokendata:match( "[a-z][a-zA-Z0-9_]*" )
-
-			addToken( "userfunction", funcname )
-
-			if not wire_expression2_funclist[funcname] then
-				self.e2fs_functions[funcname] = row
-			end
-
-			self.tokendata = ""
-		end
-
-		if self:NextPattern( "%(" ) then -- We found a bracket
-			-- Color the bracket
-			addToken( "operator", self.tokendata )
-
-			while self.character and self.character ~= ")" do -- Loop until the ending bracket
-				self.tokendata = ""
-
-				local spaces = self:SkipPattern( " *" )
-				if spaces then addToken( "comment", spaces ) end
-
-				-- Exception for the spread "..." operator
-				local dots = self:SkipPattern( "%.%.%." )
-				if dots then addToken( "operator", dots ) end
-
-				local invalidInput = self:SkipPattern( "[^A-Z:%[_]*" )
-				if invalidInput then addToken( "notfound", invalidInput ) end
-
-				if self:NextPattern( "%[" ) then -- Found a [
-					-- Color the bracket
-					addToken( "operator", self.tokendata )
-					self.tokendata = ""
-
-					while acceptIdent(self) do -- If we found a variable
-						addToken( "variable", self.tokendata )
-						self.tokendata = ""
-
-						local spaces = self:SkipPattern( " *" )
-						if spaces then addToken( "comment", spaces ) end
-					end
-
-					if self:NextPattern( "%]" ) then
-						addToken( "operator", "]" )
-						self.tokendata = ""
-					end
-				elseif acceptIdent(self) then -- If we found a variable
-					-- Color the variable
-					addToken( "variable", self.tokendata )
-					self.tokendata = ""
-				end
-
-				if self:NextPattern( ":" ) then -- Check for the colon
-					addToken( "operator", ":" )
-					self.tokendata = ""
-				end
-
-				-- Find the type
-				if self:NextPattern( "[a-z][a-zA-Z0-9_]*" ) then
-					if istype( self.tokendata ) or self.tokendata == "void" then -- If it's a type
-						addToken( "typename", self.tokendata )
-					else -- aww
-						addToken( "notfound", self.tokendata )
-					end
-				end
-
-				local spaces = self:SkipPattern( " *" )
-				if spaces then addToken( "comment", spaces ) end
-
-				-- If we found a comma, skip it
-				if self.character == "," then addToken( "operator", "," ) self:NextCharacter() end
-			end
-		end
-
+	if declaration then
+		add_token("keyword", declaration)
 		self.tokendata = ""
-		if self:NextPattern( "%) *{?" ) then -- check for ending bracket (and perhaps an ending {?)
-			addToken( "operator", self.tokendata )
+		add_optional(self, "%s+", "comment")
+
+		if string.find(declaration, "function", 1, true) then
+			read_function(self, row)
+		else
+			add_optional(self, "[%w_]+", "eventname")
 		end
+
+		read_parameters(self)
 	end
 
-	local found = self:SkipPattern("( *event)")
+	local found = self:SkipPattern("(}%s*)")
+
 	if found then
-		addToken( "keyword", found ) -- Add "event"
-		self.tokendata = "" -- Reset tokendata
-
-		local spaces = self:SkipPattern( " *" )
-		if spaces then addToken( "comment", spaces ) end
-
-		if self:NextPattern( "%w+" ) then -- event <name>
-			local eventname = self.tokendata:match( "%w+" )
-			addToken("eventname", eventname)
-
-			self.tokendata = ""
-		end
-
-		if self:NextPattern( "%(" ) then -- We found a bracket
-			addToken( "operator", self.tokendata )
-
-			while self.character and self.character ~= ")" do -- Loop until the ending bracket
-				self.tokendata = ""
-
-				local spaces = self:SkipPattern( " *" )
-				if spaces then addToken( "comment", spaces ) end
-
-				-- Exception for the spread "..." operator
-				local dots = self:SkipPattern( "%.%.%." )
-				if dots then addToken( "operator", dots ) end
-
-				local invalidInput = self:SkipPattern( "[^A-Z:%[_]*" )
-				if invalidInput then addToken( "notfound", invalidInput ) end
-
-				if self:NextPattern( "%[" ) then -- Found a [
-					-- Color the bracket
-					addToken( "operator", self.tokendata )
-					self.tokendata = ""
-
-					while acceptIdent(self) do -- If we found a variable
-						addToken( "variable", self.tokendata )
-						self.tokendata = ""
-
-						local spaces = self:SkipPattern( " *" )
-						if spaces then addToken( "comment", spaces ) end
-					end
-
-					if self:NextPattern( "%]" ) then
-						addToken( "operator", "]" )
-						self.tokendata = ""
-					end
-				elseif acceptIdent(self) then -- If we found a variable
-					-- Color the variable
-					addToken( "variable", self.tokendata )
-					self.tokendata = ""
-				end
-
-				if self:NextPattern( ":" ) then -- Check for the colon
-					addToken( "operator", ":" )
-					self.tokendata = ""
-				end
-
-				-- Find the type
-				if self:NextPattern( "[a-z][a-zA-Z0-9_]*" ) then
-					if istype( self.tokendata ) or self.tokendata == "void" then -- If it's a type
-						addToken( "typename", self.tokendata )
-					else -- aww
-						addToken( "notfound", self.tokendata )
-					end
-				end
-
-				local spaces = self:SkipPattern( " *" )
-				if spaces then addToken( "comment", spaces ) end
-
-				-- If we found a comma, skip it
-				if self.character == "," then addToken( "operator", "," ) self:NextCharacter() end
-			end
-		end
-
-		self.tokendata = ""
-		if self:NextPattern( "%) *{?" ) then -- check for ending bracket (and perhaps an ending {?)
-			addToken( "operator", self.tokendata )
-		end
-	end
-
-	local found = self:SkipPattern("(} *)")
-	if found then
-		addToken("operator", found)
+		add_token("operator", found)
 		self.tokendata = ""
 	end
 
-	local found = self:SkipPattern("( *catch)")
+	local found = self:SkipPattern("(%s*catch)")
+
 	if found then
-		addToken("keyword", found)
+		add_token("keyword", found)
 		self.tokendata = ""
-		addOptional(self, " *", "comment")
+		add_optional(self, "%s*", "comment")
 
 		if self:NextPattern("%(") then
-			addToken("operator", self.tokendata)
+			add_token("operator", self.tokendata)
 			self.tokendata = ""
-			addOptional(self, " *", "comment")
+			add_optional(self, "%s*", "comment")
 
-			if acceptIdent(self) then
-				addToken("variable", self.tokendata)
+			if accept_ident(self) then
+				add_token("variable", self.tokendata)
 				self.tokendata = ""
-				addOptional(self, " *", "comment")
+				add_optional(self, "%s*", "comment")
 
 				if self:NextPattern(":") then
-					addToken("operator", self.tokendata)
+					add_token("operator", self.tokendata)
 					self.tokendata = ""
-					addOptional(self, " *", "comment")
+					add_optional(self, "%s*", "comment")
 					self.tokendata = ""
 
 					if self:NextPattern("[a-z][a-zA-Z0-9_]*") then
-						addToken("typename", self.tokendata)
+						add_token("typename", self.tokendata)
 					end
 				end
 			end
@@ -550,19 +398,20 @@ function EDITOR:SyntaxColorLine(row)
 		self.tokendata = ""
 
 		-- eat all spaces
-		local spaces = self:SkipPattern(" *")
-		if spaces then addToken("operator", spaces) end
-		if not self.character then break end
+		local spaces = self:SkipPattern("%s*")
+
+		if spaces then
+			add_token("operator", spaces)
+		end
+
+		if not self.character then
+			break
+		end
 
 		-- eat next token
 		if self:NextPattern("^_[A-Z][A-Z_0-9]*") then
-			local word = self.tokendata
-			for k in pairs( wire_expression2_constants ) do
-				if k == word then
-					tokenname = "constant"
-				end
-			end
-			if tokenname == "" then tokenname = "notfound" end
+			tokenname = wire_expression2_constants[self.tokendata] ~= nil and "constant" or "notfound"
+
 		elseif self:NextPattern("^0[xb][0-9A-F]+") then
 			tokenname = "number"
 		elseif self:NextPattern("^[0-9][0-9.e]*") then
@@ -570,12 +419,13 @@ function EDITOR:SyntaxColorLine(row)
 
 		elseif self:NextPattern("^[a-z][a-zA-Z0-9_]*") then
 			local sstr = self.tokendata
+
 			if highlightmode then
-				if highlightmode == 1 and istype(sstr) then
+				if highlightmode == 1 and is_type(sstr) then
 					tokenname = "typename"
 				elseif highlightmode == 2 and (sstr == "all" or sstr == "none") then
 					tokenname = "directive"
-				elseif (highlightmode == 4 or highlightmode == 5) and istype(sstr) then
+				elseif (highlightmode == 4 or highlightmode == 5) and is_type(sstr) then
 					tokenname = "typename"
 
 					if highlightmode == 5 then
@@ -589,17 +439,18 @@ function EDITOR:SyntaxColorLine(row)
 				local char = self.character or ""
 				local keyword = char ~= "("
 
-				local spaces = self:SkipPattern(" *") or ""
+				local spaces = self:SkipPattern("%s*") or ""
 
 				if self.character == "]" then
 					-- X[Y,typename]
-					tokenname = istype(sstr) and "typename" or "notfound"
+					tokenname = is_type(sstr) and "typename" or "notfound"
 				elseif keywords[sstr][keyword] then
 					tokenname = "keyword"
+
 					if sstr == "foreach" or sstr == "function" then
 						highlightmode = 3
 					elseif sstr == "return" and self:NextPattern( "void" ) then
-						addToken( "keyword", "return" )
+						add_token( "keyword", "return" )
 						tokenname = "typename"
 						self.tokendata = spaces .. "void"
 						spaces = ""
@@ -607,36 +458,41 @@ function EDITOR:SyntaxColorLine(row)
 				elseif wire_expression2_funclist[sstr] then
 					tokenname = "function"
 
-				elseif self.e2fs_functions[sstr] or self.e2fs_methods[sstr] then
+				elseif self.LocalFunctions[sstr] or self.e2fs_functions[sstr] or self.e2fs_methods[sstr] then
 					tokenname = "userfunction"
 
 				else
 					tokenname = "notfound"
 
-					local correctName = wire_expression2_funclist_lowercase[sstr:lower()]
-					if correctName then
+					local correct_name = wire_expression2_funclist_lowercase[string.lower(sstr)]
+
+					if correct_name then
 						self.tokendata = ""
+
 						for i = 1,#sstr do
-							local c = sstr:sub(i,i)
-							if correctName:sub(i,i) == c then
+							local c = string.sub(sstr, i, i)
+
+							if string.sub(correct_name, i, i) == c then
 								tokenname = "function"
 							else
 								tokenname = "notfound"
 							end
+
 							if i == #sstr then
 								self.tokendata = c
 							else
-								addToken(tokenname, c)
+								add_token(tokenname, c)
 							end
 						end
 					end
 				end
-				addToken(tokenname, self.tokendata)
+
+				add_token(tokenname, self.tokendata)
 				tokenname = "operator"
 				self.tokendata = spaces
 			end
 
-		elseif acceptIdent(self) then
+		elseif accept_ident(self) then
 			if self.tokendata == "This" then
 				tokenname = "typename"
 			else
@@ -648,53 +504,26 @@ function EDITOR:SyntaxColorLine(row)
 			elseif highlightmode == 4 then
 				highlightmode = 5
 			end
-		elseif self.character == '"' then
+		elseif self.character == "\"" then
 			self:NextCharacter()
-			while self.character do -- Find the ending "
-				if self.character == '"' then
-					tokenname = "string"
-					break
-				end
-				if self.character == "\\" then self:NextCharacter() end
-				self:NextCharacter()
-			end
-
-			if tokenname == "" then -- If no ending " was found...
-				self.multilinestring = true
-				tokenname = "string"
-			else
-				self:NextCharacter()
-			end
-
+			self.multilinestring = not self:ReadUntil("\"", true)
+			tokenname = "string"
 		elseif self.character == "#" then
 			self:NextCharacter()
-			if self.character == "[" then -- Check if there is a [ directly after the #
-				while self.character do -- Find the ending ]
-					if self.character == "]" then
-						self:NextCharacter()
-						if self.character == "#" then -- Check if there is a # directly after the ending ]
-							tokenname = "comment"
-							break
-						end
-					end
-					if self.character == "\\" then self:NextCharacter() end
-					self:NextCharacter()
-				end
-				if tokenname == "" then -- If no ending ]# was found...
-					self.blockcomment = true
-					tokenname = "comment"
-				else
-					self:NextCharacter()
-				end
+
+			if self.character == "[" then
+				self:NextCharacter()
+				self.blockcomment = not self:ReadUntil("]#", true)
+				tokenname = "comment"
 			end
 
 			if tokenname == "" then
 
-				self:NextPattern("[^ ]*") -- Find the whole word
+				self:NextPattern("%S*") -- Find the whole word
 
-				if E2Lib.PreProcessor["PP_"..self.tokendata:sub(2)] then
+				if E2Lib.PreProcessor["PP_"..string.sub(self.tokendata, 2)] then
 					-- there is a preprocessor command by that name => mark as such
-					addToken("ppcommand", self.tokendata)
+					add_token("ppcommand", self.tokendata)
 					self.tokendata = ""
 
 					self:NextPattern(".*")
@@ -708,13 +537,14 @@ function EDITOR:SyntaxColorLine(row)
 				end
 
 			end
+		elseif self:NextPattern("^[\128-\255]+") then
+			tokenname = "operator"
 		else
 			self:NextCharacter()
-
 			tokenname = "operator"
 		end
 
-		addToken(tokenname, self.tokendata)
+		add_token(tokenname, self.tokendata)
 	end
 
 	return cols
