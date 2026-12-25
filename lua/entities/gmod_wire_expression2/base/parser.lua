@@ -721,72 +721,54 @@ function Parser:Expr(ignore_assign)
 	return self:Cache(starting_index, cond)
 end
 
----@param func fun(self: Parser): Node
----@param variant NodeVariant
----@param tbl Operator[]
----@return Node
-function Parser:RecurseLeft(func, variant, tbl)
-	local lhs, hit = func(self), true
-	while hit do
-		hit = false
-		for _, op in ipairs(tbl) do
-			if self:ConsumeValue(TokenVariant.Operator, op) then
-				local rhs = func(self)
-				hit, lhs = true, Node.new(variant, { lhs, op, rhs }, lhs.trace:stitch(rhs.trace))
-				break
-			end
-		end
-	end
+-- Binary operators from lowest to highest precedence, all left associative
+local binary_levels = {
+	{ NodeVariant.ExprLogicalOp, Operator.Or },
+	{ NodeVariant.ExprLogicalOp, Operator.And },
+	{ NodeVariant.ExprBinaryOp, Operator.Bor },
+	{ NodeVariant.ExprBinaryOp, Operator.Band },
+	{ NodeVariant.ExprBinaryOp, Operator.Bxor },
+	{ NodeVariant.ExprEquals, Operator.Eq, Operator.Neq },
+	{ NodeVariant.ExprComparison, Operator.Gth, Operator.Lth, Operator.Geq, Operator.Leq },
+	{ NodeVariant.ExprBitShift, Operator.Bshr, Operator.Bshl },
+	{ NodeVariant.ExprArithmetic, Operator.Add, Operator.Sub },
+	{ NodeVariant.ExprArithmetic, Operator.Mul, Operator.Div, Operator.Mod },
+	{ NodeVariant.ExprArithmetic, Operator.Exp },
+}
 
-	return lhs
+local binary_ops = {} ---@type table<Operator, { [1]: integer, [2]: NodeVariant }>
+
+for level, entry in ipairs(binary_levels) do
+	for i = 2, #entry do
+		binary_ops[entry[i]] = { level, entry[1] }
+	end
+end
+
+---@param min_level integer
+---@return Node
+function Parser:Binary(min_level)
+	local lhs = self:Expr13()
+
+	while true do
+		local token = self.tokens[self.index]
+		local op = token and token.variant == TokenVariant.Operator and binary_ops[token.value]
+		if not op or op[1] < min_level then return lhs end
+
+		self.index = self.index + 1
+		local rhs = self:Binary(op[1] + 1)
+		lhs = Node.new(op[2], { lhs, token.value, rhs }, lhs.trace:stitch(rhs.trace))
+	end
 end
 
 function Parser:Expr2()
-	return self:RecurseLeft(self.Expr3, NodeVariant.ExprLogicalOp, { Operator.Or })
-end
-
-function Parser:Expr3()
-	return self:RecurseLeft(self.Expr4, NodeVariant.ExprLogicalOp, { Operator.And })
-end
-
-function Parser:Expr4()
-	return self:RecurseLeft(self.Expr5, NodeVariant.ExprBinaryOp, { Operator.Bor })
-end
-
-function Parser:Expr5()
-	return self:RecurseLeft(self.Expr6, NodeVariant.ExprBinaryOp, { Operator.Band })
-end
-
-function Parser:Expr6()
-	return self:RecurseLeft(self.Expr7, NodeVariant.ExprBinaryOp, { Operator.Bxor })
-end
-
-function Parser:Expr7()
-	return self:RecurseLeft(self.Expr8, NodeVariant.ExprEquals, { Operator.Eq, Operator.Neq })
-end
-
-function Parser:Expr8()
-	return self:RecurseLeft(self.Expr9, NodeVariant.ExprComparison, { Operator.Gth, Operator.Lth, Operator.Geq, Operator.Leq })
-end
-
-function Parser:Expr9()
-	return self:RecurseLeft(self.Expr10, NodeVariant.ExprBitShift, { Operator.Bshr, Operator.Bshl })
-end
-
-function Parser:Expr10()
-	return self:RecurseLeft(self.Expr11, NodeVariant.ExprArithmetic, { Operator.Add, Operator.Sub })
-end
-
-function Parser:Expr11()
-	return self:RecurseLeft(self.Expr12, NodeVariant.ExprArithmetic, { Operator.Mul, Operator.Div, Operator.Mod })
-end
-
-function Parser:Expr12()
-	return self:RecurseLeft(self.Expr13, NodeVariant.ExprArithmetic, { Operator.Exp })
+	return self:Binary(1)
 end
 
 ---@return Node
 function Parser:Expr13()
+	local token = self.tokens[self.index]
+	if not token or token.variant ~= TokenVariant.Operator then return self:Expr14() end
+
 	if self:ConsumeLeading(TokenVariant.Operator, Operator.Add) then
 		return self:Expr14()
 	elseif self:ConsumeValue(TokenVariant.Operator, Operator.Add) then
@@ -925,6 +907,8 @@ function Parser:Expr14()
 	return expr
 end
 
+local WireOperators = { { "~", Operator.Trg }, { "$", Operator.Dlt }, { "->", Operator.Imp } }
+
 ---@return Node
 function Parser:Expr15()
 	if self:ConsumeValue(TokenVariant.Grammar, Grammar.LParen) then
@@ -984,7 +968,7 @@ function Parser:Expr15()
 	end
 
 	-- Unary Wiremod Operators
-	for _, v in ipairs { { "~", Operator.Trg }, { "$", Operator.Dlt }, { "->", Operator.Imp } } do
+	for _, v in ipairs(WireOperators) do
 		local op = self:ConsumeValue(TokenVariant.Operator, v[2])
 		if op then
 			local ident = self:ConsumeTailing(TokenVariant.Ident)
