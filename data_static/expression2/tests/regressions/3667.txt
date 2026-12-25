@@ -1,0 +1,12 @@
+## SHOULD_PASS:EXECUTE
+@strict
+
+let A = array(42)
+let X = A[1, number]#=69
+let Y = A[1, number]# =69
+let Z = A[1, number]#[ ignored ]# + 1
+
+assert(X == 42)
+assert(Y == 42)
+assert(Z == 43)
+assert(A[1, number] == 42)
