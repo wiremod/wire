@@ -457,9 +457,9 @@ function EDITOR:Init()
 	self.TextEntry:SetAllowNonAsciiCharacters(true)
 	self.TextEntry:SetSize(0, 0)
 
-	function self.TextEntry:OnLoseFocus() self.Parent:_OnLoseFocus() end
-	function self.TextEntry:OnTextChanged() self.Parent:_OnTextChanged() end
-	function self.TextEntry:OnKeyCodeTyped(code) return self.Parent:_OnKeyCodeTyped(code) end
+	self.TextEntry.OnLoseFocus = function(self) self.Parent:_OnLoseFocus() end
+	self.TextEntry.OnTextChanged = function(self) self.Parent:_OnTextChanged() end
+	self.TextEntry.OnKeyCodeTyped = function(self, code) return self.Parent:_OnKeyCodeTyped(code) end
 
 	self.TextEntry.Parent = self
 
@@ -3538,14 +3538,14 @@ function EDITOR:AC_CreatePanel()
 	-- Create list
 	local list = vgui.Create("DPanelList", panel)
 	list:StretchToParent(1, 1, 1, 1)
-	function list.Paint() end
+	list.Paint = function() end
 
 	-- Create info list
 	local infolist = vgui.Create("DPanelList", panel)
 	infolist:SetPos(1000, 1000)
 	infolist:SetSize(100, 200)
 	infolist:EnableVerticalScrollbar(true)
-	function infolist.Paint() end
+	infolist.Paint = function() end
 
 	self.AC_Panel = panel
 	panel.list = list

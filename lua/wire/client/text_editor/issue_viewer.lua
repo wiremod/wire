@@ -119,7 +119,7 @@ function PANEL:Init()
 			end
 		end
 
-		function n.Label:Paint(_, _) end
+		n.Label.Paint = function() end
 
 		return n
 	end

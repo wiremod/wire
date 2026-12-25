@@ -1000,12 +1000,12 @@ function Editor:InitComponents()
 
 	self.C.Close:SetText("r")
 	self.C.Close:SetFont("Marlett")
-	function self.C.Close.DoClick(btn) self:Close() end
+	self.C.Close.DoClick = function(btn) self:Close() end
 
 	self.C.ConBut:SetImage("icon16/wrench.png")
 	self.C.ConBut:SetText("")
 	self.C.ConBut.Paint = paint_flat_button
-	function self.C.ConBut.DoClick() self.C.Control:SetVisible(not self.C.Control:IsVisible()) end
+	self.C.ConBut.DoClick = function() self.C.Control:SetVisible(not self.C.Control:IsVisible()) end
 
 	self.C.Inf:SetImage("icon16/information.png")
 	self.C.Inf.Paint = paint_flat_button
@@ -1015,15 +1015,15 @@ function Editor:InitComponents()
 	end
 
 	self.C.Sav:SetImage("icon16/disk.png")
-	function self.C.Sav.DoClick(button) self:SaveFile(self:GetChosenFile()) end
+	self.C.Sav.DoClick = function(button) self:SaveFile(self:GetChosenFile()) end
 	self.C.Sav:SetTooltip("Save")
 
 	self.C.NewTab:SetImage("icon16/page_white_add.png")
-	function self.C.NewTab.DoClick(button) self:NewTab() end
+	self.C.NewTab.DoClick = function(button) self:NewTab() end
 	self.C.NewTab:SetTooltip("New tab")
 
 	self.C.CloseTab:SetImage("icon16/page_white_delete.png")
-	function self.C.CloseTab.DoClick(button) self:CloseTab() end
+	self.C.CloseTab.DoClick = function(button) self:CloseTab() end
 	self.C.CloseTab:SetTooltip("Close tab")
 
 	self.C.Reload:SetImage("icon16/page_refresh.png")
@@ -1034,10 +1034,10 @@ function Editor:InitComponents()
 	end
 
 	self.C.SaE:SetText("Save and Exit")
-	function self.C.SaE.DoClick(button) self:SaveFile(self:GetChosenFile(), true) end
+	self.C.SaE.DoClick = function(button) self:SaveFile(self:GetChosenFile(), true) end
 
 	self.C.SavAs:SetText("Save As")
-	function self.C.SavAs.DoClick(button) self:SaveFile(self:GetChosenFile(), false, true) end
+	self.C.SavAs.DoClick = function(button) self:SaveFile(self:GetChosenFile(), false, true) end
 
 	self.C.Browser:AddRightClick(self.C.Browser.filemenu, 4, "Save to", function()
 		Derma_Query("Overwrite this file?", "Save To",
@@ -1255,7 +1255,7 @@ function Editor:InitControlPanel(frame)
 	-- WINDOW BORDER COLORS
 
 	local dlist = vgui.Create("DPanelList", sheet.Panel)
-	function dlist.Paint() end
+	dlist.Paint = function() end
 	frame:AddResizeObject(dlist, 4, 4)
 	dlist:EnableVerticalScrollbar(true)
 
@@ -1520,7 +1520,7 @@ function Editor:InitControlPanel(frame)
 	sheet = self:AddControlPanelTab("Expression 2", "icon16/computer.png", "Options for Expression 2.")
 
 	dlist = vgui.Create("DPanelList", sheet.Panel)
-	function dlist.Paint() end
+	dlist.Paint = function() end
 	frame:AddResizeObject(dlist, 2, 2)
 	dlist:EnableVerticalScrollbar(true)
 
@@ -1622,7 +1622,7 @@ Text here]# ]]
 	sheet = self:AddControlPanelTab("Remote Updater", "icon16/world.png", "Manage your E2s from far away.")
 
 	dlist = vgui.Create("DPanelList", sheet.Panel)
-	function dlist.Paint() end
+	dlist.Paint = function() end
 	frame:AddResizeObject(dlist, 2, 2)
 	dlist:EnableVerticalScrollbar(true)
 	dlist:SetSpacing(2)
@@ -1636,7 +1636,7 @@ Text here]# ]]
 
 	local painted = 0
 	local opened = false
-	function dlist2.Paint() painted = SysTime() + 0.05 end
+	dlist2.Paint = function() painted = SysTime() + 0.05 end
 	timer.Create("wire_expression2_ops_sync_check", 0, 0, function()
 		if painted > SysTime() and not opened then
 			opened = true
@@ -1731,7 +1731,7 @@ Text here]# ]]
 
 					function label:Think()
 						if not IsValid(v) then
-							function label.Think() end
+							label.Think = function() end
 							return
 						end
 
@@ -1809,7 +1809,7 @@ Text here]# ]]
 	local update_all = vgui.Create("DButton")
 	update_all:SetText("Update List (Show all)")
 	dlist:AddItem(update_all)
-	function update_all:DoClick() update_list:DoClick(true) end
+	update_all.DoClick = function(pnl) update_list:DoClick(true) end
 end
 
 -- used with color-circles
@@ -2424,7 +2424,7 @@ function Editor:Setup(title, location, editor_type)
 		sound_browser:SetSize(85, 20)
 		sound_browser:Dock(RIGHT)
 		sound_browser:SetText("Sound Browser")
-		function sound_browser.DoClick() RunConsoleCommand("wire_sound_browser_open") end
+		sound_browser.DoClick = function() RunConsoleCommand("wire_sound_browser_open") end
 		self.C.SoundBrw = sound_browser
 	end
 
