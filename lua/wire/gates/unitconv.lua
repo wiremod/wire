@@ -11,12 +11,7 @@ GateActions["unit_tounit"] = {
     inputtypes = { "NORMAL", "STRING" },
     outputtypes = { "NORMAL" },
     output = function(gate, Value, Unit)
-        for _, tbl in pairs(WireLib.UnitConv) do
-            if tbl[Unit] then
-                return Value * tbl[Unit]
-            end
-        end
-        return 0
+        return WireLib.ToUnit(Unit, Value) or 0
     end,
     label = function(Out, Value, Unit)
         return string.format("toUnit(%s, %q) = %f", tostring(Value), tostring(Unit), Out)
@@ -30,12 +25,7 @@ GateActions["unit_fromunit"] = {
     inputtypes = { "NORMAL", "STRING" },
     outputtypes = { "NORMAL" },
     output = function(gate, Value, Unit)
-        for _, tbl in pairs(WireLib.UnitConv) do
-            if tbl[Unit] then
-                return Value / tbl[Unit]
-            end
-        end
-        return 0
+        return WireLib.FromUnit(Unit, Value) or 0
     end,
     label = function(Out, Value, Unit)
         return string.format("fromUnit(%s, %q) = %f", tostring(Value), tostring(Unit), Out)
