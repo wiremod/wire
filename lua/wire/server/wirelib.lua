@@ -291,6 +291,11 @@ WireLib.UnitConv = {
     },
 }
 
+--- Converts a value from Source units to the specified unit.
+--- Returns nil if the unit is unknown.
+---@param unit string
+---@param value number
+---@return number|nil
 function WireLib.ToUnit(unit, value)
     for category, factors in pairs(WireLib.UnitConv) do
         if factors[unit] then
@@ -303,6 +308,11 @@ function WireLib.ToUnit(unit, value)
     end
 end
 
+--- Converts a value from the specified unit to Source units.
+--- Returns nil if the unit is unknown.
+---@param unit string
+---@param value number
+---@return number|nil
 function WireLib.FromUnit(unit, value)
     for category, factors in pairs(WireLib.UnitConv) do
         if factors[unit] then
