@@ -559,11 +559,6 @@ function PreProcessor:Process(buffer, directives, ent)
 		trigger = { nil, {} },
 	}
 
-	if #buffer > 5000000 then
-		self:Error("Code is too big (5mb max)")
-		return self.directives, ""
-	end
-
 	local timeout = SysTime() + 0.5
 	local lines = string.Explode("\n", buffer)
 
