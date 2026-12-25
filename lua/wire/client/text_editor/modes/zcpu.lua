@@ -43,38 +43,38 @@ function EDITOR:Think()
 end
 
 local colors = {
-	["normal"]   = { Color(255, 255, 136), false},
-	["opcode"]   = { Color(255, 136,   0), false},
-	["comment"]  = { Color(128, 128, 128), false},
-	["register"] = { Color(255, 255, 136), false},
-	["number"]   = { Color(232, 232,   0), false},
-	["string"]   = { Color(255, 136, 136), false},
-	["filename"] = { Color(232, 232, 232), false},
-	["label"]    = { Color(255, 255, 176), false},
-	["keyword"]  = { Color(255, 136,   0), false},
-	["memref"]   = { Color(232, 232,   0), false},
-	["pmacro"]   = { Color(136, 136, 255), false},
-	["error"]    = { Color(240,  96,  96), false},
+	["normal"] = { Color(255, 255, 136), false },
+	["opcode"] = { Color(255, 136, 0), false },
+	["comment"] = { Color(128, 128, 128), false },
+	["register"] = { Color(255, 255, 136), false },
+	["number"] = { Color(232, 232, 0), false },
+	["string"] = { Color(255, 136, 136), false },
+	["filename"] = { Color(232, 232, 232), false },
+	["label"] = { Color(255, 255, 176), false },
+	["keyword"] = { Color(255, 136, 0), false },
+	["memref"] = { Color(232, 232, 0), false },
+	["pmacro"] = { Color(136, 136, 255), false },
+	["error"] = { Color(240, 96, 96), false },
 	--		["compare"]  = { Color(255, 186,  40), true},
 }
 
 -- Build lookup table for opcodes
 local opcode_table = {}
 
-for k,v in pairs(CPULib.InstructionTable) do
+for k, v in pairs(CPULib.InstructionTable) do
 	if v.Mnemonic ~= "RESERVED" then
 		opcode_table[v.Mnemonic] = true
 	end
 end
 
 local function remove_instructions(indexes)
-	for _,v in ipairs(indexes) do
+	for _, v in ipairs(indexes) do
 		opcode_table[CPULib.InstructionTable[v].Mnemonic] = nil
 	end
 end
 
 local function create_instructions(indexes)
-	for _,v in ipairs(indexes) do
+	for _, v in ipairs(indexes) do
 		local inst = CPULib.InstructionTable[v]
 
 		if inst.Mnemonic ~= "RESERVED" then
@@ -83,22 +83,22 @@ local function create_instructions(indexes)
 	end
 end
 
-table.insert(CPULib.RemoveInstructionHooks,remove_instructions)
-table.insert(CPULib.CreateInstructionHooks,create_instructions)
+table.insert(CPULib.RemoveInstructionHooks, remove_instructions)
+table.insert(CPULib.CreateInstructionHooks, create_instructions)
 
 -- Build lookup table for keywords
 local keywords_list = {
-	"GOTO","FOR","IF","ELSE","WHILE","DO","SWITCH","CASE","CONST","RETURN","BREAK",
-	"CONTINUE","EXPORT","INLINE","FORWARD","REGISTER","DB","ALLOC","SCALAR","VECTOR1F",
-	"VECTOR2F","UV","VECTOR3F","VECTOR4F","COLOR","VEC1F","VEC2F","VEC3F","VEC4F","MATRIX",
-	"STRING","DB","DEFINE","CODE","DATA","ORG","OFFSET","INT48","FLOAT","CHAR","VOID",
-	"INT","FLOAT","CHAR","VOID","PRESERVE","ZAP","STRUCT","VECTOR"
+	"GOTO", "FOR", "IF", "ELSE", "WHILE", "DO", "SWITCH", "CASE", "CONST", "RETURN", "BREAK",
+	"CONTINUE", "EXPORT", "INLINE", "FORWARD", "REGISTER", "DB", "ALLOC", "SCALAR", "VECTOR1F",
+	"VECTOR2F", "UV", "VECTOR3F", "VECTOR4F", "COLOR", "VEC1F", "VEC2F", "VEC3F", "VEC4F", "MATRIX",
+	"STRING", "DB", "DEFINE", "CODE", "DATA", "ORG", "OFFSET", "INT48", "FLOAT", "CHAR", "VOID",
+	"INT", "FLOAT", "CHAR", "VOID", "PRESERVE", "ZAP", "STRUCT", "VECTOR"
 }
 
 EDITOR.keywordsTable = {}
 local keywords_table = EDITOR.keywordsTable
 
-for k,v in pairs(keywords_list) do
+for k, v in pairs(keywords_list) do
 	keywords_table[v] = true
 end
 
@@ -107,9 +107,9 @@ EDITOR.keywordsTableOriginal = table.Copy(keywords_table)
 
 -- Build lookup table for registers
 local registers_table = {
-	EAX = true,EBX = true,ECX = true,EDX = true,ESI = true,EDI = true,
-	ESP = true,EBP = true,CS = true,SS = true,DS = true,ES = true,GS = true,
-	FS = true,KS = true,LS = true
+	EAX = true, EBX = true, ECX = true, EDX = true, ESI = true, EDI = true,
+	ESP = true, EBP = true, CS = true, SS = true, DS = true, ES = true, GS = true,
+	FS = true, KS = true, LS = true
 }
 
 for reg = 0, 31 do
@@ -238,7 +238,7 @@ function EDITOR:SyntaxColorLine(row)
 			self:NextCharacter()
 
 			if self:NextPattern("include%s+<") then
-				cols[#cols + 1] = {string.sub(self.tokendata, 1, -2), colors.pmacro, "pmacro"}
+				cols[#cols + 1] = { string.sub(self.tokendata, 1, -2), colors.pmacro, "pmacro" }
 
 				self.tokendata = "<"
 
@@ -249,7 +249,7 @@ function EDITOR:SyntaxColorLine(row)
 					tokenname = "normal"
 				end
 			elseif self:NextPattern("include%s+\"") then
-				cols[#cols + 1] = {string.sub(self.tokendata, 1, -2), colors.pmacro, "pmacro"}
+				cols[#cols + 1] = { string.sub(self.tokendata, 1, -2), colors.pmacro, "pmacro" }
 
 				self.tokendata = "\""
 
@@ -260,7 +260,7 @@ function EDITOR:SyntaxColorLine(row)
 					tokenname = "normal"
 				end
 			elseif self:NextPattern("^[a-zA-Z0-9_@.#]+") then
-				local sstr = string.sub(string.upper(WireLib.Trim(self.tokendata)),2)
+				local sstr = string.sub(string.upper(WireLib.Trim(self.tokendata)), 2)
 
 				if macro_table[sstr] then
 					self:NextPattern(".*$")
@@ -301,11 +301,11 @@ function EDITOR:PopulateMenu(menu)
 	menu:AddSpacer()
 
 	local caret_pos = self:CursorToCaret()
-	local is_breakpoint_set = CPULib.GetDebugBreakpoint( self.chosenfile, caret_pos )
+	local is_breakpoint_set = CPULib.GetDebugBreakpoint(self.chosenfile, caret_pos)
 
 	if not is_breakpoint_set then
-		menu:AddOption( "Add Breakpoint", function()
-			CPULib.SetDebugBreakpoint( self.chosenfile, caret_pos, true )
+		menu:AddOption("Add Breakpoint", function()
+			CPULib.SetDebugBreakpoint(self.chosenfile, caret_pos, true)
 		end)
 		--				menu:AddOption( "Add Conditional Breakpoint", function()
 		--					Derma_StringRequestNoBlur( "Add Conditional Breakpoint", "456", "123",
@@ -314,8 +314,8 @@ function EDITOR:PopulateMenu(menu)
 		--					end )
 		--				end)
 	else
-		menu:AddOption( "Remove Breakpoint", function()
-			CPULib.SetDebugBreakpoint( self.chosenfile, caret_pos )
+		menu:AddOption("Remove Breakpoint", function()
+			CPULib.SetDebugBreakpoint(self.chosenfile, caret_pos)
 		end)
 	end
 
@@ -349,23 +349,23 @@ function EDITOR:Paint()
 	-- Paint CPU debug hints
 	if self.CurrentVarValue then
 		local pos = self.CurrentVarValue[1]
-		local x, y = self:TextX(pos[1], pos[2]), (pos[1]-1-self.Scroll[1]) * self.FontHeight
+		local x, y = self:TextX(pos[1], pos[2]), (pos[1] - 1 - self.Scroll[1]) * self.FontHeight
 		local txt = CPULib.GetDebugPopupText(self.CurrentVarValue[2])
 
 		if txt then
-			draw_WordBox(2, x, y, txt, "E2SmallFont", Color(0,0,0,255), Color(255,255,255,255) )
+			draw_WordBox(2, x, y, txt, "E2SmallFont", Color(0, 0, 0, 255), Color(255, 255, 255, 255))
 		end
 	end
 
 	if CPULib.DebuggerAttached then
 		local debug_window_text = CPULib.GetDebugWindowText()
 
-		for k,v in ipairs(debug_window_text) do
+		for k, v in ipairs(debug_window_text) do
 			if v ~= "" then
 				local y = (k % 24)
-				local x = 15*(1 + math_floor(#debug_window_text / 24) - math_floor(k / 24))
+				local x = 15 * (1 + math_floor(#debug_window_text / 24) - math_floor(k / 24))
 
-				draw_WordBox(2, self:GetWide()-self.FontWidth*x, self.FontHeight*(-1+y), v, "E2SmallFont", Color(0,0,0,255), Color(255,255,255,255) )
+				draw_WordBox(2, self:GetWide() - self.FontWidth * x, self.FontHeight * (-1 + y), v, "E2SmallFont", Color(0, 0, 0, 255), Color(255, 255, 255, 255))
 			end
 		end
 	end
@@ -380,9 +380,9 @@ local ZSPU = {
 
 -- Proxy everything else from the ZCPU editor.
 local zspu_meta = {
-	__index = function(self,key) return EDITOR[key] end
+	__index = function(self, key) return EDITOR[key] end
 }
 
-setmetatable(ZSPU,zspu_meta)
+setmetatable(ZSPU, zspu_meta)
 
 WireTextEditor.Modes.ZSPU = ZSPU

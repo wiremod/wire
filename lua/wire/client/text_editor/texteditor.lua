@@ -409,14 +409,14 @@ line_layout.Fold = fold_case
 
 WireTextEditor = { Modes = {}, Layout = line_layout }
 
-for _, filename in ipairs(file.Find("wire/client/text_editor/modes/*.lua","LUA")) do
+for _, filename in ipairs(file.Find("wire/client/text_editor/modes/*.lua", "LUA")) do
 	include("wire/client/text_editor/modes/" .. filename)
 end
 
 local default_style = { Color(255, 255, 255), false }
 WireTextEditor.Modes.Default = { SyntaxColorLine = function(self, row) return { { self.Rows[row], default_style } } end }
 
-local wire_expression2_autocomplete_controlstyle = CreateClientConVar( "wire_expression2_autocomplete_controlstyle", "0", true, false )
+local wire_expression2_autocomplete_controlstyle = CreateClientConVar("wire_expression2_autocomplete_controlstyle", "0", true, false)
 
 local AC_STYLE_DEFAULT = 0 -- Default style - Tab/CTRL+Tab to choose item;\nEnter/Space to use;\nArrow keys to abort.
 local AC_STYLE_VISUALCSHARP = 1 -- Visual C# Style - Ctrl+Space to use the top match;\nArrow keys to choose item;\nTab/Enter/Space to use;\nCode validation hotkey (ctrl+space) moved to ctrl+b.
@@ -430,11 +430,11 @@ local EDITOR = {}
 function EDITOR:Init()
 	self:SetCursor("beam")
 
-	self.Rows = {""}
-	self.Caret = {1, 1}
-	self.Start = {1, 1}
-	self.Scroll = {1, 1}
-	self.Size = {1, 1}
+	self.Rows = { "" }
+	self.Caret = { 1, 1 }
+	self.Start = { 1, 1 }
+	self.Scroll = { 1, 1 }
+	self.Size = { 1, 1 }
 	self.Undo = {}
 	self.Redo = {}
 	self.PaintRows = {}
@@ -457,9 +457,9 @@ function EDITOR:Init()
 	self.TextEntry:SetAllowNonAsciiCharacters(true)
 	self.TextEntry:SetSize(0, 0)
 
-	self.TextEntry.OnLoseFocus = function (self) self.Parent:_OnLoseFocus() end
-	self.TextEntry.OnTextChanged = function (self) self.Parent:_OnTextChanged() end
-	self.TextEntry.OnKeyCodeTyped = function (self, code) return self.Parent:_OnKeyCodeTyped(code) end
+	function self.TextEntry:OnLoseFocus() self.Parent:_OnLoseFocus() end
+	function self.TextEntry:OnTextChanged() self.Parent:_OnTextChanged() end
+	function self.TextEntry:OnKeyCodeTyped(code) return self.Parent:_OnKeyCodeTyped(code) end
 
 	self.TextEntry.Parent = self
 
@@ -485,7 +485,7 @@ function EDITOR:SetMode(mode_name)
 	self.CurrentMode = WireTextEditor.Modes[mode_name or "Default"]
 
 	if not self.CurrentMode then
-		Msg("Couldn't find text editor mode '".. tostring(mode_name) .. "'")
+		Msg("Couldn't find text editor mode '" .. tostring(mode_name) .. "'")
 		self.CurrentMode = assert(WireTextEditor.Modes.Default, "Couldn't find default text editor mode")
 	end
 end
@@ -550,12 +550,12 @@ function EDITOR:CursorToCaret()
 	return { row, self:GetLineLayout(row):AtColumn(column) }
 end
 
-local wire_expression2_editor_highlight_on_double_click = CreateClientConVar( "wire_expression2_editor_highlight_on_double_click", "1", true, false )
+local wire_expression2_editor_highlight_on_double_click = CreateClientConVar("wire_expression2_editor_highlight_on_double_click", "1", true, false)
 
 local clipboard
 
 function EDITOR:OpenContextMenu()
-	self:AC_SetVisible( false )
+	self:AC_SetVisible(false)
 	local menu = DermaMenu()
 
 	if self:CanUndo() then
@@ -631,12 +631,12 @@ function EDITOR:OpenContextMenu()
 			self:CommentSelection(true)
 		end)
 
-		menu:AddOption("Comment Selection",function()
-			self:BlockCommentSelection( false )
+		menu:AddOption("Comment Selection", function()
+			self:BlockCommentSelection(false)
 		end)
 
-		menu:AddOption("Uncomment Selection",function()
-			self:BlockCommentSelection( true )
+		menu:AddOption("Uncomment Selection", function()
+			self:BlockCommentSelection(true)
 		end)
 	end
 
@@ -644,16 +644,16 @@ function EDITOR:OpenContextMenu()
 
 	menu:AddSpacer()
 
-	menu:AddOption( "Copy with BBCode colors", function()
-		local str = string_format( "[code][font=%s]", self:GetParent().FontConVar:GetString() )
+	menu:AddOption("Copy with BBCode colors", function()
+		local str = string_format("[code][font=%s]", self:GetParent().FontConVar:GetString())
 
 		local prev_colors
 		local first_loop = true
 
-		for i=1,#self.Rows do
+		for i = 1, #self.Rows do
 			local colors = self:GetPaintRow(i)
 
-			for _, v in ipairs( colors ) do
+			for _, v in ipairs(colors) do
 				local color = v[2][1]
 
 				if (prev_colors and prev_colors == color) or WireLib.Trim(v[1]) == "" then
@@ -662,10 +662,10 @@ function EDITOR:OpenContextMenu()
 					prev_colors = color
 
 					if first_loop then
-						str = str .. string_format( "[color=\"#%x%x%x\"]", color.r - 50, color.g - 50, color.b - 50 ) .. v[1]
+						str = str .. string_format("[color=\"#%x%x%x\"]", color.r - 50, color.g - 50, color.b - 50) .. v[1]
 						first_loop = false
 					else
-						str = str .. string_format( "[/color][color=\"#%x%x%x\"]", color.r - 50, color.g - 50, color.b - 50 ) .. v[1]
+						str = str .. string_format("[/color][color=\"#%x%x%x\"]", color.r - 50, color.g - 50, color.b - 50) .. v[1]
 					end
 				end
 			end
@@ -676,7 +676,7 @@ function EDITOR:OpenContextMenu()
 		str = str .. "[/color][/font][/code]"
 
 		clipboard = str
-		SetClipboardText( str )
+		SetClipboardText(str)
 	end)
 
 	menu:Open()
@@ -709,10 +709,10 @@ function EDITOR:OnMousePressed(code)
 		self.Blink = RealTime()
 		self.MouseDown = true
 
-		self.Caret = self:CopyPosition( cursor )
+		self.Caret = self:CopyPosition(cursor)
 
 		if not input.IsKeyDown(KEY_LSHIFT) and not input.IsKeyDown(KEY_RSHIFT) then
-			self.Start = self:CopyPosition( cursor )
+			self.Start = self:CopyPosition(cursor)
 		end
 
 		self:AC_Check()
@@ -744,9 +744,9 @@ function EDITOR:SetText(text)
 		self.Rows[#self.Rows + 1] = ""
 	end
 
-	self.Caret = {1, 1}
-	self.Start = {1, 1}
-	self.Scroll = {1, 1}
+	self.Caret = { 1, 1 }
+	self.Start = { 1, 1 }
+	self.Scroll = { 1, 1 }
 	self.LastTabSize = nil
 	self.Undo = {}
 	self.Redo = {}
@@ -773,7 +773,7 @@ function EDITOR:GetValue()
 	return (string_gsub(table_concat(self.Rows, "\n"), "\r", ""))
 end
 
-function EDITOR:HighlightLine( line, r, g, b, a )
+function EDITOR:HighlightLine(line, r, g, b, a)
 	if not self.HighlightedLines then
 		self.HighlightedLines = {}
 	end
@@ -1000,7 +1000,7 @@ function EDITOR:PerformLayout()
 	self.ScrollBar:SetUp(self.Size[1], #self.Rows - 1)
 end
 
-function EDITOR:HighlightArea( area, r,g,b,a )
+function EDITOR:HighlightArea(area, r, g, b, a)
 	if not self.HighlightedAreas then
 		self.HighlightedAreas = {}
 	end
@@ -1008,19 +1008,19 @@ function EDITOR:HighlightArea( area, r,g,b,a )
 	if not r then
 		local _start, _stop = area[1], area[2]
 
-		for k,v in pairs( self.HighlightedAreas ) do
+		for k, v in pairs(self.HighlightedAreas) do
 			local start = v[1][1]
 			local stop = v[1][2]
 
 			if start[1] == _start[1] and start[2] == _start[2] and stop[1] == _stop[1] and stop[2] == _stop[2] then
-				table.remove( self.HighlightedAreas, k )
+				table.remove(self.HighlightedAreas, k)
 				break
 			end
 		end
 
 		return true
 	elseif r and g and b and a then
-		self.HighlightedAreas[#self.HighlightedAreas+1] = {area, r, g, b, a }
+		self.HighlightedAreas[#self.HighlightedAreas + 1] = { area, r, g, b, a }
 		return true
 	end
 
@@ -1172,7 +1172,7 @@ do
 	end
 end
 
-local wire_expression2_editor_display_caret_pos = CreateClientConVar("wire_expression2_editor_display_caret_pos","0",true,false)
+local wire_expression2_editor_display_caret_pos = CreateClientConVar("wire_expression2_editor_display_caret_pos", "0", true, false)
 
 function EDITOR:Paint()
 	self.Scroll[1] = math_floor(self.ScrollBar:GetScroll() + 1)
@@ -1202,7 +1202,7 @@ function EDITOR:Paint()
 
 	local background_color = self:GetSyntaxColor("background")
 
-	surface_SetDrawColor(background_color.r - 28,background_color.g - 28,background_color.b - 28)
+	surface_SetDrawColor(background_color.r - 28, background_color.g - 28, background_color.b - 28)
 	surface_DrawRect(0, 0, self.LineNumberWidth + 4, self:GetTall())
 
 	surface_SetDrawColor(background_color)
@@ -1540,7 +1540,7 @@ function EDITOR:OnMouseWheeled(delta)
 				self.AC_Panel.Selected = #self.AC_Suggestions
 			end
 
-			self:AC_FillInfoList( self.AC_Suggestions[self.AC_Panel.Selected] )
+			self:AC_FillInfoList(self.AC_Suggestions[self.AC_Panel.Selected])
 			self.AC_Panel:RequestFocus()
 			return
 		else
@@ -1597,11 +1597,11 @@ function EDITOR:ScrollCaret()
 end
 
 -- Initialize find settings
-local wire_expression2_editor_find_use_patterns = CreateClientConVar( "wire_expression2_editor_find_use_patterns", "0", true, false )
-local wire_expression2_editor_find_ignore_case = CreateClientConVar( "wire_expression2_editor_find_ignore_case", "0", true, false )
-local wire_expression2_editor_find_whole_word_only = CreateClientConVar( "wire_expression2_editor_find_whole_word_only", "0", true, false )
-local wire_expression2_editor_find_wrap_around = CreateClientConVar( "wire_expression2_editor_find_wrap_around", "0", true, false )
-local wire_expression2_editor_find_dir = CreateClientConVar( "wire_expression2_editor_find_dir", "1", true, false )
+local wire_expression2_editor_find_use_patterns = CreateClientConVar("wire_expression2_editor_find_use_patterns", "0", true, false)
+local wire_expression2_editor_find_ignore_case = CreateClientConVar("wire_expression2_editor_find_ignore_case", "0", true, false)
+local wire_expression2_editor_find_whole_word_only = CreateClientConVar("wire_expression2_editor_find_whole_word_only", "0", true, false)
+local wire_expression2_editor_find_wrap_around = CreateClientConVar("wire_expression2_editor_find_wrap_around", "0", true, false)
+local wire_expression2_editor_find_dir = CreateClientConVar("wire_expression2_editor_find_dir", "1", true, false)
 
 local function search_layout(self)
 	if not self.SearchLayout then
@@ -1797,308 +1797,308 @@ function EDITOR:FindAllWords(str, text, line, from, limit)
 end
 
 function EDITOR:CreateFindWindow()
-	self.FindWindow = vgui.Create( "DFrame", self )
+	self.FindWindow = vgui.Create("DFrame", self)
 
 	local pnl = self.FindWindow
-	pnl:SetSize( 322, 201 )
-	pnl:ShowCloseButton( true )
-	pnl:SetDeleteOnClose( false ) -- No need to create a new window every time
+	pnl:SetSize(322, 201)
+	pnl:ShowCloseButton(true)
+	pnl:SetDeleteOnClose(false) -- No need to create a new window every time
 	pnl:MakePopup() -- Make it separate from the editor itself
-	pnl:SetVisible( false ) -- but hide it for now
-	pnl:SetTitle( "Find" )
-	pnl:SetScreenLock( true )
+	pnl:SetVisible(false) -- but hide it for now
+	pnl:SetTitle("Find")
+	pnl:SetScreenLock(true)
 	do
 		local old = pnl.Close
 
 		function pnl.Close()
 			self.ForceDrawCursor = false
-			old( pnl )
+			old(pnl)
 		end
 	end
 
 	-- Center it above the editor
-	local x,y = self:GetParent():GetPos()
-	local w,h = self:GetSize()
-	pnl:SetPos( x+w/2-150, y+h/2-100 )
+	local x, y = self:GetParent():GetPos()
+	local w, h = self:GetSize()
+	pnl:SetPos(x + w / 2 - 150, y + h / 2 - 100)
 
-	pnl.TabHolder = vgui.Create( "DPropertySheet", pnl )
-	pnl.TabHolder:StretchToParent( 1, 23, 1, 1 )
+	pnl.TabHolder = vgui.Create("DPropertySheet", pnl)
+	pnl.TabHolder:StretchToParent(1, 23, 1, 1)
 
 	-- Options
-	local common_panel = vgui.Create( "DPanel", pnl )
-	common_panel:SetSize( 225, 60 )
-	common_panel:SetPos( 10, 130 )
+	local common_panel = vgui.Create("DPanel", pnl)
+	common_panel:SetSize(225, 60)
+	common_panel:SetPos(10, 130)
 
-	common_panel.Paint = function()
-		local w,h = common_panel:GetSize()
-		draw_RoundedBox( 4, 0, 0, w, h, Color(0,0,0,150) )
+	function common_panel.Paint()
+		local w, h = common_panel:GetSize()
+		draw_RoundedBox(4, 0, 0, w, h, Color(0, 0, 0, 150))
 	end
 
-	local use_patterns = vgui.Create( "DCheckBoxLabel", common_panel )
-	use_patterns:SetText( "Use Patterns" )
-	use_patterns:SetTooltip( "Use/Don't use Lua patterns in the find." )
+	local use_patterns = vgui.Create("DCheckBoxLabel", common_panel)
+	use_patterns:SetText("Use Patterns")
+	use_patterns:SetTooltip("Use/Don't use Lua patterns in the find.")
 	use_patterns:SizeToContents()
-	use_patterns:SetConVar( "wire_expression2_editor_find_use_patterns" )
-	use_patterns:SetPos( 4, 4 )
+	use_patterns:SetConVar("wire_expression2_editor_find_use_patterns")
+	use_patterns:SetPos(4, 4)
 	do
 		local old = use_patterns.Button.SetValue
 
-		use_patterns.Button.SetValue = function( pnl, b )
+		function use_patterns.Button:SetValue(b)
 			if wire_expression2_editor_find_whole_word_only:GetBool() then
 				return
 			end
 
-			old( pnl, b )
+			old(self, b)
 		end
 	end
 
-	local case_sens = vgui.Create( "DCheckBoxLabel", common_panel )
-	case_sens:SetText( "Ignore Case" )
-	case_sens:SetTooltip( "Ignore/Don't ignore case in the find." )
+	local case_sens = vgui.Create("DCheckBoxLabel", common_panel)
+	case_sens:SetText("Ignore Case")
+	case_sens:SetTooltip("Ignore/Don't ignore case in the find.")
 	case_sens:SizeToContents()
-	case_sens:SetConVar( "wire_expression2_editor_find_ignore_case" )
-	case_sens:SetPos( 4, 24 )
+	case_sens:SetConVar("wire_expression2_editor_find_ignore_case")
+	case_sens:SetPos(4, 24)
 
-	local whole_word = vgui.Create( "DCheckBoxLabel", common_panel )
-	whole_word:SetText( "Match Whole Word" )
-	whole_word:SetTooltip( "Match/Don't match the entire word in the find." )
+	local whole_word = vgui.Create("DCheckBoxLabel", common_panel)
+	whole_word:SetText("Match Whole Word")
+	whole_word:SetTooltip("Match/Don't match the entire word in the find.")
 	whole_word:SizeToContents()
-	whole_word:SetConVar( "wire_expression2_editor_find_whole_word_only" )
-	whole_word:SetPos( 4, 44 )
+	whole_word:SetConVar("wire_expression2_editor_find_whole_word_only")
+	whole_word:SetPos(4, 44)
 	do
 		local old = whole_word.Button.Toggle
 
-		whole_word.Button.Toggle = function( pnl )
-			old( pnl )
+		function whole_word.Button:Toggle()
+			old(self)
 
-			if pnl:GetValue() then
-				use_patterns:SetValue( false )
+			if self:GetValue() then
+				use_patterns:SetValue(false)
 			end
 		end
 	end
 
-	local wrap_around = vgui.Create( "DCheckBoxLabel", common_panel )
-	wrap_around:SetText( "Wrap Around" )
-	wrap_around:SetTooltip( "Start/Don't start from the top after reaching the bottom, or the bottom after reaching the top." )
+	local wrap_around = vgui.Create("DCheckBoxLabel", common_panel)
+	wrap_around:SetText("Wrap Around")
+	wrap_around:SetTooltip("Start/Don't start from the top after reaching the bottom, or the bottom after reaching the top.")
 	wrap_around:SizeToContents()
-	wrap_around:SetConVar( "wire_expression2_editor_find_wrap_around" )
-	wrap_around:SetPos( 130, 4 )
+	wrap_around:SetConVar("wire_expression2_editor_find_wrap_around")
+	wrap_around:SetPos(130, 4)
 
-	local dir_down = vgui.Create( "DCheckBoxLabel", common_panel )
-	local dir_up = vgui.Create( "DCheckBoxLabel", common_panel )
+	local dir_down = vgui.Create("DCheckBoxLabel", common_panel)
+	local dir_up = vgui.Create("DCheckBoxLabel", common_panel)
 
-	dir_up:SetText( "Up" )
+	dir_up:SetText("Up")
 	dir_up:SizeToContents()
-	dir_up:SetPos( 130, 24 )
-	dir_up:SetValue( not wire_expression2_editor_find_dir:GetBool() )
-	dir_down:SetText( "Down" )
+	dir_up:SetPos(130, 24)
+	dir_up:SetValue(not wire_expression2_editor_find_dir:GetBool())
+	dir_down:SetText("Down")
 	dir_down:SizeToContents()
-	dir_down:SetPos( 130, 44 )
-	dir_down:SetValue( wire_expression2_editor_find_dir:GetBool() )
+	dir_down:SetPos(130, 44)
+	dir_down:SetValue(wire_expression2_editor_find_dir:GetBool())
 
 	function dir_up.Button:Toggle()
 		dir_up:SetValue(true)
 		dir_down:SetValue(false)
-		RunConsoleCommand( "wire_expression2_editor_find_dir", "0" )
+		RunConsoleCommand("wire_expression2_editor_find_dir", "0")
 	end
 
 	function dir_down.Button:Toggle()
 		dir_down:SetValue(true)
 		dir_up:SetValue(false)
-		RunConsoleCommand( "wire_expression2_editor_find_dir", "1" )
+		RunConsoleCommand("wire_expression2_editor_find_dir", "1")
 	end
 
 	do
 		-- Find tab
-		local findtab = vgui.Create( "DPanel" )
+		local findtab = vgui.Create("DPanel")
 
 		-- Label
-		local find_label = vgui.Create( "DLabel", findtab )
-		find_label:SetText( "Find:" )
-		find_label:SetPos( 4, 4 )
-		find_label:SetTextColor( Color(0,0,0,255) )
+		local find_label = vgui.Create("DLabel", findtab)
+		find_label:SetText("Find:")
+		find_label:SetPos(4, 4)
+		find_label:SetTextColor(Color(0, 0, 0, 255))
 
 		-- Text entry
-		local find_entry = vgui.Create( "DTextEntry", findtab )
+		local find_entry = vgui.Create("DTextEntry", findtab)
 		find_entry:SetAllowNonAsciiCharacters(true)
-		find_entry:SetPos(30,4)
-		find_entry:SetSize(200,20)
+		find_entry:SetPos(30, 4)
+		find_entry:SetSize(200, 20)
 		find_entry:RequestFocus()
 
-		find_entry.OnEnter = function( pnl )
-			self:Find( pnl:GetValue() )
+		function find_entry.OnEnter(pnl)
+			self:Find(pnl:GetValue())
 			pnl:RequestFocus()
 		end
 
 		-- Find next button
-		local find_next = vgui.Create( "DButton", findtab )
+		local find_next = vgui.Create("DButton", findtab)
 		find_next:SetText("Find Next")
-		find_next:SetTooltip( "Find the next match and highlight it." )
-		find_next:SetPos(233,4)
-		find_next:SetSize(70,20)
+		find_next:SetTooltip("Find the next match and highlight it.")
+		find_next:SetPos(233, 4)
+		find_next:SetSize(70, 20)
 
-		find_next.DoClick = function(pnl)
-			self:Find( find_entry:GetValue() )
+		function find_next.DoClick(pnl)
+			self:Find(find_entry:GetValue())
 		end
 
 		-- Find button
-		local find_button = vgui.Create( "DButton", findtab )
+		local find_button = vgui.Create("DButton", findtab)
 		find_button:SetText("Find")
-		find_button:SetTooltip( "Find the next match, highlight it, and close the Find window." )
-		find_button:SetPos(233,29)
-		find_button:SetSize(70,20)
+		find_button:SetTooltip("Find the next match, highlight it, and close the Find window.")
+		find_button:SetPos(233, 29)
+		find_button:SetSize(70, 20)
 
-		find_button.DoClick = function(pnl)
+		function find_button.DoClick(pnl)
 			self.FindWindow:Close()
-			self:Find( find_entry:GetValue() )
+			self:Find(find_entry:GetValue())
 		end
 
 		-- Count button
-		local count_button = vgui.Create( "DButton", findtab )
-		count_button:SetText( "Count" )
-		count_button:SetPos( 233, 95 )
-		count_button:SetSize( 70, 20 )
-		count_button:SetTooltip( "Count the number of matches in the file." )
+		local count_button = vgui.Create("DButton", findtab)
+		count_button:SetText("Count")
+		count_button:SetPos(233, 95)
+		count_button:SetSize(70, 20)
+		count_button:SetTooltip("Count the number of matches in the file.")
 
-		count_button.DoClick = function(pnl)
-			Derma_Message( self:CountFinds( find_entry:GetValue() ) .. " matches found.", "", "Ok" )
+		function count_button.DoClick(pnl)
+			Derma_Message(self:CountFinds(find_entry:GetValue()) .. " matches found.", "", "Ok")
 		end
 
 		-- Cancel button
-		local cancel_button = vgui.Create( "DButton", findtab )
+		local cancel_button = vgui.Create("DButton", findtab)
 		cancel_button:SetText("Cancel")
-		cancel_button:SetPos(233,120)
-		cancel_button:SetSize(70,20)
+		cancel_button:SetPos(233, 120)
+		cancel_button:SetSize(70, 20)
 
-		cancel_button.DoClick = function(pnl)
+		function cancel_button.DoClick(pnl)
 			self.FindWindow:Close()
 		end
 
-		pnl.FindTab = pnl.TabHolder:AddSheet( "Find", findtab, "icon16/page_white_find.png", false, false )
+		pnl.FindTab = pnl.TabHolder:AddSheet("Find", findtab, "icon16/page_white_find.png", false, false)
 		pnl.FindTab.Entry = find_entry
 	end
 
 	do
 		-- Replace tab
-		local replacetab = vgui.Create( "DPanel" )
+		local replacetab = vgui.Create("DPanel")
 
 		-- Label
-		local find_label = vgui.Create( "DLabel", replacetab )
-		find_label:SetText( "Find:" )
-		find_label:SetPos( 4, 4 )
-		find_label:SetTextColor( Color(0,0,0,255) )
+		local find_label = vgui.Create("DLabel", replacetab)
+		find_label:SetText("Find:")
+		find_label:SetPos(4, 4)
+		find_label:SetTextColor(Color(0, 0, 0, 255))
 
 		-- Text entry
-		local find_entry = vgui.Create( "DTextEntry", replacetab )
+		local find_entry = vgui.Create("DTextEntry", replacetab)
 		local replace_entry
 		find_entry:SetAllowNonAsciiCharacters(true)
-		find_entry:SetPos(30,4)
-		find_entry:SetSize(200,20)
+		find_entry:SetPos(30, 4)
+		find_entry:SetSize(200, 20)
 		find_entry:RequestFocus()
 
-		find_entry.OnEnter = function( pnl )
-			self:Replace( pnl:GetValue(), replace_entry:GetValue() )
+		function find_entry.OnEnter(pnl)
+			self:Replace(pnl:GetValue(), replace_entry:GetValue())
 			replace_entry:RequestFocus()
 		end
 
 		-- Label
-		local replace_label = vgui.Create( "DLabel", replacetab )
-		replace_label:SetText( "Replace With:" )
-		replace_label:SetPos( 4, 32 )
+		local replace_label = vgui.Create("DLabel", replacetab)
+		replace_label:SetText("Replace With:")
+		replace_label:SetPos(4, 32)
 		replace_label:SizeToContents()
-		replace_label:SetTextColor( Color(0,0,0,255) )
+		replace_label:SetTextColor(Color(0, 0, 0, 255))
 
 		-- Replace entry
-		replace_entry = vgui.Create( "DTextEntry", replacetab )
+		replace_entry = vgui.Create("DTextEntry", replacetab)
 		replace_entry:SetAllowNonAsciiCharacters(true)
-		replace_entry:SetPos(75,29)
-		replace_entry:SetSize(155,20)
+		replace_entry:SetPos(75, 29)
+		replace_entry:SetSize(155, 20)
 		replace_entry:RequestFocus()
 
-		replace_entry.OnEnter = function( pnl )
-			self:Replace( find_entry:GetValue(), pnl:GetValue() )
+		function replace_entry.OnEnter(pnl)
+			self:Replace(find_entry:GetValue(), pnl:GetValue())
 			pnl:RequestFocus()
 		end
 
 		-- Find next button
-		local find_next = vgui.Create( "DButton", replacetab )
+		local find_next = vgui.Create("DButton", replacetab)
 		find_next:SetText("Find Next")
-		find_next:SetTooltip( "Find the next match and highlight it." )
-		find_next:SetPos(233,4)
-		find_next:SetSize(70,20)
+		find_next:SetTooltip("Find the next match and highlight it.")
+		find_next:SetPos(233, 4)
+		find_next:SetSize(70, 20)
 
-		find_next.DoClick = function(pnl)
-			self:Find( find_entry:GetValue() )
+		function find_next.DoClick(pnl)
+			self:Find(find_entry:GetValue())
 		end
 
 		-- Replace next button
-		local replace_next = vgui.Create( "DButton", replacetab )
+		local replace_next = vgui.Create("DButton", replacetab)
 		replace_next:SetText("Replace")
-		replace_next:SetTooltip( "Replace the current selection if it matches, else find the next match." )
-		replace_next:SetPos(233,29)
-		replace_next:SetSize(70,20)
+		replace_next:SetTooltip("Replace the current selection if it matches, else find the next match.")
+		replace_next:SetPos(233, 29)
+		replace_next:SetSize(70, 20)
 
-		replace_next.DoClick = function(pnl)
-			self:Replace( find_entry:GetValue(), replace_entry:GetValue() )
+		function replace_next.DoClick(pnl)
+			self:Replace(find_entry:GetValue(), replace_entry:GetValue())
 		end
 
 		-- Replace all button
-		local replace_all = vgui.Create( "DButton", replacetab )
+		local replace_all = vgui.Create("DButton", replacetab)
 		replace_all:SetText("Replace All")
-		replace_all:SetTooltip( "Replace all occurences of the match in the entire file, and close the Find window." )
-		replace_all:SetPos(233,54)
-		replace_all:SetSize(70,20)
+		replace_all:SetTooltip("Replace all occurences of the match in the entire file, and close the Find window.")
+		replace_all:SetPos(233, 54)
+		replace_all:SetSize(70, 20)
 
-		replace_all.DoClick = function(pnl)
+		function replace_all.DoClick(pnl)
 			self.FindWindow:Close()
-			self:ReplaceAll( find_entry:GetValue(), replace_entry:GetValue() )
+			self:ReplaceAll(find_entry:GetValue(), replace_entry:GetValue())
 		end
 
 		-- Count button
-		local count_button = vgui.Create( "DButton", replacetab )
-		count_button:SetText( "Count" )
-		count_button:SetPos( 233, 95 )
-		count_button:SetSize( 70, 20 )
-		count_button:SetTooltip( "Count the number of matches in the file." )
+		local count_button = vgui.Create("DButton", replacetab)
+		count_button:SetText("Count")
+		count_button:SetPos(233, 95)
+		count_button:SetSize(70, 20)
+		count_button:SetTooltip("Count the number of matches in the file.")
 
-		count_button.DoClick = function(pnl)
-			Derma_Message( self:CountFinds( find_entry:GetValue() ) .. " matches found.", "", "Ok" )
+		function count_button.DoClick(pnl)
+			Derma_Message(self:CountFinds(find_entry:GetValue()) .. " matches found.", "", "Ok")
 		end
 
 		-- Cancel button
-		local cancel_button = vgui.Create( "DButton", replacetab )
+		local cancel_button = vgui.Create("DButton", replacetab)
 		cancel_button:SetText("Cancel")
-		cancel_button:SetPos(233,120)
-		cancel_button:SetSize(70,20)
+		cancel_button:SetPos(233, 120)
+		cancel_button:SetSize(70, 20)
 
-		cancel_button.DoClick = function(pnl)
+		function cancel_button.DoClick(pnl)
 			self.FindWindow:Close()
 		end
 
-		pnl.ReplaceTab = pnl.TabHolder:AddSheet( "Replace", replacetab, "icon16/page_white_wrench.png", false, false )
+		pnl.ReplaceTab = pnl.TabHolder:AddSheet("Replace", replacetab, "icon16/page_white_wrench.png", false, false)
 		pnl.ReplaceTab.Entry = find_entry
 	end
 
 	-- Go to line tab
-	local gototab = vgui.Create( "DPanel" )
+	local gototab = vgui.Create("DPanel")
 
 	-- Label
-	local go_to_label = vgui.Create( "DLabel", gototab )
-	go_to_label:SetText( "Go to Line:" )
-	go_to_label:SetPos( 4, 4 )
-	go_to_label:SetTextColor( Color(0,0,0,255) )
+	local go_to_label = vgui.Create("DLabel", gototab)
+	go_to_label:SetText("Go to Line:")
+	go_to_label:SetPos(4, 4)
+	go_to_label:SetTextColor(Color(0, 0, 0, 255))
 
 	-- Text entry
-	local go_to_entry = vgui.Create( "DTextEntry", gototab )
-	go_to_entry:SetPos(57,4)
-	go_to_entry:SetSize(173,20)
-	go_to_entry:SetNumeric( true )
+	local go_to_entry = vgui.Create("DTextEntry", gototab)
+	go_to_entry:SetPos(57, 4)
+	go_to_entry:SetSize(173, 20)
+	go_to_entry:SetNumeric(true)
 
 	-- Goto Button
-	local go_to_button = vgui.Create( "DButton", gototab )
+	local go_to_button = vgui.Create("DButton", gototab)
 	go_to_button:SetText("Go to Line")
-	go_to_button:SetPos(233,4)
-	go_to_button:SetSize(70,20)
+	go_to_button:SetPos(233, 4)
+	go_to_button:SetSize(70, 20)
 
 	-- Action
 	local function go_to_action(panel)
@@ -2106,7 +2106,7 @@ function EDITOR:CreateFindWindow()
 
 		if val then
 			val = math_Clamp(val, 1, #self.Rows)
-			self:SetCaret({val, #self.Rows[val] + 1}, false)
+			self:SetCaret({ val, #self.Rows[val] + 1 }, false)
 		end
 
 		go_to_entry:SetText(tostring(val))
@@ -2116,60 +2116,60 @@ function EDITOR:CreateFindWindow()
 	go_to_entry.OnEnter = go_to_action
 	go_to_button.DoClick = go_to_action
 
-	pnl.GoToLineTab = pnl.TabHolder:AddSheet( "Go to Line", gototab, "icon16/page_white_go.png", false, false )
+	pnl.GoToLineTab = pnl.TabHolder:AddSheet("Go to Line", gototab, "icon16/page_white_go.png", false, false)
 	pnl.GoToLineTab.Entry = go_to_entry
 
 	-- Tab buttons
 	do
 		local old = pnl.FindTab.Tab.OnMousePressed
 
-		pnl.FindTab.Tab.OnMousePressed = function( ... )
-			pnl.FindTab.Entry:SetText( pnl.ReplaceTab.Entry:GetValue() or "" )
+		function pnl.FindTab.Tab.OnMousePressed(...)
+			pnl.FindTab.Entry:SetText(pnl.ReplaceTab.Entry:GetValue() or "")
 			local active = pnl.TabHolder:GetActiveTab()
 
 			if active == pnl.GoToLineTab.Tab then
-				pnl:SetHeight( 200 )
-				pnl.TabHolder:StretchToParent( 1, 23, 1, 1 )
+				pnl:SetHeight(200)
+				pnl.TabHolder:StretchToParent(1, 23, 1, 1)
 			end
 
-			old( ... )
+			old(...)
 		end
 	end
 
 	do
 		local old = pnl.ReplaceTab.Tab.OnMousePressed
 
-		pnl.ReplaceTab.Tab.OnMousePressed = function( ... )
-			pnl.ReplaceTab.Entry:SetText( pnl.FindTab.Entry:GetValue() or "" )
+		function pnl.ReplaceTab.Tab.OnMousePressed(...)
+			pnl.ReplaceTab.Entry:SetText(pnl.FindTab.Entry:GetValue() or "")
 			local active = pnl.TabHolder:GetActiveTab()
 
 			if active == pnl.GoToLineTab.Tab then
-				pnl:SetHeight( 200 )
-				pnl.TabHolder:StretchToParent( 1, 23, 1, 1 )
+				pnl:SetHeight(200)
+				pnl.TabHolder:StretchToParent(1, 23, 1, 1)
 			end
 
-			old( ... )
+			old(...)
 		end
 	end
 
 	do
 		local old = pnl.GoToLineTab.Tab.OnMousePressed
 
-		pnl.GoToLineTab.Tab.OnMousePressed = function( ... )
-			pnl:SetHeight( 86 )
-			pnl.TabHolder:StretchToParent( 1, 23, 1, 1 )
+		function pnl.GoToLineTab.Tab.OnMousePressed(...)
+			pnl:SetHeight(86)
+			pnl.TabHolder:StretchToParent(1, 23, 1, 1)
 			pnl.GoToLineTab.Entry:SetText(self.Caret[1])
-			old( ... )
+			old(...)
 		end
 	end
 end
 
-function EDITOR:OpenFindWindow( mode )
+function EDITOR:OpenFindWindow(mode)
 	if not self.FindWindow then
 		self:CreateFindWindow()
 	end
 
-	self.FindWindow:SetVisible( true )
+	self.FindWindow:SetVisible(true)
 	self.FindWindow:MakePopup() -- This will move it above the E2 editor if it is behind it.
 	self.ForceDrawCursor = true
 
@@ -2181,31 +2181,31 @@ function EDITOR:OpenFindWindow( mode )
 
 	if mode == "find" then
 		if selection and selection ~= "" then
-			self.FindWindow.FindTab.Entry:SetText( selection )
+			self.FindWindow.FindTab.Entry:SetText(selection)
 		end
 
-		self.FindWindow.TabHolder:SetActiveTab( self.FindWindow.FindTab.Tab )
+		self.FindWindow.TabHolder:SetActiveTab(self.FindWindow.FindTab.Tab)
 		self.FindWindow.FindTab.Entry:RequestFocus()
-		self.FindWindow:SetHeight( 201 )
-		self.FindWindow.TabHolder:StretchToParent( 1, 23, 1, 1 )
+		self.FindWindow:SetHeight(201)
+		self.FindWindow.TabHolder:StretchToParent(1, 23, 1, 1)
 	elseif mode == "find and replace" then
 		if selection and selection ~= "" then
-			self.FindWindow.ReplaceTab.Entry:SetText( selection )
+			self.FindWindow.ReplaceTab.Entry:SetText(selection)
 		end
 
-		self.FindWindow.TabHolder:SetActiveTab( self.FindWindow.ReplaceTab.Tab )
+		self.FindWindow.TabHolder:SetActiveTab(self.FindWindow.ReplaceTab.Tab)
 		self.FindWindow.ReplaceTab.Entry:RequestFocus()
-		self.FindWindow:SetHeight( 201 )
-		self.FindWindow.TabHolder:StretchToParent( 1, 23, 1, 1 )
+		self.FindWindow:SetHeight(201)
+		self.FindWindow.TabHolder:StretchToParent(1, 23, 1, 1)
 	elseif mode == "go to line" then
-		self.FindWindow.TabHolder:SetActiveTab( self.FindWindow.GoToLineTab.Tab )
+		self.FindWindow.TabHolder:SetActiveTab(self.FindWindow.GoToLineTab.Tab)
 		local caret_pos = self.Caret[1]
 		self.FindWindow.GoToLineTab.Entry:SetText(caret_pos)
 		self.FindWindow.GoToLineTab.Entry:RequestFocus()
 		self.FindWindow.GoToLineTab.Entry:SelectAllText()
 		self.FindWindow.GoToLineTab.Entry:SetCaretPos(#tostring(caret_pos))
-		self.FindWindow:SetHeight( 83 )
-		self.FindWindow.TabHolder:StretchToParent( 1, 23, 1, 1 )
+		self.FindWindow:SetHeight(83)
+		self.FindWindow.TabHolder:StretchToParent(1, 23, 1, 1)
 	end
 end
 
@@ -2238,7 +2238,7 @@ end
 function EDITOR:SelectAll()
 	self.PreferredColumn = nil
 	self.Caret = { #self.Rows, #self.Rows[#self.Rows] + 1 }
-	self.Start = {1, 1}
+	self.Start = { 1, 1 }
 	self:ScrollCaret()
 end
 
@@ -2322,12 +2322,12 @@ function EDITOR:Indent(shift)
 end
 
 -- Comment the currently selected area
-function EDITOR:BlockCommentSelection( removecomment )
+function EDITOR:BlockCommentSelection(removecomment)
 	if not self:HasSelection() then
 		return
 	end
 
-	local scroll = self:CopyPosition( self.Scroll )
+	local scroll = self:CopyPosition(self.Scroll)
 
 	local new_selection = self:DoAction("BlockCommentSelection", removecomment)
 
@@ -2347,16 +2347,16 @@ end
 -- CommentSelection
 -- Idea by Jeremydeath
 -- Rewritten by Divran to use block comment
-function EDITOR:CommentSelection( removecomment )
+function EDITOR:CommentSelection(removecomment)
 	if not self:HasSelection() then
 		return
 	end
 
 	-- Remember scroll position
-	local scroll = self:CopyPosition( self.Scroll )
+	local scroll = self:CopyPosition(self.Scroll)
 
 	-- Normalize selection, so it spans whole lines
-	local sel_start, sel_caret = self:MakeSelection( self:Selection() )
+	local sel_start, sel_caret = self:MakeSelection(self:Selection())
 	sel_start[2] = 1
 
 	if sel_caret[2] ~= 1 then
@@ -2365,8 +2365,8 @@ function EDITOR:CommentSelection( removecomment )
 	end
 
 	-- Remember selection
-	self.Caret = self:CopyPosition( sel_caret )
-	self.Start = self:CopyPosition( sel_start )
+	self.Caret = self:CopyPosition(sel_caret)
+	self.Start = self:CopyPosition(sel_start)
 	-- (temporarily) adjust selection, so there is no empty line at its end.
 	if self.Caret[2] == 1 then
 		self.Caret = self:MovePosition(self.Caret, -1)
@@ -2511,9 +2511,9 @@ function EDITOR:_OnKeyCodeTyped(code)
 
 	-- allow ctrl-ins and shift-del (shift-ins, like ctrl-v, is handled by vgui)
 	if not shift and control and code == KEY_INSERT then
-		shift,control,code = true,false,KEY_C
+		shift, control, code = true, false, KEY_C
 	elseif shift and not control and code == KEY_DELETE then
-		shift,control,code = false,true,KEY_X
+		shift, control, code = false, true, KEY_X
 	end
 
 	if control then
@@ -2528,11 +2528,11 @@ function EDITOR:_OnKeyCodeTyped(code)
 		elseif code == KEY_C then
 			self:Copy()
 		elseif code == KEY_F then
-			self:OpenFindWindow( "find" )
+			self:OpenFindWindow("find")
 		elseif code == KEY_H then
-			self:OpenFindWindow( "find and replace" )
+			self:OpenFindWindow("find and replace")
 		elseif code == KEY_G then
-			self:OpenFindWindow( "go to line" )
+			self:OpenFindWindow("go to line")
 		elseif code == KEY_K then
 			self:CommentSelection(shift)
 		elseif code == KEY_L then
@@ -2585,7 +2585,7 @@ function EDITOR:_OnKeyCodeTyped(code)
 			local mode = wire_expression2_autocomplete_controlstyle:GetInt()
 
 			if mode == AC_STYLE_ECLIPSE and self.AC_HasSuggestions and self.AC_Suggestions[1] and self.AC_Panel and self.AC_Panel:IsVisible() then
-				if self:AC_Use( self.AC_Suggestions[1] ) then
+				if self:AC_Use(self.AC_Suggestions[1]) then
 					return
 				end
 			end
@@ -2844,11 +2844,11 @@ local default_completions = {}
 -- Adds all matching constants to the suggestions table
 -----------------------------------------------------------
 
-local function get_table_for_constant( str )
+local function get_table_for_constant(str)
 	return {
-		nice_str = function( t ) return t.data[1] end,
-		str = function( t ) return t.data[1] end,
-		replacement = function( t ) return t.data[1] end,
+		nice_str = function(t) return t.data[1] end,
+		str = function(t) return t.data[1] end,
+		replacement = function(t) return t.data[1] end,
 		data = { str },
 
 		selected_color = AC_COLOR_CONSTANT_SELECTED,
@@ -2856,17 +2856,17 @@ local function get_table_for_constant( str )
 	}
 end
 
-local function find_constants( self, word )
+local function find_constants(self, word)
 	local len = #word
 	local wordu = string.upper(word)
 	local count = 0
 
 	local suggestions = {}
 
-	for name in pairs( wire_expression2_constants ) do
+	for name in pairs(wire_expression2_constants) do
 		if string.sub(name, 1, len) == wordu then
 			count = count + 1
-			suggestions[count] = get_table_for_constant( name )
+			suggestions[count] = get_table_for_constant(name)
 		end
 	end
 
@@ -2922,7 +2922,7 @@ default_completions[1] = function(self)
 	return find_keywords(self, word)
 end
 
-default_completions[2] = function( self )
+default_completions[2] = function(self)
 	if self.ac_event or self.ac_directive_line then
 		return
 	end
@@ -2933,7 +2933,7 @@ default_completions[2] = function( self )
 	local after = string.sub(self.Rows[line], char, char + 1) -- Slicing with two chars because you can for some reason trigger autocomplete with the caret before the first character.
 
 	if word and word ~= "" and string.sub(word, 1, 1) == "_" and not string.find(after, ":", 1, true) then -- Don't show constant if it's _: (discard was used)
-		return find_constants( self, word )
+		return find_constants(self, word)
 	end
 end
 
@@ -3018,7 +3018,7 @@ local function find_functions(self, has_colon, word)
 	return suggestions
 end
 
-default_completions[3] = function( self )
+default_completions[3] = function(self)
 	if self.ac_event or self.ac_directive_line or self.ac_function_type then
 		return
 	end
@@ -3036,7 +3036,7 @@ end
 -----------------------------------------------------------
 
 function EDITOR:AC_SaveVariables()
-	local ok, directives, code = E2Lib.PreProcessor.Execute( self:GetValue() )
+	local ok, directives, code = E2Lib.PreProcessor.Execute(self:GetValue())
 
 	if not ok or not directives then
 		return
@@ -3068,11 +3068,11 @@ end
 -- Adds all matching variables to the suggestions table
 -----------------------------------------------------------
 
-local function get_table_for_variables( str )
+local function get_table_for_variables(str)
 	return {
-		nice_str = function( t ) return t.data[1] end,
-		str = function( t ) return t.data[1] end,
-		replacement = function( t ) return t.data[1], #t.data[1] end,
+		nice_str = function(t) return t.data[1] end,
+		str = function(t) return t.data[1] end,
+		replacement = function(t) return t.data[1], #t.data[1] end,
 		data = { str },
 		selected_color = AC_COLOR_VARIABLE_SELECTED,
 		color = AC_COLOR_VARIABLE
@@ -3114,7 +3114,7 @@ local function find_variables(self, word)
 	return suggestions
 end
 
-default_completions[4] = function( self )
+default_completions[4] = function(self)
 	if self.ac_event or self.ac_directive_line or self.ac_function_type then
 		return
 	end
@@ -3126,12 +3126,12 @@ default_completions[4] = function( self )
 	end
 end
 
-local wire_expression2_autocomplete = CreateClientConVar( "wire_expression2_autocomplete", "1", true, false )
+local wire_expression2_autocomplete = CreateClientConVar("wire_expression2_autocomplete", "1", true, false)
 
-default_completions.RunOnCheck = function( self )
+function default_completions:RunOnCheck()
 	-- Only autocomplete if it's the E2 editor, if it's enabled
 	if not self:GetParent().E2 or not wire_expression2_autocomplete:GetBool() then
-		self:AC_SetVisible( false )
+		self:AC_SetVisible(false)
 		return false
 	end
 
@@ -3273,7 +3273,7 @@ local function find_events(self, word)
 						tyname = "number"
 					end
 
-					buf[k] = ( event_arg.placeholder or string.upper(ty) ) .. ":" .. tyname
+					buf[k] = (event_arg.placeholder or string.upper(ty)) .. ":" .. tyname
 				end
 
 				data.replacement = name .. "(" .. table.concat(buf, ", ") .. ") {"
@@ -3288,7 +3288,7 @@ local function find_events(self, word)
 					arg_types[k] = v.type
 				end
 
-				data.display = name .. "(" .. table.concat(arg_types, ", ").. ")"
+				data.display = name .. "(" .. table.concat(arg_types, ", ") .. ")"
 			end
 
 			local function repl()
@@ -3354,7 +3354,7 @@ local function find_types(self, word)
 end
 
 -- Type
-default_completions[6] = function( self )
+default_completions[6] = function(self)
 	if self.ac_event then
 		return
 	end
@@ -3374,7 +3374,7 @@ default_completions[6] = function( self )
 
 		if string.match(last_word, "^%u") then
 			-- Ensure last word is a variable
-			return find_types( self, word )
+			return find_types(self, word)
 		end
 	end
 end
@@ -3383,7 +3383,7 @@ end
 -- Use
 -- Replaces the word
 -----------------------------------------------------------
-local wire_expression2_autocomplete_highlight_after_use = CreateClientConVar("wire_expression2_autocomplete_highlight_after_use","1",true,false)
+local wire_expression2_autocomplete_highlight_after_use = CreateClientConVar("wire_expression2_autocomplete_highlight_after_use", "1", true, false)
 
 function EDITOR:AC_Use(suggestion)
 	if not suggestion then
@@ -3418,11 +3418,11 @@ end
 
 function EDITOR:AC_CreatePanel()
 	-- Create the panel
-	local panel = vgui.Create( "DPanel",self )
-	panel:SetSize( 100, 202 )
+	local panel = vgui.Create("DPanel", self)
+	panel:SetSize(100, 202)
 	panel.Selected = {}
 
-	panel.Paint = function( pnl, w, h )
+	function panel:Paint(w, h)
 		surface_SetDrawColor(20, 20, 20, 220)
 		surface_DrawRect(0, 0, w, h)
 
@@ -3431,7 +3431,7 @@ function EDITOR:AC_CreatePanel()
 	end
 
 	-- Override think, to make it listen for key presses
-	panel.Think = function( pnl, code )
+	function panel.Think(pnl, code)
 		if not self.AC_HasSuggestions or not self.AC_Panel_Visible then
 			return
 		end
@@ -3440,11 +3440,11 @@ function EDITOR:AC_CreatePanel()
 
 		if mode == AC_STYLE_DEFAULT then
 
-			if input.IsKeyDown( KEY_ENTER ) or input.IsKeyDown( KEY_SPACE ) then -- Use
-				self:AC_SetVisible( false )
-				self:AC_Use( self.AC_Suggestions[pnl.Selected] )
-			elseif input.IsKeyDown( KEY_TAB ) and not pnl.AlreadySelected then -- Select
-				if input.IsKeyDown( KEY_LCONTROL ) then -- If control is held down
+			if input.IsKeyDown(KEY_ENTER) or input.IsKeyDown(KEY_SPACE) then -- Use
+				self:AC_SetVisible(false)
+				self:AC_Use(self.AC_Suggestions[pnl.Selected])
+			elseif input.IsKeyDown(KEY_TAB) and not pnl.AlreadySelected then -- Select
+				if input.IsKeyDown(KEY_LCONTROL) then -- If control is held down
 					pnl.Selected = pnl.Selected - 1 -- Scroll up
 
 					if pnl.Selected < 1 then
@@ -3458,99 +3458,99 @@ function EDITOR:AC_CreatePanel()
 					end
 				end
 
-				self:AC_FillInfoList( self.AC_Suggestions[pnl.Selected] ) -- Fill the info list
+				self:AC_FillInfoList(self.AC_Suggestions[pnl.Selected]) -- Fill the info list
 				pnl:RequestFocus()
 				pnl.AlreadySelected = true -- To keep it from scrolling a thousand times a second
-			elseif pnl.AlreadySelected and not input.IsKeyDown( KEY_TAB ) then
+			elseif pnl.AlreadySelected and not input.IsKeyDown(KEY_TAB) then
 				pnl.AlreadySelected = nil
-			elseif input.IsKeyDown( KEY_UP ) or input.IsKeyDown( KEY_DOWN ) or input.IsKeyDown( KEY_LEFT ) or input.IsKeyDown( KEY_RIGHT ) then
-				self:AC_SetVisible( false )
+			elseif input.IsKeyDown(KEY_UP) or input.IsKeyDown(KEY_DOWN) or input.IsKeyDown(KEY_LEFT) or input.IsKeyDown(KEY_RIGHT) then
+				self:AC_SetVisible(false)
 			end
 		elseif mode == AC_STYLE_VISUALCSHARP or mode == AC_STYLE_ATOM then
 
-			if input.IsKeyDown( KEY_TAB ) or input.IsKeyDown( KEY_ENTER ) or input.IsKeyDown( KEY_SPACE ) then -- Use
-				self:AC_SetVisible( false )
-				self:AC_Use( self.AC_Suggestions[pnl.Selected] )
-			elseif input.IsKeyDown( KEY_DOWN ) and not pnl.AlreadySelected then -- Select
+			if input.IsKeyDown(KEY_TAB) or input.IsKeyDown(KEY_ENTER) or input.IsKeyDown(KEY_SPACE) then -- Use
+				self:AC_SetVisible(false)
+				self:AC_Use(self.AC_Suggestions[pnl.Selected])
+			elseif input.IsKeyDown(KEY_DOWN) and not pnl.AlreadySelected then -- Select
 				pnl.Selected = pnl.Selected + 1 -- Scroll down
 
 				if pnl.Selected > #self.AC_Suggestions then
 					pnl.Selected = 1
 				end
 
-				self:AC_FillInfoList( self.AC_Suggestions[pnl.Selected] ) -- Fill the info list
+				self:AC_FillInfoList(self.AC_Suggestions[pnl.Selected]) -- Fill the info list
 				pnl.AlreadySelected = true -- To keep it from scrolling a thousand times a second
-			elseif input.IsKeyDown( KEY_UP ) and not pnl.AlreadySelected then -- Select
+			elseif input.IsKeyDown(KEY_UP) and not pnl.AlreadySelected then -- Select
 				pnl.Selected = pnl.Selected - 1 -- Scroll up
 
 				if pnl.Selected < 1 then
 					pnl.Selected = #self.AC_Suggestions
 				end
 
-				self:AC_FillInfoList( self.AC_Suggestions[pnl.Selected] ) -- Fill the info list
+				self:AC_FillInfoList(self.AC_Suggestions[pnl.Selected]) -- Fill the info list
 				pnl.AlreadySelected = true -- To keep it from scrolling a thousand times a second
-			elseif pnl.AlreadySelected and not input.IsKeyDown( KEY_UP ) and not input.IsKeyDown( KEY_DOWN ) then
+			elseif pnl.AlreadySelected and not input.IsKeyDown(KEY_UP) and not input.IsKeyDown(KEY_DOWN) then
 				pnl.AlreadySelected = nil
 			end
 		elseif mode == AC_STYLE_SCROLLER then
 
-			if input.IsMouseDown( MOUSE_MIDDLE ) then
-				self:AC_SetVisible( false )
-				self:AC_Use( self.AC_Suggestions[pnl.Selected] )
+			if input.IsMouseDown(MOUSE_MIDDLE) then
+				self:AC_SetVisible(false)
+				self:AC_Use(self.AC_Suggestions[pnl.Selected])
 			end
 		elseif mode == AC_STYLE_SCROLLER_ENTER then
 
-			if input.IsKeyDown( KEY_ENTER ) then
-				self:AC_SetVisible( false )
-				self:AC_Use( self.AC_Suggestions[pnl.Selected] )
+			if input.IsKeyDown(KEY_ENTER) then
+				self:AC_SetVisible(false)
+				self:AC_Use(self.AC_Suggestions[pnl.Selected])
 			end
 		elseif mode == AC_STYLE_ECLIPSE then
 
-			if input.IsKeyDown( KEY_ENTER ) then -- Use
-				self:AC_SetVisible( false )
-				self:AC_Use( self.AC_Suggestions[pnl.Selected] )
-			elseif input.IsKeyDown( KEY_SPACE ) then
-				self:AC_SetVisible( false )
-			elseif input.IsKeyDown( KEY_DOWN ) and not pnl.AlreadySelected then -- Select
+			if input.IsKeyDown(KEY_ENTER) then -- Use
+				self:AC_SetVisible(false)
+				self:AC_Use(self.AC_Suggestions[pnl.Selected])
+			elseif input.IsKeyDown(KEY_SPACE) then
+				self:AC_SetVisible(false)
+			elseif input.IsKeyDown(KEY_DOWN) and not pnl.AlreadySelected then -- Select
 				pnl.Selected = pnl.Selected + 1 -- Scroll down
 
 				if pnl.Selected > #self.AC_Suggestions then
 					pnl.Selected = 1
 				end
 
-				self:AC_FillInfoList( self.AC_Suggestions[pnl.Selected] ) -- Fill the info list
+				self:AC_FillInfoList(self.AC_Suggestions[pnl.Selected]) -- Fill the info list
 				pnl.AlreadySelected = true -- To keep it from scrolling a thousand times a second
-			elseif input.IsKeyDown( KEY_UP ) and not pnl.AlreadySelected then -- Select
+			elseif input.IsKeyDown(KEY_UP) and not pnl.AlreadySelected then -- Select
 				pnl.Selected = pnl.Selected - 1 -- Scroll up
 
 				if pnl.Selected < 1 then
 					pnl.Selected = #self.AC_Suggestions
 				end
 
-				self:AC_FillInfoList( self.AC_Suggestions[pnl.Selected] ) -- Fill the info list
+				self:AC_FillInfoList(self.AC_Suggestions[pnl.Selected]) -- Fill the info list
 				pnl.AlreadySelected = true -- To keep it from scrolling a thousand times a second
-			elseif pnl.AlreadySelected and not input.IsKeyDown( KEY_UP ) and not input.IsKeyDown( KEY_DOWN ) then
+			elseif pnl.AlreadySelected and not input.IsKeyDown(KEY_UP) and not input.IsKeyDown(KEY_DOWN) then
 				pnl.AlreadySelected = nil
 			end
 		end
 	end
 
 	-- Create list
-	local list = vgui.Create( "DPanelList", panel )
-	list:StretchToParent( 1,1,1,1 )
-	list.Paint = function() end
+	local list = vgui.Create("DPanelList", panel)
+	list:StretchToParent(1, 1, 1, 1)
+	function list.Paint() end
 
 	-- Create info list
-	local infolist = vgui.Create( "DPanelList", panel )
-	infolist:SetPos( 1000, 1000 )
-	infolist:SetSize( 100, 200 )
-	infolist:EnableVerticalScrollbar( true )
-	infolist.Paint = function() end
+	local infolist = vgui.Create("DPanelList", panel)
+	infolist:SetPos(1000, 1000)
+	infolist:SetSize(100, 200)
+	infolist:EnableVerticalScrollbar(true)
+	function infolist.Paint() end
 
 	self.AC_Panel = panel
 	panel.list = list
 	panel.infolist = infolist
-	self:AC_SetVisible( false )
+	self:AC_SetVisible(false)
 end
 
 -----------------------------------------------------------
@@ -3558,15 +3558,15 @@ end
 -- Fills the "additional information" box
 -----------------------------------------------------------
 
-local wire_expression2_autocomplete_moreinfo = CreateClientConVar( "wire_expression2_autocomplete_moreinfo", "1", true, false )
+local wire_expression2_autocomplete_moreinfo = CreateClientConVar("wire_expression2_autocomplete_moreinfo", "1", true, false)
 
-local function simple_wrap( txt, width )
+local function simple_wrap(txt, width)
 	local ret = ""
 
 	local prev_end, prev_newline = 0, 0
 
 	for cur_end in string.gmatch(txt, "[^ \n]+()") do
-		local w, _ = surface_GetTextSize( string.sub(txt, prev_newline, cur_end) )
+		local w, _ = surface_GetTextSize(string.sub(txt, prev_newline, cur_end))
 
 		if w > width then
 			ret = ret .. string.sub(txt, prev_newline, prev_end) .. "\n"
@@ -3581,12 +3581,12 @@ local function simple_wrap( txt, width )
 	return ret
 end
 
-function EDITOR:AC_FillInfoList( suggestion )
+function EDITOR:AC_FillInfoList(suggestion)
 	local panel = self.AC_Panel
 
 	if not suggestion or not suggestion.description or not wire_expression2_autocomplete_moreinfo:GetBool() then -- If the suggestion is invalid, the suggestion does not need additional information, or if the user has disabled additional information, abort
-		panel:SetSize( panel.curw, panel.curh )
-		panel.infolist:SetPos( 1000, 1000 )
+		panel:SetSize(panel.curw, panel.curh)
+		panel.infolist:SetPos(1000, 1000)
 		return
 	end
 
@@ -3594,9 +3594,9 @@ function EDITOR:AC_FillInfoList( suggestion )
 	infolist:Clear()
 
 	local desc_label = vgui.Create("DLabel")
-	infolist:AddItem( desc_label )
+	infolist:AddItem(desc_label)
 
-	local desc = suggestion:description( self )
+	local desc = suggestion:description(self)
 
 	local maxw = 164
 	local maxh = 0
@@ -3604,7 +3604,7 @@ function EDITOR:AC_FillInfoList( suggestion )
 	local others
 
 	if suggestion.others then
-		others = suggestion:others( self )
+		others = suggestion:others(self)
 	end
 
 	if desc and desc ~= "" then
@@ -3617,25 +3617,25 @@ function EDITOR:AC_FillInfoList( suggestion )
 		-- Loop through the "others" table to add all of them
 		surface_SetFont(self.CurrentFont)
 
-		for _, v in pairs( others ) do
-			local nice_name = v:nice_str( self )
+		for _, v in pairs(others) do
+			local nice_name = v:nice_str(self)
 
-			local namew, nameh = surface_GetTextSize( nice_name )
+			local namew, nameh = surface_GetTextSize(nice_name)
 
 			local label = vgui.Create("DLabel")
-			label:SetText( "" )
+			label:SetText("")
 
-			label.Paint = function( pnl )
+			function label.Paint(pnl)
 				local h = pnl:GetTall()
 				surface_SetDrawColor(v.color)
 				surface_DrawRect(0, 0, 4, h)
 				surface_SetFont(self.CurrentFont)
-				surface_SetTextPos( 6, h/2-nameh/2 )
-				surface_SetTextColor( 255,255,255,255 )
-				surface_DrawText( nice_name )
+				surface_SetTextPos(6, h / 2 - nameh / 2)
+				surface_SetTextColor(255, 255, 255, 255)
+				surface_DrawText(nice_name)
 			end
 
-			infolist:AddItem( label )
+			infolist:AddItem(label)
 
 			if namew + 15 > maxw then
 				maxw = namew + 15
@@ -3646,22 +3646,22 @@ function EDITOR:AC_FillInfoList( suggestion )
 	end
 
 	if not desc or desc == "" then
-		panel:SetSize( panel.curw, panel.curh )
-		infolist:SetPos( 1000, 1000 )
+		panel:SetSize(panel.curw, panel.curh)
+		infolist:SetPos(1000, 1000)
 		return
 	end
 
 	-- Wrap the text, set it, and calculate size
-	desc = simple_wrap( desc, maxw )
-	desc_label:SetText( desc )
+	desc = simple_wrap(desc, maxw)
+	desc_label:SetText(desc)
 	desc_label:SizeToContents()
-	local _, texth = surface_GetTextSize( desc )
+	local _, texth = surface_GetTextSize(desc)
 
 	-- If it's bigger than the size of the panel, change it
 	if panel.curh < texth + 4 then
-		panel:SetTall( texth + 6 )
+		panel:SetTall(texth + 6)
 	else
-		panel:SetTall( panel.curh )
+		panel:SetTall(panel.curh)
 	end
 
 	if maxh + texth > panel:GetTall() then
@@ -3669,9 +3669,9 @@ function EDITOR:AC_FillInfoList( suggestion )
 	end
 
 	-- Set other positions/sizes/etc
-	panel:SetWide( panel.curw + maxw )
-	infolist:SetPos( panel.curw, 1 )
-	infolist:SetSize( maxw - 1, panel:GetTall() - 2 )
+	panel:SetWide(panel.curw + maxw)
+	infolist:SetPos(panel.curw, 1)
+	infolist:SetSize(maxw - 1, panel:GetTall() - 2)
 end
 
 -----------------------------------------------------------
@@ -3687,17 +3687,17 @@ function EDITOR:AC_FillList()
 	surface.SetFont(self.CurrentFont)
 
 	-- Add all suggestions to the list
-	for count,suggestion in pairs( self.AC_Suggestions ) do
-		local nice_name = suggestion:nice_str( self )
+	for count, suggestion in pairs(self.AC_Suggestions) do
+		local nice_name = suggestion:nice_str(self)
 
 		local txt = vgui.Create("DLabel")
-		txt:SetText( "" )
+		txt:SetText("")
 		txt:SetCursor("hand")
 		txt.count = count
 		txt.suggestion = suggestion
 
 		-- Override paint to give it the "E2 theme" and to make it highlight when selected
-		txt.Paint = function( pnl, w, h )
+		function txt.Paint(pnl, w, h)
 			local background_color
 
 			if panel.Selected == pnl.count then
@@ -3713,31 +3713,31 @@ function EDITOR:AC_FillList()
 			surface_DrawRect(0, 0, 4, h)
 
 			surface.SetFont(self.CurrentFont)
-			local _, h2 = surface.GetTextSize( nice_name )
+			local _, h2 = surface.GetTextSize(nice_name)
 
-			surface.SetTextPos( 6, (h / 2) - (h2 / 2) )
-			surface.SetTextColor( 255,255,255,255 )
-			surface.DrawText( nice_name )
+			surface.SetTextPos(6, (h / 2) - (h2 / 2))
+			surface.SetTextColor(255, 255, 255, 255)
+			surface.DrawText(nice_name)
 		end
 
 		-- Enable mouse presses
-		txt.OnMousePressed = function( pnl, code )
+		function txt.OnMousePressed(pnl, code)
 			if code == MOUSE_LEFT then
-				self:AC_SetVisible( false )
-				self:AC_Use( pnl.suggestion )
+				self:AC_SetVisible(false)
+				self:AC_Use(pnl.suggestion)
 			end
 		end
 
 		-- Enable mouse hovering
-		txt.OnCursorEntered = function( pnl )
+		function txt.OnCursorEntered(pnl)
 			panel.Selected = pnl.count
-			self:AC_FillInfoList( pnl.suggestion )
+			self:AC_FillInfoList(pnl.suggestion)
 		end
 
-		panel.list:AddItem( txt )
+		panel.list:AddItem(txt)
 
 		-- get the width of the widest suggestion
-		local w,_ = surface_GetTextSize( nice_name )
+		local w, _ = surface_GetTextSize(nice_name)
 		w = w + 15
 
 		if w > maxw then
@@ -3746,25 +3746,25 @@ function EDITOR:AC_FillList()
 	end
 
 	-- Size and positions etc
-	panel:SetSize( maxw, #self.AC_Suggestions * 20 + 2 )
+	panel:SetSize(maxw, #self.AC_Suggestions * 20 + 2)
 	panel.curw = maxw
 	panel.curh = #self.AC_Suggestions * 20 + 2
-	panel.list:StretchToParent( 1,1,1,1 )
-	panel.infolist:SetPos( 1000, 1000 )
+	panel.list:StretchToParent(1, 1, 1, 1)
+	panel.infolist:SetPos(1000, 1000)
 end
 
 -----------------------------------------------------------
 -- SetVisible
 -----------------------------------------------------------
 
-function EDITOR:AC_SetVisible( bool )
+function EDITOR:AC_SetVisible(bool)
 	if self.AC_Panel_Visible == bool or not self.AC_Panel then
 		return
 	end
 
 	self.AC_Panel_Visible = bool
-	self.AC_Panel:SetVisible( bool )
-	self.AC_Panel.infolist:SetPos( 1000, 1000 )
+	self.AC_Panel:SetVisible(bool)
+	self.AC_Panel.infolist:SetPos(1000, 1000)
 end
 
 -----------------------------------------------------------
@@ -3781,13 +3781,13 @@ function EDITOR:AC_Reset()
 		return
 	end
 
-	self:AC_SetVisible( false )
+	self:AC_SetVisible(false)
 	panel.list:Clear()
 	panel.infolist:Clear()
-	panel:SetSize( 100, 202 )
-	panel.infolist:SetPos( 1000, 1000 )
-	panel.infolist:SetSize( 100, 200 )
-	panel.list:StretchToParent( 1,1,1,1 )
+	panel:SetSize(100, 202)
+	panel.infolist:SetPos(1000, 1000)
+	panel.infolist:SetSize(100, 200)
+	panel.list:StretchToParent(1, 1, 1, 1)
 end
 
 function EDITOR:Think()

@@ -2,7 +2,7 @@ local string_gsub = string.gsub
 
 local EDITOR = {
 	UseValidator = true,
-	Validator = function(editor,source,file)
+	Validator = function(editor, source, file)
 		return E2Lib.Validate(source)
 	end,
 	UseSoundBrowser = true,
@@ -12,29 +12,29 @@ local function is_type(tp)
 	return wire_expression_types[string.upper(tp)] or tp == "number"
 end
 
--- keywords[name][nextchar!="("]
+-- keywords[name][nextchar ~= "("]
 local keywords = {
 	-- keywords that can be followed by a "(":
-	["if"]       = { [true] = true, [false] = true },
-	["elseif"]   = { [true] = true, [false] = true },
-	["while"]    = { [true] = true, [false] = true },
-	["for"]      = { [true] = true, [false] = true },
-	["foreach"]  = { [true] = true, [false] = true },
-	["switch"] 	 = { [true] = true, [false] = true },
-	["case"]     = { [true] = true, [false] = true },
-	["default"]  = { [true] = true, [false] = true },
-	["catch"]    = { [true] = true, [false] = true },
+	["if"] = { [true] = true, [false] = true },
+	["elseif"] = { [true] = true, [false] = true },
+	["while"] = { [true] = true, [false] = true },
+	["for"] = { [true] = true, [false] = true },
+	["foreach"] = { [true] = true, [false] = true },
+	["switch"] = { [true] = true, [false] = true },
+	["case"] = { [true] = true, [false] = true },
+	["default"] = { [true] = true, [false] = true },
+	["catch"] = { [true] = true, [false] = true },
 	["function"] = { [true] = true, [false] = true },
 
 	-- keywords that cannot be followed by a "(":
-	["else"]     = { [true] = true },
-	["break"]    = { [true] = true },
+	["else"] = { [true] = true },
+	["break"] = { [true] = true },
 	["continue"] = { [true] = true },
 	["return"] = { [true] = true },
-	["local"]  = { [true] = true },
+	["local"] = { [true] = true },
 	["let"] = { [true] = true },
 	["const"] = { [true] = true },
-	["try"]    = { [true] = true },
+	["try"] = { [true] = true },
 	["do"] = { [true] = true },
 	["event"] = { [true] = true },
 	["#include"] = { [true] = true }
@@ -43,7 +43,7 @@ local keywords = {
 EDITOR.Keywords = keywords
 
 -- fallback for nonexistant entries:
-setmetatable(keywords, { __index=function(tbl,index) return {} end })
+setmetatable(keywords, { __index = function(tbl, index) return {} end })
 
 -- Directive colors
 local FULL = 0       -- Entire thing is yellow
@@ -51,40 +51,40 @@ local VARS = 1 -- Directive yellow + Rest are green/variable + Orange types
 local PARTIAL = 2       -- Directive yellow + lowercase yellow, uppercase variable
 
 local directives = {
-	["@name"]       = FULL,
-	["@model"]      = FULL,
-	["@inputs"]     = VARS,
-	["@outputs"]    = VARS,
-	["@persist"]    = VARS,
-	["@trigger"]    = PARTIAL,
+	["@name"] = FULL,
+	["@model"] = FULL,
+	["@inputs"] = VARS,
+	["@outputs"] = VARS,
+	["@persist"] = VARS,
+	["@trigger"] = PARTIAL,
 	["@autoupdate"] = PARTIAL,
-	["@strict"]     = PARTIAL
+	["@strict"] = PARTIAL
 }
 
 local colors = {
-	["directive"] = { Color(240, 240, 160), false}, -- yellow
-	["number"]    = { Color(240, 160, 160), false}, -- light red
-	["function"]  = { Color(160, 160, 240), false}, -- blue
-	["notfound"]  = { Color(240,  96,  96), false}, -- dark red
-	["variable"]  = { Color(160, 240, 160), false}, -- light green
-	["string"]    = { Color(128, 128, 128), false}, -- grey
-	["keyword"]   = { Color(160, 240, 240), false}, -- turquoise
-	["operator"]  = { Color(224, 224, 224), false}, -- white
-	["comment"]   = { Color(128, 128, 128), false}, -- grey
-	["ppcommand"] = { Color(240,  96, 240), false}, -- purple
-	["ppcommandargs"] = { Color(128, 128, 128), false}, -- same as comment
-	["typename"]  = { Color(240, 160,  96), false}, -- orange
-	["constant"]  = { Color(240, 160, 240), false}, -- pink
-	["userfunction"] = { Color(102, 122, 102), false}, -- dark grayish-green
-	["eventname"] = { Color(74, 194, 116), false}, -- green
-	["background"] = { Color(32,32,32), false} -- dark-grey
+	["directive"] = { Color(240, 240, 160), false }, -- yellow
+	["number"] = { Color(240, 160, 160), false }, -- light red
+	["function"] = { Color(160, 160, 240), false }, -- blue
+	["notfound"] = { Color(240, 96, 96), false }, -- dark red
+	["variable"] = { Color(160, 240, 160), false }, -- light green
+	["string"] = { Color(128, 128, 128), false }, -- grey
+	["keyword"] = { Color(160, 240, 240), false }, -- turquoise
+	["operator"] = { Color(224, 224, 224), false }, -- white
+	["comment"] = { Color(128, 128, 128), false }, -- grey
+	["ppcommand"] = { Color(240, 96, 240), false }, -- purple
+	["ppcommandargs"] = { Color(128, 128, 128), false }, -- same as comment
+	["typename"] = { Color(240, 160, 96), false }, -- orange
+	["constant"] = { Color(240, 160, 240), false }, -- pink
+	["userfunction"] = { Color(102, 122, 102), false }, -- dark grayish-green
+	["eventname"] = { Color(74, 194, 116), false }, -- green
+	["background"] = { Color(32, 32, 32), false } -- dark-grey
 }
 
 function EDITOR:GetSyntaxColor(name)
 	return colors[name][1]
 end
 
-function EDITOR:SetSyntaxColor( colorname, colr )
+function EDITOR:SetSyntaxColor(colorname, colr)
 	if not colors[colorname] then
 		return
 	end
@@ -332,11 +332,11 @@ function EDITOR:SyntaxColorLine(row)
 
 		-- check for plain text directives
 		if highlightmode == 0 then
-			return {{ self.line, colors.directive }}
+			return { { self.line, colors.directive } }
 		end
 
 		-- parse the rest like regular code
-		cols = {{ self.tokendata, colors.directive }}
+		cols = { { self.tokendata, colors.directive } }
 	end
 
 	local declaration = self:SkipPattern("%s*function%f[^%w_]") or self:SkipPattern("%s*event%f[^%w_]")
@@ -449,8 +449,8 @@ function EDITOR:SyntaxColorLine(row)
 
 					if sstr == "foreach" or sstr == "function" then
 						highlightmode = 3
-					elseif sstr == "return" and self:NextPattern( "void" ) then
-						add_token( "keyword", "return" )
+					elseif sstr == "return" and self:NextPattern("void") then
+						add_token("keyword", "return")
 						tokenname = "typename"
 						self.tokendata = spaces .. "void"
 						spaces = ""
@@ -469,7 +469,7 @@ function EDITOR:SyntaxColorLine(row)
 					if correct_name then
 						self.tokendata = ""
 
-						for i = 1,#sstr do
+						for i = 1, #sstr do
 							local c = string.sub(sstr, i, i)
 
 							if string.sub(correct_name, i, i) == c then
@@ -521,7 +521,7 @@ function EDITOR:SyntaxColorLine(row)
 
 				self:NextPattern("%S*") -- Find the whole word
 
-				if E2Lib.PreProcessor["PP_"..string.sub(self.tokendata, 2)] then
+				if E2Lib.PreProcessor["PP_" .. string.sub(self.tokendata, 2)] then
 					-- there is a preprocessor command by that name => mark as such
 					add_token("ppcommand", self.tokendata)
 					self.tokendata = ""

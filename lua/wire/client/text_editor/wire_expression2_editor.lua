@@ -19,7 +19,7 @@ Editor.FontSizeConVar = CreateClientConVar("wire_expression2_editor_font_size", 
 Editor.FontAntialiasingConvar = CreateClientConVar("wire_expression2_editor_font_antialiasing", 0, true, false)
 Editor.BlockCommentStyleConVar = CreateClientConVar("wire_expression2_editor_block_comment_style", 1, true, false)
 Editor.NewTabOnOpen = CreateClientConVar("wire_expression2_new_tab_on_open", "1", true, false)
-Editor.ops_sync_subscribe = CreateClientConVar("wire_expression_ops_sync_subscribe",0,true,false)
+Editor.ops_sync_subscribe = CreateClientConVar("wire_expression_ops_sync_subscribe", 0, true, false)
 Editor.ScrollToWarning = CreateClientConVar("wire_expression2_editor_show_warning_on_validate", 1, true, false)
 
 Editor.Fonts = {}
@@ -82,7 +82,7 @@ function Editor:ChangeFont(font_name, size)
 		self.CreatedFonts[font_name .. "_" .. size .. antialias_suffix] = true
 	end
 
-	self.CurrentFont = "Expression2_" .. font_name .. "_" .. size  .. antialias_suffix
+	self.CurrentFont = "Expression2_" .. font_name .. "_" .. size .. antialias_suffix
 	surface.SetFont(self.CurrentFont)
 	self.FontWidth, self.FontHeight = surface.GetTextSize(" ")
 	self.FontWidth = math.max(1, self.FontWidth)
@@ -167,7 +167,7 @@ local invalid_filename_chars = {
 -- overwritten commands
 function Editor:Init()
 	-- don't use any of the default DFrame UI components
-	for _, v in pairs(self:GetChildren()) do v:Remove()	end
+	for _, v in pairs(self:GetChildren()) do v:Remove() end
 	self.Title = ""
 	self.subTitle = ""
 	self.LastClick = 0
@@ -656,7 +656,7 @@ function Editor:CreateTab(chosenfile)
 	self:SetEditorFont(editor)
 	editor.chosenfile = chosenfile
 
-	sheet.Tab.OnMousePressed = function(pnl, keycode, ...)
+	function sheet.Tab.OnMousePressed(pnl, keycode, ...)
 
 		if keycode == MOUSE_MIDDLE then
 			--self:FixTabFadeTime()
@@ -736,7 +736,7 @@ function Editor:CreateTab(chosenfile)
 		self:SetActiveTab(pnl)
 	end
 
-	editor.OnTextChanged = function(panel)
+	function editor.OnTextChanged(panel)
 		timer.Create("e2autosave", 5, 1, function()
 			self:AutoSave()
 		end)
@@ -744,7 +744,7 @@ function Editor:CreateTab(chosenfile)
 		hook.Run("WireEditorText", self, editor)
 	end
 
-	editor.OnShortcut = function(_, code)
+	function editor.OnShortcut(_, code)
 		if code == KEY_S then
 			self:SaveFile(self:GetChosenFile())
 
@@ -939,9 +939,9 @@ function Editor:InitComponents()
 
 	-- addComponent( panel, x, y, w, h )
 	-- if x, y, w, h is minus, it will stay relative to right or buttom border
-	self.C.Close = self:addComponent(vgui.Create("DButton", self), -45-4, 0, 45, 22) -- Close button
-	self.C.Inf = self:addComponent(vgui.CreateFromTable(menu_button, self), -45-4-26, 0, 24, 22) -- Info button
-	self.C.ConBut = self:addComponent(vgui.CreateFromTable(menu_button, self), -45-4-24-26, 0, 24, 22) -- Control panel open/close
+	self.C.Close = self:addComponent(vgui.Create("DButton", self), -45 - 4, 0, 45, 22) -- Close button
+	self.C.Inf = self:addComponent(vgui.CreateFromTable(menu_button, self), -45 - 4 - 26, 0, 24, 22) -- Info button
+	self.C.ConBut = self:addComponent(vgui.CreateFromTable(menu_button, self), -45 - 4 - 24 - 26, 0, 24, 22) -- Control panel open/close
 
 	self.C.Divider = vgui.Create("DHorizontalDivider", self)
 
@@ -987,7 +987,7 @@ function Editor:InitComponents()
 	self.C.TabHolder:SetPadding(1)
 
 	self.C.Menu:SetHeight(24)
-	self.C.Menu:DockPadding(2,2,2,2)
+	self.C.Menu:DockPadding(2, 2, 2, 2)
 	self.C.Val:SetHeight(self.C.Val.CollapseSize)
 
 	self.C.SaE:SetSize(80, 20)
@@ -1000,44 +1000,44 @@ function Editor:InitComponents()
 
 	self.C.Close:SetText("r")
 	self.C.Close:SetFont("Marlett")
-	self.C.Close.DoClick = function(btn) self:Close() end
+	function self.C.Close.DoClick(btn) self:Close() end
 
 	self.C.ConBut:SetImage("icon16/wrench.png")
 	self.C.ConBut:SetText("")
 	self.C.ConBut.Paint = paint_flat_button
-	self.C.ConBut.DoClick = function() self.C.Control:SetVisible(not self.C.Control:IsVisible()) end
+	function self.C.ConBut.DoClick() self.C.Control:SetVisible(not self.C.Control:IsVisible()) end
 
 	self.C.Inf:SetImage("icon16/information.png")
 	self.C.Inf.Paint = paint_flat_button
 
-	self.C.Inf.DoClick = function(btn)
+	function self.C.Inf.DoClick(btn)
 		self.C.Credit:SetVisible(not self.C.Credit:IsVisible())
 	end
 
 	self.C.Sav:SetImage("icon16/disk.png")
-	self.C.Sav.DoClick = function(button) self:SaveFile(self:GetChosenFile()) end
-	self.C.Sav:SetTooltip( "Save" )
+	function self.C.Sav.DoClick(button) self:SaveFile(self:GetChosenFile()) end
+	self.C.Sav:SetTooltip("Save")
 
 	self.C.NewTab:SetImage("icon16/page_white_add.png")
-	self.C.NewTab.DoClick = function(button) self:NewTab() end
-	self.C.NewTab:SetTooltip( "New tab" )
+	function self.C.NewTab.DoClick(button) self:NewTab() end
+	self.C.NewTab:SetTooltip("New tab")
 
 	self.C.CloseTab:SetImage("icon16/page_white_delete.png")
-	self.C.CloseTab.DoClick = function(button) self:CloseTab() end
-	self.C.CloseTab:SetTooltip( "Close tab" )
+	function self.C.CloseTab.DoClick(button) self:CloseTab() end
+	self.C.CloseTab:SetTooltip("Close tab")
 
 	self.C.Reload:SetImage("icon16/page_refresh.png")
-	self.C.Reload:SetTooltip( "Refresh file" )
+	self.C.Reload:SetTooltip("Refresh file")
 
-	self.C.Reload.DoClick = function(button)
+	function self.C.Reload.DoClick(button)
 		self:LoadFile(self:GetChosenFile(), false)
 	end
 
 	self.C.SaE:SetText("Save and Exit")
-	self.C.SaE.DoClick = function(button) self:SaveFile(self:GetChosenFile(), true) end
+	function self.C.SaE.DoClick(button) self:SaveFile(self:GetChosenFile(), true) end
 
 	self.C.SavAs:SetText("Save As")
-	self.C.SavAs.DoClick = function(button) self:SaveFile(self:GetChosenFile(), false, true) end
+	function self.C.SavAs.DoClick(button) self:SaveFile(self:GetChosenFile(), false, true) end
 
 	self.C.Browser:AddRightClick(self.C.Browser.filemenu, 4, "Save to", function()
 		Derma_Query("Overwrite this file?", "Save To",
@@ -1047,28 +1047,28 @@ function Editor:InitComponents()
 			"Cancel")
 	end)
 
-	self.C.Browser.OnFileOpen = function(_, filepath, newtab)
+	function self.C.Browser.OnFileOpen(_, filepath, newtab)
 		self:Open(filepath, nil, newtab)
 	end
 
 	self.C.Val:SetText("   Click to validate...")
 
-	self.C.Val.UpdateColours = function(button, skin)
-		return button:SetTextStyleColor(skin.Colours.Button.Down)
+	function self.C.Val:UpdateColours(skin)
+		return self:SetTextStyleColor(skin.Colours.Button.Down)
 	end
 
 	self.C.Val.bgcolor = Color(255, 255, 255)
 
-	self.C.Val.Paint = function(button)
-		local w, h = button:GetSize()
-		draw.RoundedBox(1, 0, 0, w, h, button.bgcolor)
+	function self.C.Val:Paint()
+		local w, h = self:GetSize()
+		draw.RoundedBox(1, 0, 0, w, h, self.bgcolor)
 
-		if button.Hovered then
+		if self.Hovered then
 			draw.RoundedBox(0, 1, 1, w - 2, h - 2, Color(0, 0, 0, 128))
 		end
 	end
 
-	self.C.Val.OnMousePressed = function(panel, btn)
+	function self.C.Val.OnMousePressed(panel, btn)
 		if btn == MOUSE_RIGHT then
 			local menu = DermaMenu()
 			menu:AddOption("Copy to clipboard", function()
@@ -1081,13 +1081,13 @@ function Editor:InitComponents()
 		end
 	end
 
-	self.C.Val.OnIssueClicked = function(panel, issue)
+	function self.C.Val.OnIssueClicked(panel, issue)
 		if issue.trace ~= nil then
-			self:GetCurrentEditor():SetCaret({issue.trace.start_line, issue.trace.start_col})
+			self:GetCurrentEditor():SetCaret({ issue.trace.start_line, issue.trace.start_col })
 		end
 	end
 
-	self.C.Val.OnQuickFix = function(panel, issue)
+	function self.C.Val.OnQuickFix(panel, issue)
 		local editor = self:GetCurrentEditor()
 
 		for _, fix in ipairs(issue.quick_fix) do
@@ -1183,7 +1183,7 @@ function Editor:AddControlPanelTab(label, icon, tooltip)
 	local old = ret.Tab.OnMousePressed
 
 	function ret.Tab.OnMousePressed(...)
-		timer.Simple(0.1,function() frame:ResizeAll() end) -- timers solve everything
+		timer.Simple(0.1, function() frame:ResizeAll() end) -- timers solve everything
 		old(...)
 	end
 
@@ -1255,75 +1255,75 @@ function Editor:InitControlPanel(frame)
 	-- WINDOW BORDER COLORS
 
 	local dlist = vgui.Create("DPanelList", sheet.Panel)
-	dlist.Paint = function() end
+	function dlist.Paint() end
 	frame:AddResizeObject(dlist, 4, 4)
 	dlist:EnableVerticalScrollbar(true)
 
 	-- Color Mixer PANEL - Houses label, combobox, mixer, reset button & reset all button.
-	local mix_panel = vgui.Create( "panel" )
-	mix_panel:SetTall( 240 )
-	dlist:AddItem( mix_panel )
+	local mix_panel = vgui.Create("panel")
+	mix_panel:SetTall(240)
+	dlist:AddItem(mix_panel)
 
 	do
 		-- Label
-		local label = vgui.Create( "DLabel", mix_panel )
-		label:Dock( TOP )
-		label:SetText( "Syntax Colors" )
+		local label = vgui.Create("DLabel", mix_panel)
+		label:Dock(TOP)
+		label:SetText("Syntax Colors")
 		label:SizeToContents()
 
 		-- Dropdown box of convars to change ( affects editor colors )
-		local box = vgui.Create( "DComboBox", mix_panel )
-		box:Dock( TOP )
-		box:SetValue( "Color feature" )
+		local box = vgui.Create("DComboBox", mix_panel)
+		box:Dock(TOP)
+		box:SetValue("Color feature")
 		local active = nil
 
 		-- Mixer
-		local mixer = vgui.Create( "DColorMixer", mix_panel )
-		mixer:Dock( FILL )
-		mixer:SetPalette( true )
-		mixer:SetAlphaBar( true )
-		mixer:SetWangs( true )
+		local mixer = vgui.Create("DColorMixer", mix_panel)
+		mixer:Dock(FILL)
+		mixer:SetPalette(true)
+		mixer:SetAlphaBar(true)
+		mixer:SetWangs(true)
 
-		mixer.ValueChanged = function ( _, clr )
-			self:SetSyntaxColor( active, clr )
+		function mixer.ValueChanged(_, clr)
+			self:SetSyntaxColor(active, clr)
 		end
 
-		for k, _ in pairs( colors_convars ) do
-			box:AddChoice( k )
+		for k, _ in pairs(colors_convars) do
+			box:AddChoice(k)
 		end
 
-		box.OnSelect = function ( self, index, value, data )
+		function box:OnSelect(index, value, data)
 			-- DComboBox doesn't have a method for getting active value ( to my knowledge )
 			-- Therefore, cache it, we're in a local scope so we're fine.
 			active = value
-			mixer:SetColor( colors[ active ] or Color( 255, 255, 255 ) )
+			mixer:SetColor(colors[active] or Color(255, 255, 255))
 		end
 
 		-- Reset ALL button
-		local reset_all = vgui.Create( "DButton", mix_panel )
-		reset_all:Dock( BOTTOM )
-		reset_all:SetText( "Reset ALL to Default" )
+		local reset_all = vgui.Create("DButton", mix_panel)
+		reset_all:Dock(BOTTOM)
+		reset_all:SetText("Reset ALL to Default")
 
-		reset_all.DoClick = function ()
-			for k, v in pairs( colors_defaults ) do
-				self:SetSyntaxColor( k, v )
+		function reset_all.DoClick()
+			for k, v in pairs(colors_defaults) do
+				self:SetSyntaxColor(k, v)
 			end
 
-			mixer:SetColor( colors_defaults[ active ] )
+			mixer:SetColor(colors_defaults[active])
 		end
 
 		-- Reset to default button
-		local reset = vgui.Create( "DButton", mix_panel )
-		reset:Dock( BOTTOM )
-		reset:SetText( "Set to Default" )
+		local reset = vgui.Create("DButton", mix_panel)
+		reset:Dock(BOTTOM)
+		reset:SetText("Set to Default")
 
-		reset.DoClick = function ()
-			self:SetSyntaxColor( active, colors_defaults[ active ] )
-			mixer:SetColor( colors_defaults[ active ] )
+		function reset.DoClick()
+			self:SetSyntaxColor(active, colors_defaults[active])
+			mixer:SetColor(colors_defaults[active])
 		end
 
 		-- Select a convar to be displayed automatically
-		box:ChooseOptionID( 1 )
+		box:ChooseOptionID(1)
 	end
 
 	--- - FONTS
@@ -1340,7 +1340,7 @@ function Editor:InitControlPanel(frame)
 
 	local font_select = vgui.Create("DComboBox", temp)
 	-- dlist:AddItem( FontSelect )
-	font_select.OnSelect = function(panel, index, value)
+	function font_select.OnSelect(panel, index, value)
 		if value == "Custom..." then
 			Derma_StringRequestNoBlur("Enter custom font:", "", "", function(value)
 				self:ChangeFont(value, self.FontSizeConVar:GetInt())
@@ -1362,7 +1362,7 @@ function Editor:InitControlPanel(frame)
 
 	local font_size_select = vgui.Create("DComboBox", temp)
 
-	font_size_select.OnSelect = function(panel, index, value)
+	function font_size_select.OnSelect(panel, index, value)
 		value = string.gsub(value, " %b()", "")
 		self:ChangeFont(self.FontConVar:GetString(), tonumber(value))
 		RunConsoleCommand("wire_expression2_editor_font_size", value)
@@ -1382,7 +1382,7 @@ function Editor:InitControlPanel(frame)
 	antialias_editor:SizeToContents()
 	antialias_editor:SetTooltip("Enables antialiasing of the editor's text.")
 
-	antialias_editor.OnChange = function(check, val)
+	function antialias_editor.OnChange(check, val)
 		self:ChangeFont(self.FontConVar:GetString(), self.FontSizeConVar:GetInt())
 	end
 
@@ -1447,8 +1447,8 @@ function Editor:InitControlPanel(frame)
 	modes[5] = modes["Atom/IntelliJ style"][2]
 	auto_complete_control_options:SetTooltip(modes[GetConVar("wire_expression2_autocomplete_controlstyle"):GetInt()])
 
-	auto_complete_control_options.OnSelect = function(panel, index, value)
-		panel:SetTooltip(modes[value][2])
+	function auto_complete_control_options:OnSelect(index, value)
+		self:SetTooltip(modes[value][2])
 		RunConsoleCommand("wire_expression2_autocomplete_controlstyle", modes[value][1])
 	end
 
@@ -1520,7 +1520,7 @@ function Editor:InitControlPanel(frame)
 	sheet = self:AddControlPanelTab("Expression 2", "icon16/computer.png", "Options for Expression 2.")
 
 	dlist = vgui.Create("DPanelList", sheet.Panel)
-	dlist.Paint = function() end
+	function dlist.Paint() end
 	frame:AddResizeObject(dlist, 2, 2)
 	dlist:EnableVerticalScrollbar(true)
 
@@ -1606,8 +1606,8 @@ Text here]# ]]
 	block_comment_modes[2] = block_comment_modes["Old"][2]
 	block_comment_style:SetTooltip(block_comment_modes[self.BlockCommentStyleConVar:GetInt()])
 
-	block_comment_style.OnSelect = function(panel, index, value)
-		panel:SetTooltip(block_comment_modes[value][2])
+	function block_comment_style:OnSelect(index, value)
+		self:SetTooltip(block_comment_modes[value][2])
 		RunConsoleCommand("wire_expression2_editor_block_comment_style", block_comment_modes[value][1])
 	end
 
@@ -1622,7 +1622,7 @@ Text here]# ]]
 	sheet = self:AddControlPanelTab("Remote Updater", "icon16/world.png", "Manage your E2s from far away.")
 
 	dlist = vgui.Create("DPanelList", sheet.Panel)
-	dlist.Paint = function() end
+	function dlist.Paint() end
 	frame:AddResizeObject(dlist, 2, 2)
 	dlist:EnableVerticalScrollbar(true)
 	dlist:SetSpacing(2)
@@ -1636,17 +1636,17 @@ Text here]# ]]
 
 	local painted = 0
 	local opened = false
-	dlist2.Paint = function() painted = SysTime() + 0.05 end
-	timer.Create( "wire_expression2_ops_sync_check", 0, 0, function()
+	function dlist2.Paint() painted = SysTime() + 0.05 end
+	timer.Create("wire_expression2_ops_sync_check", 0, 0, function()
 		if painted > SysTime() and not opened then
 			opened = true
 
 			if Editor.ops_sync_subscribe:GetBool() then
-				RunConsoleCommand("wire_expression_ops_sync","1")
+				RunConsoleCommand("wire_expression_ops_sync", "1")
 			end
 		elseif painted < SysTime() and opened then
 			opened = false
-			RunConsoleCommand("wire_expression_ops_sync","0")
+			RunConsoleCommand("wire_expression_ops_sync", "0")
 		end
 	end)
 
@@ -1654,7 +1654,7 @@ Text here]# ]]
 	update_list:SetText("Update List (Show only yours)")
 	dlist:AddItem(update_list)
 
-	update_list.DoClick = function(pnl, showall)
+	function update_list:DoClick(showall)
 		local chips = ents.FindByClass("gmod_wire_expression2")
 		dlist2:Clear()
 		local size = 0
@@ -1673,7 +1673,7 @@ Text here]# ]]
 
 				local name = v:GetGateName()
 
-				local singleline = string.match( name, "(.-)\n" )
+				local singleline = string.match(name, "(.-)\n")
 
 				if singleline then
 					name = singleline .. "..."
@@ -1688,8 +1688,8 @@ Text here]# ]]
 				local panel = vgui.Create("DPanel")
 				panel:SetTall(LocalPlayer():IsAdmin() and 74 or 47)
 
-				panel.Paint = function(panel)
-					local w, h = panel:GetSize()
+				function panel:Paint()
+					local w, h = self:GetSize()
 					draw.RoundedBox(1, 0, 0, w, h, Color(65, 105, 255, 100))
 				end
 
@@ -1731,7 +1731,7 @@ Text here]# ]]
 
 					function label:Think()
 						if not IsValid(v) then
-							label.Think = function() end
+							function label.Think() end
 							return
 						end
 
@@ -1764,7 +1764,7 @@ Text here]# ]]
 					btn:SetSize(57, 18)
 					timer.Simple(0, function() btn:SetPos(panel:GetWide() - btn:GetWide() * 2 - 6, 4) end)
 
-					btn.DoClick = function(pnl)
+					function btn:DoClick()
 						WireLib.Expression2Upload(v)
 					end
 				end
@@ -1775,7 +1775,7 @@ Text here]# ]]
 					btn:SetSize(57, 18)
 					timer.Simple(0, function() btn:SetPos(panel:GetWide() - btn:GetWide() - 4, 4) end)
 
-					btn.DoClick = function(pnl)
+					function btn:DoClick()
 						RunConsoleCommand("wire_expression_requestcode", v:EntIndex())
 					end
 				end
@@ -1786,7 +1786,7 @@ Text here]# ]]
 					btn:SetSize(75, 18)
 					timer.Simple(0, function() btn:SetPos(panel:GetWide() - btn:GetWide() - 4, 24) end)
 
-					btn.DoClick = function(pnl)
+					function btn:DoClick()
 						RunConsoleCommand("wire_expression_forcehalt", v:EntIndex())
 					end
 
@@ -1795,7 +1795,7 @@ Text here]# ]]
 					btn2:SetSize(39, 18)
 					timer.Simple(0, function() btn2:SetPos(panel:GetWide() - btn2:GetWide() - btn:GetWide() - 6, 24) end)
 
-					btn2.DoClick = function(pnl)
+					function btn2:DoClick()
 						RunConsoleCommand("wire_expression_reset", v:EntIndex())
 					end
 				end
@@ -1809,7 +1809,7 @@ Text here]# ]]
 	local update_all = vgui.Create("DButton")
 	update_all:SetText("Update List (Show all)")
 	dlist:AddItem(update_all)
-	update_all.DoClick = function(pnl) update_list:DoClick(true) end
+	function update_all:DoClick() update_list:DoClick(true) end
 end
 
 -- used with color-circles
@@ -1883,7 +1883,7 @@ function Editor:SaveTabs()
 	local strtabs = ""
 	local tabs = {}
 
-	for i=1, self:GetNumTabs() do
+	for i = 1, self:GetNumTabs() do
 		local chosenfile = self:GetEditor(i).chosenfile
 
 		if chosenfile and chosenfile ~= "" and not tabs[chosenfile] then
@@ -1994,7 +1994,7 @@ function Editor:Validate(gotoerror)
 				if gotoerror and self.ScrollToWarning:GetBool() then
 					header_text = "Warning (1/" .. nwarnings .. "): " .. warning.message
 
-					self:GetCurrentEditor():SetCaret { warning.trace.start_line, warning.trace.start_col  }
+					self:GetCurrentEditor():SetCaret { warning.trace.start_line, warning.trace.start_col }
 				else
 					header_text = "Validated with " .. nwarnings .. " warning(s)."
 				end
@@ -2002,7 +2002,7 @@ function Editor:Validate(gotoerror)
 				problems_warnings = warnings
 			else
 				header_color = Color(0, 110, 20, 255)
-				header_text ="Validation successful"
+				header_text = "Validation successful"
 			end
 		else
 			header_color = Color(110, 0, 20, 255)
@@ -2013,7 +2013,7 @@ function Editor:Validate(gotoerror)
 				header_text = "Error (1/" .. nerrors .. "): " .. error.message
 
 				if error.trace then
-					self:GetCurrentEditor():SetCaret { error.trace.start_line, error.trace.start_col  }
+					self:GetCurrentEditor():SetCaret { error.trace.start_line, error.trace.start_col }
 				end
 			else
 				header_text = "Failed to compile with " .. nerrors .. " errors(s)."
@@ -2390,7 +2390,7 @@ function Editor:Setup(title, location, editor_type)
 		e2_help:Dock(RIGHT)
 		e2_help:SetText("E2Helper")
 
-		e2_help.DoClick = function()
+		function e2_help.DoClick()
 			E2Helper.Show()
 
 			if editor_mode and editor_mode.E2HelperCategory then
@@ -2424,7 +2424,7 @@ function Editor:Setup(title, location, editor_type)
 		sound_browser:SetSize(85, 20)
 		sound_browser:Dock(RIGHT)
 		sound_browser:SetText("Sound Browser")
-		sound_browser.DoClick = function() RunConsoleCommand("wire_sound_browser_open") end
+		function sound_browser.DoClick() RunConsoleCommand("wire_sound_browser_open") end
 		self.C.SoundBrw = sound_browser
 	end
 
