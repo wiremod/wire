@@ -186,13 +186,19 @@ function PreProcessor:RemoveComments(line)
 				if type == "inputs" or type == "outputs" then -- an input/output definition
 					self.description_cache = comments[i]
 				else
+					local pos = comments[i].pos
+
+					if type == "end" then
+						-- Outside a block comment, the ] belongs to the code.
+						pos = pos + 1
+						type = line:byte(pos + 1) == 91 and "start" or "normal"
+					end
+
 					if type == "start" then -- We found a #[
-						local pos = comments[i].pos
 						ret = ret .. line:sub(lastpos, pos - 1)
 						lastpos = pos + 2
 						self.blockcomment = true -- We're now inside a block comment
 					elseif type == "normal" then -- We found a # instead
-						local pos = comments[i].pos
 						if line:sub(pos + 1, pos + 7) == "include" then
 							ret = ret .. line:sub(lastpos)
 						else
