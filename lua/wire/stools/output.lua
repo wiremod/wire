@@ -4,7 +4,6 @@ WireToolSetup.open( "output", "Numpad Output", "gmod_wire_output", nil, "Numpad 
 if CLIENT then
 	language.Add( "Tool.wire_output.name", "Output Tool (Wire)" )
 	language.Add( "Tool.wire_output.desc", "Uses a Wire signal to activate or release a numpad binding" )
-	language.Add( "Tool.wire_output.keygroup", "Key:" )
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 
 	WireToolSetup.setToolMenuIcon("icon16/calculator.png")
@@ -29,7 +28,7 @@ function TOOL.BuildCPanel(panel)
 	WireToolHelpers.MakeModelSizer(panel, "wire_output_modelsize")
 	ModelPlug_AddToCPanel(panel, "Numpad", "wire_output", true)
 	panel:AddControl("Numpad", {
-		Label = "#Tool.wire_output.keygroup",
+		Label = "Key:",
 		Command = "wire_output_keygroup",
 	})
 end

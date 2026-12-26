@@ -5,8 +5,6 @@ if CLIENT then
 	language.Add( "Tool.wire_rom.name", "ROM Tool (Wire)" )
 	language.Add( "Tool.wire_rom.desc", "Stores data you can protect from changes by disabling AllowWrite" )
 
-	language.Add( "Tool.wire_rom.note", "ROM size will depend on written data.\nThe maximum size is 256 KB." )
-
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 
 	TOOL.ClientConVar["model"] = "models/jaanus/wiretool/wiretool_gate.mdl"
@@ -14,7 +12,7 @@ if CLIENT then
 	function TOOL.BuildCPanel( panel )
 		ModelPlug_AddToCPanel(panel, "gate", "wire_rom", nil, 4)
 
-		panel:Help("#Tool.wire_rom.note")
+		panel:Help("ROM size will depend on written data.\nThe maximum size is 256 KB.")
 	end
 
 	WireToolSetup.setToolMenuIcon( "icon16/database.png" )

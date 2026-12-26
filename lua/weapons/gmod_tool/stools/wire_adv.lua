@@ -13,11 +13,6 @@ TOOL.Tab		= "Wire"
 if CLIENT then
 	language.Add( "Tool.wire_adv.name", "Wiring Tool" )
 	language.Add( "Tool.wire_adv.desc", "Connect outputs to inputs (Press Shift+F to switch to the debugger tool)" )
-	language.Add( "Tool.wire_adv.desc2", "Connect outputs to inputs with wires" )
-	language.Add( "WireTool_width", "Width:" )
-	language.Add( "WireTool_material", "Material:" )
-	language.Add( "WireTool_colour", "Colour:" )
-	language.Add( "WireTool_stick", "Stick to surfaces" )
 	TOOL.Information = {
 		{ name = "left_0", stage = 0, text = "Select input (Shift: Select multiple; Alt: Select all)" },
 		{ name = "right_0", stage = 0, text = "Next" },
@@ -1343,22 +1338,22 @@ elseif CLIENT then
 	end
 
 	function TOOL.BuildCPanel(panel)
-		panel:AddControl("Header", { Text = "#Tool.wire_adv.name", Description = "#Tool.wire_adv.desc2" })
+		panel:AddControl("Header", { Text = "#Tool.wire_adv.name", Description = "Connect outputs to inputs with wires" })
 		WireToolHelpers.MakePresetControl(panel, "wire_adv")
 
-		panel:NumSlider("#WireTool_width", "wire_adv_width", 0, 5, 2)
-		local matselect = panel:AddControl( "RopeMaterial", { Label = "#WireTool_material", convar = "wire_adv_material" } )
+		panel:NumSlider("Width:", "wire_adv_width", 0, 5, 2)
+		local matselect = panel:AddControl( "RopeMaterial", { Label = "Material:", convar = "wire_adv_material" } )
 		matselect:AddMaterial("Arrowire", "arrowire/arrowire")
 		matselect:AddMaterial("Arrowire2", "arrowire/arrowire2")
 
 		panel:AddControl("Color", {
-			Label = "#WireTool_colour",
+			Label = "Colour:",
 			Red = "wire_adv_r",
 			Green = "wire_adv_g",
 			Blue = "wire_adv_b"
 		})
 
-		panel:CheckBox("#WireTool_stick", "wire_adv_stick")
+		panel:CheckBox("Stick to surfaces", "wire_adv_stick")
 	end
 
 end

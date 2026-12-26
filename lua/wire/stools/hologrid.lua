@@ -4,7 +4,6 @@ WireToolSetup.open( "hologrid", "HoloGrid", "gmod_wire_hologrid", nil, "HoloGrid
 if CLIENT then
 	language.Add( "tool.wire_hologrid.name", "Holographic Grid Tool (Wire)" )
 	language.Add( "tool.wire_hologrid.desc", "Sets a linked HoloEmitter to use local or world coordinates" )
-	language.Add( "Tool_wire_hologrid_usegps", "Use GPS coordinates" )
 
 	TOOL.Information = {
 		{ name = "left_0", stage = 0, text = "Create grid" },
@@ -70,5 +69,5 @@ end
 
 function TOOL.BuildCPanel( panel )
 	WireDermaExts.ModelSelect(panel, "wire_hologrid_model", list.Get( "Wire_Misc_Tools_Models" ), 1)
-	panel:CheckBox("#Tool_wire_hologrid_usegps", "wire_hologrid_usegps")
+	panel:CheckBox("Use GPS coordinates", "wire_hologrid_usegps")
 end

@@ -4,11 +4,6 @@ WireToolSetup.open( "simple_explosive", "Explosives (Simple)", "gmod_wire_simple
 if CLIENT then
 	language.Add( "tool.wire_simple_explosive.name", "Simple Wired Explosives Tool" )
 	language.Add( "tool.wire_simple_explosive.desc", "Explodes when the Detonate input matches the chosen trigger value" )
-	language.Add( "Tool.simple_explosive.model", "Model:" )
-	language.Add( "Tool.simple_explosive.trigger", "Trigger value:" )
-	language.Add( "Tool.simple_explosive.damage", "Damage:" )
-	language.Add( "Tool.simple_explosive.removeafter", "Remove on explosion" )
-	language.Add( "Tool.simple_explosive.radius", "Blast radius:" )
 	TOOL.Information = {
 		{ name = "left", text = "Create/Update " .. TOOL.Name },
 		{ name = "reload", text = "Copy model" },
@@ -39,8 +34,8 @@ TOOL.ReloadSetsModel = true
 function TOOL.BuildCPanel(panel)
 	ModelPlug_AddToCPanel(panel, "Explosive", "wire_simple_explosive")
 	panel:Help("This tool is deprecated as its functionality is contained within Wire Explosive, and will be removed soon.")
-	panel:NumSlider("#Tool.simple_explosive.trigger", "wire_simple_explosive_trigger", -10, 10, 0 )
-	panel:NumSlider("#Tool.simple_explosive.damage", "wire_simple_explosive_damage", 0, 500, 0 )
-	panel:NumSlider("#Tool.simple_explosive.radius", "wire_simple_explosive_radius", 1, 1500, 0 )
-	panel:CheckBox("#Tool.simple_explosive.removeafter","wire_simple_explosive_removeafter")
+	panel:NumSlider("Trigger value:", "wire_simple_explosive_trigger", -10, 10, 0 )
+	panel:NumSlider("Damage:", "wire_simple_explosive_damage", 0, 500, 0 )
+	panel:NumSlider("Blast radius:", "wire_simple_explosive_radius", 1, 1500, 0 )
+	panel:CheckBox("Remove on explosion","wire_simple_explosive_removeafter")
 end

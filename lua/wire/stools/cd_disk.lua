@@ -4,7 +4,6 @@ WireToolSetup.open( "cd_disk", "CD Disk", "gmod_wire_cd_disk", nil, "CD Disks" )
 if (CLIENT) then
 	language.Add("Tool.wire_cd_disk.name", "CD Disk Tool (Wire)")
 	language.Add("Tool.wire_cd_disk.desc", "Stores data in tracks and sectors that a CD Ray can access")
-	language.Add("WireDataTransfererTool_cd_disk", "CD Disk:")
 
 	list.Set( "Wire_Laser_Disk_Models", "models/venompapa/wirecd_small.mdl", true )
 	list.Set( "Wire_Laser_Disk_Models", "models/venompapa/wirecd_medium.mdl", true )

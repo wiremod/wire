@@ -15,13 +15,6 @@ else
 	language.Add( "undone_wiresocket", "Undone Wire Socket" )
 	language.Add( "max_wire_plugs", "Max Wire Plugs:" )
 
-	language.Add( "Tool_wire_plug_freeze", "Freeze the socket." )
-	language.Add( "Tool_wire_plug_array", "Use array inputs/outputs instead." )
-	language.Add( "Tool_wire_plug_weldforce", "Plug weld force:" )
-	language.Add( "Tool_wire_plug_attachrange", "Plug attachment detection range:" )
-	language.Add( "Tool_wire_plug_drawoutline", "Draw the white outline on plugs and sockets." )
-	language.Add( "Tool_wire_plug_drawoutline_tooltip", "Disabling this helps you see inside the USB plug model when you set its material to wireframe." )
-	language.Add( "Tool_wire_plug_angleoffset", "Spawn angle offset" )
 	TOOL.Information = {
 		{ name = "left", text = "Create/Update Socket" },
 		{ name = "right", text = "Create/Update " .. TOOL.Name },
@@ -120,9 +113,9 @@ end
 function TOOL.BuildCPanel( panel )
 	WireToolHelpers.MakePresetControl(panel, "wire_plug")
 	ModelPlug_AddToCPanel(panel, "Socket", "wire_plug")
-	panel:CheckBox("#Tool_wire_plug_array", "wire_plug_array")
-	panel:NumSlider("#Tool_wire_plug_weldforce", "wire_plug_weldforce", 0, 100000)
-	panel:NumSlider("#Tool_wire_plug_attachrange", "wire_plug_attachrange", 1, 100)
-	panel:CheckBox("#Tool_wire_plug_drawoutline", "wire_plug_drawoutline")
-	panel:NumSlider( "#Tool_wire_plug_angleoffset","wire_plug_angleoffset", 0, 360, 0 )
+	panel:CheckBox("Use array inputs/outputs instead.", "wire_plug_array")
+	panel:NumSlider("Plug weld force:", "wire_plug_weldforce", 0, 100000)
+	panel:NumSlider("Plug attachment detection range:", "wire_plug_attachrange", 1, 100)
+	panel:CheckBox("Draw the white outline on plugs and sockets.", "wire_plug_drawoutline")
+	panel:NumSlider( "Spawn angle offset","wire_plug_angleoffset", 0, 360, 0 )
 end

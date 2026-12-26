@@ -11,27 +11,6 @@ if ( CLIENT ) then
 	language.Add( "Tool.wire_hudindicator.name", "Hud Indicator Tool (Wire)" )
 	language.Add( "Tool.wire_hudindicator.desc", "Displays an input value as a number or gauge on the player's HUD" )
 
-	-- HUD Indicator stuff
-	language.Add( "ToolWireHudIndicator_showinhud", "Show in my HUD")
-	language.Add( "ToolWireHudIndicator_hudheaderdesc", "HUD Indicator Settings:")
-	language.Add( "ToolWireHudIndicator_huddesc", "Description:")
-	language.Add( "ToolWireHudIndicator_hudaddname", "Add description as Name")
-	language.Add( "ToolWireHudIndicator_hudaddnamedesc", "Also adds description as name of indicator (like Wire Namer)")
-	language.Add( "ToolWireHudIndicator_hudshowvalue", "Show Value as:")
-	language.Add( "ToolWireHudIndicator_hudshowvaluedesc", "How to display value in HUD readout along with description")
-	language.Add( "ToolWireHudIndicator_hudx", "HUD X:")
-	language.Add( "ToolWireHudIndicator_hudxdesc", "X of the upper-left corner of HUD display")
-	language.Add( "ToolWireHudIndicator_hudy", "HUD Y:")
-	language.Add( "ToolWireHudIndicator_hudydesc", "Y of the upper-left corner of HUD display")
-	language.Add( "ToolWireHudIndicator_hudstyle", "HUD Style:")
-	language.Add( "ToolWireHudIndicator_allowhook", "Allow others to hook")
-	language.Add( "ToolWireHudIndicator_allowhookdesc", "Allows others to hook this indicator with right-click")
-	language.Add( "ToolWireHudIndicator_hookhidehud", "Allow HideHUD on hooked")
-	language.Add( "ToolWireHudIndicator_hookhidehuddesc", "Whether your next hooked indicator will be subject to the HideHUD input of that indicator")
-	language.Add( "ToolWireHudIndicator_fullcircleangle", "Start angle for full circle gauge (deg):")
-	language.Add( "ToolWireHudIndicator_registeredindicators", "Registered Indicators:")
-	language.Add( "ToolWireHudIndicator_deleteselected", "Unregister Selected Indicator")
-
 	TOOL.Information = {
 		{ name = "left_0", stage = 0, text = "Create/Update " .. TOOL.Name },
 		{ name = "right_0", stage = 0, text = "Hook/Unhook someone else's " .. TOOL.Name },
@@ -227,14 +206,14 @@ function TOOL.BuildCPanel(panel)
 	WireToolHelpers.MakePresetControl(panel, "wire_hudindicator")
 
 	panel:AddControl("Slider", {
-		Label = "#ToolWireIndicator_a_value",
+		Label = "A Value:",
 		Type = "Float",
 		Min = "-10",
 		Max = "10",
 		Command = "wire_hudindicator_a"
 	})
 	panel:AddControl("Color", {
-		Label = "#ToolWireIndicator_a_colour",
+		Label = "A Colour:",
 		Red = "wire_hudindicator_ar",
 		Green = "wire_hudindicator_ag",
 		Blue = "wire_hudindicator_ab",
@@ -246,14 +225,14 @@ function TOOL.BuildCPanel(panel)
 	})
 
 	panel:AddControl("Slider", {
-		Label =	"#ToolWireIndicator_b_value",
+		Label = "B Value:",
 		Type = "Float",
 		Min = "-10",
 		Max = "10",
 		Command = "wire_hudindicator_b"
 	})
 	panel:AddControl("Color", {
-		Label = "#ToolWireIndicator_b_colour",
+		Label = "B Colour:",
 		Red = "wire_hudindicator_br",
 		Green = "wire_hudindicator_bg",
 		Blue = "wire_hudindicator_bb",
@@ -267,7 +246,7 @@ function TOOL.BuildCPanel(panel)
 	ModelPlug_AddToCPanel(panel, "indicator", "wire_hudindicator", true)
 
 	panel:AddControl("ComboBox", {
-		Label = "#ToolWireIndicator_Material",
+		Label = "Material:",
 		MenuButton = "0",
 
 		Options = {
@@ -278,28 +257,28 @@ function TOOL.BuildCPanel(panel)
 	})
 
 	panel:AddControl("CheckBox", {
-		Label = "#ToolWireIndicator_90",
+		Label = "Rotate segment 90",
 		Command = "wire_hudindicator_rotate90"
 	})
 
 	panel:AddControl("Header", {
-		Text = "#ToolWireHudIndicator_hudheaderdesc",
-		Description = "#ToolWireHudIndicator_hudheaderdesc"
+		Text = "HUD Indicator Settings:",
+		Description = "HUD Indicator Settings:"
 	})
 
 	panel:AddControl("CheckBox", {
-		Label = "#ToolWireHudIndicator_showinhud",
+		Label = "Show in my HUD",
 		Command = "wire_hudindicator_showinhud"
 	})
 
 	panel:AddControl("TextBox", {
-		Label = "#ToolWireHudIndicator_huddesc",
+		Label = "Description:",
 		Command = "wire_hudindicator_huddesc",
 		MaxLength = "20"
 	})
 
 	panel:AddControl("ComboBox", {
-		Label = "#ToolWireHudIndicator_hudstyle",
+		Label = "HUD Style:",
 		MenuButton = "0",
 		Options = {
 			["Basic"]		= { wire_hudindicator_hudstyle = "0" },
@@ -311,36 +290,36 @@ function TOOL.BuildCPanel(panel)
 	})
 
 	panel:AddControl("CheckBox", {
-		Label = "#ToolWireHudIndicator_hudaddname",
+		Label = "Add description as Name",
 		Command = "wire_hudindicator_hudaddname",
-		Description = "#ToolWireHudIndicator_hudaddnamedesc"
+		Description = "Also adds description as name of indicator (like Wire Namer)"
 	})
 
 	panel:AddControl("ComboBox", {
-		Label = "#ToolWireHudIndicator_hudshowvalue",
+		Label = "Show Value as:",
 		MenuButton = "0",
 		Options = {
 			["Do Not Show"]	= { wire_hudindicator_hudshowvalue = "0" },
 			["Percent"]		= { wire_hudindicator_hudshowvalue = "1" },
 			["Value"]		= { wire_hudindicator_hudshowvalue = "2" }
 		},
-		Description = "#ToolWireHudIndicator_hudshowvaluedesc"
+		Description = "How to display value in HUD readout along with description"
 	})
 
 	panel:AddControl("CheckBox", {
-		Label = "#ToolWireHudIndicator_allowhook",
+		Label = "Allow others to hook",
 		Command = "wire_hudindicator_allowhook",
-		Description = "#ToolWireHudIndicator_allowhookdesc"
+		Description = "Allows others to hook this indicator with right-click"
 	})
 
 	panel:AddControl("CheckBox", {
-		Label = "#ToolWireHudIndicator_hookhidehud",
+		Label = "Allow HideHUD on hooked",
 		Command = "wire_hudindicator_hookhidehud",
-		Description = "#ToolWireHudIndicator_hookhidehuddesc"
+		Description = "Whether your next hooked indicator will be subject to the HideHUD input of that indicator"
 	})
 
 	panel:AddControl("Slider", {
-		Label = "#ToolWireHudIndicator_fullcircleangle",
+		Label = "Start angle for full circle gauge (deg):",
 		Type = "Float",
 		Min = "0",
 		Max = "360",
@@ -357,28 +336,28 @@ function TOOL.BuildCPanel(panel)
 		end
 
 		panel:AddControl("ListBox", {
-			Label = "#ToolWireHudIndicator_registeredindicators",
+			Label = "Registered Indicators:",
 			MenuButton = 0,
 			Height = 120,
 			Options = options
 		})
 
 		panel:AddControl("Button", {
-			Text = "#ToolWireHudIndicator_deleteselected",
+			Text = "Unregister Selected Indicator",
 			Command = "wire_hudindicator_delete"
 		})
 	end
 
 	panel:AddControl("TextBox", {
-		Label = "#ToolWireHudIndicator_hudx",
+		Label = "HUD X:",
 		Command = "wire_hudindicator_hudx",
-		Description = "#ToolWireHudIndicator_hudxdesc"
+		Description = "X of the upper-left corner of HUD display"
 	})
 
 	panel:AddControl("TextBox", {
-		Label = "#ToolWireHudIndicator_hudy",
+		Label = "HUD Y:",
 		Command = "wire_hudindicator_hudy",
-		Description = "#ToolWireHudIndicator_hudydesc"
+		Description = "Y of the upper-left corner of HUD display"
 	})
 end
 

@@ -4,7 +4,6 @@ WireToolSetup.open( "digitalscreen", "Digital Screen", "gmod_wire_digitalscreen"
 if CLIENT then
 	language.Add( "tool.wire_digitalscreen.name", "Digital Screen Tool (Wire)" )
 	language.Add( "tool.wire_digitalscreen.desc", "Draws individual pixels at the specified X and Y coordinates" )
-	language.Add( "tool.wire_digitalscreen.interactive", "Interactive (if available):" )
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 
 	WireToolSetup.setToolMenuIcon("icon16/application_xp_terminal.png")
@@ -30,6 +29,6 @@ function TOOL.BuildCPanel(panel)
 	WireDermaExts.ModelSelect(panel, "wire_digitalscreen_model", list.Get( "WireScreenModels" ), 5)
 	panel:NumSlider("Width", "wire_digitalscreen_width", 1, 512, 0)
 	panel:NumSlider("Height", "wire_digitalscreen_height", 1, 512, 0)
-	panel:CheckBox("#tool.wire_digitalscreen.interactive", "wire_digitalscreen_interactive")
-	panel:CheckBox("#Create Flat to Surface", "wire_digitalscreen_createflat")
+	panel:CheckBox("Interactive (if available):", "wire_digitalscreen_interactive")
+	panel:CheckBox("Create Flat to Surface", "wire_digitalscreen_createflat")
 end

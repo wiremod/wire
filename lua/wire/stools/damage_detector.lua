@@ -4,7 +4,6 @@ WireToolSetup.open( "damage_detector", "Damage Detector", "gmod_wire_damage_dete
 if CLIENT then
 	language.Add( "Tool.wire_damage_detector.name", "Damage Detector Tool (Wire)" )
 	language.Add( "Tool.wire_damage_detector.desc", "Reports how much damage linked entities take and who caused it" )
-	language.Add( "Tool.wire_damage_detector.includeconstrained", "Include Constrained Props" )
 
 	WireToolSetup.setToolMenuIcon("icon16/heart_delete.png")
 end
@@ -28,5 +27,5 @@ WireToolSetup.SetupLinking()
 
 function TOOL.BuildCPanel(panel)
 	ModelPlug_AddToCPanel(panel, "Misc_Tools", "wire_damage_detector")
-	panel:CheckBox("#Tool.wire_damage_detector.includeconstrained","wire_damage_detector_includeconstrained")
+	panel:CheckBox("Include Constrained Props","wire_damage_detector_includeconstrained")
 end

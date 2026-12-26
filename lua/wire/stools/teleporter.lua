@@ -4,8 +4,6 @@ WireToolSetup.open( "teleporter", "Teleporter", "gmod_wire_teleporter", nil, "Te
 if ( CLIENT ) then
 	language.Add( "Tool.wire_teleporter.name", "Teleporter Tool" )
 	language.Add( "Tool.wire_teleporter.desc", "Moves an entire contraption to a target position and angle" )
-	language.Add( "Tool.wire_teleporter.effects", "Toggle effects" )
-	language.Add( "Tool.wire_teleporter.sounds", "Toggle sounds (Also has an input)" )
 	TOOL.Information = {
 		{ name = "left", text = "Create/Update " .. TOOL.Name },
 		{ name = "reload", text = "Copy model" },
@@ -27,8 +25,8 @@ if (SERVER) then
 else
 	function TOOL.BuildCPanel(panel)
 		WireDermaExts.ModelSelect(panel, "wire_teleporter_model", list.Get( "WireTeleporterModels" ), 4)
-		panel:CheckBox("#Tool.wire_teleporter.effects","wire_teleporter_effects")
-		panel:CheckBox("#Tool.wire_teleporter.sounds","wire_teleporter_sounds")
+		panel:CheckBox("Toggle effects","wire_teleporter_effects")
+		panel:CheckBox("Toggle sounds (Also has an input)","wire_teleporter_sounds")
 	end
 end
 

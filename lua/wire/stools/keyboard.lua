@@ -4,7 +4,6 @@ WireToolSetup.open( "keyboard", "Keyboard", "gmod_wire_keyboard", nil, "Keyboard
 if ( CLIENT ) then
 	language.Add( "Tool.wire_keyboard.name", "Wired Keyboard Tool (Wire)" )
 	language.Add( "Tool.wire_keyboard.desc", "Outputs text and individual key codes as a player types" )
-	language.Add( "Tool.wire_keyboard.leavekey", "Leave Key" )
 
 	WireToolSetup.setToolMenuIcon("icon16/keyboard.png")
 end
@@ -43,7 +42,7 @@ function TOOL.BuildCPanel(panel)
 	panel:Help( "The selected language is clientside. Any keyboard you use, created by any player, will use your selection. If your keyboard layout is not available in this list, you are welcome to create it and post it as a pull request on the wiremod github page." )
 
 	panel:AddControl("Numpad", {
-		Label = "#Tool.wire_keyboard.leavekey",
+		Label = "Leave Key",
 		Command = "wire_keyboard_leavekey",
 	})
 	panel:Help( "This is the key used to exit a keyboard. This option is clientside. Any keyboard you use, created by any player, will use this key." )

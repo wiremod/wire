@@ -6,14 +6,6 @@ if CLIENT then
 	language.Add("tool.wire_textscreen.name", "Text Screen Tool (Wire)" )
 	language.Add("tool.wire_textscreen.desc", "Displays text with a custom font and colors" )
 
-	language.Add("Tool_wire_textscreen_tsize", "Text size:")
-	language.Add("Tool_wire_textscreen_tjust", "Horizontal alignment:")
-	language.Add("Tool_wire_textscreen_valign", "Vertical alignment:")
-	language.Add("Tool_wire_textscreen_tfont", "Text font:")
-	language.Add("Tool_wire_textscreen_colour", "Text colour:")
-	language.Add("Tool_wire_textscreen_bgcolour", "Background colour:")
-	language.Add("Tool_wire_textscreen_createflat", "Create flat to surface")
-	language.Add("Tool_wire_textscreen_text", "Default text:")
 	TOOL.Information = {
 		{ name = "left", text = "Create/Update " .. TOOL.Name },
 		{ name = "right", text = "Copy settings" },
@@ -113,17 +105,17 @@ function TOOL.BuildCPanel(panel)
 	for k,v in ipairs(Fonts) do Options[v] = { wire_textscreen_tfont = v } end
 
 	WireToolHelpers.MakePresetControl(panel, "wire_textscreen")
-	panel:TextEntry("#Tool_wire_textscreen_text", "wire_textscreen_text")
-	panel:NumSlider("#Tool_wire_textscreen_tsize", "wire_textscreen_tsize", 1, 15, 0)
-	panel:NumSlider("#Tool_wire_textscreen_tjust", "wire_textscreen_tjust", 0, 2, 0)
-	panel:NumSlider("#Tool_wire_textscreen_valign", "wire_textscreen_valign", 0, 2, 0)
+	panel:TextEntry("Default text:", "wire_textscreen_text")
+	panel:NumSlider("Text size:", "wire_textscreen_tsize", 1, 15, 0)
+	panel:NumSlider("Horizontal alignment:", "wire_textscreen_tjust", 0, 2, 0)
+	panel:NumSlider("Vertical alignment:", "wire_textscreen_valign", 0, 2, 0)
 	panel:AddControl("ComboBox", {
-		Label = "#Tool_wire_textscreen_tfont",
+		Label = "Text font:",
 		Options = Options
 	})
-	panel:CheckBox("#Tool_wire_textscreen_createflat", "wire_textscreen_createflat")
+	panel:CheckBox("Create flat to surface", "wire_textscreen_createflat")
 	panel:AddControl("Color", {
-		Label = "#Tool_wire_textscreen_colour",
+		Label = "Text colour:",
 		Red = "wire_textscreen_tred",
 		Green = "wire_textscreen_tgreen",
 		Blue = "wire_textscreen_tblue",
@@ -133,7 +125,7 @@ function TOOL.BuildCPanel(panel)
 		Multiplier = "255"
 	})
 	panel:AddControl("Color", {
-		Label = "#Tool_wire_textscreen_bgcolour",
+		Label = "Background colour:",
 		Red = "wire_textscreen_tbgred",
 		Green = "wire_textscreen_tbggreen",
 		Blue = "wire_textscreen_tbgblue",

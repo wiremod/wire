@@ -72,7 +72,7 @@ function TOOL:Think() end -- Disable ghost
 
 function TOOL.BuildCPanel( panel )
 	WireToolHelpers.MakePresetControl(panel, "wire_spawner")
-	panel:NumSlider("#Spawn Delay", "wire_spawner_delay", 0.1, 100, 2)
-	panel:NumSlider("#Automatic Undo Delay", "wire_spawner_undo_delay", 0.1, 100, 2)
-	panel:CheckBox("#Prop spawn effect", "wire_spawner_spawn_effect")
+	panel:NumSlider("Spawn Delay", "wire_spawner_delay", 0.1, 100, 2)
+	panel:NumSlider("Automatic Undo Delay", "wire_spawner_undo_delay", 0.1, 100, 2)
+	panel:CheckBox("Prop spawn effect", "wire_spawner_spawn_effect")
 end

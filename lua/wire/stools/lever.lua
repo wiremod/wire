@@ -4,8 +4,6 @@ WireToolSetup.open( "lever", "Lever", "gmod_wire_lever", nil, "Levers" )
 if CLIENT then
 	language.Add( "tool.wire_lever.name", "Lever Tool (Wire)" )
 	language.Add( "tool.wire_lever.desc", "Converts the lever's position into a value within a set range" )
-	language.Add( "tool.wire_lever.minvalue", "Min Value:" )
-	language.Add( "tool.wire_lever.maxvalue", "Max Value:" )
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 
 	WireToolSetup.setToolMenuIcon( "icon16/joystick.png" )
@@ -31,6 +29,6 @@ TOOL.ClientConVar = {
 }
 
 function TOOL.BuildCPanel(panel)
-	panel:NumSlider("#Tool.wire_lever.minvalue", "wire_lever_min", -10, 10, 2 )
-	panel:NumSlider("#Tool.wire_lever.maxvalue", "wire_lever_max", -10, 10, 2 )
+	panel:NumSlider("Min Value:", "wire_lever_min", -10, 10, 2 )
+	panel:NumSlider("Max Value:", "wire_lever_max", -10, 10, 2 )
 end

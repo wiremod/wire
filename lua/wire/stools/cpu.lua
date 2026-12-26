@@ -4,7 +4,6 @@ WireToolSetup.open( "cpu", "CPU", "gmod_wire_cpu", nil, "CPUs" )
 if CLIENT then
   language.Add("Tool.wire_cpu.name", "CPU Tool (Wire)")
   language.Add("Tool.wire_cpu.desc", "Runs assembly programs that access memory and control connected devices")
-  language.Add("ToolWirecpu_Model",  "Model:" )
   TOOL.Information = {
     { name = "left", text = "Upload program to hispeed device" },
     { name = "right", text = "Open editor" },

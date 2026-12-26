@@ -4,7 +4,6 @@ WireToolSetup.open("painter", "Painter", "gmod_wire_painter", nil, "Painters")
 if CLIENT then
 	language.Add("tool.wire_painter.name", "Painter Tool (Wire)")
 	language.Add("tool.wire_painter.desc", "Applies a decal where its beam hits a surface")
-	language.Add("tool.wire_painter.maxrange", "Range:")
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 
 	WireToolSetup.setToolMenuIcon("icon16/paintcan.png")
@@ -73,5 +72,5 @@ function TOOL.BuildCPanel(panel)
 	end
 
 	panel:AddItem(listbox)
-	panel:NumSlider("#tool.wire_painter.maxrange", "wire_painter_range", 1, 10000, 0)
+	panel:NumSlider("Range:", "wire_painter_range", 1, 10000, 0)
 end

@@ -25,7 +25,7 @@ TOOL.ClientConVar = {
 function TOOL.BuildCPanel(panel)
 	WireToolHelpers.MakePresetControl(panel, "wire_nailer")
 	ModelPlug_AddToCPanel(panel, "Laser_Tools", "wire_nailer", true)
-	panel:NumSlider("#Force Limit", "wire_nailer_forcelim", 0, 10000, 0)
+	panel:NumSlider("Force Limit", "wire_nailer_forcelim", 0, 10000, 0)
 	panel:NumSlider("Range", "wire_nailer_range", 1, 2048, 0)
 	panel:CheckBox("Show Beam", "wire_nailer_beam")
 end

@@ -5,13 +5,6 @@ if ( CLIENT ) then
 	language.Add( "Tool.wire_textreceiver.name", "Text Receiver Tool (Wire)" )
 	language.Add( "Tool.wire_textreceiver.desc", "Reports chat messages, their senders and any matching patterns" )
 
-	language.Add( "Tool_wire_textreceiver_case_insensitive", "Case insensitive" )
-	language.Add( "Tool_wire_textreceiver_use_lua_patterns", "Use Lua Patterns" )
-	language.Add( "Tool_wire_textreceiver_num_matches", "Number of matches to use" )
-	for i=1,24 do
-		language.Add( "Tool_wire_textreceiver_match" .. i, "Match " .. i .. ":" )
-	end
-
 	TOOL.Information = {
 		{ name = "left", text = "Create/Update " .. TOOL.Name },
 		{ name = "right", text = "Copy settings" },
@@ -70,9 +63,9 @@ end
 if CLIENT then
 	function TOOL.BuildCPanel( panel )
 		ModelPlug_AddToCPanel(panel, "Misc_Tools", "wire_textreceiver")
-		panel:CheckBox("#Tool_wire_textreceiver_case_insensitive", "wire_textreceiver_case_insensitive")
-		panel:CheckBox("#Tool_wire_textreceiver_use_lua_patterns", "wire_textreceiver_use_lua_patterns")
-		local NumMatches = panel:NumSlider("#Tool_wire_textreceiver_num_matches", "wire_textreceiver_num_matches", 0, 24, 0)
+		panel:CheckBox("Case insensitive", "wire_textreceiver_case_insensitive")
+		panel:CheckBox("Use Lua Patterns", "wire_textreceiver_use_lua_patterns")
+		local NumMatches = panel:NumSlider("Number of matches to use", "wire_textreceiver_num_matches", 0, 24, 0)
 
 		local matchlist = vgui.Create( "DPanelList" )
 

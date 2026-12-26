@@ -4,8 +4,6 @@ WireToolSetup.open( "igniter", "Igniter", "gmod_wire_igniter", nil, "Igniters" )
 if CLIENT then
 	language.Add( "tool.wire_igniter.name", "Igniter Tool (Wire)" )
 	language.Add( "tool.wire_igniter.desc", "Ignites or extinguishes the entity hit by its beam" )
-	language.Add( "WireIgniterTool_trgply", "Allow Player Igniting" )
-	language.Add( "WireIgniterTool_Range", "Max Range:" )
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 
 	WireToolSetup.setToolMenuIcon("icon16/fire.png")
@@ -31,6 +29,6 @@ TOOL.ClientConVar = {
 function TOOL.BuildCPanel(panel)
 	WireToolHelpers.MakePresetControl(panel, "wire_igniter")
 	WireDermaExts.ModelSelect(panel, "wire_igniter_Model", list.Get( "Wire_Laser_Tools_Models" ), 1, true)
-	panel:CheckBox("#WireIgniterTool_trgply", "wire_igniter_trgply")
-	panel:NumSlider("#WireIgniterTool_Range", "wire_igniter_range", 1, 10000, 0)
+	panel:CheckBox("Allow Player Igniting", "wire_igniter_trgply")
+	panel:NumSlider("Max Range:", "wire_igniter_range", 1, 10000, 0)
 end

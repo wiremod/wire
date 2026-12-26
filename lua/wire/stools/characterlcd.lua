@@ -4,9 +4,6 @@ WireToolSetup.open( "characterlcd", "Character LCD", "gmod_wire_characterlcd", n
 if CLIENT then
 	language.Add( "tool.wire_characterlcd.name", "Character LCD Tool (Wire)" )
 	language.Add( "tool.wire_characterlcd.desc", "Displays text by writing character codes to individual cells" )
-	language.Add( "tool.wire_characterlcd.bgcolor", "Background color:" )
-	language.Add( "tool.wire_characterlcd.fgcolor", "Text color:" )
-	language.Add( "tool.wire_characterlcd.interactive", "Interactive (if available):" )
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 
 	WireToolSetup.setToolMenuIcon("icon16/application_xp_terminal.png")
@@ -46,7 +43,7 @@ function TOOL.BuildCPanel(panel)
 	WireToolHelpers.MakePresetControl(panel, "wire_characterlcd")
 	WireDermaExts.ModelSelect(panel, "wire_characterlcd_model", list.Get( "WireScreenModels" ), 5)
 	panel:AddControl("Color", {
-		Label = "#tool.wire_characterlcd.bgcolor",
+		Label = "Background color:",
 		Red = "wire_characterlcd_bgred",
 		Green = "wire_characterlcd_bggreen",
 		Blue = "wire_characterlcd_bgblue",
@@ -56,7 +53,7 @@ function TOOL.BuildCPanel(panel)
 		Multiplier = "255"
 	})
 	panel:AddControl("Color", {
-		Label = "#tool.wire_characterlcd.fgcolor",
+		Label = "Text color:",
 		Red = "wire_characterlcd_fgred",
 		Green = "wire_characterlcd_fggreen",
 		Blue = "wire_characterlcd_fgblue",
@@ -67,7 +64,7 @@ function TOOL.BuildCPanel(panel)
 	})
 	panel:NumSlider("Width", "wire_characterlcd_width", 1, 56, 0)
 	panel:NumSlider("Height", "wire_characterlcd_height", 1, 16, 0)
-	panel:CheckBox("#tool.wire_characterlcd.interactive", "wire_characterlcd_interactive")
-	panel:CheckBox("#Create Flat to Surface", "wire_characterlcd_createflat")
+	panel:CheckBox("Interactive (if available):", "wire_characterlcd_interactive")
+	panel:CheckBox("Create Flat to Surface", "wire_characterlcd_createflat")
 
 end

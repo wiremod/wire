@@ -5,12 +5,6 @@ if CLIENT then
 	language.Add( "tool.wire_dual_input.name", "Dual Input Tool (Wire)" )
 	language.Add( "tool.wire_dual_input.desc", "Maps two keys to different values on a single output" )
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
-	language.Add( "WireDualInputTool_keygroup", "Key 1:" )
-	language.Add( "WireDualInputTool_keygroup2", "Key 2:" )
-	language.Add( "WireDualInputTool_toggle", "Toggle" )
-	language.Add( "WireDualInputTool_value_on", "Value 1 On:" )
-	language.Add( "WireDualInputTool_value_on2", "Value 2 On:" )
-	language.Add( "WireDualInputTool_value_off", "Value Off:" )
 
 	WireToolSetup.setToolMenuIcon("icon16/calculator.png")
 end
@@ -43,17 +37,17 @@ function TOOL.BuildCPanel(panel)
 	ModelPlug_AddToCPanel(panel, "Numpad", "wire_dual_input", true)
 
 	panel:AddControl("Numpad", {
-		Label = "#WireDualInputTool_keygroup",
+		Label = "Key 1:",
 		Command = "wire_dual_input_keygroup"
 	})
 
 	panel:AddControl("Numpad", {
-		Label = "#WireDualInputTool_keygroup2",
+		Label = "Key 2:",
 		Command = "wire_dual_input_keygroup2"
 	})
 
-	panel:CheckBox("#WireDualInputTool_toggle", "wire_dual_input_toggle")
-	panel:NumSlider("#WireDualInputTool_value_on", "wire_dual_input_value_on", -10, 10, 1)
-	panel:NumSlider("#WireDualInputTool_value_off", "wire_dual_input_value_off", -10, 10, 1)
-	panel:NumSlider("#WireDualInputTool_value_on2", "wire_dual_input_value_on2", -10, 10, 1)
+	panel:CheckBox("Toggle", "wire_dual_input_toggle")
+	panel:NumSlider("Value 1 On:", "wire_dual_input_value_on", -10, 10, 1)
+	panel:NumSlider("Value Off:", "wire_dual_input_value_off", -10, 10, 1)
+	panel:NumSlider("Value 2 On:", "wire_dual_input_value_on2", -10, 10, 1)
 end

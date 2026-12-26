@@ -28,7 +28,13 @@ function AddFXEmitterEffect(name, func, nicename)
 	ComboBox_Wire_FX_Emitter_Options[name] = fx_emitter.fxcount
 	if CLIENT then
 		fx_emitter.Effects[fx_emitter.fxcount] = func
-		language.Add( "wire_fx_emitter_"..name, nicename )
+
+		local options = list.GetForEdit("Wire_FX_Emitter_Options")
+		local label = nicename or name
+		if options[label] and options[label].wire_fx_emitter_Effect ~= name then
+			label = label .. " (" .. name .. ")"
+		end
+		options[label] = { wire_fx_emitter_Effect = name }
 	end
 end
 

@@ -18,5 +18,5 @@ TOOL.ClientConVar = {
 
 function TOOL.BuildCPanel(panel)
 	ModelPlug_AddToCPanel(panel, "Misc_Tools", "wire_locator")
-	panel:CheckBox("#Create Flat to Surface", "wire_locator_createflat")
+	panel:CheckBox("Create Flat to Surface", "wire_locator_createflat")
 end

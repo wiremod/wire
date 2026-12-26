@@ -14,12 +14,6 @@ TOOL.ClientConVar = {
 if CLIENT then
 	language.Add( "Tool.wire_hydraulic.name", "Hydraulic Tool (Wire)" )
 	language.Add( "Tool.wire_hydraulic.desc", "Pushes two points apart or pulls them together to a set distance" )
-	language.Add( "Tool.wire_hydraulic.stretchonly", "Winch Mode (Stretch Only)" )
-	language.Add( "Tool.wire_hydraulic.stretchonly.help", "If this isn't enabled then it acts like a spring, pushing away the objects as they move closer." )
-	language.Add( "Tool.wire_hydraulic.width", "Width:" )
-	language.Add( "Tool.wire_hydraulic.material", "Material:" )
-	language.Add( "Tool.wire_hydraulic.fixed", "Fixed" )
-	language.Add( "Tool.wire_hydraulic.speed", "In/Out Speed Mul" )
 	TOOL.Information = {
 		{ name = "left_0", stage = 0, text = "Place hydraulic" },
 		{ name = "right_0", stage = 0, text = "Place hydraulic along the hit normal" },
@@ -200,10 +194,10 @@ end
 function TOOL.BuildCPanel(panel)
 	WireToolHelpers.MakeModelSizer(panel, "wire_hydraulic_modelsize")
 	WireDermaExts.ModelSelect(panel, "wire_hydraulic_model", list.Get( "Wire_Hydraulic_Models" ), 1, true)
-	panel:CheckBox("#Tool.wire_hydraulic.stretchonly","wire_hydraulic_stretchonly")
-	panel:ControlHelp("#Tool.wire_hydraulic.stretchonly.help")
-	panel:CheckBox("#Tool.wire_hydraulic.fixed","wire_hydraulic_fixed")
-	panel:NumSlider("#Tool.wire_hydraulic.speed","wire_hydraulic_speed",4,120,0)
-	panel:NumSlider("#Tool.wire_hydraulic.width","wire_hydraulic_width",1,20,2)
-	panel:AddControl( "RopeMaterial", { Label = "#Tool.wire_hydraulic.material", convar = "wire_hydraulic_material" } )
+	panel:CheckBox("Winch Mode (Stretch Only)","wire_hydraulic_stretchonly")
+	panel:ControlHelp("If this isn't enabled then it acts like a spring, pushing away the objects as they move closer.")
+	panel:CheckBox("Fixed","wire_hydraulic_fixed")
+	panel:NumSlider("In/Out Speed Mul","wire_hydraulic_speed",4,120,0)
+	panel:NumSlider("Width:","wire_hydraulic_width",1,20,2)
+	panel:AddControl( "RopeMaterial", { Label = "Material:", convar = "wire_hydraulic_material" } )
 end

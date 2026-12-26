@@ -4,7 +4,6 @@ WireToolSetup.open( "gyroscope", "Gyroscope", "gmod_wire_gyroscope", nil, "Gyros
 if CLIENT then
 	language.Add( "Tool.wire_gyroscope.name", "Gyroscope Tool (Wire)" )
 	language.Add( "Tool.wire_gyroscope.desc", "Outputs its pitch, yaw and roll in degrees" )
-	language.Add( "Tool.wire_gyroscope.out180", "Output -180 to 180 instead of 0 to 360" )
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 
 	WireToolSetup.setToolMenuIcon( "icon16/arrow_refresh.png" )
@@ -25,5 +24,5 @@ TOOL.ClientConVar = {
 
 function TOOL.BuildCPanel(panel)
 	ModelPlug_AddToCPanel(panel, "gyroscope", "wire_gyroscope")
-	panel:CheckBox("#Tool.wire_gyroscope.out180","wire_gyroscope_out180")
+	panel:CheckBox("Output -180 to 180 instead of 0 to 360","wire_gyroscope_out180")
 end

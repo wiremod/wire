@@ -4,7 +4,6 @@ WireToolSetup.open( "cd_ray", "CD Ray", "gmod_wire_cd_ray", nil, "CD Rays" )
 if ( CLIENT ) then
 	language.Add( "Tool.wire_cd_ray.name", "CD Ray Tool (Wire)" )
 	language.Add( "Tool.wire_cd_ray.desc", "Reads or writes data where the beam hits a CD Disk" )
-	language.Add( "WireCDRayTool_cd_ray", "CD Ray:" )
 	language.Add( "sboxlimit_wire_cd_rays", "You've hit CD Rays limit!" )
 	TOOL.Information = {
 		{ name = "left", text = "Create/Update " .. TOOL.Name },

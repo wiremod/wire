@@ -4,9 +4,6 @@ WireToolSetup.open( "radio", "Radio", "gmod_wire_radio", nil, "Radios" )
 if ( CLIENT ) then
 	language.Add( "Tool.wire_radio.name", "Radio Tool (Wire)" )
 	language.Add( "Tool.wire_radio.desc", "Shares signals wirelessly with other radios on the same channel" )
-	language.Add( "WireRadioTool_channel", "Channel:" )
-	language.Add( "WireRadioTool_values", "Values:" )
-	language.Add( "WireRadioTool_secure", "Secure" )
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 
 	WireToolSetup.setToolMenuIcon("icon16/transmit.png")
@@ -31,7 +28,7 @@ function TOOL.BuildCPanel(panel)
 	WireToolHelpers.MakePresetControl(panel, "wire_radio")
 	WireDermaExts.ModelSelect(panel, "wire_radio_model", list.Get( "Wire_radio_Models" ), 2, true)
 
-	panel:NumSlider("#WireRadioTool_channel","wire_radio_channel",1,30,0)
-	panel:NumSlider("#WireRadioTool_values","wire_radio_values",1,20,0)
-	panel:CheckBox("#WireRadioTool_secure","wire_radio_secure")
+	panel:NumSlider("Channel:","wire_radio_channel",1,30,0)
+	panel:NumSlider("Values:","wire_radio_values",1,20,0)
+	panel:CheckBox("Secure","wire_radio_secure")
 end

@@ -6,10 +6,6 @@ if ( CLIENT ) then
 	language.Add( "Tool.wire_eyepod.name", "Eye Pod Tool (Wire)" )
 	language.Add( "Tool.wire_eyepod.desc", "Converts the driver's mouse movement into X and Y outputs" )
 
-	--panel control lang
-	language.Add( "WireEyePod_DefaultToZero", "Default Outputs To Zero When Inactive" )
-	language.Add( "WireEyePod_CumulativeOutput", "Output Cumulative Mouse Position" )
-
 	WireToolSetup.setToolMenuIcon("icon16/eye.png")
 end
 WireToolSetup.BaseLang()
@@ -79,7 +75,7 @@ if (CLIENT) then
 
 		--preset chooser
 		panel:AddControl("ComboBox", {
-			Label = "#Presets",
+			Label = "Presets",
 			MenuButton = "1",
 			Folder = "wire_eyepod",
 
@@ -107,12 +103,12 @@ if (CLIENT) then
 		WireDermaExts.ModelSelect(panel, "wire_eyepod_model", list.Get( "Wire_Misc_Tools_Models" ), 1)
 
 		panel:AddControl("CheckBox", {
-			Label = "#WireEyePod_CumulativeOutput",
+			Label = "Output Cumulative Mouse Position",
 			Command = "wire_eyepod_CumulativeOutput"
 		})
 
 		panel:AddControl("CheckBox", {
-			Label = "#WireEyePod_DefaultToZero",
+			Label = "Default Outputs To Zero When Inactive",
 			Command = "wire_eyepod_DefaultToZero"
 		})
 

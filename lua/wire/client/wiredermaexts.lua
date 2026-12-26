@@ -1,5 +1,4 @@
 WireDermaExts = {}
-language.Add("wire_model", "Model:")
 
 -- Shortcut functions for Wire tools to make their model select controls
 -- TODO: redo category system
@@ -12,7 +11,7 @@ function ModelPlug_AddToCPanel(panel, category, toolname, textbox_label, height)
 		panel:AddPanel(ModelSelect)
 	end
 	if textbox_label and GetConVarNumber("cl_showmodeltextbox") > 0 then
-		panel:TextEntry("#wire_model", toolname .. "_model")
+		panel:TextEntry("Model:", toolname .. "_model")
 	end
 end
 
@@ -40,7 +39,7 @@ function WireDermaExts.ModelSelect(panel, convar, list, height, show_textbox)
 		ModelSelect:SetHeight(height)
 		panel:AddPanel(ModelSelect)
 		if show_textbox and GetConVarNumber("cl_showmodeltextbox") > 0 then
-			panel:TextEntry("#wire_model", convar)
+			panel:TextEntry("Model:", convar)
 		end
 		return ModelSelect
 	end

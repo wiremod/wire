@@ -10,8 +10,6 @@ if ( CLIENT ) then
 	language.Add( "Tool.wire_debugger.left", "Add component to HUD" )
 	language.Add( "Tool.wire_debugger.right", "Remove component from HUD" )
 	language.Add( "Tool.wire_debugger.reload", "Clear HUD" )
-	language.Add( "Tool_wire_debugger_showports", "Show overlay of ports in HUD" )
-	language.Add( "Tool_wire_debugger_orientvertical", "Orient the Inputs/Outputs Vertically" )
 	TOOL.Information = { "left", "right", "reload" }
 
 	WireToolSetup.setToolMenuIcon("icon16/script_code.png")
@@ -470,6 +468,6 @@ end
 
 function TOOL.BuildCPanel(panel)
 	panel:Help("#Tool.wire_debugger.desc")
-	panel:CheckBox("#Tool_wire_debugger_showports", "wire_debugger_showports")
-	panel:CheckBox("#Tool_wire_debugger_orientvertical", "wire_debugger_orientvertical")
+	panel:CheckBox("Show overlay of ports in HUD", "wire_debugger_showports")
+	panel:CheckBox("Orient the Inputs/Outputs Vertically", "wire_debugger_orientvertical")
 end
