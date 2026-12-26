@@ -6,7 +6,7 @@ if CLIENT then
   language.Add("Tool.wire_gpu.desc", "Runs graphics programs to draw on a screen")
   TOOL.Information = {
     { name = "left", text = "Upload program to hispeed device" },
-    { name = "right", text = "open editor and/or attach debugger to the ZGPU" },
+    { name = "right", text = "Open editor and/or attach debugger to the ZGPU" },
     { name = "reload", text = "Wipe ROM/RAM and reset memory model" },
   }
 
