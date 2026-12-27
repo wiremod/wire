@@ -1174,12 +1174,30 @@ local code2 = [[#[
     You can find our Reddit here:  https://www.reddit.com/r/wiremod
     Please report any bugs here:   https://github.com/wiremod/wire/issues
 ]#]]
-local defaultcode = code1 .. code2 .. "\n"
+
+-- The template is indented according to the player's settings, so that auto-detection picks them up.
+local function get_default_code()
+	local indent = "\t"
+
+	if GetConVar("wire_expression2_editor_insert_spaces"):GetBool() then
+		indent = string.rep(" ", math.Clamp(GetConVar("wire_expression2_editor_tab_size"):GetInt(), 1, 16))
+	end
+
+	return code1 .. string.gsub(code2, "\n    ", "\n" .. indent) .. "\n"
+end
+
+local function is_default_code(code)
+	local function strip(text)
+		return (string.gsub(text, "\n[ \t]+", "\n"))
+	end
+
+	return strip(code) == strip(get_default_code())
+end
 
 function Editor:AutoSave()
 	local buffer = self:GetCode()
 
-	if self.savebuffer == buffer or buffer == defaultcode or buffer == "" then
+	if self.savebuffer == buffer or is_default_code(buffer) or buffer == "" then
 		return
 	end
 
@@ -1681,6 +1699,7 @@ function Editor:NewScript(incurrent)
 
 		if self.E2 then
 			-- add both code1 and code2 to the editor
+			local defaultcode = get_default_code()
 			self:SetCode(defaultcode)
 			local ed = self:GetCurrentEditor()
 			-- mark only code2
@@ -1703,7 +1722,7 @@ function Editor:InitShutdownHook()
 	hook.Add("ShutDown", "wire_expression2_ShutDown" .. id, function()
 		local buffer = self:GetCode()
 
-		if buffer == defaultcode then
+		if is_default_code(buffer) then
 			return
 		end
 
