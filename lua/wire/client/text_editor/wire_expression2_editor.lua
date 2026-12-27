@@ -975,8 +975,16 @@ function Editor:InitComponents()
 	self.C.Divider:Dock(FILL)
 	self.C.Divider:SetCookieName("wire_expression2_editor_divider")
 	self.C.Divider:SetDividerWidth(4)
-	self.C.Divider:SetLeftMin(145)
 	self.C.Divider:SetRightMin(565)
+
+	local oldDividerLayout = self.C.Divider.PerformLayout
+
+	function self.C.Divider.PerformLayout(divider, w, h)
+		local visible = divider:GetLeftWidth() > 0
+		divider:SetLeftMin(visible and 145 or 0)
+		divider:SetDividerWidth(visible and 4 or 0)
+		oldDividerLayout(divider, w, h)
+	end
 
 	local do_nothing = function() end
 	self.C.MainPane.Paint = do_nothing
@@ -1111,8 +1119,13 @@ function Editor:InitComponents()
 	function self.C.Btoggle.DoClick(button)
 		if button.hide then
 			self.C.Divider:LoadCookies()
+
+			if self.C.Divider:GetLeftWidth() <= 0 then
+				self.C.Divider:SetLeftWidth(145)
+			end
 		else
 			self.C.Divider:SetLeftWidth(0)
+			self.C.Divider._iLeftWidthPct = nil
 		end
 
 		self.C.Divider:InvalidateLayout()
