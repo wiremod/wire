@@ -25,12 +25,12 @@ local keywords = {
 	["default"] = { [true] = true, [false] = true },
 	["catch"] = { [true] = true, [false] = true },
 	["function"] = { [true] = true, [false] = true },
+	["return"] = { [true] = true, [false] = true },
 
 	-- keywords that cannot be followed by a "(":
 	["else"] = { [true] = true },
 	["break"] = { [true] = true },
 	["continue"] = { [true] = true },
-	["return"] = { [true] = true },
 	["local"] = { [true] = true },
 	["let"] = { [true] = true },
 	["const"] = { [true] = true },
@@ -45,10 +45,11 @@ EDITOR.Keywords = keywords
 -- fallback for nonexistant entries:
 setmetatable(keywords, { __index = function(tbl, index) return {} end })
 
--- Directive colors
+-- Highlight modes
 local FULL = 0       -- Entire thing is yellow
 local VARS = 1 -- Directive yellow + Rest are green/variable + Orange types
 local PARTIAL = 2       -- Directive yellow + lowercase yellow, uppercase variable
+local PARAMETERS = 3
 
 local directives = {
 	["@name"] = FULL,
@@ -97,11 +98,11 @@ local cols = {}
 local lastcol
 
 local function add_token(tokenname, tokendata)
-	local color = colors[tokenname]
-
 	if tokendata == "" then
 		return
 	end
+
+	local color = colors[tokenname]
 
 	if lastcol and color == lastcol[2] then
 		lastcol[1] = lastcol[1] .. tokendata
@@ -119,7 +120,6 @@ local function add_optional(self, pattern, name)
 	local token = self:SkipPattern(pattern)
 
 	if token then
-		self.tokendata = ""
 		add_token(name, token)
 	end
 end
@@ -177,8 +177,18 @@ function EDITOR:ShowContextHelp(word)
 	E2Helper.Show(word)
 end
 
+-- Look for potential declarations without tokenizing calls or anonymous functions.
+local function has_named_function(text)
+	local pos = string.find(text, "function", 1, true)
+	return pos and string.find(text, "function%s+[a-z]", pos)
+end
+
 -- Use the full tokenizer for declarations and ambiguous delimiters.
 function EDITOR.ScanLine(text, state)
+	if has_named_function(text) then
+		return false
+	end
+
 	if state == "comment" then
 		if string.find(text, "]#", 1, true) then
 			return false
@@ -195,7 +205,7 @@ function EDITOR.ScanLine(text, state)
 		return state
 	end
 
-	if string.find(text, "^%s*function") or string.find(text, "#[", 1, true) then
+	if string.find(text, "#[", 1, true) then
 		return false
 	end
 
@@ -205,7 +215,7 @@ function EDITOR.ScanLine(text, state)
 		return
 	end
 
-	if string.find(text, "[\\@]") or string.find(text, "^%s*event") or string.find(text, "#include", 1, true) then
+	if string.find(text, "[\\@]") or string.find(text, "#include", 1, true) then
 		return false
 	end
 
@@ -223,31 +233,33 @@ function EDITOR.ScanLine(text, state)
 end
 
 function EDITOR:InvalidateSyntax(old_first, old_last, removed, parts, inserted)
-	local before = string.find(old_first, "^%s*function") or string.find(old_last, "^%s*function")
-	local after = string.find(parts[1], "^%s*function") or string.find(parts[#parts], "^%s*function")
-	local changed = string.find(removed, "function", 1, true) or string.find(inserted, "function", 1, true)
+	local before = has_named_function(old_first) or has_named_function(old_last)
+	local after = has_named_function(parts[1]) or has_named_function(parts[#parts])
+	local changed = has_named_function(removed) or has_named_function(inserted)
 	local delimiters = "[#%[%]\\\"\n]"
+	local state_changed = self.PaintRows.has_declarations and (string.find(removed, delimiters) or string.find(inserted, delimiters))
 
-	if before or after or changed or (next(self.LocalFunctions) and (string.find(removed, delimiters) or string.find(inserted, delimiters))) then
+	if before or after or changed or state_changed then
 		self.LocalFunctions = {}
 		self.PaintRows = {}
 	end
 end
 
 local function read_function(self, row)
-	local result = self:SkipPattern("[a-z][a-zA-Z0-9]*%s+%f[a-z]")
+	local result = self:SkipPattern("[a-z][a-zA-Z0-9_]*%s+%f[a-z]")
 
 	if result then
 		local name, spaces = string.match(result, "^(%S+)(%s+)$")
 		add_token((is_type(name) or name == "void") and "typename" or "notfound", name)
-		add_token("comment", spaces)
+		add_token("operator", spaces)
 	end
 
-	local receiver = self:SkipPattern("([a-z][a-zA-Z0-9]*):%f[a-z]")
+	local receiver = self:SkipPattern("[a-z][a-zA-Z0-9_]*%s*:%s*%f[a-z]")
 
 	if receiver then
-		add_token(is_type(receiver) and "typename" or "notfound", receiver)
-		add_token("operator", ":")
+		local name, colon = string.match(receiver, "^([%w_]+)(.*)$")
+		add_token(is_type(name) and "typename" or "notfound", name)
+		add_token("operator", colon)
 	end
 
 	local name = self:SkipPattern("[a-z][a-zA-Z0-9_]*")
@@ -261,46 +273,18 @@ local function read_function(self, row)
 	end
 end
 
-local function read_parameters(self)
-	if not self:SkipPattern("%(") then
-		return
+local function read_signature(self, row, keyword)
+	if keyword == "function" and self.character ~= "(" then
+		read_function(self, row)
+	elseif keyword == "event" then
+		add_optional(self, "[%w_]+", "eventname")
 	end
 
-	add_token("operator", "(")
+	add_optional(self, "%s+", "operator")
 
-	while self.character and self.character ~= ")" do
-		self.tokendata = ""
-		add_optional(self, "%s+", "comment")
-		add_optional(self, "%.%.%.", "operator")
-		add_optional(self, "[^A-Z:%[_)]+", "notfound")
-
-		if self:SkipPattern("%[") then
-			add_token("operator", "[")
-
-			while accept_ident(self) do
-				add_token("variable", self.tokendata)
-				self.tokendata = ""
-				add_optional(self, "%s+", "comment")
-			end
-
-			add_optional(self, "%]", "operator")
-		elseif accept_ident(self) then
-			add_token("variable", self.tokendata)
-			self.tokendata = ""
-		end
-
-		add_optional(self, ":", "operator")
-		local name = self:SkipPattern("[a-z][a-zA-Z0-9_]*")
-
-		if name then
-			add_token((is_type(name) or name == "void") and "typename" or "notfound", name)
-		end
-
-		add_optional(self, "%s+", "comment")
-		add_optional(self, ",", "operator")
+	if self.character == "(" then
+		return PARAMETERS
 	end
-
-	add_optional(self, "%)%s*{?", "operator")
 end
 
 function EDITOR:SyntaxColorLine(row)
@@ -309,7 +293,11 @@ function EDITOR:SyntaxColorLine(row)
 	self:ResetTokenizer(row)
 	self:NextCharacter()
 
-	-- 0=name 1=port 2=trigger 3=foreach 4=foreachkey 5=foreachvalue
+	-- Editing a multiline comment or string can expose a previously hidden declaration.
+	if not self.PaintRows.has_declarations and has_named_function(self.line) then
+		self.PaintRows.has_declarations = true
+	end
+
 	local highlightmode = nil
 
 	if self.blockcomment then
@@ -331,66 +319,12 @@ function EDITOR:SyntaxColorLine(row)
 		end
 
 		-- check for plain text directives
-		if highlightmode == 0 then
+		if highlightmode == FULL then
 			return { { self.line, colors.directive } }
 		end
 
 		-- parse the rest like regular code
 		cols = { { self.tokendata, colors.directive } }
-	end
-
-	local declaration = self:SkipPattern("%s*function%f[^%w_]") or self:SkipPattern("%s*event%f[^%w_]")
-
-	if declaration then
-		add_token("keyword", declaration)
-		self.tokendata = ""
-		add_optional(self, "%s+", "comment")
-
-		if string.find(declaration, "function", 1, true) then
-			read_function(self, row)
-		else
-			add_optional(self, "[%w_]+", "eventname")
-		end
-
-		read_parameters(self)
-	end
-
-	local found = self:SkipPattern("(}%s*)")
-
-	if found then
-		add_token("operator", found)
-		self.tokendata = ""
-	end
-
-	local found = self:SkipPattern("(%s*catch)")
-
-	if found then
-		add_token("keyword", found)
-		self.tokendata = ""
-		add_optional(self, "%s*", "comment")
-
-		if self:NextPattern("%(") then
-			add_token("operator", self.tokendata)
-			self.tokendata = ""
-			add_optional(self, "%s*", "comment")
-
-			if accept_ident(self) then
-				add_token("variable", self.tokendata)
-				self.tokendata = ""
-				add_optional(self, "%s*", "comment")
-
-				if self:NextPattern(":") then
-					add_token("operator", self.tokendata)
-					self.tokendata = ""
-					add_optional(self, "%s*", "comment")
-					self.tokendata = ""
-
-					if self:NextPattern("[a-z][a-zA-Z0-9_]*") then
-						add_token("typename", self.tokendata)
-					end
-				end
-			end
-		end
 	end
 
 	while self.character do
@@ -421,40 +355,25 @@ function EDITOR:SyntaxColorLine(row)
 			local sstr = self.tokendata
 
 			if highlightmode then
-				if highlightmode == 1 and is_type(sstr) then
+				if highlightmode == PARAMETERS then
+					tokenname = (is_type(sstr) or sstr == "void") and "typename" or "notfound"
+				elseif highlightmode == VARS and is_type(sstr) then
 					tokenname = "typename"
-				elseif highlightmode == 2 and (sstr == "all" or sstr == "none") then
+				elseif highlightmode == PARTIAL and (sstr == "all" or sstr == "none") then
 					tokenname = "directive"
-				elseif (highlightmode == 4 or highlightmode == 5) and is_type(sstr) then
-					tokenname = "typename"
-
-					if highlightmode == 5 then
-						highlightmode = nil
-					end
 				else
 					tokenname = "notfound"
 				end
 			else
 				-- is this a keyword or a function?
-				local char = self.character or ""
-				local keyword = char ~= "("
-
-				local spaces = self:SkipPattern("%s*") or ""
+				local keyword = self.character ~= "("
+				local trailing = self:SkipPattern("%s*") or ""
 
 				if self.character == "]" then
 					-- X[Y,typename]
 					tokenname = is_type(sstr) and "typename" or "notfound"
 				elseif keywords[sstr][keyword] then
 					tokenname = "keyword"
-
-					if sstr == "foreach" or sstr == "function" then
-						highlightmode = 3
-					elseif sstr == "return" and self:NextPattern("void") then
-						add_token("keyword", "return")
-						tokenname = "typename"
-						self.tokendata = spaces .. "void"
-						spaces = ""
-					end
 				elseif wire_expression2_funclist[sstr] then
 					tokenname = "function"
 
@@ -488,21 +407,23 @@ function EDITOR:SyntaxColorLine(row)
 				end
 
 				add_token(tokenname, self.tokendata)
-				tokenname = "operator"
-				self.tokendata = spaces
+				add_token("operator", trailing)
+				self.tokendata = ""
+
+				if tokenname == "keyword" then
+					if sstr == "function" or sstr == "event" or sstr == "catch" or sstr == "foreach" then
+						highlightmode = read_signature(self, row, sstr)
+					elseif sstr == "return" then
+						add_optional(self, "void%f[^%w_]", "typename")
+					end
+				end
 			end
 
 		elseif accept_ident(self) then
-			if self.tokendata == "This" then
+			if self.tokendata == "This" and highlightmode ~= PARAMETERS then
 				tokenname = "typename"
 			else
 				tokenname = "variable"
-			end
-
-			if highlightmode == 3 then
-				highlightmode = 4
-			elseif highlightmode == 4 then
-				highlightmode = 5
 			end
 		elseif self.character == "\"" then
 			self:NextCharacter()
@@ -540,6 +461,11 @@ function EDITOR:SyntaxColorLine(row)
 		elseif self:NextPattern("^[\128-\255]+") then
 			tokenname = "notfound"
 		else
+			-- The expression after '=' in foreach and the body use normal highlighting.
+			if highlightmode == PARAMETERS and (self.character == "=" or self.character == ")" or self.character == "{") then
+				highlightmode = nil
+			end
+
 			self:NextCharacter()
 			tokenname = "operator"
 		end
