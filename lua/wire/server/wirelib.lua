@@ -291,6 +291,40 @@ WireLib.UnitConv = {
     },
 }
 
+--- Converts a value from Source units to the specified unit.
+--- Returns nil if the unit is unknown.
+---@param unit string
+---@param value number
+---@return number|nil
+function WireLib.ToUnit(unit, value)
+    for category, factors in pairs(WireLib.UnitConv) do
+        if factors[unit] then
+            if category == "length" or category == "speed" then
+                value = value * 0.75
+            end
+
+            return value * factors[unit]
+        end
+    end
+end
+
+--- Converts a value from the specified unit to Source units.
+--- Returns nil if the unit is unknown.
+---@param unit string
+---@param value number
+---@return number|nil
+function WireLib.FromUnit(unit, value)
+    for category, factors in pairs(WireLib.UnitConv) do
+        if factors[unit] then
+            if category == "length" or category == "speed" then
+                value = value / 0.75
+            end
+
+            return value / factors[unit]
+        end
+    end
+end
+
 --- Returns the conversion factor between two units.
 --- Returns nil if units are unknown or of different types.
 ---@param from string
