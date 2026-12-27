@@ -430,9 +430,9 @@ function Tokenizer:ConsumePatternMulti(pattern --[[@param pattern string]])
 	if not start then return end
 
 	local match = string_sub(self.code, start, ed)
-	local _, newlines = string_gsub(match, "\n", "")
 
-	if newlines ~= 0 then
+	if string_find(match, "\n", 1, true) then
+		local _, newlines = string_gsub(match, "\n", "")
 		local final_nl, final_char = string_find(match, "\n[^\n]*$")
 
 		self.pos = ed + 1
