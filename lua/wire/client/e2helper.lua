@@ -111,7 +111,7 @@ if E2Mode then
 	end
 end
 
-function E2Helper.Create(reset, searchtext)
+function E2Helper.Create(reset, search_text)
 	if reset then
 		cookie.Delete("e2helper_w")
 		cookie.Delete("e2helper_h")
@@ -209,7 +209,6 @@ function E2Helper.Create(reset, searchtext)
 		end
 
 		E2Helper.FuncEntry:SetText(E2Helper.GetFunctionSyntax(line:GetValue(1), line:GetValue(3), line:GetValue(4)))
-
 		local description = get_desc(line:GetValue(1), line:GetValue(3))
 
 		if description then
@@ -227,7 +226,7 @@ function E2Helper.Create(reset, searchtext)
 
 	E2Helper.ResultLabel = vgui.Create("DLabel", frame)
 	E2Helper.NameEntry = vgui.Create("DTextEntry", frame)
-	E2Helper.NameEntry:SetText(searchtext or "")
+	E2Helper.NameEntry:SetText(search_text or "")
 	E2Helper.FromEntry = vgui.Create("DTextEntry", frame)
 	E2Helper.ParamEntry = vgui.Create("DTextEntry", frame)
 	E2Helper.ReturnEntry = vgui.Create("DTextEntry", frame)
@@ -390,16 +389,16 @@ function E2Helper.Update()
 	E2Helper.ResultLabel:SizeToContents()
 end
 
-function E2Helper.Show(searchtext)
+function E2Helper.Show(search_text)
 	if not IsValid(E2Helper.Frame) then
-		E2Helper.Create(false, searchtext)
+		E2Helper.Create(false, search_text)
 	end
 
 	E2Helper.Frame:MakePopup()
 	E2Helper.Frame:SetVisible(true)
 
-	if searchtext and searchtext ~= E2Helper.NameEntry:GetValue() then
-		E2Helper.NameEntry:SetText(searchtext)
+	if search_text and search_text ~= E2Helper.NameEntry:GetValue() then
+		E2Helper.NameEntry:SetText(search_text)
 		E2Helper.Update()
 	else
 		E2Helper.NameEntry:RequestFocus()
