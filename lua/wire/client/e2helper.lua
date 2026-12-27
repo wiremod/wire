@@ -210,7 +210,7 @@ function E2Helper.Create(reset, searchtext)
 
 		E2Helper.FuncEntry:SetText(E2Helper.GetFunctionSyntax(line:GetValue(1), line:GetValue(3), line:GetValue(4)))
 
-		local description = getdesc(line:GetValue(1), line:GetValue(3))
+		local description = get_desc(line:GetValue(1), line:GetValue(3))
 
 		if description then
 			E2Helper.DescriptionEntry:SetText(description)
