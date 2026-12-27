@@ -263,7 +263,7 @@ function E2Helper.Create(reset, search_text)
 	E2Helper.MaxLabel:SizeToContents()
 
 	E2Helper.CategorySelect = vgui.Create("DComboBox", frame)
-	E2Helper.CategorySelect:SetWide(86)
+	E2Helper.CategorySelect:SetWide(78)
 	E2Helper.CategorySelect:SetSortItems(false)
 	E2Helper.CategorySelect:AddChoice("All", nil, true)
 	E2Helper.CategorySelect:AddChoice("Events")
@@ -322,7 +322,7 @@ function E2Helper.Update()
 	local search_args = string.lower(E2Helper.ParamEntry:GetValue())
 	local search_rets = string.lower(E2Helper.ReturnEntry:GetValue())
 	local maxcount = E2Helper.MaxEntry:GetValue()
-	local count = 0
+	local results = {}
 
 	local function matches(name, from, args, rets)
 		return string.find(string.lower(name), search_name, 1, true)
@@ -331,21 +331,15 @@ function E2Helper.Update()
 			and string.find(string.lower(rets), search_rets, 1, true)
 	end
 
-	if is_e2 and (category == "All" or category == "Constants") and count < maxcount then
+	if is_e2 and (category == "All" or category == "Constants") then
 		for name, constant in pairs(wire_expression2_constants) do
 			if matches(name, constant.extension, "", constant.type) then
-				local line = E2Helper.ResultFrame:AddLine(name, constant.extension, "", constant.type, 0)
-				E2Helper.constants[line] = constant
-				count = count + 1
-
-				if count >= maxcount then
-					break
-				end
+				table.insert(results, { name, constant.extension, "", constant.type, 0, constant = constant })
 			end
 		end
 	end
 
-	if is_e2 and (category == "All" or category == "Events") and count < maxcount then
+	if is_e2 and (category == "All" or category == "Events") then
 		for _, event in pairs(E2Lib.Env.Events) do
 			local rets = ""
 			for _, arg in ipairs(event.args) do
@@ -353,18 +347,12 @@ function E2Helper.Update()
 			end
 
 			if matches(event.name, event.extension, "", rets) then
-				local line = E2Helper.ResultFrame:AddLine(event.name, event.extension, "", rets, 0)
-				E2Helper.events[line] = event
-				count = count + 1
-
-				if count >= maxcount then
-					break
-				end
+				table.insert(results, { event.name, event.extension, "", rets, 0, event = event })
 			end
 		end
 	end
 
-	if (not is_e2 or category == "All" or category == "Functions") and count < maxcount then
+	if (not is_e2 or category == "All" or category == "Functions") then
 		for _, v in pairs(CurrentTable()) do
 			local name, from, args, rets, cost
 			if is_e2 then
@@ -375,17 +363,40 @@ function E2Helper.Update()
 			end
 
 			if (not is_e2 or string.sub(v[1], 1, 3) ~= "op:") and matches(name, from, args, rets) then
-				E2Helper.ResultFrame:AddLine(name, from, args, rets, cost)
-				count = count + 1
-				if count >= maxcount then
-					break
-				end
+				table.insert(results, { name, from, args, rets, cost })
 			end
 		end
 	end
 
-	E2Helper.ResultFrame:SortByColumn(1)
-	E2Helper.ResultLabel:SetText(count .. " results")
+	local function sort_key(name)
+		return string.gsub(string.lower(name), "^_", "")
+	end
+
+	table.sort(results, function(a, b)
+		local key_a, key_b = sort_key(a[1]), sort_key(b[1])
+		if key_a ~= key_b then return key_a < key_b end
+
+		if a[1] ~= b[1] then return a[1] < b[1] end
+		if a[3] ~= b[3] then return a[3] < b[3] end
+
+		return (a[2] or "") < (b[2] or "")
+	end)
+
+	local shown = math.max(math.min(#results, maxcount), 0)
+
+	for i = 1, shown do
+		local result = results[i]
+		local line = E2Helper.ResultFrame:AddLine(unpack(result, 1, 5))
+		if result.constant then E2Helper.constants[line] = result.constant end
+		if result.event then E2Helper.events[line] = result.event end
+	end
+
+	if shown < #results then
+		E2Helper.ResultLabel:SetText(shown .. " of " .. #results .. " results")
+	else
+		E2Helper.ResultLabel:SetText(shown .. " results")
+	end
+
 	E2Helper.ResultLabel:SizeToContents()
 end
 
@@ -417,9 +428,9 @@ function E2Helper.Resize()
 		left = right
 	end
 
-	-- Keep the bottom right corner free for the DFrame resize handle
+	-- Same right margin as the search entries
 	local footer_y = h - 5 - E2Helper.ModeSelect:GetTall()
-	local max_x = w - 25 - E2Helper.MaxEntry:GetWide()
+	local max_x = w - 5 - E2Helper.MaxEntry:GetWide()
 	local label_x = max_x - 5 - E2Helper.MaxLabel:GetWide()
 	local mode_x = label_x - 10 - E2Helper.ModeSelect:GetWide()
 	local category_right = E2Helper.ModeSelect:IsVisible() and mode_x - 5 or label_x - 10
