@@ -346,9 +346,15 @@ function EDITOR:SyntaxColorLine(row)
 		if self:NextPattern("^_[A-Z][A-Z_0-9]*") then
 			tokenname = wire_expression2_constants[self.tokendata] ~= nil and "constant" or "notfound"
 
-		elseif self:NextPattern("^0[xb][0-9A-F]+") then
-			tokenname = "number"
-		elseif self:NextPattern("^[0-9][0-9.e]*") then
+		elseif self.character == "0" and self:NextPattern("^0[xb][%w_]*") then
+			-- Keep invalid digits in the same literal so 0b102 isn't colored as two numbers.
+			local valid = string.find(self.tokendata, "^0x%x+$") or string.find(self.tokendata, "^0b[01]+$")
+			tokenname = valid and "number" or "notfound"
+		elseif self:NextPattern("^%d+%.?%d*") then
+			if not self:NextPattern("^[eE][+-]?%d+") then
+				self:NextPattern("^[ijk]%f[^%w_]")
+			end
+
 			tokenname = "number"
 
 		elseif self:NextPattern("^[a-z][a-zA-Z0-9_]*") then
