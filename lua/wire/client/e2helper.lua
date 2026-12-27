@@ -299,7 +299,7 @@ function E2Helper.GetFunctionSyntax(func, args, rets)
 		local signature = func .. "(" .. args .. ")"
 
 		local ret = E2Lib.generate_signature(signature, rets, wire_expression2_funcs[signature].argnames)
-		if rets ~= "" then ret = string.upper(string.sub(red, 1, 1)) .. string.sub(ret, 2) end
+		if rets ~= "" then ret = string.upper(string.sub(ret, 1, 1)) .. string.sub(ret, 2) end
 
 		return ret
 	else
