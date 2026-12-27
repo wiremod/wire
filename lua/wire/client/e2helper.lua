@@ -1,35 +1,34 @@
 --[[
-  Expression 2 Helper for Expression 2
-  -HP- (and tomylobo, though he breaks a lot ^^)
-  Divran made the original CPU support
-  Fasteroid made the "from" column
-]] --
+	Expression 2 Helper for Expression 2
+	-HP- (and tomylobo, though he breaks a lot ^^)
+	Divran made the original CPU support
+	Fasteroid made the "from" column
+--]]
 
 E2Helper = {}
-local E2Helper = E2Helper -- faster access
 E2Helper.Descriptions = {}
 
 include("e2descriptions.lua")
 
--------------------------------
----- Extension / Mode Switching Support
+-- Extension / Mode Switching Support
 E2Helper.Modes = {}
-E2Helper.CurrentMode = "E2" -- Key for accessing mode.
+E2Helper.CurrentMode = "E2"
 
 function E2Helper:RegisterMode(name)
 	if self.Modes[name] then
 		-- Don't overwrite a previously existing mode if possible
-		-- If an addon really wants to do so, they have access to the E2Helper mode table.
+		-- If an addon really wants to do so, they have access to the E2Helper mode table
 		return false
 	else
-		-- Name is available, return a table to be set up by caller.
+		-- Name is available, return a table to be set up by caller
 		local ModeTable = {
 			Descriptions = {}, -- Item descriptions
-			Items = {}, -- Items
-			-- There should be a ModeSetup function here taking the E2Helper table as an argument.
-			-- Optionally, as well, a ModeSwitch function, taking the E2Helper as an argument.
-			-- Will be called on switch, before the new mode's ModeSetup, used for teardown if necessary.
+			Items = {} -- Items
+			-- There should be a ModeSetup function here taking the E2Helper table as an argument
+			-- Optionally, as well, a ModeSwitch function, taking the E2Helper as an argument
+			-- Will be called on switch, before the new mode's ModeSetup, used for teardown if necessary
 		}
+
 		self.Modes[name] = ModeTable
 		return ModeTable
 	end
@@ -46,84 +45,58 @@ end
 
 function E2Helper:SetMode(key)
 	local mode = self.Modes[key or false]
-	local curMode = self.Modes[self.CurrentMode]
+	local cur_mode = self.Modes[self.CurrentMode]
+
 	if mode then
-		if curMode.ModeSwitch then
-			curMode.ModeSwitch(self) -- For teardown of previous setup if needed.
+		if cur_mode.ModeSwitch then
+			-- For teardown of previous setup if needed
+			cur_mode.ModeSwitch(self)
 		end
+
 		self.CurrentMode = key
+
 		if mode.ModeSetup then
 			mode.ModeSetup(self)
 		end
+
+		self.CategorySelect:SetVisible(key == "E2")
+		self.ModeSelect:SetValue(key)
 		self.Update()
+
 		return true
 	end
-	return false -- No mode.
+
+	return false
 end
 
--------------------------------
-
-local lastmax = 0
-local cookie_maxresults, cookie_tooltip, cookie_w, cookie_h
-local function cookie_update()
-	local current_maxresults = E2Helper.MaxEntry:GetValue()
-	if current_maxresults > lastmax then
-		lastmax = current_maxresults
-		E2Helper.Update()
-		return -- return, since E2Helper.Update() already called cookie_update again.
-	end
-
-	if current_maxresults ~= cookie_maxresults then
-		cookie.Set("e2helper_maxresults", current_maxresults)
-		cookie_maxresults = current_maxresults
-	end
-
-	local current_tooltip = E2Helper.Tooltip:GetChecked(true) and 1 or 0
-	if current_tooltip ~= cookie_tooltip then
-		cookie.Set("e2helper_tooltip", current_tooltip)
-		cookie_tooltip = current_tooltip
-	end
-
-	local current_w, current_h = E2Helper.Frame:GetSize()
-	if current_w ~= cookie_w then
-		cookie.Set("e2helper_w", current_w)
-		cookie_w = current_w
-	end
-
-	if current_h ~= cookie_h then
-		cookie.Set("e2helper_h", current_h)
-		cookie_h = current_h
-	end
+local function update_search()
+	timer.Create("e2helper_search", 0.1, 1, E2Helper.Update)
 end
 
--- returns a function that executes <func>, delayed by <t> seconds
-local function delayed(t, func)
-	return function()
-		timer.Remove("e2helper_delayed")
-		timer.Create("e2helper_delayed", t, 1, func)
-	end
-end
-
-local function getdesc(name, args)
+local function get_desc(name, args)
 	return CurrentDescs()[string.format("%s(%s)", name, args)] or CurrentDescs()[name]
 end
 
 -- Register the E2 mode, this shouldn't need be done twice because it indexes global for its info
 local E2Mode = E2Helper:RegisterMode("E2")
+
 if E2Mode then
 	local E2ModeMetatable = {
-		__index = function(self,key)
+		__index = function(self, key)
 			if key == "Items" then return wire_expression2_funcs end
 			if key == "Descriptions" then return E2Helper.Descriptions end
 			return nil
 		end
 	}
+
 	E2Mode.Items = nil
 	E2Mode.Descriptions = nil
+
 	-- The metatable is needed because storing a ref to wire_expression2_funcs
 	-- and then causing e2 to reload (like changing extensions) doesn't update the ref
-	-- or something like that, it causes e2helper to access nil values.
-	setmetatable(E2Mode,E2ModeMetatable)
+	-- or something like that, it causes e2helper to access nil values
+	setmetatable(E2Mode, E2ModeMetatable)
+
 	E2Mode.ModeSetup = function(E2HelperPanel)
 		E2HelperPanel.FunctionColumn:SetName("Function")
 		E2HelperPanel.FunctionColumn:SetWidth(126)
@@ -134,65 +107,61 @@ if E2Mode then
 		E2HelperPanel.ReturnsColumn:SetName("Returns")
 		E2HelperPanel.ReturnsColumn:SetWidth(60)
 		E2HelperPanel.CostColumn:SetName("Cost")
-		E2HelperPanel.CostColumn:SetWidth(40)
+		E2HelperPanel.CostColumn:SetWidth(46)
 	end
-
 end
 
-function E2Helper.Create(reset)
-
-	E2Helper.Frame = vgui.Create("DFrame")
-	E2Helper.Frame:SetSize(340, 425)
-	E2Helper.Frame:Center()
-	E2Helper.Frame:SetSizable(true)
-	E2Helper.Frame:SetScreenLock(true)
-	E2Helper.Frame:SetDeleteOnClose(false)
-	E2Helper.Frame:SetVisible(false)
-	E2Helper.Frame:SetTitle("E2Helper")
-	E2Helper.Frame._PerformLayout = E2Helper.Frame.PerformLayout
-	function E2Helper.Frame:PerformLayout(...)
-		local w, h = E2Helper.Frame:GetSize()
-		if w < 300 then w = 300 end
-		if h < 300 then h = 300 end
-		E2Helper.Frame:SetSize(w, h)
-
-		self:_PerformLayout(...)
-		E2Helper.Resize()
+function E2Helper.Create(reset, searchtext)
+	if reset then
+		cookie.Delete("e2helper_w")
+		cookie.Delete("e2helper_h")
+		cookie.Delete("e2helper_maxresults")
 	end
 
-	-- holds all the lines describing a constant and events
-	E2Helper.constants = {}
-	E2Helper.events = {}
+	local frame = vgui.Create("DFrame")
+	E2Helper.Frame = frame
+	frame:SetSizable(true)
+	frame:SetScreenLock(true)
+	frame:SetMinWidth(400)
+	frame:SetMinHeight(300)
+	frame:SetDeleteOnClose(false)
+	frame:SetVisible(false)
+	frame:SetTitle("E2Helper")
 
-	E2Helper.DescriptionEntry = vgui.Create("DTextEntry", E2Helper.Frame)
-	E2Helper.DescriptionEntry:SetPos(5, 330)
-	E2Helper.DescriptionEntry:SetSize(330, 45)
+	local w = cookie.GetNumber("e2helper_w", frame:GetMinWidth())
+	local h = cookie.GetNumber("e2helper_h", 425)
+	frame:SetSize(math.Clamp(w, frame:GetMinWidth(), ScrW()), math.Clamp(h, frame:GetMinHeight(), ScrH()))
+	frame:Center()
+
+	E2Helper.DescriptionEntry = vgui.Create("DTextEntry", frame)
+	E2Helper.DescriptionEntry:SetTall(45)
 	E2Helper.DescriptionEntry:SetEditable(true)
 	E2Helper.DescriptionEntry:SetMultiline(true)
 
-	E2Helper.ResultFrame = vgui.Create("DListView", E2Helper.Frame)
-	E2Helper.ResultFrame:SetPos(5, 60)
-	E2Helper.ResultFrame:SetSize(330, 240)
+	E2Helper.ResultFrame = vgui.Create("DListView", frame)
 	E2Helper.ResultFrame:SetMultiSelect(false)
-	-- Default 5 columns, accessable by index here for more modularity.
+
 	E2Helper.Columns = {
 		E2Helper.ResultFrame:AddColumn("Function"),
 		E2Helper.ResultFrame:AddColumn("From"),
 		E2Helper.ResultFrame:AddColumn("Takes"),
 		E2Helper.ResultFrame:AddColumn("Returns"),
-		E2Helper.ResultFrame:AddColumn("Cost"),
+		E2Helper.ResultFrame:AddColumn("Cost")
 	}
-	E2Helper.Columns[1]:SetWidth(126)
-	E2Helper.Columns[2]:SetWidth(80)
-	E2Helper.Columns[3]:SetWidth(60)
-	E2Helper.Columns[4]:SetWidth(60)
-	E2Helper.Columns[5]:SetWidth(40)
+
 	-- Name keys for backwards compatibility
 	E2Helper.FunctionColumn = E2Helper.Columns[1]
 	E2Helper.FromColumn = E2Helper.Columns[2]
 	E2Helper.TakesColumn = E2Helper.Columns[3]
 	E2Helper.ReturnsColumn = E2Helper.Columns[4]
 	E2Helper.CostColumn = E2Helper.Columns[5]
+
+	-- Leave room for both E2 and ZASM headers when the scrollbar is visible
+	E2Helper.FunctionColumn:SetMinWidth(64)
+	E2Helper.FromColumn:SetMinWidth(40)
+	E2Helper.TakesColumn:SetMinWidth(38)
+	E2Helper.ReturnsColumn:SetMinWidth(50)
+	E2Helper.CostColumn:SetMinWidth(46)
 
 	function E2Helper.ResultFrame:OnClickLine(line)
 		self:ClearSelection()
@@ -207,7 +176,7 @@ function E2Helper.Create(reset)
 				E2Helper.DescriptionEntry:SetText(const.description)
 				E2Helper.DescriptionEntry:SetTextColor(color_black)
 			else
-				E2Helper.DescriptionEntry:SetText("No description found :(")
+				E2Helper.DescriptionEntry:SetText("No description found")
 				E2Helper.DescriptionEntry:SetTextColor(Color(128, 128, 128))
 			end
 
@@ -226,13 +195,13 @@ function E2Helper.Create(reset)
 				table.insert(argnames, typename .. " " .. string.lower(arg.placeholder))
 			end
 
-			E2Helper.FuncEntry:SetText(string.format("event %s(%s)", event.name, table.concat(argnames, ",")))
+			E2Helper.FuncEntry:SetText(string.format("event %s(%s)", event.name, table.concat(argnames, ", ")))
 
 			if event.description then
 				E2Helper.DescriptionEntry:SetText(event.description)
 				E2Helper.DescriptionEntry:SetTextColor(color_black)
 			else
-				E2Helper.DescriptionEntry:SetText("No description found :(")
+				E2Helper.DescriptionEntry:SetText("No description found")
 				E2Helper.DescriptionEntry:SetTextColor(Color(128, 128, 128))
 			end
 
@@ -247,198 +216,171 @@ function E2Helper.Create(reset)
 			E2Helper.DescriptionEntry:SetText(description)
 			E2Helper.DescriptionEntry:SetTextColor(color_black)
 		else
-			E2Helper.DescriptionEntry:SetText("No description found :(")
+			E2Helper.DescriptionEntry:SetText("No description found")
 			E2Helper.DescriptionEntry:SetTextColor(Color(128, 128, 128))
 		end
 	end
 
-	E2Helper.Image = vgui.Create("DImage", E2Helper.Frame)
-	E2Helper.Image:SetPos(5, 75)
+	E2Helper.Image = vgui.Create("DImage", frame)
 	E2Helper.Image:SetImage("expression 2/cog.vtf")
 	E2Helper.Image:SetImageColor(Color(255, 0, 0, 8))
-	E2Helper.Image:SetSize(225, 225)
 
-	E2Helper.ResultLabel = vgui.Create("DLabel", E2Helper.Frame)
-	E2Helper.ResultLabel:SetPos(5, 405)
-	E2Helper.ResultLabel:SetText("")
-	E2Helper.ResultLabel:SizeToContents()
+	E2Helper.ResultLabel = vgui.Create("DLabel", frame)
+	E2Helper.NameEntry = vgui.Create("DTextEntry", frame)
+	E2Helper.NameEntry:SetText(searchtext or "")
+	E2Helper.FromEntry = vgui.Create("DTextEntry", frame)
+	E2Helper.ParamEntry = vgui.Create("DTextEntry", frame)
+	E2Helper.ReturnEntry = vgui.Create("DTextEntry", frame)
+	E2Helper.SearchEntries = { E2Helper.NameEntry, E2Helper.FromEntry, E2Helper.ParamEntry, E2Helper.ReturnEntry }
 
-	E2Helper.CredLabel = vgui.Create("DLabel", E2Helper.Frame)
-	E2Helper.CredLabel:SetPos(298, 405)
-	E2Helper.CredLabel:SetText("By -HP-")
-	E2Helper.CredLabel:SizeToContents()
-	E2Helper.CredLabel.Resize = { true, true, false, false }
+	for _, entry in ipairs(E2Helper.SearchEntries) do
+		entry.OnTextChanged = update_search
+	end
 
-	E2Helper.NameEntry = vgui.Create("DTextEntry", E2Helper.Frame)
-	E2Helper.NameEntry:SetPos(5, 32)
-	E2Helper.NameEntry:SetWide(83)
+	E2Helper.FuncEntry = vgui.Create("DTextEntry", frame)
+	E2Helper.FuncEntry:SetEditable(true)
 
-	E2Helper.FromEntry = vgui.Create("DTextEntry", E2Helper.Frame)
-	E2Helper.FromEntry:SetPos(5+83, 32)
-	E2Helper.FromEntry:SetWide(83)
-
-	E2Helper.ParamEntry = vgui.Create("DTextEntry", E2Helper.Frame)
-	E2Helper.ParamEntry:SetPos(5+83*2, 32)
-	E2Helper.ParamEntry:SetWide(83)
-
-	E2Helper.ReturnEntry = vgui.Create("DTextEntry", E2Helper.Frame)
-	E2Helper.ReturnEntry:SetPos(5+83*3, 32)
-	E2Helper.ReturnEntry:SetWide(82)
-
-	E2Helper.Tooltip = vgui.Create("DCheckBoxLabel", E2Helper.Frame)
-	E2Helper.Tooltip:SetPos(5, 384)
-	E2Helper.Tooltip:SetText("Tooltip")
-	E2Helper.Tooltip:SetValue(reset and 0 or cookie.GetNumber("e2helper_tooltip", 0))
-	E2Helper.Tooltip:SizeToContents()
-
-	E2Helper.FuncEntry = vgui.Create("DTextEntry", E2Helper.Frame)
-	E2Helper.FuncEntry:SetText("")
-	E2Helper.FuncEntry:SetWidth(330)
-	E2Helper.FuncEntry:SetPos(5, 305)
-
-	E2Helper.MaxEntry = vgui.Create("DNumberWang", E2Helper.Frame)
-	E2Helper.MaxEntry:SetPos(295, 380)
-	E2Helper.MaxEntry:SetWide(40)
-	E2Helper.MaxEntry:SetTooltip("E2 is being loaded, please wait...")
-	timer.Create("E2Helper.SetMaxEntry", 1, 0, function()
-		if e2_function_data_received then
-			E2Helper.MaxEntry:SetMax(table.Count(CurrentTable()))
-			timer.Remove("E2Helper.SetMaxEntry")
-			E2Helper.MaxEntry:SetTooltip(false)
-		end
-	end)
-	E2Helper.MaxEntry:SetValue(reset and 50 or cookie.GetNumber("e2helper_maxresults", 50))
+	E2Helper.MaxEntry = vgui.Create("DNumberWang", frame)
+	E2Helper.MaxEntry:SetSize(54, 22)
 	E2Helper.MaxEntry:SetDecimals(0)
 
-	E2Helper.MaxLabel = vgui.Create("DLabel", E2Helper.Frame)
-	E2Helper.MaxLabel:SetPos(233, 384)
+	-- DNumberWang defaults to a maximum of 100 until the E2 data arrives
+	E2Helper.MaxEntry:SetText(tostring(cookie.GetNumber("e2helper_maxresults", 50)))
+
+	function E2Helper.MaxEntry:OnValueChanged(value)
+		cookie.Set("e2helper_maxresults", value)
+		timer.Create("e2helper_search", 1, 1, E2Helper.Update)
+	end
+
+	timer.Create("E2Helper.SetMaxEntry", 1, 0, function()
+		if e2_function_data_received then
+			E2Helper.MaxEntry:SetMax(table.Count(wire_expression2_funcs) + table.Count(wire_expression2_constants) + table.Count(E2Lib.Env.Events))
+			timer.Remove("E2Helper.SetMaxEntry")
+		end
+	end)
+
+	E2Helper.MaxLabel = vgui.Create("DLabel", frame)
 	E2Helper.MaxLabel:SetText("Max results:")
 	E2Helper.MaxLabel:SizeToContents()
 
-	E2Helper.ModeSelect = vgui.Create("DComboBox", E2Helper.Frame)
-	E2Helper.ModeSelect:SetPos(90, 384)
-	local modecount = 0
-	for k,_ in pairs(E2Helper.Modes) do
-		modecount = modecount + 1
-		E2Helper.ModeSelect:AddChoice(k)
+	E2Helper.CategorySelect = vgui.Create("DComboBox", frame)
+	E2Helper.CategorySelect:SetWide(86)
+	E2Helper.CategorySelect:SetSortItems(false)
+	E2Helper.CategorySelect:AddChoice("All", nil, true)
+	E2Helper.CategorySelect:AddChoice("Events")
+	E2Helper.CategorySelect:AddChoice("Constants")
+	E2Helper.CategorySelect:AddChoice("Functions")
+	E2Helper.CategorySelect.OnSelect = E2Helper.Update
+
+	E2Helper.ModeSelect = vgui.Create("DComboBox", frame)
+	E2Helper.ModeSelect:SetWide(64)
+
+	for name in pairs(E2Helper.Modes) do
+		E2Helper.ModeSelect:AddChoice(name)
 	end
-	if modecount < 2 then
-		-- If we don't have enough modes it's pointless to display this I think.
-		E2Helper.ModeSelect:Hide()
-	else
-		E2Helper.ModeSelect:Show()
-	end
-	function E2Helper.ModeSelect:OnSelect(ind,value,data)
+
+	E2Helper.ModeSelect:SetVisible(table.Count(E2Helper.Modes) > 1)
+
+	function E2Helper.ModeSelect:OnSelect(index, value)
 		E2Helper:SetMode(value)
 	end
 
-	E2Helper.NameEntry.OnTextChanged = delayed(0.1, E2Helper.Update)
-	E2Helper.FromEntry.OnTextChanged = delayed(0.1, E2Helper.Update)
-	E2Helper.ParamEntry.OnTextChanged = delayed(0.1, E2Helper.Update)
-	E2Helper.ReturnEntry.OnTextChanged = delayed(0.1, E2Helper.Update)
-	E2Helper.Tooltip.OnChange = E2Helper.Update
-	E2Helper.MaxEntry.OnValueChanged = delayed(1, cookie_update)
-
-	local x, y, w, h
-	E2Helper.Originals = {}
-	for k, v in pairs(E2Helper) do
-		if type(v) == "Panel" then
-			x, y = v:GetPos()
-			w, h = v:GetSize()
-			E2Helper.Originals[k] = { x, y, w, h }
-		end
+	function frame:OnSizeChanged(width, height)
+		E2Helper.Resize()
+		cookie.Set("e2helper_w", width)
+		cookie.Set("e2helper_h", height)
 	end
 
-	if not reset then
-		E2Helper.Frame:SetSize(cookie.GetNumber("e2helper_w", 280), cookie.GetNumber("e2helper_h", 425))
-	else
-		cookie_update()
-	end
 	E2Helper.Resize()
+	E2Helper:SetMode(E2Helper.CurrentMode)
 end
 
 function E2Helper.GetFunctionSyntax(func, args, rets)
 	if E2Helper.CurrentMode == "E2" then
 		local signature = func .. "(" .. args .. ")"
+
 		local ret = E2Lib.generate_signature(signature, rets, wire_expression2_funcs[signature].argnames)
-		if rets ~= "" then ret = ret:sub(1, 1):upper() .. ret:sub(2) end
+		if rets ~= "" then ret = string.upper(string.sub(red, 1, 1)) .. string.sub(ret, 2) end
+
 		return ret
 	else
-		--local args = string.gsub(args, "(%a)", "%1,", string.len( args ) - 1) -- this gsub puts a comma in between each letter
+		-- local args = string.gsub(args, "(%a)", "%1,", string.len( args ) - 1) -- this gsub puts a comma in between each letter
 		return func .. " " .. args
 	end
 end
 
 function E2Helper.Update()
-
-	cookie_update()
-
 	E2Helper.ResultFrame:Clear()
-	E2Helper.ModeSelect:SetValue(E2Helper.CurrentMode)
-
-	local search_name, search_from, search_args, search_rets = E2Helper.NameEntry:GetValue():lower(), E2Helper.FromEntry:GetValue():lower(), E2Helper.ParamEntry:GetValue():lower(), E2Helper.ReturnEntry:GetValue():lower()
-	local count = 0
-	local maxcount = E2Helper.MaxEntry:GetValue()
-	local tooltip = E2Helper.Tooltip:GetChecked(true)
-
-	-- add E2 constants and events
+	E2Helper.FuncEntry:SetText("")
+	E2Helper.DescriptionEntry:SetText("")
 	E2Helper.constants = {}
 	E2Helper.events = {}
 
-	if E2Helper.CurrentMode == "E2" then
-		for k, v in pairs(wire_expression2_constants) do
-			-- constants have no arguments and no cost
-			local name, args, rets, cost = k, nil, v.type, 0
-			if name:lower():find(search_name, 1, true) and search_args == "" and rets:lower():find(search_rets, 1, true) and string.find("constants",search_from, 1, true) then
-				local line = E2Helper.ResultFrame:AddLine(name, v.extension, args, rets, cost)
-				E2Helper.constants[line] = v
+	local is_e2 = E2Helper.CurrentMode == "E2"
+	local category = E2Helper.CategorySelect:GetSelected()
+	local search_name = string.lower(E2Helper.NameEntry:GetValue())
+	local search_from = string.lower(E2Helper.FromEntry:GetValue())
+	local search_args = string.lower(E2Helper.ParamEntry:GetValue())
+	local search_rets = string.lower(E2Helper.ReturnEntry:GetValue())
+	local maxcount = E2Helper.MaxEntry:GetValue()
+	local count = 0
+
+	local function matches(name, from, args, rets, kind)
+		-- Keep supporting "events" and "constants" in the From field
+		return string.find(string.lower(name), search_name, 1, true)
+			and (string.find(string.lower(from or ""), search_from, 1, true) or kind and string.find(kind, search_from, 1, true))
+			and string.find(string.lower(args), search_args, 1, true)
+			and string.find(string.lower(rets), search_rets, 1, true)
+	end
+
+	if is_e2 and (category == "All" or category == "Constants") and count < maxcount then
+		for name, constant in pairs(wire_expression2_constants) do
+			if matches(name, constant.extension, "", constant.type, "constants") then
+				local line = E2Helper.ResultFrame:AddLine(name, constant.extension, "", constant.type, 0)
+				E2Helper.constants[line] = constant
 				count = count + 1
-				if count >= maxcount then break end
-			end
-		end
 
-		for k, event in pairs(E2Lib.Env.Events) do
-			local rets = ""
-
-			for _, arg in ipairs(event.args) do
-				rets = rets .. arg.type
-			end
-
-			if event.name:lower():find(search_name, 1, true) and search_args == "" and rets:find(search_rets, 1, true) and string.find("events", search_from, 1, true) then
-				local line = E2Helper.ResultFrame:AddLine(event.name, event.extension, nil, rets, 0)
-				E2Helper.events[line] = event
-				count = count + 1
-				if count >= maxcount then break end
+				if count >= maxcount then
+					break
+				end
 			end
 		end
 	end
 
-	if count < maxcount then
-		for _, v in pairs(CurrentTable()) do
-			if E2Helper.CurrentMode == "E2" then
-				local from, signature, rets, cost = v.extension, v[1], v[2], v[4]
-				local name, args = string.match(signature, "^([^(]+)%(([^)]*)%)$")
+	if is_e2 and (category == "All" or category == "Events") and count < maxcount then
+		for _, event in pairs(E2Lib.Env.Events) do
+			local rets = ""
+			for _, arg in ipairs(event.args) do
+				rets = rets .. arg.type
+			end
 
-				if signature:sub(1, 3) ~= "op:" and
-						name:lower():find(search_name, 1, true) and
-						from:lower():find(search_from, 1, true) and
-						args:lower():find(search_args, 1, true) and
-						rets:lower():find(search_rets, 1, true) then
-					local line = E2Helper.ResultFrame:AddLine(name, from, args, rets, cost or 20)
-					if tooltip then line:SetTooltip(E2Helper.GetFunctionSyntax(name, args, rets)) end
-					count = count + 1
-					if count >= maxcount then break end
+			if matches(event.name, event.extension, "", rets, "events") then
+				local line = E2Helper.ResultFrame:AddLine(event.name, event.extension, "", rets, 0)
+				E2Helper.events[line] = event
+				count = count + 1
+
+				if count >= maxcount then
+					break
 				end
+			end
+		end
+	end
+
+	if (not is_e2 or category == "All" or category == "Functions") and count < maxcount then
+		for _, v in pairs(CurrentTable()) do
+			local name, from, args, rets, cost
+			if is_e2 then
+				name, args = string.match(v[1], "^([^(]+)%(([^)]*)%)$")
+				from, rets, cost = v.extension, v[2], v[4] or 20
 			else
-				local funcname, extension, args, forwhat, functype = unpack(v)
-				if funcname:lower():find(search_name, 1, true) and
-						extension:lower():find(search_from, 1, true) and
-						args:lower():find(search_args, 1, true) and
-						forwhat:lower():find(search_rets, 1, true) then
-					local line = E2Helper.ResultFrame:AddLine(funcname, extension, args, forwhat, functype)
-					if tooltip then line:SetTooltip(funcname .. " " .. args) end
-					count = count + 1
-					if count >= maxcount then break end
+				name, from, args, rets, cost = unpack(v)
+			end
+
+			if (not is_e2 or string.sub(v[1], 1, 3) ~= "op:") and matches(name, from, args, rets) then
+				E2Helper.ResultFrame:AddLine(name, from, args, rets, cost)
+				count = count + 1
+				if count >= maxcount then
+					break
 				end
 			end
 		end
@@ -450,94 +392,86 @@ function E2Helper.Update()
 end
 
 function E2Helper.Show(searchtext)
-	if not E2Helper.Frame then E2Helper.Create(false) end
+	if not IsValid(E2Helper.Frame) then
+		E2Helper.Create(false, searchtext)
+	end
+
 	E2Helper.Frame:MakePopup()
 	E2Helper.Frame:SetVisible(true)
+
 	if searchtext and searchtext ~= E2Helper.NameEntry:GetValue() then
-		E2Helper.NameEntry:SetValue(searchtext)
+		E2Helper.NameEntry:SetText(searchtext)
 		E2Helper.Update()
-		E2Helper.FuncEntry:SetValue("")
-		E2Helper.DescriptionEntry:SetValue("")
 	else
 		E2Helper.NameEntry:RequestFocus()
 	end
 end
 
-local delayed_cookie_update = delayed(1, cookie_update)
-
-local lastw, lasth
 function E2Helper.Resize()
 	local w, h = E2Helper.Frame:GetSize()
-	if w == lastw and h == lasth then return end
+	local width = w - 10
+	local left = 0
 
-	local orig = E2Helper.Originals
-	local changew, changeh = w - orig.Frame[3], h - orig.Frame[4]
-
-	-- Epically messy code:
-	E2Helper.CredLabel:SetPos(orig.CredLabel[1] + changew, orig.CredLabel[2] + changeh)
-	E2Helper.MaxLabel:SetPos(orig.MaxLabel[1] + changew, orig.MaxLabel[2] + changeh)
-	E2Helper.MaxEntry:SetPos(orig.MaxEntry[1] + changew, orig.MaxEntry[2] + changeh)
-	E2Helper.ResultLabel:SetPos(orig.ResultLabel[1], orig.ResultLabel[2] + changeh)
-	E2Helper.Tooltip:SetPos(orig.Tooltip[1], orig.Tooltip[2] + changeh)
-	E2Helper.FuncEntry:SetPos(orig.FuncEntry[1], orig.FuncEntry[2] + changeh)
-	E2Helper.FuncEntry:SetSize(orig.FuncEntry[3] + changew, orig.FuncEntry[4])
-	E2Helper.DescriptionEntry:SetPos(orig.DescriptionEntry[1], orig.DescriptionEntry[2] + changeh)
-	E2Helper.DescriptionEntry:SetSize(orig.DescriptionEntry[3] + changew, orig.DescriptionEntry[4])
-	E2Helper.ResultFrame:SetSize(orig.ResultFrame[3] + changew, orig.ResultFrame[4] + changeh)
-	E2Helper.ModeSelect:SetPos(orig.ModeSelect[1] + changew, orig.ModeSelect[2] + changeh)
-
-	E2Helper.NameEntry:SetSize(orig.NameEntry[3] + changew * 0.25, orig.NameEntry[4])
-	E2Helper.FromEntry:SetPos(orig.FromEntry[1] + changew * 0.25, orig.FromEntry[2])
-	E2Helper.FromEntry:SetSize(orig.FromEntry[3] + changew * 0.25, orig.FromEntry[4])
-	E2Helper.ParamEntry:SetPos(orig.ParamEntry[1] + changew * 0.5, orig.ParamEntry[2])
-	E2Helper.ParamEntry:SetSize(orig.ParamEntry[3] + changew * 0.25, orig.ParamEntry[4])
-	E2Helper.ReturnEntry:SetPos(orig.ReturnEntry[1] + changew * 0.75, orig.ReturnEntry[2])
-	E2Helper.ReturnEntry:SetSize(orig.ReturnEntry[3] + changew * 0.25, orig.ReturnEntry[4])
-
-	-- Keep the (funky) image overlay centered on  the listview
-	local w1, h1 = E2Helper.ResultFrame:GetSize()
-	local x1, y1 = E2Helper.ResultFrame:GetPos()
-
-	-- add borders of mysterious dimensions
-	x1 = x1 + 15
-	w1 = w1 - 30
-	y1 = y1 + 30
-	h1 = h1 - 45
-
-	-- fix aspect ratio
-	if w1 > h1 then
-		x1 = x1 + (w1 - h1) / 2
-		w1 = h1
-	else
-		y1 = y1 + (h1 - w1) / 2
-		h1 = w1
+	for i, entry in ipairs(E2Helper.SearchEntries) do
+		local right = math.floor(width * i / #E2Helper.SearchEntries)
+		entry:SetPos(5 + left, 32)
+		entry:SetWide(right - left)
+		left = right
 	end
 
-	-- apply position and size
-	E2Helper.Image:SetPos(x1, y1)
-	E2Helper.Image:SetSize(w1, h1)
+	-- Keep the bottom right corner free for the DFrame resize handle
+	local footer_y = h - 5 - E2Helper.ModeSelect:GetTall()
+	local max_x = w - 25 - E2Helper.MaxEntry:GetWide()
+	local label_x = max_x - 5 - E2Helper.MaxLabel:GetWide()
+	local mode_x = label_x - 10 - E2Helper.ModeSelect:GetWide()
+	local category_right = E2Helper.ModeSelect:IsVisible() and mode_x - 5 or label_x - 10
+	E2Helper.ResultLabel:SetPos(8, footer_y + 4)
+	E2Helper.CategorySelect:SetPos(category_right - E2Helper.CategorySelect:GetWide(), footer_y)
+	E2Helper.ModeSelect:SetPos(mode_x, footer_y)
+	E2Helper.MaxLabel:SetPos(label_x, footer_y + 4)
+	E2Helper.MaxEntry:SetPos(max_x, footer_y)
 
-	delayed_cookie_update()
+	local description_y = footer_y - 5 - E2Helper.DescriptionEntry:GetTall()
+	local func_y = description_y - 5 - E2Helper.FuncEntry:GetTall()
+	E2Helper.DescriptionEntry:SetPos(5, description_y)
+	E2Helper.DescriptionEntry:SetWide(width)
+	E2Helper.FuncEntry:SetPos(5, func_y)
+	E2Helper.FuncEntry:SetWide(width)
 
-	lastw, lasth = w, h
+	local list_y = 32 + E2Helper.NameEntry:GetTall() + 5
+	local list_height = func_y - 5 - list_y
+	E2Helper.ResultFrame:SetPos(5, list_y)
+	E2Helper.ResultFrame:SetSize(width, list_height)
+
+	local header = E2Helper.ResultFrame:GetHeaderHeight()
+	local size = math.min(width, list_height - header) - 30
+	E2Helper.Image:SetPos((w - size) / 2, list_y + (list_height + header - size) / 2)
+	E2Helper.Image:SetSize(size, size)
 end
 
-concommand.Add("e2helper", function() E2Helper.Show() end)
+local prev_ctrl_q
+
+hook.Add("Think", "E2Helper_KeyListener", function()
+	if E2Helper.Frame then
+		local ctrl_q = input.IsKeyDown(KEY_Q) and (input.IsKeyDown(KEY_LCONTROL) or input.IsKeyDown(KEY_RCONTROL))
+
+		if ctrl_q and not prev_ctrl_q and E2Helper.Frame:IsActive() then
+			E2Helper.Frame:SetVisible(false)
+		end
+
+		prev_ctrl_q = ctrl_q
+	end
+end)
+
+concommand.Add("e2helper", function()
+	E2Helper.Show()
+end)
+
 concommand.Add("e2helper_reset", function()
 	if E2Helper.Frame then
 		E2Helper.Frame:SetDeleteOnClose(true)
 		E2Helper.Frame:Close()
 	end
-	E2Helper.Create(true)
-	cookie_update()
-end)
 
-local PrevCtrlQ
-hook.Add("Think", "E2Helper_KeyListener", function()
-	if not E2Helper.Frame then return end
-	local CtrlQ = input.IsKeyDown(KEY_Q) and (input.IsKeyDown(KEY_LCONTROL) or input.IsKeyDown(KEY_RCONTROL))
-	if CtrlQ and not PrevCtrlQ and E2Helper.Frame:IsActive() then
-		E2Helper.Frame:SetVisible(false)
-	end
-	PrevCtrlQ = CtrlQ
+	E2Helper.Create(true)
 end)

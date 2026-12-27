@@ -172,9 +172,11 @@ function EDITOR:BlockCommentSelection(removecomment)
 end
 
 function EDITOR:ShowContextHelp(word)
-	E2Helper.Show()
-	E2Helper.UseE2(self:GetParent().EditorType)
 	E2Helper.Show(word)
+
+	if E2Helper.CurrentMode ~= "E2" then
+		E2Helper:SetMode("E2")
+	end
 end
 
 -- Look for potential declarations without tokenizing calls or anonymous functions.
