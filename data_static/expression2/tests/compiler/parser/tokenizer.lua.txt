@@ -1,0 +1,27 @@
+local Tokenizer = E2Lib.Tokenizer
+local variant = Tokenizer.Variant
+
+local ok, tokens, tokenizer = Tokenizer.Execute([=[A="first
+\x41\u{1f642}\q" B]=])
+
+assert(ok and #tokens == 4)
+local literal = tokens[3]
+assert(literal.variant == variant.String and not literal.whitespaced)
+assert(literal.value == "first\nA" .. utf8.char(0x1f642) .. "\\q")
+assert(literal.trace.start_line == 1 and literal.trace.start_col == 3)
+assert(literal.trace.end_line == 2 and literal.trace.end_col == 17)
+assert(tokens[4].whitespaced and tokens[4].trace.start_col == 18)
+
+assert(#tokenizer.warnings == 1)
+local fix = tokenizer.warnings[1].quick_fix[1]
+assert(fix.replace == "" and fix.at.start_line == 2 and fix.at.start_col == 14)
+
+local valid, errors = Tokenizer.Execute([=[0x 0b2 @@ "\u{3g}"]=])
+assert(not valid and #errors == 4)
+assert(errors[1].message == "Malformed hexadecimal number")
+assert(errors[2].message == "Malformed binary number")
+assert(errors[3].message == "Unexpected symbol '@@'")
+assert(errors[4].trace.start_col == 16 and errors[4].trace.end_col == 18)
+
+local recognized, issues = Tokenizer.Execute("#includeBad \"lib\"")
+assert(not recognized and issues[1].message == "Unexpected symbol '#includeBad'")

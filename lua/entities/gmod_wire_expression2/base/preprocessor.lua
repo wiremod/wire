@@ -7,7 +7,7 @@ AddCSLuaFile()
 
 local Warning, Error, Trace = E2Lib.Debug.Warning, E2Lib.Debug.Error, E2Lib.Debug.Trace
 
--- Port names and types by index, types by name, descriptions by index, traces by name.
+-- Port names and types by index, types by name, descriptions by index, traces by name
 ---@alias IODirective { [1]: string[], [2]: TypeSignature[], [3]: table<string, TypeSignature>, [4]: table<integer|string, string>?, [5]: table<string, Trace> }
 
 ---@class PPDirectives
@@ -76,7 +76,7 @@ local type_aliases = {
 	m2 = "xm2",
 	rd = "xrd",
 	wl = "xwl",
-	number = "n",
+	number = "n"
 }
 
 function PreProcessor:GetType(raw, column)
@@ -97,7 +97,7 @@ function PreProcessor:GetType(raw, column)
 	return info and info[1] or name
 end
 
---- Resolve both function(args) and type:method(args) signatures.
+--- Resolve both function(args) and type:method(args) signatures
 ---@param trace Trace
 function PreProcessor:GetFunction(args, command, trace)
 	local receiver, name, params = string.match(args, "^([^:(]+):([^:(]+)%(([^)]*)%)")
@@ -187,7 +187,7 @@ function PreProcessor:HandlePPCommand(line, column)
 	end
 end
 
--- On @inputs and @outputs, a comment describes the preceding port.
+-- On @inputs and @outputs, a comment describes the preceding port
 local function find_comment(self, line, pos, descriptions)
 	local port
 
@@ -209,7 +209,7 @@ local function find_comment(self, line, pos, descriptions)
 	end
 end
 
--- Only look for ]# inside a block. In A[1]# the bracket belongs to the code.
+-- Only look for ]# inside a block. In A[1]# the bracket belongs to the code
 local function read_block(self, line, start)
 	local close = string.find(line, "]#", start, true)
 	self.block_comment = not close
@@ -241,7 +241,7 @@ function PreProcessor:RemoveComments(line, descriptions)
 			local port
 			pos, port = find_comment(self, line, start, descriptions)
 
-			-- The parser handles #include.
+			-- The parser handles #include
 			if not pos or string.sub(line, pos + 1, pos + 7) == "include" then
 				break
 			end
@@ -261,13 +261,13 @@ function PreProcessor:RemoveComments(line, descriptions)
 			end
 		end
 
-		-- A line comment or an open block consumes the rest of the line.
+		-- A line comment or an open block consumes the rest of the line
 		if not close then
 			line = string.sub(line, 1, pos - 1)
 			break
 		end
 
-		-- Keep the original columns of tokens after the comment.
+		-- Keep the original columns of tokens after the comment
 		parts = parts or {}
 
 		local index = table.insert(parts, string.sub(line, start, pos - 1))
@@ -367,7 +367,7 @@ local function add_port(self, directive, name, type_id, column)
 end
 
 function PreProcessor:ParsePorts(directive, value)
-	-- Keep [A B]:type together when splitting declarations, preserving column offsets.
+	-- Keep [A B]:type together when splitting declarations, preserving column offsets
 	value = string.gsub(value, "%[[^%[%]]*%]", function(group)
 		return string.gsub(group, "%s", ",")
 	end)
@@ -480,7 +480,7 @@ function PreProcessor:HandleDirective(name, value, trace)
 end
 
 function PreProcessor:ProcessLine(line)
-	-- Conditional commands affect subsequent lines.
+	-- Conditional commands affect subsequent lines
 	local disabled = self:Disabled()
 	local is_directive = not self.in_string and not self.block_comment and string.byte(line, 1) == 64 -- @
 	local descriptions
@@ -526,7 +526,7 @@ function PreProcessor:ProcessLine(line)
 	return ""
 end
 
--- WireLib expects descriptions in port order. Includes share the existing arrays.
+-- WireLib expects descriptions in port order. Includes share the existing arrays
 local function index_descriptions(ports)
 	local descriptions = ports[4]
 
@@ -556,7 +556,7 @@ function PreProcessor:Process(buffer, directives, ent)
 		inputs = { {}, {}, {}, {}, {} },
 		outputs = { {}, {}, {}, {}, {} },
 		persist = { {}, {}, {}, nil, {} },
-		trigger = { nil, {} },
+		trigger = { nil, {} }
 	}
 
 	local timeout = SysTime() + 0.5

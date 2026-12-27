@@ -1,20 +1,12 @@
 --[[
-	Expression 2 Parser for Garry's Mod
-
+	Expression 2 Parser
 	Rewritten by Vurv
-	Notable changes:
-		* Now uses Nodes and NodeVariant rather than strings (Much faster and better for intellisense)
-		* Removed excessive use of functions / recursion as an optimization
-		* This no longer does any analysis based on the environment like whether a type is valid or not since a Parser shouldn't be doing that.
-		* Removed PEG-style grammar.
-		* Condensed from 1.7k LOC -> 1k LOC
 ]]
 
 AddCSLuaFile()
 
-local Trace, Warning, Error = E2Lib.Debug.Trace, E2Lib.Debug.Warning, E2Lib.Debug.Error
-local Tokenizer = E2Lib.Tokenizer
-local Token, TokenVariant = Tokenizer.Token, Tokenizer.Variant
+local Warning, Error, Trace = E2Lib.Debug.Warning, E2Lib.Debug.Error, E2Lib.Debug.Trace
+local Token, TokenVariant = E2Lib.Tokenizer.Token, E2Lib.Tokenizer.Variant
 local Keyword, Grammar, Operator = E2Lib.Keyword, E2Lib.Grammar, E2Lib.Operator
 
 ---@class Parser
@@ -22,18 +14,67 @@ local Keyword, Grammar, Operator = E2Lib.Keyword, E2Lib.Grammar, E2Lib.Operator
 ---@field ntokens integer
 ---@field index integer
 ---@field warnings Warning[]
----@field traces Trace[] # Stack of traces to push and pop
 ---@field delta_vars table<string, boolean>
 ---@field include_files string[]
 local Parser = {}
 Parser.__index = Parser
 
----@param tokens table?
-function Parser.new(tokens)
-	return setmetatable({ tokens = tokens or {}, ntokens = tokens and #tokens or 0, index = 1, warnings = {}, traces = {}, cache = {} }, Parser)
-end
-
 E2Lib.Parser = Parser
+
+---@enum NodeVariant
+local NodeVariant = {
+	Block = 1,
+
+	-- Statements
+	If = 2,
+	While = 3, -- while (...) {} or do {} while (...)
+	For = 4,
+	Foreach = 5,
+	Break = 6,
+	Continue = 7,
+	Return = 8,
+	Increment = 9,
+	Decrement = 10,
+	CompoundArithmetic = 11, -- +=, -=, *=, /=
+	Assignment = 12, -- X = Y[2, number] = 5 or local X = 5
+	Const = 13,
+	Switch = 14,
+	Function = 15,
+	Include = 16,
+	Try = 17,
+	Event = 18,
+
+	-- Expressions
+	ExprTernary = 19, -- X ? Y : Z
+	ExprDefault = 20, -- X ?: Y
+	ExprLogicalOp = 21, -- |, &
+	ExprBinaryOp = 22, -- ||, &&, ^^
+	ExprComparison = 23,
+	ExprEquals = 24,
+	ExprBitShift = 25,
+	ExprArithmetic = 26,
+	ExprUnaryOp = 27,
+	ExprMethodCall = 28, -- X:call()
+	ExprIndex = 29, -- X[1, number]
+	ExprGrouped = 30,
+	ExprCall = 31, -- call()
+	ExprDynCall = 32, -- Var()
+	ExprUnaryWire = 33, -- ~Var, $Var, ->Var
+	ExprArray = 34,
+	ExprTable = 35,
+	ExprFunction = 36,
+	ExprLiteral = 37,
+	ExprIdent = 38,
+	ExprConstant = 39
+}
+
+Parser.Variant = NodeVariant
+
+local node_names = {}
+
+for name, variant in pairs(NodeVariant) do
+	node_names[variant] = name
+end
 
 ---@class Node<T>: { data: T, variant: NodeVariant, trace: Trace }
 ---@field variant NodeVariant
@@ -52,673 +93,589 @@ function Node.new(variant, data, trace)
 	return setmetatable({ variant = variant, trace = trace, data = data }, Node)
 end
 
----@enum NodeVariant
-local NodeVariant = {
-	Block = 1,
-
-	--- Statements
-	If = 2, -- `if (1) {} elseif (1) {} else {}`
-	While = 3, -- `while (1) {}`, `do {} while(1)`
-	For = 4, -- `for (I = 1, 2, 3) {}`
-	Foreach = 5, -- `foreach(K, V = T) {}`
-
-	Break = 6, -- break
-	Continue = 7, -- `continue`
-	Return = 8, -- `return`
-
-	Increment = 9, -- `++`
-	Decrement = 10, -- `--`
-	CompoundArithmetic = 11, -- `+=`, `-=`, `*=`, `/=`
-	Assignment = 12, -- `X = Y[2, number] = Z[2] = 5` or `local X = 5`
-	Const = 13, -- const X = 5
-
-	Switch = 14, -- `switch (<EXPR>) { case <EXPR>, <STMT>* default, <STMT*> }
-	Function = 15, -- `function test() {}`
-	Include = 16, -- #include "file"
-	Try = 17, -- try {} catch (Err) {}
-
-	--- Compile time constructs
-	Event = 18, -- event tick() {}
-
-	--- Expressions
-	ExprTernary = 19, -- `X ? Y : Z`
-	ExprDefault = 20, -- `X ?: Y`
-	ExprLogicalOp = 21, -- `|` `&` (Yes they are flipped.)
-	ExprBinaryOp = 22, -- `||` `&&` `^^`
-	ExprComparison = 23, -- `>` `<` `>=` `<=`
-	ExprEquals = 24, -- `==` `!=`
-	ExprBitShift = 25, -- `>>` `<<`
-	ExprArithmetic = 26, -- `+` `-` `*` `/` `^` `%`
-	ExprUnaryOp = 27, -- `-` `+` `!`
-	ExprMethodCall = 28, -- `<EXPR>:call()`
-	ExprIndex = 29,	-- `<EXPR>[<EXPR>, <type>?]`
-	ExprGrouped = 30, -- (<EXPR>)
-	ExprCall = 31, -- `call()`
-	ExprDynCall = 32, -- `Var()`
-	ExprUnaryWire = 33, -- `~Var` `$Var` `->Var`
-	ExprArray = 34, -- `array(1, 2, 3)` or `array(1 = 2, 2 = 3)`
-	ExprTable = 35, -- `table(1, 2, 3)` or `table(1 = 2, "test" = 3)`
-	ExprFunction = 36, -- `function() {}`
-	ExprLiteral = 37, -- `"test"` `5e2` `4.023` `4j`
-	ExprIdent = 38, -- `Variable`
-	ExprConstant = 39, -- `_FOO`
-}
-
-Parser.Variant = NodeVariant
-
-local NodeVariantLookup = {}
-for var, i in pairs(NodeVariant) do
-	NodeVariantLookup[i] = var
-end
-
 function Node:debug()
-	return string.format("Node { variant = %s, data = %s, trace = %s }", NodeVariantLookup[self.variant], self.data, self.trace)
-end
-
---- Returns whether the node is an expression variant.
-function Node:isExpr()
-	return self.variant >= NodeVariant.ExprTernary
-end
-
----@return string
-function Node:instr()
-	return NodeVariantLookup[self.variant]
+	return string.format("Node { variant = %s, data = %s, trace = %s }", node_names[self.variant], self.data, self.trace)
 end
 
 Node.__tostring = Node.debug
 
----@return boolean ok, Node|Error ast, table<string, boolean> dvars, string[] include_files, Parser self
+function Node:isExpr()
+	return self.variant >= NodeVariant.ExprTernary
+end
+
+function Node:instr()
+	return node_names[self.variant]
+end
+
+local function reset(self, tokens)
+	self.tokens, self.ntokens, self.index = tokens, #tokens, 1
+	self.warnings, self.delta_vars, self.include_files = {}, {}, {}
+end
+
+---@param tokens Token[]?
+function Parser.new(tokens)
+	local instance = setmetatable({}, Parser)
+	reset(instance, tokens or {})
+
+	return instance
+end
+
+---@param tokens Token[]
+---@return boolean ok, Node|Error ast, table<string, boolean>? dvars, string[]? include_files, Parser self
 function Parser.Execute(tokens)
-	local instance = Parser.new(tokens)
+	local instance = setmetatable({}, Parser)
 	local ok, ast, dvars, include_files = xpcall(Parser.Process, E2Lib.errorHandler, instance, tokens)
+
 	return ok, ast, dvars, include_files, instance
 end
 
-function Parser:Eof() return self.index > self.ntokens end
-function Parser:Peek() return self.tokens[self.index + 1] end
-function Parser:At() return self.tokens[self.index] end
-function Parser:Prev() return self.tokens[self.index - 1] end
-
-function Parser:Consume(variant --[[@param variant TokenVariant]])
-	local token = self.tokens[self.index] --[[self:At() inline]]
-	if not token or token.variant ~= variant then return end
-
-	self.index = self.index + 1
-	return token
+function Parser:Eof()
+	return self.index > self.ntokens
 end
 
-function Parser:ConsumeValue(variant --[[@param variant TokenVariant]], value --[[@param value any]])
-	local token = self.tokens[self.index]
-	if token == nil or token.variant ~= variant or token.value ~= value then return end
-
-	self.index = self.index + 1
-	return token
+---@return Token?
+function Parser:At()
+	return self.tokens[self.index]
 end
 
-function Parser:ConsumeTailing(variant --[[@param variant TokenVariant]], value --[[@param value any]])
-	local token = self.tokens[self.index]
-	if token == nil or token.variant ~= variant or token.whitespaced then return end
-	if value ~= nil and token.value ~= value then return end
-
-	self.index = self.index + 1
-	return token
+---@return Token?
+function Parser:Peek()
+	return self.tokens[self.index + 1]
 end
 
---- SAFETY: This works fine only assuming ConsumeLeading *always* passes a value which is true atm.
-function Parser:ConsumeLeading(variant --[[@param variant TokenVariant]], value --[[@param value any]])
-	local token = self.tokens[self.index + 1] --[[self:Peek() inline]]
-	if token == nil or token.whitespaced then return end
-
-	local at = self.tokens[self.index]
-	if at.variant ~= variant or at.value ~= value then return end
-	self.index = self.index + 1
-
-	return at
+function Parser:Prev()
+	return self.tokens[self.index - 1]
 end
 
 ---@param message string
 ---@param trace Trace?
 ---@param quick_fix { replace: string, at: Trace }[]?
 function Parser:Error(message, trace, quick_fix)
-	error( Error.new( message, trace or self:Prev().trace, nil, quick_fix ), 2 )
+	error(Error.new(message, trace or self:Prev().trace, nil, quick_fix), 2)
 end
 
 ---@param message string
 ---@param trace Trace?
 ---@param quick_fix { replace: string, at: Trace }[]?
 function Parser:Warning(message, trace, quick_fix)
-	self.warnings[#self.warnings + 1] = Warning.new( message, trace or self:Prev().trace, quick_fix )
+	table.insert(self.warnings, Warning.new(message, trace or self:Prev().trace, quick_fix))
 end
 
----@generic T
----@param v? T
+---@param variant TokenVariant
+---@param value any?
+---@return Token?
+function Parser:Consume(variant, value)
+	local token = self.tokens[self.index]
+
+	if token and token.variant == variant and (value == nil or token.value == value) then
+		self.index = self.index + 1
+		return token
+	end
+end
+
+---@param variant TokenVariant
+---@param value any
 ---@param message string
----@param trace Trace?
----@return T
-function Parser:Assert(v, message, trace)
-	if not v then error( Error.new( message, trace or self:Prev().trace ), 2 ) end
-	return v
+---@return Token
+function Parser:Expect(variant, value, message)
+	local token = self:Consume(variant, value)
+
+	if not token then
+		self:Error(message)
+	end
+
+	return token
 end
 
+-- Span a construct from its opening token through the last token consumed
+---@return Node
+function Parser:Finish(variant, data, trace)
+	return Node.new(variant, data, trace:stitch(self:Prev().trace))
+end
+
+---@param tokens Token[]
 ---@return Node ast, table<string, boolean> dvars, string[] include_files
 function Parser:Process(tokens)
-	self.index, self.tokens, self.ntokens, self.warnings, self.delta_vars, self.include_files, self.cache = 1, tokens, #tokens, {}, {}, {}, {}
+	reset(self, tokens)
 
-	local stmts = {}
-	if self:Eof() then return Node.new(NodeVariant.Block, stmts, Trace.new(0, 0, 0, 0)), self.delta_vars, self.include_files end
+	local statements = self:Statements()
+	local trace = statements[1] and statements[1].trace:stitch(statements[#statements].trace) or Trace.new(0, 0, 0, 0)
 
-	while true do
-		if self:ConsumeValue(TokenVariant.Grammar, Grammar.Comma) then
-			self:Error("Statement separator (,) must not appear multiple times")
+	return Node.new(NodeVariant.Block, statements, trace), self.delta_vars, self.include_files
+end
+
+local function is_case(token)
+	return token.variant == TokenVariant.Keyword and (token.value == Keyword.Case or token.value == Keyword.Default)
+end
+
+local function is_close(token)
+	return token and token.variant == TokenVariant.Grammar and token.value == Grammar.RCurly
+end
+
+-- The top level, braced blocks and switch cases share the same statement separators
+---@param context NodeVariant?
+---@return Node[]
+function Parser:Statements(context)
+	local statements = {}
+	local in_block = context == NodeVariant.Block
+	local token = self:At()
+
+	while token do
+		if context and is_close(token) or context == NodeVariant.Switch and is_case(token) then
+			break
 		end
 
-		local stmt = self:Stmt() or self:Expr()
-		stmts[#stmts + 1] = stmt
+		if token.variant == TokenVariant.Grammar and token.value == Grammar.Comma then
+			self:Error("Statement separator (,) must not appear multiple times", token.trace)
+		end
 
-		if self:Eof() then break end
+		local statement = self:Stmt()
+		table.insert(statements, statement)
 
-		if not self:ConsumeValue(TokenVariant.Grammar, Grammar.Comma) then
-			self:Assert(self:At().whitespaced, "Statements must be separated by comma (,) or whitespace", stmt.trace)
+		token = self:At()
+
+		if not token or in_block and is_close(token) then
+			break
+		end
+
+		if token.variant == TokenVariant.Grammar and token.value == Grammar.Comma then
+			self.index = self.index + 1
+			token = self:At()
+
+			if not token then
+				self:Error("Further input required at end of code, incomplete expression")
+			elseif in_block and is_close(token) then
+				self:Error("Statement separator (,) must be suceeded by statement", token.trace)
+			end
+		elseif not token.whitespaced then
+			local trace = in_block and self:Prev().trace or statement.trace
+			self:Error("Statements must be separated by comma (,) or whitespace", trace)
 		end
 	end
 
-	local trace = (#stmts ~= 0) and stmts[1].trace:stitch(stmts[#stmts].trace) or Trace.new(1, 1, 1, 1)
-	return Node.new(NodeVariant.Block, stmts, trace), self.delta_vars, self.include_files
+	return statements
 end
 
---- Caches previously processed expressions to avoid insane recursion.
----@param i integer # The token index the node should be attached to
----@param n Node # The node tree to attach the token to
----@return Node # The same node that was passed to this function
-function Parser:Cache(i, n)
-	self.cache[i] = { self.index, n }
-	return n
+---@return Node
+function Parser:Block()
+	local open = self:Expect(TokenVariant.Grammar, Grammar.LCurly, "Left curly bracket ({) expected for block")
+	local statements = self:Statements(NodeVariant.Block)
+	self:Expect(TokenVariant.Grammar, Grammar.RCurly, "Right curly bracket (}) missing, to close block")
+
+	return self:Finish(NodeVariant.Block, statements, open.trace)
 end
 
 ---@return Node
 function Parser:Condition()
-	self:Assert( self:ConsumeValue(TokenVariant.Grammar, Grammar.LParen), "Left parenthesis (() expected before condition")
-		local expr = self:Expr()
-	self:Assert( self:ConsumeValue(TokenVariant.Grammar, Grammar.RParen), "Right parenthesis ()) missing, to close condition")
+	self:Expect(TokenVariant.Grammar, Grammar.LParen, "Left parenthesis (() expected before condition")
+	local expr = self:Expr()
+	self:Expect(TokenVariant.Grammar, Grammar.RParen, "Right parenthesis ()) missing, to close condition")
+
 	return expr
 end
 
----@return Node?
-function Parser:Stmt()
-	if self:ConsumeValue(TokenVariant.Keyword, Keyword.If) then
-		local cond, block = self:Condition(), self:Assert( self:Block(), "Expected block after if condition")
+-- Normalize type names without modifying the input token stream
+---@return Token<string>
+function Parser:Type(message, trace)
+	local name = self:Consume(TokenVariant.LowerIdent)
 
-		---@type { [1]: Node?, [2]: Node }[]
-		local chain = { {cond, block} }
-		while self:ConsumeValue(TokenVariant.Keyword, Keyword.Elseif) do
-			local cond, block = self:Condition(), self:Assert( self:Block(), "Expected block after elseif condition")
-			chain[#chain + 1] = { cond, block }
+	if name then
+		if name.value ~= "normal" then
+			return name
 		end
 
-		if self:ConsumeValue(TokenVariant.Keyword, Keyword.Else) then
-			chain[#chain + 1] = { nil, self:Assert( self:Block(), "Expected block after else keyword") }
-		end
-
-		return Node.new(NodeVariant.If, chain, cond.trace:stitch(self:Prev().trace))
+		self:Warning("Use of deprecated type [normal]", name.trace, { { at = name.trace, replace = "number" } })
+		return Token.new(TokenVariant.LowerIdent, "number", name.trace, name.whitespaced)
 	end
 
-	if self:ConsumeValue(TokenVariant.Keyword, Keyword.While) then
-		local trace = self:Prev().trace
-		return Node.new(NodeVariant.While, { self:Condition(), self:Block(), false }, trace:stitch(self:Prev().trace))
+	-- The function keyword is also a type in signatures and subscripts
+	local fn = self:Consume(TokenVariant.Keyword, Keyword.Function)
+
+	if not fn then
+		self:Error(message, trace)
 	end
 
-	if self:ConsumeValue(TokenVariant.Keyword, Keyword.For) then
-		local trace = self:Prev().trace
-		if not self:ConsumeValue(TokenVariant.Grammar, Grammar.LParen) then
-			self:Error("Left Parenthesis (() must appear before condition")
-		end
-
-		local var = self:Assert( self:Consume(TokenVariant.Ident), "Variable expected for numeric index" )
-		self:Assert( self:ConsumeValue(TokenVariant.Operator, Operator.Ass), "Assignment operator (=) expected to preceed variable" )
-
-		local start = self:Expr()
-		self:Assert( self:ConsumeValue(TokenVariant.Grammar, Grammar.Comma), "Comma (,) expected after start value" )
-
-		local stop = self:Expr()
-
-		local step
-		if self:ConsumeValue(TokenVariant.Grammar, Grammar.Comma) then
-			step = self:Expr()
-		end
-
-		self:Assert( self:ConsumeValue(TokenVariant.Grammar, Grammar.RParen), "Right parenthesis ()) missing, to close for statement" )
-
-		return Node.new(NodeVariant.For, { var, start, stop, step, self:Block() }, trace:stitch(self:Prev().trace))
-	end
-
-	if self:ConsumeValue(TokenVariant.Keyword, Keyword.Foreach) then
-		local trace = self:Prev().trace
-		self:Assert( self:ConsumeValue(TokenVariant.Grammar, Grammar.LParen), "Left parenthesis (() missing after foreach statement" )
-
-		local key = self:Assert( self:Consume(TokenVariant.Ident), "Variable expected to hold the key" )
-
-		local key_type
-		if self:ConsumeValue(TokenVariant.Operator, Operator.Col) then
-			key_type = self:Assert(self:Type(), "Type expected after colon")
-		end
-
-		self:Assert( self:ConsumeValue(TokenVariant.Grammar, Grammar.Comma), "Comma (,) expected after key variable" )
-
-		local value = self:Assert( self:Consume(TokenVariant.Ident), "Variable expected to hold the value" )
-		self:Assert( self:ConsumeValue(TokenVariant.Operator, Operator.Col), "Colon (:) expected to separate type from variable" )
-
-		local value_type = self:Assert(self:Type(), "Type expected after colon")
-		self:Assert( self:ConsumeValue(TokenVariant.Operator, Operator.Ass), "Equals sign (=) expected after value type to specify table" )
-
-		local table = self:Expr()
-
-		self:Assert( self:ConsumeValue(TokenVariant.Grammar, Grammar.RParen), "Missing right parenthesis after foreach statement" )
-
-		return Node.new(NodeVariant.Foreach, { key, key_type, value, value_type, table, self:Block() }, trace:stitch(self:Prev().trace))
-	end
-
-	if self:ConsumeValue(TokenVariant.Keyword, Keyword.Break) then
-		return Node.new(NodeVariant.Break, nil, self:Prev().trace)
-	end
-
-	if self:ConsumeValue(TokenVariant.Keyword, Keyword.Continue) then
-		return Node.new(NodeVariant.Continue, nil, self:Prev().trace)
-	end
-
-	if self:ConsumeValue(TokenVariant.Keyword, Keyword.Return) then
-		local trace = self:Prev().trace
-		if self:ConsumeValue(TokenVariant.LowerIdent, "void") then
-			return Node.new(NodeVariant.Return, nil, trace:stitch(self:Prev().trace))
-		elseif self:ConsumeValue(TokenVariant.Grammar, Grammar.RCurly) then
-			self.index = self.index - 1
-			return Node.new(NodeVariant.Return, nil, trace)
-		else
-			return Node.new(NodeVariant.Return, self:Expr(), trace:stitch(self:At().trace))
-		end
-	end
-
-	local var = self:Consume(TokenVariant.Ident)
-	if var then
-		--- Increment / Decrement
-		if self:ConsumeTailing(TokenVariant.Operator, Operator.Inc) then
-			return Node.new(NodeVariant.Increment, var, var.trace:stitch(self:Prev().trace))
-		elseif self:ConsumeValue(TokenVariant.Operator, Operator.Inc) then
-			self:Error("Increment operator (++) must not be preceded by whitespace")
-		end
-
-		if self:ConsumeTailing(TokenVariant.Operator, Operator.Dec) then
-			return Node.new(NodeVariant.Decrement, var, var.trace:stitch(self:Prev().trace))
-		elseif self:ConsumeValue(TokenVariant.Operator, Operator.Dec) then
-			self:Error("Decrement operator (--) must not be preceded by whitespace")
-		end
-
-		--- Compound Assignment
-		if self:ConsumeValue(TokenVariant.Operator, Operator.Aadd) then
-			return Node.new(NodeVariant.CompoundArithmetic, { var, Operator.Add, self:Expr() }, var.trace:stitch(self:Prev().trace))
-		elseif self:ConsumeValue(TokenVariant.Operator, Operator.Asub) then
-			return Node.new(NodeVariant.CompoundArithmetic, { var, Operator.Sub, self:Expr() }, var.trace:stitch(self:Prev().trace))
-		elseif self:ConsumeValue(TokenVariant.Operator, Operator.Amul) then
-			return Node.new(NodeVariant.CompoundArithmetic, { var, Operator.Mul, self:Expr() }, var.trace:stitch(self:Prev().trace))
-		elseif self:ConsumeValue(TokenVariant.Operator, Operator.Adiv) then
-			return Node.new(NodeVariant.CompoundArithmetic, { var, Operator.Div, self:Expr() }, var.trace:stitch(self:Prev().trace))
-		end
-
-		-- Didn't match anything. Might be something else.
-		self.index = self.index - 1
-	end
-
-	if self:ConsumeValue(TokenVariant.Keyword, Keyword.Const) then
-		local trace = self:Prev().trace
-
-		local name = self:Assert(self:Consume(TokenVariant.Ident), "Expected variable name after const")
-		self:Assert( self:ConsumeValue(TokenVariant.Operator, Operator.Ass), "Expected = for constant declaration" )
-		local value = self:Assert(self:Expr(), "Expected expression for constant declaration")
-
-		return Node.new(NodeVariant.Const, { name, value }, trace:stitch(self:Prev().trace))
-	end
-
-	local is_local, var = self:ConsumeValue(TokenVariant.Keyword, Keyword.Local) or self:ConsumeValue(TokenVariant.Keyword, Keyword.Let), self:Consume(TokenVariant.Ident)
-	if not var then
-		self:Assert(not is_local, "Invalid operator (local) must be used for variable declaration.")
-	else
-		local revert, prev = self.index, self.index
-		local assignments = { { var, is_local and {} or self:Indices(), (is_local or var).trace:stitch(self:Prev().trace) } }
-		while self:ConsumeValue(TokenVariant.Operator, Operator.Ass) do
-			local ident = self:Consume(TokenVariant.Ident)
-			if ident then
-				prev = self.index
-				assignments[#assignments + 1] = { ident, self:Indices(), ident.trace:stitch(self:Prev().trace) }
-			else
-				return Node.new(NodeVariant.Assignment, { is_local, assignments, self:Expr() }, (is_local or var).trace:stitch(self:Prev().trace))
-			end
-		end
-
-		if #assignments == 1 then -- No assignment
-			self.index = revert - 1
-		else -- Last 'assignment' is the expression.
-			table.remove(assignments)
-			self.index = prev - 1
-			return Node.new(NodeVariant.Assignment, { is_local, assignments, self:Expr() }, (is_local or var).trace:stitch(self:Prev().trace))
-		end
-	end
-
-	-- Switch Case
-	if self:ConsumeValue(TokenVariant.Keyword, Keyword.Switch) then
-		local trace = self:Prev().trace
-		self:Assert( self:ConsumeValue(TokenVariant.Grammar, Grammar.LParen), "Left parenthesis (() expected before switch condition" )
-			local expr = self:Expr()
-		self:Assert( self:ConsumeValue(TokenVariant.Grammar, Grammar.RParen), "Right parenthesis ()) expected before switch condition" )
-
-		self:Assert( self:ConsumeValue(TokenVariant.Grammar, Grammar.LCurly), "Left curly bracket ({) expected after switch condition" )
-
-		local cases, default = {}, nil
-		if not self:Eof() and not self:ConsumeValue(TokenVariant.Grammar, Grammar.RParen) then
-			self:Assert( self:ConsumeValue(TokenVariant.Keyword, Keyword.Case) or self:ConsumeValue(TokenVariant.Keyword, Keyword.Default), "Expected case or default in switch block" )
-			self.index = self.index - 1
-
-			while true do
-				local case, expr = self:ConsumeValue(TokenVariant.Keyword, Keyword.Case)
-				if case then
-					expr = self:Expr()
-					self:Assert( self:ConsumeValue(TokenVariant.Grammar, Grammar.Comma), "Comma (,) expected after case condition" )
-				end
-
-				local default_ = self:ConsumeValue(TokenVariant.Keyword, Keyword.Default)
-				if default_ then
-					self:Assert(not default, "Only one default case (default:) may exist.")
-					self:Assert( self:ConsumeValue(TokenVariant.Grammar, Grammar.Comma), "Comma (,) expected after default case" )
-				elseif not case then
-					break
-				end
-
-				if self:Eof() then
-					self:Error("Case block is missing after case declaration.")
-				end
-
-				local block --[=[@type Node[]]=] = {}
-				while true do
-					if self:ConsumeValue(TokenVariant.Keyword, Keyword.Case) or self:ConsumeValue(TokenVariant.Keyword, Keyword.Default) or self:ConsumeValue(TokenVariant.Grammar, Grammar.RCurly) then
-						self.index = self.index - 1
-						break
-					elseif self:ConsumeValue(TokenVariant.Grammar, Grammar.Comma) then
-						self:Error("Statement separator (,) must not appear multiple times")
-					elseif self:ConsumeValue(TokenVariant.Grammar, Grammar.RCurly) then
-						self:Error("Statement separator (,) must be suceeded by statement")
-					end
-
-					local stmt = self:Stmt() or self:Expr()
-					block[#block + 1] = stmt
-
-					if not self:ConsumeValue(TokenVariant.Grammar, Grammar.Comma) then
-						if self:Eof() then break end
-
-						if not self:At().whitespaced then
-							self:Error("Statements must be separated by comma (,) or whitespace", stmt.trace)
-						end
-					end
-				end
-
-				if default_ then
-					local trace = (#block ~= 0) and default_.trace:stitch(block[1].trace):stitch(block[#block].trace) or default_.trace
-					default = Node.new(NodeVariant.Block, block, trace)
-				else ---@cast case Token # Know it isn't nil since (if not case then break end) above
-					local trace = (#block ~= 0) and case.trace:stitch(block[1].trace):stitch(block[#block].trace) or case.trace
-					cases[#cases + 1] = { expr, Node.new(NodeVariant.Block, block, trace) }
-				end
-			end
-		end
-
-		self:Assert( self:ConsumeValue(TokenVariant.Grammar, Grammar.RCurly), "Right curly bracket (}) missing, to close switch block")
-
-		return Node.new(NodeVariant.Switch, { expr, cases, default }, trace:stitch(self:Prev().trace))
-	end
-
-	-- Function definition
-	if self:ConsumeValue(TokenVariant.Keyword, Keyword.Function) then
-		local trace, type_or_name = self:Prev().trace, self:Assert( self:Type(), "Expected function return type or name after function keyword")
-
-		if self:ConsumeValue(TokenVariant.Operator, Operator.Col) then
-			-- function entity:xyz()
-			return Node.new(NodeVariant.Function, { nil, type_or_name, self:Assert(self:Consume(TokenVariant.LowerIdent), "Expected function name after colon (:)"), self:Parameters(), self:Block() }, trace:stitch(self:Prev().trace))
-		end
-
-		local meta_or_name = self:Consume(TokenVariant.LowerIdent)
-		if meta_or_name then
-			if self:ConsumeValue(TokenVariant.Operator, Operator.Col) then
-				-- function void entity:xyz()
-				return Node.new(NodeVariant.Function, { type_or_name, meta_or_name, self:Assert(self:Consume(TokenVariant.LowerIdent), "Expected function name after colon (:)"), self:Parameters(), self:Block() }, trace:stitch(self:Prev().trace))
-			else
-				-- function void test()
-				return Node.new(NodeVariant.Function, { type_or_name, nil, meta_or_name, self:Parameters(), self:Block() }, trace:stitch(self:Prev().trace))
-			end
-		else -- function test()
-			self:Assert( type_or_name.value ~= "function", "Identifier expected. \"function\" is a reserved keyword that cannot be used here", trace )
-			return Node.new(NodeVariant.Function, { nil, nil, type_or_name, self:Parameters(), self:Block() }, trace:stitch(self:Prev().trace))
-		end
-	end
-
-	-- #include
-	if self:ConsumeValue(TokenVariant.Keyword, Keyword["#Include"]) then
-		local trace, path = self:Prev().trace, self:Assert( self:Consume(TokenVariant.String), "include path (string) expected after #include")
-
-		self.include_files[#self.include_files + 1] = path.value
-		return Node.new(NodeVariant.Include, path.value, trace:stitch(path.trace))
-	end
-
-	-- Try catch
-	if self:ConsumeValue(TokenVariant.Keyword, Keyword.Try) then
-		local trace, stmt = self:Prev().trace, self:Block()
-
-		if self:ConsumeValue(TokenVariant.Keyword, Keyword.Catch) then
-			if not self:ConsumeValue(TokenVariant.Grammar, Grammar.LParen) then
-				self:Error("Left parenthesis (() expected after catch keyword")
-			end
-
-			local err_ident = self:Consume(TokenVariant.Ident)
-			if not err_ident then
-				self:Error("Variable expected after left parenthesis (() in catch statement")
-			end
-
-			local ty
-			if self:ConsumeValue(TokenVariant.Operator, Operator.Col) then
-				ty = self:Assert(self:Type(), "Expected type name after : for error value", trace)
-			end
-
-			if not self:ConsumeValue(TokenVariant.Grammar, Grammar.RParen) then
-				self:Error("Right parenthesis ()) missing, to close catch statement")
-			end
-
-			return Node.new(NodeVariant.Try, {stmt, err_ident, ty, self:Block()}, trace:stitch(self:Prev().trace))
-		else
-			self:Error("Try block must be followed by catch statement")
-		end
-	end
-
-	-- Do while
-	if self:ConsumeValue(TokenVariant.Keyword, Keyword.Do) then
-		local trace, block = self:Prev().trace, self:Block()
-		self:Assert( self:ConsumeValue(TokenVariant.Keyword, Keyword.While), "while expected after do and code block (do {...} )")
-		return Node.new(NodeVariant.While, { self:Condition(), block, true }, trace:stitch(self:Prev().trace))
-	end
-
-	-- Event
-	if self:ConsumeValue(TokenVariant.Keyword, Keyword.Event) then
-		local trace, name = self:Prev().trace, self:Assert( self:Consume(TokenVariant.LowerIdent), "Expected event name after 'event' keyword")
-		return Node.new(NodeVariant.Event, { name, self:Parameters(), self:Block() }, trace:stitch(self:Prev().trace))
-	end
+	return Token.new(TokenVariant.LowerIdent, "function", fn.trace, fn.whitespaced)
 end
 
----@return Token<string>?
-function Parser:Type()
-	local type = self:Consume(TokenVariant.LowerIdent)
-	if type then
-		if type.value == "normal" then
-			self:Warning("Use of deprecated type [normal]", type.trace, { { at = type.trace, replace = "number" } })
-			type.value = "number"
+-- A missing parameter type defaults to number
+---@alias Parameter { name: Token<string>, type: Token<string>?, variadic: boolean }
+---@return Parameter[]
+function Parser:Parameters()
+	self:Expect(TokenVariant.Grammar, Grammar.LParen, "Left parenthesis (() must appear for function parameters name")
+	local params = {}
+
+	if self:Consume(TokenVariant.Grammar, Grammar.RParen) then
+		return params
+	end
+
+	repeat
+		if self:Consume(TokenVariant.Grammar, Grammar.LSquare) then
+			local first = #params + 1
+
+			repeat
+				local name = self:Expect(TokenVariant.Ident, nil, "Expected parameter name")
+				table.insert(params, { name = name, variadic = false })
+			until self:Consume(TokenVariant.Grammar, Grammar.RSquare)
+
+			if self:Consume(TokenVariant.Operator, Operator.Col) then
+				local group_type = self:Type("Expected type after colon (:)")
+
+				for i = first, #params do
+					params[i].type = group_type
+				end
+			else
+				self:Warning("You should explicitly mark the type of these parameters")
+			end
+		else
+			local variadic = self:Consume(TokenVariant.Operator, Operator.Spread)
+			local name = self:Expect(TokenVariant.Ident, nil, "Expected parameter name")
+			local param_type
+
+			if self:Consume(TokenVariant.Operator, Operator.Col) then
+				param_type = self:Type("Expected valid parameter type")
+			end
+
+			table.insert(params, { name = name, type = param_type, variadic = variadic ~= nil })
+
+			if variadic then
+				self:Expect(TokenVariant.Grammar, Grammar.RParen, "Variadic parameter must be final in list")
+				return params
+			end
 		end
-	else -- workaround to allow "function" as type while also being a keyword
-		local fn = self:ConsumeValue(TokenVariant.Keyword, Keyword.Function)
-		if fn then
-			fn.value, fn.variant = "function", TokenVariant.LowerIdent
-			return fn
+	until not self:Consume(TokenVariant.Grammar, Grammar.Comma)
+
+	self:Expect(TokenVariant.Grammar, Grammar.RParen, "Expected comma (,) to separate parameters")
+	return params
+end
+
+local function parse_if(self)
+	local condition = self:Condition()
+	local chain = { { condition, self:Block() } }
+
+	while self:Consume(TokenVariant.Keyword, Keyword.Elseif) do
+		table.insert(chain, { self:Condition(), self:Block() })
+	end
+
+	if self:Consume(TokenVariant.Keyword, Keyword.Else) then
+		table.insert(chain, { nil, self:Block() })
+	end
+
+	return self:Finish(NodeVariant.If, chain, condition.trace)
+end
+
+local function parse_for(self, trace)
+	self:Expect(TokenVariant.Grammar, Grammar.LParen, "Left Parenthesis (() must appear before condition")
+	local var = self:Expect(TokenVariant.Ident, nil, "Variable expected for numeric index")
+	self:Expect(TokenVariant.Operator, Operator.Ass, "Assignment operator (=) expected to preceed variable")
+
+	local start = self:Expr()
+	self:Expect(TokenVariant.Grammar, Grammar.Comma, "Comma (,) expected after start value")
+	local stop = self:Expr()
+	local step
+
+	if self:Consume(TokenVariant.Grammar, Grammar.Comma) then
+		step = self:Expr()
+	end
+
+	self:Expect(TokenVariant.Grammar, Grammar.RParen, "Right parenthesis ()) missing, to close for statement")
+
+	return self:Finish(NodeVariant.For, { var, start, stop, step, self:Block() }, trace)
+end
+
+local function parse_foreach(self, trace)
+	self:Expect(TokenVariant.Grammar, Grammar.LParen, "Left parenthesis (() missing after foreach statement")
+	local key = self:Expect(TokenVariant.Ident, nil, "Variable expected to hold the key")
+	local key_type
+
+	if self:Consume(TokenVariant.Operator, Operator.Col) then
+		key_type = self:Type("Type expected after colon")
+	end
+
+	self:Expect(TokenVariant.Grammar, Grammar.Comma, "Comma (,) expected after key variable")
+	local value = self:Expect(TokenVariant.Ident, nil, "Variable expected to hold the value")
+	self:Expect(TokenVariant.Operator, Operator.Col, "Colon (:) expected to separate type from variable")
+	local value_type = self:Type("Type expected after colon")
+
+	self:Expect(TokenVariant.Operator, Operator.Ass, "Equals sign (=) expected after value type to specify table")
+	local collection = self:Expr()
+	self:Expect(TokenVariant.Grammar, Grammar.RParen, "Missing right parenthesis after foreach statement")
+
+	return self:Finish(NodeVariant.Foreach, { key, key_type, value, value_type, collection, self:Block() }, trace)
+end
+
+local function parse_switch(self, trace)
+	self:Expect(TokenVariant.Grammar, Grammar.LParen, "Left parenthesis (() expected before switch condition")
+	local expr = self:Expr()
+	self:Expect(TokenVariant.Grammar, Grammar.RParen, "Right parenthesis ()) expected before switch condition")
+	self:Expect(TokenVariant.Grammar, Grammar.LCurly, "Left curly bracket ({) expected after switch condition")
+
+	local cases, default = {}, nil
+
+	if not self:Eof() and not is_case(self:At()) then
+		self:Error("Expected case or default in switch block")
+	end
+
+	while not self:Eof() and is_case(self:At()) do
+		local label, condition = self:At(), nil
+
+		if self:Consume(TokenVariant.Keyword, Keyword.Case) then
+			condition = self:Expr()
+			self:Expect(TokenVariant.Grammar, Grammar.Comma, "Comma (,) expected after case condition")
+		end
+
+		-- An empty case immediately before default shares the default block
+		local fallback = self:Consume(TokenVariant.Keyword, Keyword.Default)
+
+		if fallback then
+			if default then
+				self:Error("Only one default case (default:) may exist.")
+			end
+
+			label = fallback
+			self:Expect(TokenVariant.Grammar, Grammar.Comma, "Comma (,) expected after default case")
+		end
+
+		if self:Eof() then
+			self:Error("Case block is missing after case declaration.")
+		end
+
+		local statements = self:Statements(NodeVariant.Switch)
+		local last = statements[#statements]
+		local span = last and label.trace:stitch(last.trace) or label.trace
+		local block = Node.new(NodeVariant.Block, statements, span)
+
+		if fallback then
+			default = block
+		else
+			table.insert(cases, { condition, block })
 		end
 	end
-	return type
+
+	self:Expect(TokenVariant.Grammar, Grammar.RCurly, "Right curly bracket (}) missing, to close switch block")
+
+	return self:Finish(NodeVariant.Switch, { expr, cases, default }, trace)
+end
+
+local function parse_function(self, trace)
+	local name = self:Type("Expected function return type or name after function keyword")
+	local return_type, receiver
+	local second = self:Consume(TokenVariant.LowerIdent)
+
+	if second then
+		return_type, name = name, second
+	end
+
+	if self:Consume(TokenVariant.Operator, Operator.Col) then
+		receiver = name
+		name = self:Expect(TokenVariant.LowerIdent, nil, "Expected function name after colon (:)")
+	elseif name.value == "function" then
+		self:Error("Identifier expected. \"function\" is a reserved keyword that cannot be used here", trace)
+	end
+
+	return self:Finish(NodeVariant.Function, { return_type, receiver, name, self:Parameters(), self:Block() }, trace)
+end
+
+local function parse_try(self, trace)
+	local block = self:Block()
+	self:Expect(TokenVariant.Keyword, Keyword.Catch, "Try block must be followed by catch statement")
+	self:Expect(TokenVariant.Grammar, Grammar.LParen, "Left parenthesis (() expected after catch keyword")
+	local name = self:Expect(TokenVariant.Ident, nil, "Variable expected after left parenthesis (() in catch statement")
+	local error_type
+
+	if self:Consume(TokenVariant.Operator, Operator.Col) then
+		error_type = self:Type("Expected type name after : for error value", trace)
+	end
+
+	self:Expect(TokenVariant.Grammar, Grammar.RParen, "Right parenthesis ()) missing, to close catch statement")
+
+	return self:Finish(NodeVariant.Try, { block, name, error_type, self:Block() }, trace)
+end
+
+local function starts_index(token)
+	return token and token.variant == TokenVariant.Grammar and token.value == Grammar.LSquare and not token.whitespaced
 end
 
 ---@alias Index { [1]: Node, [2]: Token<string>?, [3]: Trace }
 ---@return Index[]
 function Parser:Indices()
 	local indices = {}
-	while true do
-		local lsb = self:ConsumeTailing(TokenVariant.Grammar, Grammar.LSquare)
-		if not lsb then break end
 
-		local exp = self:Expr()
+	repeat
+		local open = self:At()
+		self.index = self.index + 1
+		local expr = self:Expr()
+		local index_type
 
-		if self:ConsumeValue(TokenVariant.Grammar, Grammar.Comma) then
-			local type = self:Assert(self:Type(), "Indexing operator ([]) requires a valid type [X, t]")
-			local rsb = self:Assert( self:ConsumeValue(TokenVariant.Grammar, Grammar.RSquare), "Right square bracket (]) missing, to close indexing operator [X,t]" )
-
-			indices[#indices + 1] = { exp, type, lsb.trace:stitch(rsb.trace) }
-		elseif self:ConsumeTailing(TokenVariant.Grammar, Grammar.RSquare) then
-			indices[#indices + 1] = { exp, nil, lsb.trace:stitch(self:Prev().trace) }
+		if self:Consume(TokenVariant.Grammar, Grammar.Comma) then
+			index_type = self:Type("Indexing operator ([]) requires a valid type [X, t]")
+			self:Expect(TokenVariant.Grammar, Grammar.RSquare, "Right square bracket (]) missing, to close indexing operator [X,t]")
 		else
-			self:Error("Indexing operator ([]) must not be preceded by whitespace")
+			local close = self:At()
+
+			if not close or close.whitespaced or not self:Consume(TokenVariant.Grammar, Grammar.RSquare) then
+				self:Error("Indexing operator ([]) must not be preceded by whitespace")
+			end
 		end
-	end
+
+		table.insert(indices, { expr, index_type, open.trace:stitch(self:Prev().trace) })
+	until not starts_index(self:At())
 
 	return indices
 end
 
-function Parser:Block()
-	local lcb = self:Assert( self:ConsumeValue(TokenVariant.Grammar, Grammar.LCurly), "Left curly bracket ({) expected for block" )
-
-	local stmts = {}
-	if self:ConsumeValue(TokenVariant.Grammar, Grammar.RCurly) then
-		return Node.new(NodeVariant.Block, stmts, lcb.trace:stitch(self:Prev().trace))
-	end
-
-	if not self:Eof() then
-		while true do
-			if self:ConsumeValue(TokenVariant.Grammar, Grammar.Comma) then
-				self:Error("Statement separator (,) must not appear multiple times")
-			elseif self:ConsumeValue(TokenVariant.Grammar, Grammar.RCurly) then
-				self:Error("Statement separator (,) must be suceeded by statement")
-			end
-
-			stmts[#stmts + 1] = self:Stmt() or self:Expr()
-
-			if self:ConsumeValue(TokenVariant.Grammar, Grammar.RCurly) then
-				return Node.new(NodeVariant.Block, stmts, lcb.trace:stitch(self:Prev().trace))
-			end
-
-			if not self:ConsumeValue(TokenVariant.Grammar, Grammar.Comma) then
-				if self:Eof() then break end
-				self:Assert(self:At().whitespaced, "Statements must be separated by comma (,) or whitespace")
-			end
-		end
-	end
-
-	self:Error("Right curly bracket (}) missing, to close block")
-end
-
---- `type` is nil in case of the default param type. (number)
----@alias Parameter { name: Token<string>, type: Token<string>?, variadic: boolean }
-
----@return Parameter[]?
-function Parser:Parameters()
-	self:Assert( self:ConsumeValue(TokenVariant.Grammar, Grammar.LParen), "Left parenthesis (() must appear for function parameters name")
-
-	local params = {}
-	if self:ConsumeValue(TokenVariant.Grammar, Grammar.RParen) then
-		return params
-	end
+-- A subscript can be an assignment target or the start of the right-hand expression
+-- Keep the parsed indices until the token after the closing bracket decides which
+---@param scope Token? # local or let
+---@return Node
+function Parser:Assignment(scope)
+	local trace = (scope or self:At()).trace
+	local targets, left
 
 	while true do
-		local variadic
-		if self:ConsumeValue(TokenVariant.Grammar, Grammar.LSquare) then
-			local temp = {}
-			repeat
-				temp[#temp + 1] = self:Assert(self:Consume(TokenVariant.Ident), "Expected parameter name")
-			until self:ConsumeValue(TokenVariant.Grammar, Grammar.RSquare)
+		local name, following = self:At(), self:Peek()
 
-			local typ, len = nil, #params
-			if self:ConsumeValue(TokenVariant.Operator, Operator.Col) then
-				typ = self:Assert( self:Type(), "Expected type after colon (:)" )
-			else
-				self:Warning("You should explicitly mark the type of these parameters")
-			end
-
-			for k, name in ipairs(temp) do
-				params[len + k] = { name = name, type = typ, variadic = false }
-			end
-		else
-			variadic = self:ConsumeValue(TokenVariant.Operator, Operator.Spread)
-
-			local name, type = self:Assert(self:Consume(TokenVariant.Ident), "Expected parameter name")
-			if self:ConsumeValue(TokenVariant.Operator, Operator.Col) then
-				type = self:Assert(self:Type(), "Expected valid parameter type")
-			end
-
-			params[#params + 1] = { name = name, type = type, variadic = variadic ~= nil }
+		if not name or name.variant ~= TokenVariant.Ident or not following then
+			break
 		end
 
-		if variadic then
-			self:Assert( self:ConsumeValue(TokenVariant.Grammar, Grammar.RParen), "Variadic parameter must be final in list" )
-			return params
-		elseif self:ConsumeValue(TokenVariant.Grammar, Grammar.Comma) then
-		elseif self:ConsumeValue(TokenVariant.Grammar, Grammar.RParen) then
-			return params
+		local indices, target_trace = nil, name.trace
+
+		if following.variant == TokenVariant.Operator and following.value == Operator.Ass then
+			self.index = self.index + 2
+
+			if scope and not targets then
+				target_trace = trace:stitch(name.trace)
+			end
+		elseif (not scope or targets) and starts_index(following) then
+			self.index = self.index + 1
+			indices = self:Indices()
+			target_trace = name.trace:stitch(self:Prev().trace)
+
+			if not self:Consume(TokenVariant.Operator, Operator.Ass) then
+				local ident = Node.new(NodeVariant.ExprIdent, name, name.trace)
+				left = Node.new(NodeVariant.ExprIndex, { ident, indices }, target_trace)
+				break
+			end
 		else
-			self:Error("Expected comma (,) to separate parameters")
+			break
 		end
+
+		targets = targets or {}
+		table.insert(targets, { name, indices or {}, target_trace })
 	end
+
+	local value = self:Expr(false, left)
+
+	if not targets then
+		return value
+	end
+
+	return self:Finish(NodeVariant.Assignment, { scope, targets, value }, trace)
 end
 
-function Parser:Expr(ignore_assign)
-	local starting_index = self.index
-	local cached = self.cache[starting_index]
-	if cached then self.index = cached[1] return cached[2] end
-	-- Error for compound operators in expression
-	if self:Consume(TokenVariant.Ident) then
-		if not ignore_assign and self:ConsumeValue(TokenVariant.Operator, Operator.Ass) then
-			self:Error("Assignment operator (=) must not be part of equation ( Did you mean == ? )")
+local compound_ops = {
+	[Operator.Aadd] = Operator.Add,
+	[Operator.Asub] = Operator.Sub,
+	[Operator.Amul] = Operator.Mul,
+	[Operator.Adiv] = Operator.Div
+}
+
+local update_errors = {
+	[Operator.Inc] = {
+		whitespace = "Increment operator (++) must not be preceded by whitespace",
+		expression = "Increment operator (++) must not be part of equation"
+	},
+	[Operator.Dec] = {
+		whitespace = "Decrement operator (--) must not be preceded by whitespace",
+		expression = "Decrement operator (--) must not be part of equation"
+	}
+}
+
+---@return Node
+function Parser:Stmt()
+	local token = self:At()
+
+	if token.variant == TokenVariant.Ident then
+		local following = self:Peek()
+		local op = following and following.variant == TokenVariant.Operator and following.value
+
+		local update = update_errors[op]
+
+		if update then
+			if following.whitespaced then
+				self:Error(update.whitespace, following.trace)
+			end
+
+			self.index = self.index + 2
+			local variant = op == Operator.Inc and NodeVariant.Increment or NodeVariant.Decrement
+			return self:Finish(variant, token, token.trace)
+		elseif compound_ops[op] then
+			self.index = self.index + 2
+			return self:Finish(NodeVariant.CompoundArithmetic, { token, compound_ops[op], self:Expr() }, token.trace)
 		end
 
-		if self:ConsumeValue(TokenVariant.Operator, Operator.Aadd) then
-			self:Error("Additive assignment operator (+=) must not be part of equation")
-		elseif self:ConsumeValue(TokenVariant.Operator, Operator.Asub) then
-			self:Error("Subtractive assignment operator (-=) must not be part of equation")
-		elseif self:ConsumeValue(TokenVariant.Operator, Operator.Amul) then
-			self:Error("Multiplicative assignment operator (*=) must not be part of equation")
-		elseif self:ConsumeValue(TokenVariant.Operator, Operator.Adiv) then
-			self:Error("Divisive assignment operator (/=) must not be part of equation")
+		return self:Assignment()
+	elseif token.variant ~= TokenVariant.Keyword then
+		return self:Expr()
+	end
+
+	local keyword, trace = token.value, token.trace
+	self.index = self.index + 1
+
+	if keyword == Keyword.Local or keyword == Keyword.Let then
+		local name = self:At()
+
+		if not name or name.variant ~= TokenVariant.Ident then
+			self:Error("Invalid operator (local) must be used for variable declaration.")
 		end
 
-		self.index = self.index - 1
-	end
-
-	-- Ternary or Default
-	local cond = self:Expr2()
-	if self:ConsumeValue(TokenVariant.Operator, Operator.Qsm) then
-		local if_true = self:Expr()
-
-		if not self:ConsumeValue(TokenVariant.Operator, Operator.Col) then -- perhaps we want to make sure there is space around this (method bug)
-			self:Error("Conditional operator (:) must appear after expression to complete conditional")
+		return self:Assignment(token)
+	elseif keyword == Keyword.Const then
+		local name = self:Expect(TokenVariant.Ident, nil, "Expected variable name after const")
+		self:Expect(TokenVariant.Operator, Operator.Ass, "Expected = for constant declaration")
+		return self:Finish(NodeVariant.Const, { name, self:Expr() }, trace)
+	elseif keyword == Keyword.If then
+		return parse_if(self)
+	elseif keyword == Keyword.While then
+		return self:Finish(NodeVariant.While, { self:Condition(), self:Block(), false }, trace)
+	elseif keyword == Keyword.Do then
+		local block = self:Block()
+		self:Expect(TokenVariant.Keyword, Keyword.While, "while expected after do and code block (do {...} )")
+		return self:Finish(NodeVariant.While, { self:Condition(), block, true }, trace)
+	elseif keyword == Keyword.For then
+		return parse_for(self, trace)
+	elseif keyword == Keyword.Foreach then
+		return parse_foreach(self, trace)
+	elseif keyword == Keyword.Break then
+		return Node.new(NodeVariant.Break, nil, trace)
+	elseif keyword == Keyword.Continue then
+		return Node.new(NodeVariant.Continue, nil, trace)
+	elseif keyword == Keyword.Return then
+		if self:Consume(TokenVariant.LowerIdent, "void") then
+			return self:Finish(NodeVariant.Return, nil, trace)
+		elseif is_close(self:At()) then
+			return Node.new(NodeVariant.Return, nil, trace)
 		end
 
-		local if_false = self:Expr()
-
-		return self:Cache(starting_index, Node.new(NodeVariant.ExprTernary, { cond, if_true, if_false }, cond.trace:stitch(if_true.trace):stitch(if_false.trace)))
+		local value = self:Expr()
+		return Node.new(NodeVariant.Return, value, trace:stitch((self:At() or self:Prev()).trace))
+	elseif keyword == Keyword.Switch then
+		return parse_switch(self, trace)
+	elseif keyword == Keyword.Function then
+		return parse_function(self, trace)
+	elseif keyword == Keyword["#Include"] then
+		local path = self:Expect(TokenVariant.String, nil, "include path (string) expected after #include")
+		table.insert(self.include_files, path.value)
+		return self:Finish(NodeVariant.Include, path.value, trace)
+	elseif keyword == Keyword.Try then
+		return parse_try(self, trace)
+	elseif keyword == Keyword.Event then
+		local name = self:Expect(TokenVariant.LowerIdent, nil, "Expected event name after 'event' keyword")
+		return self:Finish(NodeVariant.Event, { name, self:Parameters(), self:Block() }, trace)
 	end
 
-	if self:ConsumeValue(TokenVariant.Operator, Operator.Def) then
-		local rhs = self:Expr()
-		return self:Cache(starting_index, Node.new(NodeVariant.ExprDefault, { cond, rhs }, cond.trace:stitch(rhs.trace)))
-	end
-
-	return self:Cache(starting_index, cond)
+	self:Unexpected(token)
 end
 
 -- Binary operators from lowest to highest precedence, all left associative
@@ -733,10 +690,11 @@ local binary_levels = {
 	{ NodeVariant.ExprBitShift, Operator.Bshr, Operator.Bshl },
 	{ NodeVariant.ExprArithmetic, Operator.Add, Operator.Sub },
 	{ NodeVariant.ExprArithmetic, Operator.Mul, Operator.Div, Operator.Mod },
-	{ NodeVariant.ExprArithmetic, Operator.Exp },
+	{ NodeVariant.ExprArithmetic, Operator.Exp }
 }
 
-local binary_ops = {} ---@type table<Operator, { [1]: integer, [2]: NodeVariant }>
+---@type table<Operator, { [1]: integer, [2]: NodeVariant }>
+local binary_ops = {}
 
 for level, entry in ipairs(binary_levels) do
 	for i = 2, #entry do
@@ -744,357 +702,306 @@ for level, entry in ipairs(binary_levels) do
 	end
 end
 
+---@param lhs Node
 ---@param min_level integer
 ---@return Node
-function Parser:Binary(min_level)
-	local lhs = self:Expr13()
-
+function Parser:Binary(lhs, min_level)
 	while true do
 		local token = self.tokens[self.index]
 		local op = token and token.variant == TokenVariant.Operator and binary_ops[token.value]
-		if not op or op[1] < min_level then return lhs end
+
+		if not op or op[1] < min_level then
+			return lhs
+		end
 
 		self.index = self.index + 1
-		local rhs = self:Binary(op[1] + 1)
+		local rhs = self:Binary(self:Unary(), op[1] + 1)
 		lhs = Node.new(op[2], { lhs, token.value, rhs }, lhs.trace:stitch(rhs.trace))
 	end
 end
 
-function Parser:Expr2()
-	return self:Binary(1)
+local assignment_errors = {
+	[Operator.Ass] = "Assignment operator (=) must not be part of equation ( Did you mean == ? )",
+	[Operator.Aadd] = "Additive assignment operator (+=) must not be part of equation",
+	[Operator.Asub] = "Subtractive assignment operator (-=) must not be part of equation",
+	[Operator.Amul] = "Multiplicative assignment operator (*=) must not be part of equation",
+	[Operator.Adiv] = "Divisive assignment operator (/=) must not be part of equation"
+}
+
+---@param allow_key boolean?
+---@param left Node?
+---@return Node
+function Parser:Expr(allow_key, left)
+	local first = self:At()
+	local condition = left and self:Postfix(left) or self:Unary()
+	local op = self:At()
+
+	if not op or op.variant ~= TokenVariant.Operator then
+		return condition
+	elseif binary_ops[op.value] then
+		condition = self:Binary(condition, 1)
+	elseif condition.variant == NodeVariant.ExprIdent and condition.data == first then
+		-- A bare identifier may be a key in an array or table constructor
+		local message = assignment_errors[op.value]
+
+		if message and not (allow_key and op.value == Operator.Ass) then
+			self:Error(message, op.trace)
+		end
+	end
+
+	if self:Consume(TokenVariant.Operator, Operator.Qsm) then
+		local positive = self:Expr()
+		self:Expect(TokenVariant.Operator, Operator.Col, "Conditional operator (:) must appear after expression to complete conditional")
+		local negative = self:Expr()
+
+		return Node.new(NodeVariant.ExprTernary, { condition, positive, negative }, condition.trace:stitch(negative.trace))
+	elseif self:Consume(TokenVariant.Operator, Operator.Def) then
+		local fallback = self:Expr()
+		return Node.new(NodeVariant.ExprDefault, { condition, fallback }, condition.trace:stitch(fallback.trace))
+	end
+
+	return condition
 end
+
+local unary_names = {
+	[Operator.Add] = "Identity operator (+)",
+	[Operator.Sub] = "Negation operator (-)",
+	[Operator.Not] = "Logical not operator (!)"
+}
 
 ---@return Node
-function Parser:Expr13()
-	local token = self.tokens[self.index]
-	if not token or token.variant ~= TokenVariant.Operator then return self:Expr14() end
+function Parser:Unary()
+	local token = self:At()
+	local name = token and token.variant == TokenVariant.Operator and unary_names[token.value]
 
-	if self:ConsumeLeading(TokenVariant.Operator, Operator.Add) then
-		return self:Expr14()
-	elseif self:ConsumeValue(TokenVariant.Operator, Operator.Add) then
-		self:Error("Identity operator (+) must not be succeeded by whitespace")
+	if not name then
+		return self:Postfix(self:Primary())
 	end
 
-	if self:ConsumeLeading(TokenVariant.Operator, Operator.Sub) then
-		local trace, exp = self:Prev().trace, self:Expr14()
-		return Node.new(NodeVariant.ExprUnaryOp, { Operator.Sub, exp }, trace:stitch(exp.trace))
-	elseif self:ConsumeValue(TokenVariant.Operator, Operator.Sub) then
-		self:Error("Negation operator (-) must not be succeeded by whitespace")
+	self.index = self.index + 1
+
+	local operand = self:At()
+
+	if not operand or operand.whitespaced then
+		self:Error(name .. " must not be succeeded by whitespace")
 	end
 
-	if self:ConsumeLeading(TokenVariant.Operator, Operator.Not) then
-		local trace, exp = self:Prev().trace, self:Expr13()
-		return Node.new(NodeVariant.ExprUnaryOp, { Operator.Not, exp }, trace:stitch(exp.trace))
-	elseif self:ConsumeValue(TokenVariant.Operator, Operator.Not) then
-		self:Error("Logical not operator (!) must not be succeeded by whitespace")
-	end
+	-- Only logical negation may precede another unary operator
+	local expr = token.value == Operator.Not and self:Unary() or self:Postfix(self:Primary())
 
-	return self:Expr14()
-end
-
----@return Node[]
-function Parser:Arguments()
-	if not self:ConsumeTailing(TokenVariant.Grammar, Grammar.LParen) then
-		if self:ConsumeValue(TokenVariant.Grammar, Grammar.LParen) then
-			self:Error("Left parenthesis (() must not be preceded by whitespace")
-		else
-			self:Error("Left parenthesis (() must appear to start argument list")
-		end
-	end
-
-	local arguments = {}
-	if self:ConsumeValue(TokenVariant.Grammar, Grammar.RParen) then
-		return arguments
-	end
-
-	repeat
-		arguments[#arguments + 1] = self:Expr()
-	until not self:ConsumeValue(TokenVariant.Grammar, Grammar.Comma)
-
-	if not self:ConsumeValue(TokenVariant.Grammar, Grammar.RParen) then
-		self:Error("Right parenthesis ()) missing, to close argument list")
-	end
-
-	return arguments
-end
-
----@param start_bracket Grammar
----@param end_bracket Grammar
----@return { [1]: Node, [2]: Node }[]?
-function Parser:ArgumentsKV(start_bracket, end_bracket)
-	local before = self.index
-	if not self:ConsumeTailing(TokenVariant.Grammar, start_bracket) then
-		if self:ConsumeValue(TokenVariant.Grammar, start_bracket) then
-			self:Error("Bracket must not be preceded by whitespace")
-		else
-			self.index = before
-			return
-		end
-	end
-
-	if self:ConsumeValue(TokenVariant.Grammar, end_bracket) then
-		return {}
-	end
-
-	local first = self:Expr(true)
-
-	if not self:ConsumeValue(TokenVariant.Operator, Operator.Ass) then
-		self.index = before
-		return
-	else
-		local arguments = { { first, self:Expr() } }
-
-		if self:ConsumeValue(TokenVariant.Grammar, end_bracket) then
-			return arguments
-		end
-
-		while true do
-			self:Assert( self:ConsumeValue(TokenVariant.Grammar, Grammar.Comma), "Expected comma (,) in between key value arguments" )
-
-			local key = self:Expr()
-			self:Assert( self:ConsumeValue(TokenVariant.Operator, Operator.Ass), "Assignment operator (=) missing, to complete expression" )
-			arguments[#arguments + 1] = {key, self:Expr()}
-
-			if self:ConsumeValue(TokenVariant.Grammar, end_bracket) then
-				return arguments
-			end
-		end
-	end
-end
-
----@return Node
-function Parser:Expr14()
-	local expr = self:Expr15()
-
-	while true do
-		if self:ConsumeTailing(TokenVariant.Operator, Operator.Col) then
-			local fn = self:ConsumeTailing(TokenVariant.LowerIdent)
-			if not fn then
-				if self:Consume(TokenVariant.LowerIdent) then
-					self:Error("Method operator (:) must not be preceded by whitespace")
-				else
-					self:Error("Method operator (:) must be followed by method name")
-				end
-			end
-
-			expr = Node.new(NodeVariant.ExprMethodCall, { expr, fn, self:Arguments() }, expr.trace:stitch(self:Prev().trace))
-		else
-			local indices = self:Indices()
-			if #indices > 0 then
-				expr = Node.new(NodeVariant.ExprIndex, { expr, indices }, expr.trace:stitch(self:Prev().trace))
-			elseif self:ConsumeValue(TokenVariant.Grammar, Grammar.LSquare) then
-				self:Error("Indexing operator ([]) must not be preceded by whitespace")
-			elseif self:ConsumeTailing(TokenVariant.Grammar, Grammar.LParen) then
-				self.index = self.index - 1
-
-				local args, typ = self:Arguments()
-
-				if self:ConsumeValue(TokenVariant.Grammar, Grammar.LSquare) then
-					typ = self:Assert(self:Type(), "Return type operator ([]) requires a lower case type [type]")
-
-					if not self:ConsumeValue(TokenVariant.Grammar, Grammar.RSquare) then
-						self:Error("Right square bracket (]) missing, to close return type operator [type]")
-					end
-				end
-
-				return Node.new(NodeVariant.ExprDynCall, { expr, args, typ }, expr.trace:stitch(self:Prev().trace))
-			else
-				break
-			end
-		end
-	end
-
-	return expr
-end
-
-local WireOperators = { { "~", Operator.Trg }, { "$", Operator.Dlt }, { "->", Operator.Imp } }
-
----@return Node
-function Parser:Expr15()
-	if self:ConsumeValue(TokenVariant.Grammar, Grammar.LParen) then
-		local expr = self:Expr()
-		self:Assert( self:ConsumeValue(TokenVariant.Grammar, Grammar.RParen), "Right parenthesis ()) missing, to close grouped equation" )
+	if token.value == Operator.Add then
 		return expr
 	end
 
-	local fn = self:Consume(TokenVariant.LowerIdent)
-	if fn then
-		-- Transform key value
-		if fn.value == "array" then
-			return Node.new(NodeVariant.ExprArray, self:ArgumentsKV(Grammar.LParen, Grammar.RParen) or self:Arguments(), fn.trace:stitch(self:Prev().trace))
-		elseif fn.value == "table" then
-			return Node.new(NodeVariant.ExprTable, self:ArgumentsKV(Grammar.LParen, Grammar.RParen) or self:Arguments(), fn.trace:stitch(self:Prev().trace))
+	return Node.new(NodeVariant.ExprUnaryOp, { token.value, expr }, token.trace:stitch(expr.trace))
+end
+
+---@param constructor boolean?
+---@return Node[]|{ [1]: Node, [2]: Node }[]
+function Parser:Arguments(constructor)
+	local open = self:Expect(TokenVariant.Grammar, Grammar.LParen, "Left parenthesis (() must appear to start argument list")
+
+	if open.whitespaced then
+		self:Error(constructor and "Bracket must not be preceded by whitespace" or "Left parenthesis (() must not be preceded by whitespace")
+	end
+
+	local args = {}
+
+	if self:Consume(TokenVariant.Grammar, Grammar.RParen) then
+		return args
+	end
+
+	-- In array() and table(), the first argument determines the form of the whole list
+	local first = self:Expr(constructor)
+
+	if constructor and self:Consume(TokenVariant.Operator, Operator.Ass) then
+		args[1] = { first, self:Expr() }
+
+		while not self:Consume(TokenVariant.Grammar, Grammar.RParen) do
+			self:Expect(TokenVariant.Grammar, Grammar.Comma, "Expected comma (,) in between key value arguments")
+			local key = self:Expr()
+			self:Expect(TokenVariant.Operator, Operator.Ass, "Assignment operator (=) missing, to complete expression")
+			table.insert(args, { key, self:Expr() })
+		end
+	else
+		args[1] = first
+
+		while self:Consume(TokenVariant.Grammar, Grammar.Comma) do
+			table.insert(args, self:Expr())
 		end
 
-		return Node.new(NodeVariant.ExprCall, { fn, self:Arguments() }, fn.trace:stitch(self:Prev().trace))
+		self:Expect(TokenVariant.Grammar, Grammar.RParen, "Right parenthesis ()) missing, to close argument list")
 	end
 
-	local fn = self:ConsumeValue(TokenVariant.Keyword, Keyword.Function)
-	if fn then
-		return Node.new(NodeVariant.ExprFunction, { self:Parameters(), self:Assert(self:Block(), "Expected block to follow function") }, fn.trace:stitch(self:Prev().trace))
-	end
+	return args
+end
 
-	-- Decimal / Hexadecimal / Binary numbers
-	local num = self:Consume(TokenVariant.Decimal) or self:Consume(TokenVariant.Hexadecimal) or self:Consume(TokenVariant.Binary)
-	if num then
-		return Node.new(NodeVariant.ExprLiteral, { "n", num.value }, num.trace)
-	end
+---@param expr Node
+---@return Node
+function Parser:Postfix(expr)
+	while true do
+		local token = self:At()
 
-	-- Complex / Quaternion numbers
-	local adv_num = self:Consume(TokenVariant.Complex) or self:Consume(TokenVariant.Quat)
-	if adv_num then
-		local num, suffix = adv_num.value:match("^([-+e0-9.]*)(.*)$")
-		num = self:Assert(tonumber(num), "Malformed numeric literal")
-		local value, type
-		if suffix == "" then
-			value, type = num, "n"
-		elseif suffix == "i" then
-			value, type = {0, num}, "c"
-		elseif suffix == "j" then
-			value, type = {0, 0, num, 0}, "q"
-		elseif suffix == "k" then
-			value, type = {0, 0, 0, num}, "q"
-		else
-			self:Error("unrecognized numeric suffix " .. suffix)
-		end
+		if not token then
+			return expr
+		elseif token.variant == TokenVariant.Operator and token.value == Operator.Col and not token.whitespaced then
+			self.index = self.index + 1
+			local name = self:Expect(TokenVariant.LowerIdent, nil, "Method operator (:) must be followed by method name")
 
-		return Node.new(NodeVariant.ExprLiteral, { type, value }, adv_num.trace)
-	end
-
-	-- String
-	local str = self:Consume(TokenVariant.String)
-	if str then
-		return Node.new(NodeVariant.ExprLiteral, { "s", str.value }, str.trace)
-	end
-
-	-- Unary Wiremod Operators
-	for _, v in ipairs(WireOperators) do
-		local op = self:ConsumeValue(TokenVariant.Operator, v[2])
-		if op then
-			local ident = self:ConsumeTailing(TokenVariant.Ident)
-			if not ident then
-				if self:Consume(TokenVariant.Ident) then
-					self:Error("Operator (" .. v[1] .. ") must not be succeeded by whitespace")
-				else
-					self:Error("Operator (" .. v[1] .. ") must be followed by variable")
-				end
-			end ---@cast ident Token
-
-			if v[2] == Operator.Dlt then -- TODO: Delete this and move to analyzer step
-				self.delta_vars[ident.value] = true
+			if name.whitespaced then
+				self:Error("Method operator (:) must not be preceded by whitespace")
 			end
 
-			return Node.new(NodeVariant.ExprUnaryWire, { v[2], ident }, op.trace:stitch(ident.trace))
+			expr = self:Finish(NodeVariant.ExprMethodCall, { expr, name, self:Arguments() }, expr.trace)
+		elseif token.variant == TokenVariant.Grammar and token.value == Grammar.LSquare then
+			if token.whitespaced then
+				self:Error("Indexing operator ([]) must not be preceded by whitespace", token.trace)
+			end
+
+			expr = self:Finish(NodeVariant.ExprIndex, { expr, self:Indices() }, expr.trace)
+		elseif token.variant == TokenVariant.Grammar and token.value == Grammar.LParen and not token.whitespaced then
+			local args = self:Arguments()
+			local return_type
+
+			if self:Consume(TokenVariant.Grammar, Grammar.LSquare) then
+				return_type = self:Type("Return type operator ([]) requires a lower case type [type]")
+				self:Expect(TokenVariant.Grammar, Grammar.RSquare, "Right square bracket (]) missing, to close return type operator [type]")
+			end
+
+			return self:Finish(NodeVariant.ExprDynCall, { expr, args, return_type }, expr.trace)
+		else
+			return expr
 		end
 	end
+end
 
-	-- Increment/Decrement
-	if self:Consume(TokenVariant.Ident) then
-		if self:ConsumeTailing(TokenVariant.Operator, Operator.Inc) then
-			self:Error("Increment operator (++) must not be part of equation")
-		elseif self:ConsumeValue(TokenVariant.Operator, Operator.Inc) then
-			self:Error("Increment operator (++) must not be preceded by whitespace")
-		end
+local wire_ops = {
+	[Operator.Trg] = "~",
+	[Operator.Dlt] = "$",
+	[Operator.Imp] = "->"
+}
 
-		if self:ConsumeTailing(TokenVariant.Operator, Operator.Dec) then
-			self:Error("Decrement operator (--) must not be part of equation")
-		elseif self:ConsumeValue(TokenVariant.Operator, Operator.Dec) then
-			self:Error("Decrement operator (--) must not be preceded by whitespace")
-		end
+local constructors = {
+	array = NodeVariant.ExprArray,
+	table = NodeVariant.ExprTable
+}
 
-		self.index = self.index - 1
-	end
+---@return Node
+function Parser:Primary()
+	local token = self:At()
 
-	-- Variables
-	local ident =  self:Consume(TokenVariant.Ident)
-	if ident then
-		return Node.new(NodeVariant.ExprIdent, ident, ident.trace)
-	end
-
-	local constant = self:Consume(TokenVariant.Constant)
-	if constant then
-		return Node.new(NodeVariant.ExprConstant, constant, constant.trace)
-	end
-
-	-- Error Messages
-	if self:Eof() then
+	if not token then
 		self:Error("Further input required at end of code, incomplete expression")
 	end
 
-	if self:ConsumeValue(TokenVariant.Operator, Operator.Add) then
-		self:Error("Addition operator (+) must be preceded by equation or value")
-	elseif self:ConsumeValue(TokenVariant.Operator, Operator.Sub) then -- can't occur (unary minus)
-		self:Error("Subtraction operator (-) must be preceded by equation or value")
-	elseif self:ConsumeValue(TokenVariant.Operator, Operator.Mul) then
-		self:Error("Multiplication operator (*) must be preceded by equation or value")
-	elseif self:ConsumeValue(TokenVariant.Operator, Operator.Div) then
-		self:Error("Division operator (/) must be preceded by equation or value")
-	elseif self:ConsumeValue(TokenVariant.Operator, Operator.Mod) then
-		self:Error("Modulo operator (%) must be preceded by equation or value")
-	elseif self:ConsumeValue(TokenVariant.Operator, Operator.Exp) then
-		self:Error("Exponentiation operator (^) must be preceded by equation or value")
+	self.index = self.index + 1
+	local variant, value, trace = token.variant, token.value, token.trace
 
-	elseif self:ConsumeValue(TokenVariant.Operator, Operator.Ass) then
-		self:Error("Assignment operator (=) must be preceded by variable")
-	elseif self:ConsumeValue(TokenVariant.Operator, Operator.Aadd) then
-		self:Error("Additive assignment operator (+=) must be preceded by variable")
-	elseif self:ConsumeValue(TokenVariant.Operator, Operator.Asub) then
-		self:Error("Subtractive assignment operator (-=) must be preceded by variable")
-	elseif self:ConsumeValue(TokenVariant.Operator, Operator.Amul) then
-		self:Error("Multiplicative assignment operator (*=) must be preceded by variable")
-	elseif self:ConsumeValue(TokenVariant.Operator, Operator.Adiv) then
-		self:Error("Divisive assignment operator (/=) must be preceded by variable")
+	if variant == TokenVariant.Ident then
+		local op = self:At()
 
-	elseif self:ConsumeValue(TokenVariant.Operator, Operator.And) then
-		self:Error("Logical and operator (&) must be preceded by equation or value")
-	elseif self:ConsumeValue(TokenVariant.Operator, Operator.Or) then
-		self:Error("Logical or operator (|) must be preceded by equation or value")
+		local update = op and op.variant == TokenVariant.Operator and update_errors[op.value]
 
-	elseif self:ConsumeValue(TokenVariant.Operator, Operator.Eq) then
-		self:Error("Equality operator (==) must be preceded by equation or value")
-	elseif self:ConsumeValue(TokenVariant.Operator, Operator.Neq) then
-		self:Error("Inequality operator (!=) must be preceded by equation or value")
-	elseif self:ConsumeValue(TokenVariant.Operator, Operator.Gth) then
-		self:Error("Greater than or equal to operator (>=) must be preceded by equation or value")
-	elseif self:ConsumeValue(TokenVariant.Operator, Operator.Lth) then
-		self:Error("Less than or equal to operator (<=) must be preceded by equation or value")
-	elseif self:ConsumeValue(TokenVariant.Operator, Operator.Geq) then
-		self:Error("Greater than operator (>) must be preceded by equation or value")
-	elseif self:ConsumeValue(TokenVariant.Operator, Operator.Leq) then
-		self:Error("Less than operator (<) must be preceded by equation or value")
+		if update then
+			self:Error(op.whitespaced and update.whitespace or update.expression, op.trace)
+		end
 
-	elseif self:ConsumeValue(TokenVariant.Operator, Operator.Inc) then
-		self:Error("Increment operator (++) must be preceded by variable")
-	elseif self:ConsumeValue(TokenVariant.Operator, Operator.Dec) then
-		self:Error("Decrement operator (--) must be preceded by variable")
+		return Node.new(NodeVariant.ExprIdent, token, trace)
+	elseif variant == TokenVariant.Decimal or variant == TokenVariant.Hexadecimal or variant == TokenVariant.Binary then
+		return Node.new(NodeVariant.ExprLiteral, { "n", value }, trace)
+	elseif variant == TokenVariant.String then
+		return Node.new(NodeVariant.ExprLiteral, { "s", value }, trace)
+	elseif variant == TokenVariant.Constant then
+		return Node.new(NodeVariant.ExprConstant, token, trace)
+	elseif variant == TokenVariant.Grammar and value == Grammar.LParen then
+		local expr = self:Expr()
+		self:Expect(TokenVariant.Grammar, Grammar.RParen, "Right parenthesis ()) missing, to close grouped equation")
+		return expr
+	elseif variant == TokenVariant.LowerIdent then
+		local constructor = constructors[value]
 
-	elseif self:ConsumeValue(TokenVariant.Grammar, Grammar.RParen) then
-		self:Error("Right parenthesis ()) without matching left parenthesis")
-	elseif self:ConsumeValue(TokenVariant.Grammar, Grammar.LCurly) then
-		self:Error("Left curly bracket ({) must be part of an if/while/for-statement block")
-	elseif self:ConsumeValue(TokenVariant.Grammar, Grammar.RCurly) then
-		self:Error("Right curly bracket (}) without matching left curly bracket")
-	elseif self:ConsumeValue(TokenVariant.Grammar, Grammar.LSquare) then
-		self:Error("Left square bracket ([) must be preceded by variable")
-	elseif self:ConsumeValue(TokenVariant.Grammar, Grammar.RSquare) then
-		self:Error("Right square bracket (]) without matching left square bracket")
+		if constructor then
+			return self:Finish(constructor, self:Arguments(true), trace)
+		end
 
-	elseif self:ConsumeValue(TokenVariant.Grammar, Grammar.Comma) then
-		self:Error("Comma (,) not expected here, missing an argument?")
-	elseif self:ConsumeValue(TokenVariant.Operator, Operator.Col) then
-		self:Error("Method operator (:) must not be preceded by whitespace")
-	elseif self:ConsumeValue(TokenVariant.Operator, Operator.Spread) then
-		self:Error("Spread operator (...) must only be used as a function parameter")
+		return self:Finish(NodeVariant.ExprCall, { token, self:Arguments() }, trace)
+	elseif variant == TokenVariant.Keyword and value == Keyword.Function then
+		return self:Finish(NodeVariant.ExprFunction, { self:Parameters(), self:Block() }, trace)
+	elseif variant == TokenVariant.Complex or variant == TokenVariant.Quat then
+		local number = tonumber(string.sub(value, 1, -2))
 
-	elseif self:ConsumeValue(TokenVariant.Keyword, Keyword.If) then
-		self:Error("If keyword (if) must not appear inside an equation")
-	elseif self:ConsumeValue(TokenVariant.Keyword, Keyword.Elseif) then
-		self:Error("Else-if keyword (elseif) must be part of an if-statement")
-	elseif self:ConsumeValue(TokenVariant.Keyword, Keyword.Else) then
-		self:Error("Else keyword (else) must be part of an if-statement")
-	else
-		self:Error("Unexpected token found (" .. self:At():display() .. ")", self:At().trace)
+		if not number then
+			self:Error("Malformed numeric literal")
+		elseif variant == TokenVariant.Complex then
+			return Node.new(NodeVariant.ExprLiteral, { "c", { 0, number } }, trace)
+		elseif string.sub(value, -1) == "j" then
+			return Node.new(NodeVariant.ExprLiteral, { "q", { 0, 0, number, 0 } }, trace)
+		end
+
+		return Node.new(NodeVariant.ExprLiteral, { "q", { 0, 0, 0, number } }, trace)
+	elseif variant == TokenVariant.Operator and wire_ops[value] then
+		local ident = self:Consume(TokenVariant.Ident)
+
+		if not ident then
+			self:Error("Operator (" .. wire_ops[value] .. ") must be followed by variable")
+		elseif ident.whitespaced then
+			self:Error("Operator (" .. wire_ops[value] .. ") must not be succeeded by whitespace")
+		end
+
+		if value == Operator.Dlt then
+			self.delta_vars[ident.value] = true
+		end
+
+		return self:Finish(NodeVariant.ExprUnaryWire, { value, ident }, trace)
 	end
 
-	error("unreachable")
+	self:Unexpected(token)
+end
+
+local token_errors = {
+	[TokenVariant.Operator] = {
+		[Operator.Add] = "Addition operator (+) must be preceded by equation or value",
+		[Operator.Sub] = "Subtraction operator (-) must be preceded by equation or value",
+		[Operator.Mul] = "Multiplication operator (*) must be preceded by equation or value",
+		[Operator.Div] = "Division operator (/) must be preceded by equation or value",
+		[Operator.Mod] = "Modulo operator (%) must be preceded by equation or value",
+		[Operator.Exp] = "Exponentiation operator (^) must be preceded by equation or value",
+		[Operator.Ass] = "Assignment operator (=) must be preceded by variable",
+		[Operator.Aadd] = "Additive assignment operator (+=) must be preceded by variable",
+		[Operator.Asub] = "Subtractive assignment operator (-=) must be preceded by variable",
+		[Operator.Amul] = "Multiplicative assignment operator (*=) must be preceded by variable",
+		[Operator.Adiv] = "Divisive assignment operator (/=) must be preceded by variable",
+		[Operator.Inc] = "Increment operator (++) must be preceded by variable",
+		[Operator.Dec] = "Decrement operator (--) must be preceded by variable",
+		[Operator.And] = "Logical and operator (&) must be preceded by equation or value",
+		[Operator.Or] = "Logical or operator (|) must be preceded by equation or value",
+		[Operator.Eq] = "Equality operator (==) must be preceded by equation or value",
+		[Operator.Neq] = "Inequality operator (!=) must be preceded by equation or value",
+		[Operator.Gth] = "Greater than or equal to operator (>=) must be preceded by equation or value",
+		[Operator.Lth] = "Less than or equal to operator (<=) must be preceded by equation or value",
+		[Operator.Geq] = "Greater than operator (>) must be preceded by equation or value",
+		[Operator.Leq] = "Less than operator (<) must be preceded by equation or value",
+		[Operator.Col] = "Method operator (:) must not be preceded by whitespace",
+		[Operator.Spread] = "Spread operator (...) must only be used as a function parameter"
+	},
+	[TokenVariant.Grammar] = {
+		[Grammar.RParen] = "Right parenthesis ()) without matching left parenthesis",
+		[Grammar.LCurly] = "Left curly bracket ({) must be part of an if/while/for-statement block",
+		[Grammar.RCurly] = "Right curly bracket (}) without matching left curly bracket",
+		[Grammar.LSquare] = "Left square bracket ([) must be preceded by variable",
+		[Grammar.RSquare] = "Right square bracket (]) without matching left square bracket",
+		[Grammar.Comma] = "Comma (,) not expected here, missing an argument?"
+	},
+	[TokenVariant.Keyword] = {
+		[Keyword.If] = "If keyword (if) must not appear inside an equation",
+		[Keyword.Elseif] = "Else-if keyword (elseif) must be part of an if-statement",
+		[Keyword.Else] = "Else keyword (else) must be part of an if-statement"
+	}
+}
+
+function Parser:Unexpected(token)
+	local errors = token_errors[token.variant]
+	local message = errors and errors[token.value]
+
+	self:Error(message or "Unexpected token found (" .. token:display() .. ")", token.trace)
 end
