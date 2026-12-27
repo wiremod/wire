@@ -4,9 +4,7 @@ local surface_DrawRect = surface.DrawRect
 local surface_DrawOutlinedRect = surface.DrawOutlinedRect
 local surface_SetDrawColor = surface.SetDrawColor
 local surface_DrawLine = surface.DrawLine
-
 local draw_SimpleText = draw.SimpleText
-
 local gui_MouseY = gui.MouseY
 
 function PANEL:Init()
@@ -97,7 +95,6 @@ function PANEL:Init()
 	self.IssuesView = self:Add("DTree")
 	self.IssuesView:Dock(FILL)
 	self.IssuesView:DockMargin(2, 0, 2, 3)
-
 	self.IssuesView:Hide()
 	self.IssuesView.OldAddNode = self.IssuesView.AddNode
 
@@ -131,9 +128,7 @@ function PANEL:Init()
 
 	self.ValidationText = "Code Validator"
 	self:SetValidationColors(Color(180, 180, 180))
-
 	self.OnMousePressed = nil
-
 	self.ShowWhatPopupDoes = 0
 
 	function self.ValidationButton:Paint(w, h)
@@ -174,20 +169,14 @@ function PANEL:Init()
 	function self.IssuesView:DoRightClick(node)
 		local menu = DermaMenu()
 
-		menu:AddOption(
-			"Copy to clipboard",
-			function()
-				SetClipboardText(node.Label:GetText())
-			end
-		)
+		menu:AddOption("Copy to clipboard", function()
+			SetClipboardText(node.Label:GetText())
+		end)
 
 		if node.quick_fix then
-			menu:AddOption(
-				"Quick fix",
-				function()
-					base:OnQuickFix(node)
-				end
-			)
+			menu:AddOption("Quick fix", function()
+				base:OnQuickFix(node)
+			end)
 		end
 
 		menu:Open()
@@ -200,7 +189,6 @@ function PANEL:Init()
 	self.IsCollapsed = true
 
 	function self.TogglePopupButton:Paint(w, h)
-
 		surface_SetDrawColor(255, 255, 255)
 		local center_x, center_y = w / 2, h / 2
 		local arrow_width, arrow_height = 6, 3 * (base.IsCollapsed and -1 or 1)
@@ -215,7 +203,7 @@ function PANEL:Init()
 
 	function self.TogglePopupButton:Think()
 		local is_hovered = self:IsHovered() and 1 or -1
-		base.ShowWhatPopupDoes = math.Clamp(base.ShowWhatPopupDoes + (0.025 * is_hovered), 0, 1)
+		base.ShowWhatPopupDoes = math.Clamp(base.ShowWhatPopupDoes + 0.025 * is_hovered, 0, 1)
 	end
 end
 
@@ -240,7 +228,6 @@ function PANEL:Collapse(triggered_by_drag)
 
 	self.Dragger.OldSize = self:GetTall()
 	self:SetTall(self.CollapseSize)
-
 	self.IssuesView:Hide()
 	self.IsCollapsed = true
 end
@@ -251,7 +238,6 @@ function PANEL:Expand(triggered_by_drag)
 	end
 
 	self:SetTall(self.Dragger.OldSize)
-
 	self.IssuesView:Show()
 	self.IsCollapsed = false
 end
@@ -283,7 +269,7 @@ function PANEL:SetBGColor(r, g, b, a)
 end
 
 ---@param errors Error[]
----@param warnings Warning[],
+---@param warnings Warning[]
 function PANEL:Update(errors, warnings, header_text, header_color)
 	self.ValidationText = header_text or self.ValidationText
 
@@ -302,7 +288,12 @@ function PANEL:Update(errors, warnings, header_text, header_color)
 	if warnings ~= nil and not table.IsEmpty(warnings) then
 		for _, v in ipairs(warnings) do
 			if v.message ~= nil then
-				local node = tree:AddNode(v.message .. (v.trace ~= nil and string.format(" [line %u, char %u]", v.trace.start_line, v.trace.start_col) or "") .. (v.quick_fix and " (Quick fix available)" or ""))
+				local node = tree:AddNode(
+					v.message
+					.. (v.trace ~= nil and string.format(" [line %u, char %u]", v.trace.start_line, v.trace.start_col) or "")
+					.. (v.quick_fix and " (Quick fix available)" or "")
+				)
+
 				node:SetIcon("icon16/error.png")
 				node.trace = v.trace
 				node.quick_fix = v.quick_fix
@@ -314,7 +305,12 @@ function PANEL:Update(errors, warnings, header_text, header_color)
 
 	if errors ~= nil and not table.IsEmpty(errors) then
 		for _, v in ipairs(errors) do
-			local node = tree:AddNode(v.message .. (v.trace ~= nil and string.format(" [line %u, char %u]", v.trace.start_line, v.trace.start_col) or "") .. (v.quick_fix and " (Quick fix available)" or ""))
+			local node = tree:AddNode(
+				v.message
+				.. (v.trace ~= nil and string.format(" [line %u, char %u]", v.trace.start_line, v.trace.start_col) or "")
+				.. (v.quick_fix and " (Quick fix available)" or "")
+			)
+
 			node:SetIcon("icon16/cancel.png")
 			node.trace = v.trace
 			node.quick_fix = v.quick_fix

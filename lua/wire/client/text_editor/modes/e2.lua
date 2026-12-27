@@ -5,7 +5,7 @@ local EDITOR = {
 	Validator = function(editor, source, file)
 		return E2Lib.Validate(source)
 	end,
-	UseSoundBrowser = true,
+	UseSoundBrowser = true
 }
 
 local function is_type(tp)
@@ -42,13 +42,13 @@ local keywords = {
 
 EDITOR.Keywords = keywords
 
--- fallback for nonexistant entries:
+-- Fallback for unknown keywords.
 setmetatable(keywords, { __index = function(tbl, index) return {} end })
 
 -- Highlight modes
-local FULL = 0       -- Entire thing is yellow
-local VARS = 1 -- Directive yellow + Rest are green/variable + Orange types
-local PARTIAL = 2       -- Directive yellow + lowercase yellow, uppercase variable
+local FULL = 0 -- Highlight the entire line as a directive.
+local VARS = 1 -- Highlight variable names and types separately.
+local PARTIAL = 2 -- Highlight directive arguments and variable names separately.
 local PARAMETERS = 3
 
 local directives = {
@@ -306,7 +306,6 @@ function EDITOR:SyntaxColorLine(row)
 	elseif self.multilinestring then
 		self.multilinestring = not self:ReadUntil("\"", true)
 		add_token("string", self.tokendata)
-
 	elseif self:NextPattern("^@%S*") then
 		highlightmode = directives[self.tokendata]
 
@@ -331,7 +330,6 @@ function EDITOR:SyntaxColorLine(row)
 		local tokenname = ""
 		self.tokendata = ""
 
-		-- eat all spaces
 		local spaces = self:SkipPattern("%s*")
 
 		if spaces then
@@ -342,10 +340,8 @@ function EDITOR:SyntaxColorLine(row)
 			break
 		end
 
-		-- eat next token
 		if self:NextPattern("^_[A-Z][A-Z_0-9]*") then
 			tokenname = wire_expression2_constants[self.tokendata] ~= nil and "constant" or "notfound"
-
 		elseif self.character == "0" and self:NextPattern("^0[xb][%w_]*") then
 			-- Keep invalid digits in the same literal so 0b102 isn't colored as two numbers.
 			local valid = string.find(self.tokendata, "^0x%x+$") or string.find(self.tokendata, "^0b[01]+$")
@@ -356,7 +352,6 @@ function EDITOR:SyntaxColorLine(row)
 			end
 
 			tokenname = "number"
-
 		elseif self:NextPattern("^[a-z][a-zA-Z0-9_]*") then
 			local sstr = self.tokendata
 
@@ -371,7 +366,6 @@ function EDITOR:SyntaxColorLine(row)
 					tokenname = "notfound"
 				end
 			else
-				-- is this a keyword or a function?
 				local keyword = self.character ~= "("
 				local trailing = self:SkipPattern("%s*") or ""
 
@@ -382,10 +376,8 @@ function EDITOR:SyntaxColorLine(row)
 					tokenname = "keyword"
 				elseif wire_expression2_funclist[sstr] then
 					tokenname = "function"
-
 				elseif self.LocalFunctions[sstr] or self.e2fs_functions[sstr] or self.e2fs_methods[sstr] then
 					tokenname = "userfunction"
-
 				else
 					tokenname = "notfound"
 
@@ -424,7 +416,6 @@ function EDITOR:SyntaxColorLine(row)
 					end
 				end
 			end
-
 		elseif accept_ident(self) then
 			if self.tokendata == "This" and highlightmode ~= PARAMETERS then
 				tokenname = "typename"
@@ -445,24 +436,19 @@ function EDITOR:SyntaxColorLine(row)
 			end
 
 			if tokenname == "" then
-
-				self:NextPattern("%S*") -- Find the whole word
+				self:NextPattern("%S*")
 
 				if E2Lib.PreProcessor["PP_" .. string.sub(self.tokendata, 2)] then
-					-- there is a preprocessor command by that name => mark as such
 					add_token("ppcommand", self.tokendata)
 					self.tokendata = ""
-
 					self:NextPattern(".*")
 					tokenname = "ppcommandargs"
 				elseif self.tokendata == "#include" then
 					tokenname = "keyword"
 				else
-					-- eat the rest and mark as a comment
 					self:NextPattern(".*")
 					tokenname = "comment"
 				end
-
 			end
 		elseif self:NextPattern("^[\128-\255]+") then
 			tokenname = "notfound"

@@ -1,8 +1,8 @@
 local Editor = {}
 
--- ----------------------------------------------------------------------
+------------------------------------------------------------------------
 -- Fonts
--- ----------------------------------------------------------------------
+------------------------------------------------------------------------
 
 local default_font
 
@@ -23,7 +23,6 @@ Editor.ops_sync_subscribe = CreateClientConVar("wire_expression_ops_sync_subscri
 Editor.ScrollToWarning = CreateClientConVar("wire_expression2_editor_show_warning_on_validate", 1, true, false)
 
 Editor.Fonts = {}
--- 				Font					Description
 
 -- Windows
 Editor.Fonts["Courier New"] = "Windows standard font"
@@ -40,7 +39,7 @@ surface.CreateFont("DefaultBold", {
 	size = 12,
 	weight = 700,
 	antialias = true,
-	additive = false,
+	additive = false
 })
 
 Editor.CreatedFonts = {}
@@ -67,15 +66,15 @@ function Editor:ChangeFont(font_name, size)
 
 	-- If font is not already created, create it.
 	if not self.CreatedFonts[font_name .. "_" .. size .. antialias_suffix] then
-		local font_table =
-		{
+		local font_table = {
 			font = font_name,
 			extended = true,
 			size = size,
 			weight = 400,
 			antialias = antialias,
-			additive = false,
+			additive = false
 		}
+
 		surface.CreateFont("Expression2_" .. font_name .. "_" .. size .. antialias_suffix, font_table)
 		font_table.weight = 700
 		surface.CreateFont("Expression2_" .. font_name .. "_" .. size .. antialias_suffix .. "_Bold", font_table)
@@ -118,7 +117,6 @@ local colors = {
 }
 
 local colors_defaults = {}
-
 local colors_convars = {}
 
 for k, v in pairs(colors) do
@@ -160,14 +158,17 @@ local invalid_filename_chars = {
 	["<"] = "",
 	["|"] = "",
 	["\\"] = "",
-	['"'] = "",
-	[" "] = "_",
+	["\""] = "",
+	[" "] = "_"
 }
 
 -- overwritten commands
 function Editor:Init()
-	-- don't use any of the default DFrame UI components
-	for _, v in pairs(self:GetChildren()) do v:Remove() end
+	-- Remove the default DFrame controls.
+	for _, v in pairs(self:GetChildren()) do
+		v:Remove()
+	end
+
 	self.Title = ""
 	self.subTitle = ""
 	self.LastClick = 0
@@ -186,8 +187,9 @@ function Editor:Init()
 		size = 11,
 		weight = 300,
 		antialias = false,
-		additive = false,
+		additive = false
 	}
+
 	surface.CreateFont("E2SmallFont", font_table)
 	self.logo = surface.GetTextureID("vgui/e2logo")
 
@@ -206,8 +208,6 @@ local size = CreateClientConVar("wire_expression2_editor_size", "800_600", true,
 local pos = CreateClientConVar("wire_expression2_editor_pos", "-1_-1", true, false)
 
 function Editor:LoadEditorSettings()
-
-	-- Position & Size
 	local w, h = string.match(size:GetString(), "(%d+)_(%d+)")
 	w = tonumber(w)
 	h = tonumber(h)
@@ -234,8 +234,6 @@ function Editor:LoadEditorSettings()
 end
 
 function Editor:SaveEditorSettings()
-
-	-- Position & Size
 	local w, h = self:GetSize()
 	RunConsoleCommand("wire_expression2_editor_size", w .. "_" .. h)
 
@@ -248,13 +246,15 @@ function Editor:PaintOver()
 	surface.SetTextColor(255, 255, 255, 255)
 	surface.SetTextPos(10, 6)
 	surface.DrawText(self.Title .. self.subTitle)
+
 	--[[
-	if(self.E2) then
-	surface.SetTexture(self.logo)
-	surface.SetDrawColor( 255, 255, 255, 128 )
-	surface.DrawTexturedRect( w-148, h-158, 128, 128)
+	if self.E2 then
+		surface.SetTexture(self.logo)
+		surface.SetDrawColor(255, 255, 255, 128)
+		surface.DrawTexturedRect(w - 148, h - 158, 128, 128)
 	end
-	]] --
+	]]
+
 	surface.SetDrawColor(255, 255, 255, 255)
 	surface.SetTextPos(0, 0)
 	surface.SetFont("Default")
@@ -269,19 +269,19 @@ function Editor:PerformLayout()
 		local c = self.Components[i]
 		local c_x, c_y, c_w, c_h = c.Bounds.x, c.Bounds.y, c.Bounds.w, c.Bounds.h
 
-		if (c_x < 0) then
+		if c_x < 0 then
 			c_x = w + c_x
 		end
 
-		if (c_y < 0) then
+		if c_y < 0 then
 			c_y = h + c_y
 		end
 
-		if (c_w < 0) then
+		if c_w < 0 then
 			c_w = w + c_w - c_x
 		end
 
-		if (c_h < 0) then
+		if c_h < 0 then
 			c_h = h + c_h - c_y
 		end
 
@@ -340,19 +340,19 @@ function Editor:Think()
 			local x = self.p_x + moved_x
 			local y = self.p_y + moved_y
 
-			if (x < 10 and x > -10) then
+			if x < 10 and x > -10 then
 				x = 0
 			end
 
-			if (y < 10 and y > -10) then
+			if y < 10 and y > -10 then
 				y = 0
 			end
 
-			if (x + self.p_w < ScrW() + 10 and x + self.p_w > ScrW() - 10) then
+			if x + self.p_w < ScrW() + 10 and x + self.p_w > ScrW() - 10 then
 				x = ScrW() - self.p_w
 			end
 
-			if (y + self.p_h < ScrH() + 10 and y + self.p_h > ScrH() - 10) then
+			if y + self.p_h < ScrH() + 10 and y + self.p_h > ScrH() - 10 then
 				y = ScrH() - self.p_h
 			end
 
@@ -363,19 +363,19 @@ function Editor:Think()
 			local w = self.p_w + moved_x
 			local h = self.p_h + moved_y
 
-			if (self.p_x + w < ScrW() + 10 and self.p_x + w > ScrW() - 10) then
+			if self.p_x + w < ScrW() + 10 and self.p_x + w > ScrW() - 10 then
 				w = ScrW() - self.p_x
 			end
 
-			if (self.p_y + h < ScrH() + 10 and self.p_y + h > ScrH() - 10) then
+			if self.p_y + h < ScrH() + 10 and self.p_y + h > ScrH() - 10 then
 				h = ScrH() - self.p_y
 			end
 
-			if (w < 300) then
+			if w < 300 then
 				w = 300
 			end
 
-			if (h < 200) then
+			if h < 200 then
 				h = 200
 			end
 
@@ -385,7 +385,7 @@ function Editor:Think()
 		if self.p_mode == "sizeR" then
 			local w = self.p_w + moved_x
 
-			if (w < 300) then
+			if w < 300 then
 				w = 300
 			end
 
@@ -395,7 +395,7 @@ function Editor:Think()
 		if self.p_mode == "sizeB" then
 			local h = self.p_h + moved_y
 
-			if (h < 200) then
+			if h < 200 then
 				h = 200
 			end
 
@@ -407,11 +407,11 @@ function Editor:Think()
 		local cursor = "arrow"
 		local mode = self:getMode()
 
-		if (mode == "sizeBR") then
+		if mode == "sizeBR" then
 			cursor = "sizenwse"
-		elseif (mode == "sizeR") then
+		elseif mode == "sizeR" then
 			cursor = "sizewe"
-		elseif (mode == "sizeB") then
+		elseif mode == "sizeB" then
 			cursor = "sizens"
 		end
 
@@ -490,24 +490,24 @@ function Editor:getMode()
 	local ix = gui.MouseX() - x
 	local iy = gui.MouseY() - y
 
-	if (ix < 0 or ix > w or iy < 0 or iy > h) then -- if the mouse is outside the box
+	if ix < 0 or ix > w or iy < 0 or iy > h then
 		return
 	end
 
-	if (iy < 22) then
+	if iy < 22 then
 		return "drag"
 	end
 
-	if (iy > h - 10) then
-		if (ix > w - 20) then
+	if iy > h - 10 then
+		if ix > w - 20 then
 			return "sizeBR"
 		end
 
 		return "sizeB"
 	end
 
-	if (ix > w - 10) then
-		if (iy > h - 20) then
+	if ix > w - 10 then
+		if iy > h - 20 then
 			return "sizeBR"
 		end
 
@@ -645,7 +645,11 @@ function Editor:FixTabFadeTime()
 
 	old = self.C.TabHolder:GetFadeTime()
 	self.C.TabHolder:SetFadeTime(0)
-	timer.Simple(old, function() self.C.TabHolder:SetFadeTime(old) old = nil end)
+
+	timer.Simple(old, function()
+		self.C.TabHolder:SetFadeTime(old)
+		old = nil
+	end)
 end
 
 function Editor:CreateTab(chosenfile)
@@ -657,15 +661,15 @@ function Editor:CreateTab(chosenfile)
 	editor.chosenfile = chosenfile
 
 	function sheet.Tab.OnMousePressed(pnl, keycode, ...)
-
 		if keycode == MOUSE_MIDDLE then
-			--self:FixTabFadeTime()
+			-- self:FixTabFadeTime()
 			self:CloseTab(pnl)
 			return
 		elseif keycode == MOUSE_RIGHT then
 			local menu = DermaMenu()
+
 			menu:AddOption("Close", function()
-			--self:FixTabFadeTime()
+				-- self:FixTabFadeTime()
 				self:CloseTab(pnl)
 			end)
 
@@ -761,7 +765,7 @@ function Editor:CreateTab(chosenfile)
 				elseif code == KEY_SPACE then
 					local ed = self:GetCurrentEditor()
 
-					if (ed.AC_Panel and ed.AC_Panel:IsVisible()) then
+					if ed.AC_Panel and ed.AC_Panel:IsVisible() then
 						ed:AC_Use(ed.AC_Suggestions[1])
 					end
 				end
@@ -780,9 +784,10 @@ function Editor:CreateTab(chosenfile)
 	return sheet
 end
 
-function Editor:OnTabCreated(sheet) end
+-- Override to customize new tabs.
+function Editor:OnTabCreated(sheet)
 
--- This function is made to be overwritten
+end
 
 function Editor:GetNextAvailableTab()
 	local activetab = self:GetActiveTab()
@@ -903,9 +908,10 @@ function Editor:CloseTab(_tab)
 	self.C.TabHolder:SetSize(w + 1, h) -- +1 so it updates
 end
 
-function Editor:OnTabClosed(sheet) end
+-- Override to handle tab closure.
+function Editor:OnTabClosed(sheet)
 
--- This function is made to be overwritten
+end
 
 -- initialization commands
 function Editor:InitComponents()
@@ -937,16 +943,13 @@ function Editor:InitComponents()
 		end
 	}, "DButton")
 
-	-- addComponent( panel, x, y, w, h )
-	-- if x, y, w, h is minus, it will stay relative to right or buttom border
+	-- Negative component bounds are relative to the right or bottom edge.
 	self.C.Close = self:addComponent(vgui.Create("DButton", self), -45 - 4, 0, 45, 22) -- Close button
 	self.C.Inf = self:addComponent(vgui.CreateFromTable(menu_button, self), -45 - 4 - 26, 0, 24, 22) -- Info button
 	self.C.ConBut = self:addComponent(vgui.CreateFromTable(menu_button, self), -45 - 4 - 24 - 26, 0, 24, 22) -- Control panel open/close
 
 	self.C.Divider = vgui.Create("DHorizontalDivider", self)
-
 	self.C.Browser = vgui.Create("wire_expression2_browser", self.C.Divider) -- Expression browser
-
 	self.C.MainPane = vgui.Create("DPanel", self.C.Divider)
 	self.C.Menu = vgui.Create("DPanel", self.C.MainPane)
 	self.C.Val = vgui.Create("Wire.IssueViewer", self.C.MainPane) -- Validation line
@@ -967,8 +970,6 @@ function Editor:InitComponents()
 
 	self:CreateTab("generic")
 
-	-- extra component options
-
 	self.C.Divider:SetLeft(self.C.Browser)
 	self.C.Divider:SetRight(self.C.MainPane)
 	self.C.Divider:Dock(FILL)
@@ -978,7 +979,7 @@ function Editor:InitComponents()
 
 	local do_nothing = function() end
 	self.C.MainPane.Paint = do_nothing
-	--self.C.Menu.Paint = DoNothing
+	-- self.C.Menu.Paint = do_nothing
 
 	self.C.Menu:Dock(TOP)
 	self.C.TabHolder:Dock(FILL)
@@ -1040,11 +1041,13 @@ function Editor:InitComponents()
 	self.C.SavAs.DoClick = function(button) self:SaveFile(self:GetChosenFile(), false, true) end
 
 	self.C.Browser:AddRightClick(self.C.Browser.filemenu, 4, "Save to", function()
-		Derma_Query("Overwrite this file?", "Save To",
+		Derma_Query(
+			"Overwrite this file?", "Save To",
 			"Overwrite", function()
 				self:SaveFile(self.C.Browser.File.FileDir)
 			end,
-			"Cancel")
+			"Cancel"
+		)
 	end)
 
 	function self.C.Browser.OnFileOpen(_, filepath, newtab)
@@ -1092,13 +1095,10 @@ function Editor:InitComponents()
 
 		for _, fix in ipairs(issue.quick_fix) do
 			local trace = fix.at
-			editor:SetArea(
-				{
-					{ trace.start_line, trace.start_col },
-					{ trace.end_line, trace.end_col }
-				},
-				fix.replace
-			)
+			editor:SetArea({
+				{ trace.start_line, trace.start_col },
+				{ trace.end_line, trace.end_col }
+			}, fix.replace)
 		end
 
 		editor:SetCaret(editor.Caret, false)
@@ -1133,11 +1133,11 @@ function Editor:InitComponents()
 	end
 
 	self.C.Credit:SetTextColor(Color(0, 0, 0, 255))
-	self.C.Credit:SetText("\t\tCREDITS\n\n\tEditor by: \tSyranide and Shandolum\n\n\tTabs (and more) added by Divran.\n\n\tFixed for GMod13 By Ninja101") -- Sure why not ;)
+	self.C.Credit:SetText("\t\tCREDITS\n\n\tEditor by: \tSyranide and Shandolum\n\n\tTabs (and more) added by Divran.\n\n\tFixed for GMod13 By Ninja101")
 	self.C.Credit:SetMultiline(true)
 	self.C.Credit:SetVisible(false)
 
-	self:InitControlPanel(self.C.Control) -- making it seperate for better overview
+	self:InitControlPanel(self.C.Control)
 	self.C.Control:SetVisible(false)
 
 	if self.E2 then
@@ -1145,9 +1145,8 @@ function Editor:InitComponents()
 	end
 end
 
--- code1 contains the code that is not to be marked
+-- Only the documentation block is selected in a new tab.
 local code1 = "@name \n@inputs \n@outputs \n@persist \n@trigger none \n@strict\n\n"
--- code2 contains the code that is to be marked, so it can simply be overwritten or deleted.
 local code2 = [[#[
     Documentation, instructions and examples are available at:
     https://github.com/wiremod/wire/wiki/Expression-2
@@ -1304,7 +1303,7 @@ function Editor:InitControlPanel(frame)
 			ppcommand = "Preprocessor command",
 			ppcommandargs = "Preprocessor arguments",
 			typename = "Type name",
-			userfunction = "User-defined function",
+			userfunction = "User-defined function"
 		}
 
 		for key in SortedPairs(colors_convars) do
@@ -1410,7 +1409,10 @@ function Editor:InitControlPanel(frame)
 	section("Autocomplete")
 	checkbox("Enable autocomplete", "wire_expression2_autocomplete")
 	checkbox("Show suggestion details", "wire_expression2_autocomplete_moreinfo")
-	checkbox("Highlight the completed word", "wire_expression2_autocomplete_highlight_after_use", "In E2, this applies to variables and constants.")
+	checkbox(
+		"Highlight the completed word", "wire_expression2_autocomplete_highlight_after_use",
+		"In E2, this applies to variables and constants."
+	)
 
 	local controls_label = vgui.Create("DLabel")
 	dlist:AddItem(controls_label)
@@ -1423,7 +1425,7 @@ function Editor:InitControlPanel(frame)
 		{ "Mouse wheel", "Select with the mouse wheel. Middle-click to accept." },
 		{ "Mouse wheel and Enter", "Select with the mouse wheel. Press Enter to accept." },
 		{ "Eclipse style", "Press Enter for the first match or Tab to browse with the arrow keys.\nPress Enter to accept or Space to cancel." },
-		{ "Atom/IntelliJ style", "Select with the arrow keys. Accept with Tab or Enter." },
+		{ "Atom/IntelliJ style", "Select with the arrow keys. Accept with Tab or Enter." }
 	})
 
 	section("Tabs and sessions")
@@ -1473,7 +1475,7 @@ function Editor:InitControlPanel(frame)
 	mode_selector(dlist, self.BlockCommentStyleConVar, {
 		{ "Place markers on separate lines", "#[\nFirst line\nSecond line\n]#" },
 		{ "Wrap the selection with markers", "#[First line\nSecond line]#" },
-		{ "Prefix each line with #", "#First line\n#Second line" },
+		{ "Prefix each line with #", "#First line\n#Second line" }
 	})
 
 	section("Remote updater")
@@ -1747,12 +1749,12 @@ function Editor:OpenOldTabs()
 
 	for _, v in pairs(tabs) do
 		if v and v ~= "" then
-			if (file.Exists(v, "DATA")) then
+			if file.Exists(v, "DATA") then
 				-- Open it in a new tab
 				self:LoadFile(v, true)
 
 				-- If this is the first loop, close the initial tab.
-				if (is_first) then
+				if is_first then
 					timer.Simple(0, function()
 						self:CloseTab(1)
 					end)
@@ -1815,7 +1817,7 @@ function Editor:Validate(gotoerror)
 				if gotoerror and self.ScrollToWarning:GetBool() then
 					header_text = "Warning (1/" .. nwarnings .. "): " .. warning.message
 
-					self:GetCurrentEditor():SetCaret { warning.trace.start_line, warning.trace.start_col }
+					self:GetCurrentEditor():SetCaret({ warning.trace.start_line, warning.trace.start_col })
 				else
 					header_text = "Validated with " .. nwarnings .. " warning(s)."
 				end
@@ -1834,7 +1836,7 @@ function Editor:Validate(gotoerror)
 				header_text = "Error (1/" .. nerrors .. "): " .. error.message
 
 				if error.trace then
-					self:GetCurrentEditor():SetCaret { error.trace.start_line, error.trace.start_col }
+					self:GetCurrentEditor():SetCaret({ error.trace.start_line, error.trace.start_col })
 				end
 			else
 				header_text = "Failed to compile with " .. nerrors .. " errors(s)."
@@ -1842,7 +1844,6 @@ function Editor:Validate(gotoerror)
 
 			problems_errors = errors
 		end
-
 	elseif self.Validator then
 		header_color = Color(64, 64, 64, 180)
 		header_text = "Recompiling..."
@@ -1881,7 +1882,9 @@ function Editor:SetV(bool)
 
 	self:SetVisible(bool)
 	self:SetKeyboardInputEnabled(bool)
-	self:GetParent():SetWorldClicker(wire_expression2_editor_worldclicker:GetBool() and bool) -- Enable this on the background so we can update E2's without closing the editor
+
+	-- Allow updating E2 chips without closing the editor.
+	self:GetParent():SetWorldClicker(wire_expression2_editor_worldclicker:GetBool() and bool)
 	RunConsoleCommand("wire_expression2_event", bool and "editor_open" or "editor_close")
 
 	if not e2_function_data_received and bool then -- Request the E2 functions
@@ -2037,7 +2040,6 @@ function Editor:SaveFile(line, close, save_as)
 			str = self.C.Browser.File.FileDir -- Get FileDir
 
 			if str and str ~= "" then -- Check if not nil
-
 				-- Remove "expression2/" or "cpuchip/" etc
 				local n, _ = string.find(str, "/", 1, true)
 				str = string.sub(str, n + 1, -1)
@@ -2064,15 +2066,20 @@ function Editor:SaveFile(line, close, save_as)
 				local save_location = self.Location .. "/" .. str_text_out .. ".txt"
 
 				if file.Exists(save_location, "DATA") then
-					Derma_QueryNoBlur("The file '" .. str_text_out .. "' already exists. Do you want to overwrite it?", "File already exists",
-					"Yes", function() self:SaveFile(save_location, close) end,
-					"No", function() end)
+					Derma_QueryNoBlur(
+						"The file '" .. str_text_out .. "' already exists. Do you want to overwrite it?",
+						"File already exists",
+						"Yes", function() self:SaveFile(save_location, close) end,
+						"No", function() end
+					)
 				else
 					self:SaveFile(save_location, close)
 				end
 
 				self:UpdateActiveTabTitle()
-			end)
+			end
+		)
+
 		return
 	end
 

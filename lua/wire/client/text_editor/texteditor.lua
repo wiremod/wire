@@ -85,6 +85,7 @@ local function read_ranges(groups)
 	end
 
 	table_sort(ranges, function(a, b) return a[1] < b[1] end)
+
 	return ranges
 end
 
@@ -415,16 +416,21 @@ for _, filename in ipairs(file.Find("wire/client/text_editor/modes/*.lua", "LUA"
 end
 
 local default_style = { Color(255, 255, 255), false }
-WireTextEditor.Modes.Default = { SyntaxColorLine = function(self, row) return { { self.Rows[row], default_style } } end }
+
+WireTextEditor.Modes.Default = {
+	SyntaxColorLine = function(self, row)
+		return { { self.Rows[row], default_style } }
+	end
+}
 
 local wire_expression2_autocomplete_controlstyle = CreateClientConVar("wire_expression2_autocomplete_controlstyle", "0", true, false)
 
-local AC_STYLE_DEFAULT = 0 -- Default style - Tab/CTRL+Tab to choose item;\nEnter/Space to use;\nArrow keys to abort.
-local AC_STYLE_VISUALCSHARP = 1 -- Visual C# Style - Ctrl+Space to use the top match;\nArrow keys to choose item;\nTab/Enter/Space to use;\nCode validation hotkey (ctrl+space) moved to ctrl+b.
-local AC_STYLE_SCROLLER = 2 -- Scroller style - Mouse scroller to choose item;\nMiddle mouse to use.
-local AC_STYLE_SCROLLER_ENTER = 3 -- Scroller Style w/ Enter - Mouse scroller to choose item;\nEnter to use.
-local AC_STYLE_ECLIPSE = 4 -- Eclipse Style - Enter to use top match;\nTab to enter auto completion menu;\nArrow keys to choose item;\nEnter to use;\nSpace to abort.
-local AC_STYLE_ATOM = 5 -- Atom style - Tab/Enter to use, arrow keys to choose
+local AC_STYLE_DEFAULT = 0 -- Tab/Ctrl+Tab to select, Enter/Space to accept, arrows to cancel.
+local AC_STYLE_VISUALCSHARP = 1 -- Arrows to select, Tab/Enter/Space to accept, Ctrl+Space for the first match, Ctrl+B to validate.
+local AC_STYLE_SCROLLER = 2 -- Wheel to select, middle click to accept.
+local AC_STYLE_SCROLLER_ENTER = 3 -- Wheel to select, Enter to accept.
+local AC_STYLE_ECLIPSE = 4 -- Enter for the first match, Tab to browse with arrows, Enter to accept, Space to cancel.
+local AC_STYLE_ATOM = 5 -- Arrows to select, Tab/Enter to accept.
 
 local EDITOR = {}
 
@@ -691,7 +697,7 @@ function EDITOR:OnMousePressed(code)
 		local cursor = self:CursorToCaret()
 		self.PreferredColumn = nil
 
-		if (CurTime() - self.LastClick) < 1 and self.tmp and cursor[1] == self.Caret[1] and cursor[2] == self.Caret[2] then
+		if CurTime() - self.LastClick < 1 and self.tmp and cursor[1] == self.Caret[1] and cursor[2] == self.Caret[2] then
 			self.Start, self.Caret = self:WordRange(self.Caret)
 			self.tmp = false
 
@@ -1059,7 +1065,7 @@ do
 		["]"] = { "[", false },
 
 		["("] = { ")", true },
-		[")"] = { "(", false },
+		[")"] = { "(", false }
 	}
 
 	-- This will convert forward text position to reverse text position and vice versa
@@ -1255,8 +1261,17 @@ function EDITOR:Paint()
 
 			surface_SetFont("Default")
 			local w, h = surface_GetTextSize(str)
-			status = { line = line, row = self.Caret[1], byte = self.Caret[2], anchor = self.Start[1], from = self.Start[2], str = str, w = w, h = h }
-			self.Status = status
+
+			self.Status = {
+				line = line,
+				row = self.Caret[1],
+				byte = self.Caret[2],
+				anchor = self.Start[1],
+				from = self.Start[2],
+				str = str,
+				w = w,
+				h = h
+			}
 		end
 
 		local w, h = self:GetSize()
@@ -1478,6 +1493,7 @@ function EDITOR:SetSelection(text)
 end
 
 function EDITOR:OnTextChanged()
+
 end
 
 function EDITOR:_OnLoseFocus()
@@ -1590,6 +1606,7 @@ function EDITOR:OnMouseWheeled(delta)
 end
 
 function EDITOR:OnShortcut()
+
 end
 
 function EDITOR:ScrollCaret()
@@ -2608,7 +2625,6 @@ function EDITOR:_OnKeyCodeTyped(code)
 			handled = false
 		end
 	else
-
 		if code == KEY_ENTER then
 			local mode = wire_expression2_autocomplete_controlstyle:GetInt()
 
@@ -2765,7 +2781,7 @@ local AC_COLOR_USERFUNCTION_SELECTED = Color(64, 77, 64, 192)
 function EDITOR:IsVarLine()
 	local line = self.Rows[self.Caret[1]]
 	local word = string.match(line, "^@(%w+)")
-	return (word == "inputs" or word == "outputs" or word == "persist")
+	return word == "inputs" or word == "outputs" or word == "persist"
 end
 
 function EDITOR:IsDirectiveLine()
@@ -2911,7 +2927,9 @@ local function find_keywords(self, word)
 			local function get() return kw end
 
 			suggestions[count] = {
-				nice_str = get, str = get, data = { kw },
+				nice_str = get,
+				str = get,
+				data = { kw },
 
 				replacement = function(self, editor)
 					return kw, #kw
@@ -2956,11 +2974,13 @@ default_completions[2] = function(self)
 	end
 
 	local word = self:AC_GetCurrentWord()
-
 	local line, char = self.Caret[1], self.Caret[2]
-	local after = string.sub(self.Rows[line], char, char + 1) -- Slicing with two chars because you can for some reason trigger autocomplete with the caret before the first character.
 
-	if word and word ~= "" and string.sub(word, 1, 1) == "_" and not string.find(after, ":", 1, true) then -- Don't show constant if it's _: (discard was used)
+	-- The caret can be before the first character when autocomplete starts.
+	local after = string.sub(self.Rows[line], char, char + 1)
+
+	-- Skip the discard placeholder in a parameter declaration (_:type).
+	if word and word ~= "" and string.sub(word, 1, 1) == "_" and not string.find(after, ":", 1, true) then
 		return find_constants(self, word)
 	end
 end
@@ -3309,7 +3329,6 @@ local function find_events(self, word)
 
 			-- Cache display signature
 			if not data.display then
-
 				local arg_types = {}
 
 				for k, v in ipairs(data.args) do
@@ -3326,7 +3345,10 @@ local function find_events(self, word)
 			local function get() return data.display end
 
 			suggestions[count] = {
-				nice_str = get, str = get, replacement = repl, data = { name },
+				nice_str = get,
+				str = get,
+				replacement = repl,
+				data = { name },
 
 				selected_color = AC_COLOR_EVENT_SELECTED,
 				color = AC_COLOR_EVENT
@@ -3369,8 +3391,12 @@ local function find_types(self, word)
 			count = count + 1
 
 			local function get() return type_name end
+
 			suggestions[count] = {
-				nice_str = get, str = get, replacement = function() return type_name, #type_name end, data = { type_name },
+				nice_str = get,
+				str = get,
+				replacement = function() return type_name, #type_name end,
+				data = { type_name },
 
 				selected_color = AC_COLOR_TYPE_SELECTED,
 				color = AC_COLOR_TYPE
@@ -3467,7 +3493,6 @@ function EDITOR:AC_CreatePanel()
 		local mode = wire_expression2_autocomplete_controlstyle:GetInt()
 
 		if mode == AC_STYLE_DEFAULT then
-
 			if input.IsKeyDown(KEY_ENTER) or input.IsKeyDown(KEY_SPACE) then -- Use
 				self:AC_SetVisible(false)
 				self:AC_Use(self.AC_Suggestions[pnl.Selected])
@@ -3495,7 +3520,6 @@ function EDITOR:AC_CreatePanel()
 				self:AC_SetVisible(false)
 			end
 		elseif mode == AC_STYLE_VISUALCSHARP or mode == AC_STYLE_ATOM then
-
 			if input.IsKeyDown(KEY_TAB) or input.IsKeyDown(KEY_ENTER) or input.IsKeyDown(KEY_SPACE) then -- Use
 				self:AC_SetVisible(false)
 				self:AC_Use(self.AC_Suggestions[pnl.Selected])
@@ -3521,19 +3545,16 @@ function EDITOR:AC_CreatePanel()
 				pnl.AlreadySelected = nil
 			end
 		elseif mode == AC_STYLE_SCROLLER then
-
 			if input.IsMouseDown(MOUSE_MIDDLE) then
 				self:AC_SetVisible(false)
 				self:AC_Use(self.AC_Suggestions[pnl.Selected])
 			end
 		elseif mode == AC_STYLE_SCROLLER_ENTER then
-
 			if input.IsKeyDown(KEY_ENTER) then
 				self:AC_SetVisible(false)
 				self:AC_Use(self.AC_Suggestions[pnl.Selected])
 			end
 		elseif mode == AC_STYLE_ECLIPSE then
-
 			if input.IsKeyDown(KEY_ENTER) then -- Use
 				self:AC_SetVisible(false)
 				self:AC_Use(self.AC_Suggestions[pnl.Selected])
@@ -3612,7 +3633,7 @@ end
 function EDITOR:AC_FillInfoList(suggestion)
 	local panel = self.AC_Panel
 
-	if not suggestion or not suggestion.description or not wire_expression2_autocomplete_moreinfo:GetBool() then -- If the suggestion is invalid, the suggestion does not need additional information, or if the user has disabled additional information, abort
+	if not suggestion or not suggestion.description or not wire_expression2_autocomplete_moreinfo:GetBool() then
 		panel:SetSize(panel.curw, panel.curh)
 		panel.infolist:SetPos(1000, 1000)
 		return
@@ -4103,7 +4124,7 @@ grapheme_ranges = {
 	V = "1160-11A7 D7B0-D7C6 16D63 16D67-16D6A",
 	T = "11A8-11FF D7CB-D7FB",
 	ZWJ = "200D",
-	Regional_Indicator = "1F1E6-1F1FF",
+	Regional_Indicator = "1F1E6-1F1FF"
 }
 word_ranges = {
 	word = [[
@@ -4183,7 +4204,7 @@ word_ranges = {
 		1EE67-1EE6A 1EE6C-1EE72 1EE74-1EE77 1EE79-1EE7C 1EE7E 1EE80-1EE89 1EE8B-1EE9B 1EEA1-1EEA3 1EEA5-1EEA9
 		1EEAB-1EEBB 1F100-1F10C 1FBF0-1FBF9 20000-2A6DF 2A700-2B81D 2B820-2CEAD 2CEB0-2EBE0 2EBF0-2EE5D 2F800-2FA1D
 		30000-3134A 31350-33479 E0100-E01EF
-	]],
+	]]
 }
 fold_ranges = {
 	consecutive = [[
@@ -4221,5 +4242,5 @@ fold_ranges = {
 		2C70:ɒ 2C72:ⱳ 2C75:ⱶ 2CF2:ⳳ A77D:ᵹ A78B:ꞌ A78D:ɥ A7AA:ɦ A7AB:ɜ A7AC:ɡ A7AD:ɬ A7AE:ɪ A7B0:ʞ
 		A7B1:ʇ A7B2:ʝ A7B3:ꭓ A7C4:ꞔ A7C5:ʂ A7C6:ᶎ A7CB:ɤ A7DC:ƛ A7F5:ꟶ FB00:ff FB01:fi FB02:fl FB03:ffi
 		FB04:ffl FB05:st FB06:st FB13:մն FB14:մե FB15:մի FB16:վն FB17:մխ
-	]],
+	]]
 }

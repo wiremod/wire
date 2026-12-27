@@ -5,7 +5,7 @@ local draw_WordBox = draw.WordBox
 local EDITOR = {
 	UseValidator = true,
 	Validator = CPULib.Validate,
-	E2HelperCategory = "ZASM", -- As an override, makes GPU and SPU use the ZCPU helper too
+	E2HelperCategory = "ZASM" -- Use the ZCPU helper for GPU and SPU too.
 }
 
 -- CPU hint box
@@ -54,8 +54,8 @@ local colors = {
 	["keyword"] = { Color(255, 136, 0), false },
 	["memref"] = { Color(232, 232, 0), false },
 	["pmacro"] = { Color(136, 136, 255), false },
-	["error"] = { Color(240, 96, 96), false },
-	--		["compare"]  = { Color(255, 186,  40), true},
+	-- ["compare"] = { Color(255, 186, 40), true },
+	["error"] = { Color(240, 96, 96), false }
 }
 
 -- Build lookup table for opcodes
@@ -130,7 +130,7 @@ local macro_table = {
 	["IFNDEF"] = true,
 	["ENDIF"] = true,
 	["ELSE"] = true,
-	["UNDEF"] = true,
+	["UNDEF"] = true
 }
 
 function EDITOR:CommentSelection(removecomment)
@@ -144,6 +144,7 @@ function EDITOR:CommentSelection(removecomment)
 	end
 
 	self:SetSelection(text)
+
 	return { start, self:CopyPosition(self.Caret) }
 end
 
@@ -158,6 +159,7 @@ function EDITOR:BlockCommentSelection(removecomment)
 	end
 
 	self:SetSelection(text)
+
 	return { start, self:CopyPosition(self.Caret) }
 end
 
@@ -215,7 +217,7 @@ function EDITOR:SyntaxColorLine(row)
 				tokenname = "opcode"
 			elseif registers_table[sstr] then
 				tokenname = "register"
-			elseif keywords_table[sstr] and (previous_token ~= "STRUCT") then -- Default to number/normal if it's declaring a struct.
+			elseif keywords_table[sstr] and previous_token ~= "STRUCT" then
 				tokenname = "keyword"
 			elseif tonumber(self.tokendata) then
 				tokenname = "number"
@@ -233,13 +235,11 @@ function EDITOR:SyntaxColorLine(row)
 		elseif self:NextPattern("^/%*") then
 			self.blockcomment = not self:ReadUntil("*/")
 			tokenname = "comment"
-
 		elseif self.character == "#" then
 			self:NextCharacter()
 
 			if self:NextPattern("include%s+<") then
 				cols[#cols + 1] = { string.sub(self.tokendata, 1, -2), colors.pmacro, "pmacro" }
-
 				self.tokendata = "<"
 
 				if self:NextPattern("^[a-zA-Z0-9_/\\]+%.txt>") then
@@ -250,7 +250,6 @@ function EDITOR:SyntaxColorLine(row)
 				end
 			elseif self:NextPattern("include%s+\"") then
 				cols[#cols + 1] = { string.sub(self.tokendata, 1, -2), colors.pmacro, "pmacro" }
-
 				self.tokendata = "\""
 
 				if self:NextPattern("^[a-zA-Z0-9_/\\]+%.txt\"") then
@@ -307,12 +306,6 @@ function EDITOR:PopulateMenu(menu)
 		menu:AddOption("Add Breakpoint", function()
 			CPULib.SetDebugBreakpoint(self.chosenfile, caret_pos, true)
 		end)
-		--				menu:AddOption( "Add Conditional Breakpoint", function()
-		--					Derma_StringRequestNoBlur( "Add Conditional Breakpoint", "456", "123",
-		--					function( strTextOut )
-		--						CPULib.SetDebugBreakpoint( caretPos, strTextOut )
-		--					end )
-		--				end)
 	else
 		menu:AddOption("Remove Breakpoint", function()
 			CPULib.SetDebugBreakpoint(self.chosenfile, caret_pos)
@@ -362,7 +355,7 @@ function EDITOR:Paint()
 
 		for k, v in ipairs(debug_window_text) do
 			if v ~= "" then
-				local y = (k % 24)
+				local y = k % 24
 				local x = 15 * (1 + math_floor(#debug_window_text / 24) - math_floor(k / 24))
 
 				draw_WordBox(2, self:GetWide() - self.FontWidth * x, self.FontHeight * (-1 + y), v, "E2SmallFont", Color(0, 0, 0, 255), Color(255, 255, 255, 255))
