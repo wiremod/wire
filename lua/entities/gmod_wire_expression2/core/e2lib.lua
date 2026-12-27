@@ -405,7 +405,7 @@ function E2Lib.generate_signature(signature, rets, argnames)
 			if argnames[i] then args[i] = args[i] .. " " .. argnames[i] end
 		end
 	end
-	local new_signature = string.format("%s(%s)", funcname, table.concat(args, ","))
+	local new_signature = string.format("%s(%s)", funcname, table.concat(args, ", "))
 	if thistype then new_signature = thistype .. ":" .. new_signature end
 
 	return (not rets or rets == "") and new_signature or (E2Lib.typeName(rets) .. "=" .. new_signature)
