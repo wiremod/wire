@@ -445,7 +445,9 @@ function HCOMP:Tokenize() local TOKEN = self.TOKEN
 
 	else
 	  -- We have no idea what this is (it's not an identifier character, nor a recognized symbol)
-	  self:Error("Unknown character '"..token.."'",
+	  local code = self.Code[1]
+	  local character = string.match(code.Text, "^"..utf8.charpattern, code.NextCharPos - 1) or token
+	  self:Error("Unknown character '"..character.."'",
         tokenPosition.Line,tokenPosition.Col,tokenPosition.File)
     end
   end
