@@ -1187,11 +1187,7 @@ local function get_default_code()
 end
 
 local function is_default_code(code)
-	local function strip(text)
-		return (string.gsub(text, "\n[ \t]+", "\n"))
-	end
-
-	return strip(code) == strip(get_default_code())
+	return string.gsub(code, "\n[ \t]+", "\n") == string.gsub(get_default_code(), "\n[ \t]+", "\n")
 end
 
 function Editor:AutoSave()
