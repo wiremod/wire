@@ -976,7 +976,7 @@ function Editor:InitComponents()
 	self.C.Divider:SetCookieName("wire_expression2_editor_divider")
 	self.C.Divider:SetDividerWidth(4)
 	self.C.Divider:SetLeftMin(145)
-	self.C.Divider:SetRightMin(400)
+	self.C.Divider:SetRightMin(565)
 
 	local do_nothing = function() end
 	self.C.MainPane.Paint = do_nothing
