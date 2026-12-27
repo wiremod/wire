@@ -325,17 +325,16 @@ function E2Helper.Update()
 	local maxcount = E2Helper.MaxEntry:GetValue()
 	local count = 0
 
-	local function matches(name, from, args, rets, kind)
-		-- Keep supporting "events" and "constants" in the From field
+	local function matches(name, from, args, rets)
 		return string.find(string.lower(name), search_name, 1, true)
-			and (string.find(string.lower(from or ""), search_from, 1, true) or kind and string.find(kind, search_from, 1, true))
+			and string.find(string.lower(from or ""), search_from, 1, true)
 			and string.find(string.lower(args), search_args, 1, true)
 			and string.find(string.lower(rets), search_rets, 1, true)
 	end
 
 	if is_e2 and (category == "All" or category == "Constants") and count < maxcount then
 		for name, constant in pairs(wire_expression2_constants) do
-			if matches(name, constant.extension, "", constant.type, "constants") then
+			if matches(name, constant.extension, "", constant.type) then
 				local line = E2Helper.ResultFrame:AddLine(name, constant.extension, "", constant.type, 0)
 				E2Helper.constants[line] = constant
 				count = count + 1
@@ -354,7 +353,7 @@ function E2Helper.Update()
 				rets = rets .. arg.type
 			end
 
-			if matches(event.name, event.extension, "", rets, "events") then
+			if matches(event.name, event.extension, "", rets) then
 				local line = E2Helper.ResultFrame:AddLine(event.name, event.extension, "", rets, 0)
 				E2Helper.events[line] = event
 				count = count + 1
