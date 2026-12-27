@@ -1,74 +1,62 @@
 --[[
-	Expression 2 Tokenizer for Garry's Mod
-
+	Expression 2 Tokenizer
 	Rewritten by Vurv
-	Notable changes:
-		* void is no longer a keyword, it is treated like any other type as a lowercase identifier.
-		* tokens are proper instances of a class to allow for methods and simpler usage.
-		* should be much faster to parse, and simpler to read
-		* boolean literals are reserved for later use.
-		* internal representations are stored as enums for faster computation (operators, keywords, grammar)
-		* emmylua annotations
-		* skips past errors
 ]]
 
 AddCSLuaFile()
 
-local Trace, Warning, Error = E2Lib.Debug.Trace, E2Lib.Debug.Warning, E2Lib.Debug.Error
-
-local tonumber = tonumber
-local string_find, string_gsub, string_sub = string.find, string.gsub, string.sub
+local Warning, Error, Trace = E2Lib.Debug.Warning, E2Lib.Debug.Error, E2Lib.Debug.Trace
 
 ---@class Tokenizer
+---@field code string
 ---@field pos integer
----@field col integer
 ---@field line integer
----@field code string?
+---@field col integer
+---@field line_offset integer
+---@field next_newline integer?
+---@field start_line integer
+---@field start_col integer
 ---@field warnings Warning[]
+---@field errors Error[]
 local Tokenizer = {}
 Tokenizer.__index = Tokenizer
-
-function Tokenizer.new()
-	return setmetatable({}, Tokenizer)
-end
 
 E2Lib.Tokenizer = Tokenizer
 
 ---@enum TokenVariant
 local TokenVariant = {
-	Whitespace = 1, -- Used internally, won't be given to the parser.
-
+	Whitespace = 1, -- Only used by the tokenizer
 	Hexadecimal = 2,
 	Binary = 3,
 	Decimal = 4,
-	Quat = 5, -- quat number (4j, 4k)
-	Complex = 6, -- complex number literal (4i)
-
-	String = 7, -- "foo"
-
-	Boolean = 8, -- true, false
-
-	Grammar = 9, -- [] () {} ,
-	Operator = 10, -- += + / *
-
+	Quat = 5, -- 4j, 4k
+	Complex = 6, -- 4i
+	String = 7,
+	Boolean = 8, -- Reserved for future use
+	Grammar = 9,
+	Operator = 10,
 	Keyword = 11,
 	LowerIdent = 12, -- function_name
-
 	Ident = 13, -- VariableName
-	Discard = 14, -- _
-
-	Constant = 15, -- _CONST
+	Discard = 14,
+	Constant = 15 -- _CONST
 }
 
 Tokenizer.Variant = TokenVariant
 
-local VariantLookup = {}
+local variant_names = {}
 
-for k, v in pairs(TokenVariant) do
-	VariantLookup[v] = k
+for name, variant in pairs(TokenVariant) do
+	variant_names[variant] = name
 end
 
-Tokenizer.VariantLookup = VariantLookup
+Tokenizer.VariantLookup = variant_names
+
+local token_names = {
+	[TokenVariant.Operator] = E2Lib.OperatorNames,
+	[TokenVariant.Keyword] = E2Lib.KeywordNames,
+	[TokenVariant.Grammar] = E2Lib.GrammarNames
+}
 
 ---@class Token<T>: { value: T, variant: TokenVariant, whitespaced: boolean, trace: Trace }
 ---@field variant TokenVariant
@@ -80,61 +68,59 @@ Token.__index = Token
 
 Tokenizer.Token = Token
 
---- Creates a new (partially filled) token
---- Line, column and whitespaced need to be added manually.
 ---@generic T
 ---@param variant TokenVariant
 ---@param value T
+---@param trace Trace?
+---@param whitespaced boolean?
 ---@return Token<T>
-function Token.new(variant, value)
-	return setmetatable({ variant = variant, value = value }, Token)
+function Token.new(variant, value, trace, whitespaced)
+	return setmetatable({ variant = variant, value = value, trace = trace, whitespaced = whitespaced }, Token)
 end
 
---- Returns a debug representation of a token
----@return string
 function Token:debug()
-	if self.variant == TokenVariant.Operator then
-		return string.format("Token { variant = %s, value = %s, trace = %s }", VariantLookup[self.variant], E2Lib.OperatorNames[self.value], self.trace)
-	elseif self.variant == TokenVariant.Keyword then
-		return string.format("Token { variant = %s, value = %s, trace = %s }", VariantLookup[self.variant], E2Lib.KeywordNames[self.value], self.trace)
-	elseif self.variant == TokenVariant.Grammar then
-		return string.format("Token { variant = %s, value = %s, trace = %s }", VariantLookup[self.variant], E2Lib.GrammarNames[self.value], self.trace)
-	else
-		return string.format("Token { variant = %s, value = %s, trace = %s }", VariantLookup[self.variant], self.value, self.trace)
-	end
+	local names = token_names[self.variant]
+	local value = names and names[self.value] or self.value
+
+	return string.format("Token { variant = %s, value = %s, trace = %s }", variant_names[self.variant], value, self.trace)
 end
+
 Token.__tostring = Token.debug
 
---- Returns the 'name' of a token for passing to a user.
 ---@return string
 function Token:display()
-	if self.variant == TokenVariant.Operator then
-		return E2Lib.OperatorNames[self.value] or "unknown?!"
-	elseif self.variant == TokenVariant.Keyword then
-		return E2Lib.KeywordNames[self.value] or "unknown?!"
-	elseif self.variant == TokenVariant.Grammar then
-		return E2Lib.GrammarNames[self.value] or "unknown?!"
-	else
-		return VariantLookup[self.variant]
+	local names = token_names[self.variant]
+
+	if names then
+		return names[self.value] or "unknown?!"
 	end
+
+	return variant_names[self.variant]
 end
 
----@return boolean ok
----@return Token[]|Error[] tokens_or_errors
----@return Tokenizer self
+function Tokenizer.new()
+	return setmetatable({}, Tokenizer)
+end
+
+---@param code string
+---@return boolean ok, Token[]|Error[] result, Tokenizer self
 function Tokenizer.Execute(code)
 	local instance = Tokenizer.new()
 	local tokens = instance:Process(code)
-
 	local ok = #instance.errors == 0
+
 	return ok, ok and tokens or instance.errors, instance
+end
+
+function Tokenizer:GetTrace()
+	return Trace.new(self.start_line, self.start_col, self.line, self.col)
 end
 
 ---@param message string
 ---@param trace Trace?
 ---@param quick_fix { replace: string, at: Trace }[]?
 function Tokenizer:Error(message, trace, quick_fix)
-	self.errors[#self.errors + 1] = Error.new( message, trace or self:GetTrace(), nil, quick_fix )
+	table.insert(self.errors, Error.new(message, trace or self:GetTrace(), nil, quick_fix))
 	return false
 end
 
@@ -142,7 +128,18 @@ end
 ---@param trace Trace?
 ---@param quick_fix { replace: string, at: Trace }[]?
 function Tokenizer:Warning(message, trace, quick_fix)
-	self.warnings[#self.warnings + 1] = Warning.new( message, trace or self:GetTrace(), quick_fix )
+	table.insert(self.warnings, Warning.new(message, trace or self:GetTrace(), quick_fix))
+end
+
+-- Find each line break once, including those inside strings and whitespace
+function Tokenizer:Advance(pos)
+	while self.next_newline and self.next_newline < pos do
+		self.line = self.line + 1
+		self.line_offset = self.next_newline
+		self.next_newline = string.find(self.code, "\n", self.line_offset + 1, true)
+	end
+
+	self.pos, self.col = pos, pos - self.line_offset
 end
 
 local escapes = {
@@ -158,352 +155,276 @@ local escapes = {
 	["0"] = "\0"
 }
 
-local bit_band = bit.band
-local bit_bor = bit.bor
-local bit_rshift = bit.rshift
-local string_char = string.char
-local function toUnicodeChar(v)
-	if v < 0x80 then -- Single-byte sequence
-		return string_char(v)
-	elseif v < 0x800 then -- Two-byte sequence
-		return string_char(
-			bit_bor(0xC0, bit_band(bit_rshift(v, 6), 0x3F)),
-			bit_bor(0x80, bit_band(v, 0x3F))
-		 )
-	elseif v < 0x10000 then -- Three-byte sequence
-		 return string_char(
-			bit_bor(0xE0, bit_band(bit_rshift(v, 12), 0x3F)),
-			bit_bor(0x80, bit_band(bit_rshift(v, 6), 0x3F)),
-			bit_bor(0x80, bit_band(v, 0x3F))
-		 )
-	else -- Four-byte sequence
-		return string_char(
-			bit_bor(0xF0, bit_band(bit_rshift(v, 18), 0x07)),
-			bit_bor(0x80, bit_band(bit_rshift(v, 12), 0x3F)),
-			bit_bor(0x80, bit_band(bit_rshift(v, 6), 0x3F)),
-			bit_bor(0x80, bit_band(v, 0x3F))
-		 )
+local function read_unicode(self)
+	if string.byte(self.code, self.pos) ~= 123 then -- {
+		return nil, "Unicode escape must begin with {"
+	end
+
+	local start, stop = string.find(self.code, "^%b{}", self.pos)
+
+	if not stop then
+		return nil, "Unicode escape must end with }"
+	end
+
+	self:Advance(stop + 1)
+	local length = stop - start - 1
+
+	if length == 0 then
+		return nil, "Unicode escape cannot be empty"
+	elseif length > 6 then
+		return nil, "Unicode escape can only contain up to 6 characters"
+	end
+
+	local digits = string.sub(self.code, start + 1, stop - 1)
+	local invalid = string.find(digits, "%X")
+
+	if invalid then
+		return nil, "Unicode escape must contain hexadecimal digits", invalid + 1
+	end
+
+	local value = tonumber(digits, 16)
+
+	if value >= 0x10ffff then
+		return nil, "Unicode escape cannot be greater than 10ffff"
+	end
+
+	return utf8.char(value)
+end
+
+local function read_escape(self)
+	local char = string.sub(self.code, self.pos, self.pos)
+	local escape = escapes[char]
+
+	if escape then
+		self:Advance(self.pos + 1)
+		return escape
+	elseif char == "u" then
+		self:Advance(self.pos + 1)
+		return read_unicode(self)
+	elseif char == "x" then
+		self:Advance(self.pos + 1)
+		local digits = string.match(self.code, "^%x%x", self.pos)
+
+		if not digits then
+			return nil, "Hexadecimal escape expects 2 hex digits"
+		end
+
+		self:Advance(self.pos + 2)
+		return string.char(tonumber(digits, 16))
+	end
+
+	-- Keep the backslash and read the following character as ordinary text
+	local line, col = self.line, self.col
+	local fix = { at = Trace.new(line, col - 1, line, col), replace = "" }
+	self:Warning("Invalid escape \\" .. string.gsub(char, "%G", " "), Trace.new(line, col, line, col), { fix })
+
+	return "\\"
+end
+
+local function read_string(self, code, start)
+	local parts
+
+	while true do
+		local pos = string.find(code, "[\"\\]", start)
+
+		if not pos then
+			self:Advance(#code + 1)
+			return self:Error("Missing \" to end string")
+		end
+
+		local text = string.sub(code, start, pos - 1)
+		self:Advance(pos + 1)
+
+		if string.byte(code, pos) == 34 then -- Quote
+			if not parts then
+				return TokenVariant.String, text
+			end
+
+			table.insert(parts, text)
+			return TokenVariant.String, table.concat(parts)
+		end
+
+		local line, col = self.line, self.col
+		local escape, message, offset = read_escape(self)
+
+		if not escape then
+			local trace = Trace.new(line, col + (offset or 0), self.line, self.col)
+			self:Advance(#code + 1)
+			return self:Error(message, trace)
+		end
+
+		parts = parts or {}
+		table.insert(parts, text)
+		table.insert(parts, escape)
+		start = self.pos
 	end
 end
 
----@return Token|nil|boolean # Either a token, `nil` for unexpected character, or `false` for error.
-function Tokenizer:Next()
-	local match = self:ConsumePatternMulti("^%s+")
-	if match then
-		return Token.new(TokenVariant.Whitespace, match)
-	end
+local function read_number(self, code, start)
+	local prefix = string.byte(code, start) == 48 and string.sub(code, start + 1, start + 1)
 
-	match = self:ConsumePattern("^0x")
-	if match then
-		local nums = self:ConsumePattern("^%x+")
-		if nums then
-			local val = tonumber(nums, 16)
-			if val then
-				return Token.new(TokenVariant.Hexadecimal, val)
-			end
+	if prefix == "x" then
+		local digits, pos = string.match(code, "^(%x*)()", start + 2)
+		self:Advance(pos)
+		local value = tonumber(digits, 16)
+
+		if not value then
+			return self:Error("Malformed hexadecimal number")
 		end
 
-		return self:Error("Malformed hexadecimal number")
-	end
+		return TokenVariant.Hexadecimal, value
+	elseif prefix == "b" then
+		local digits, pos = string.match(code, "^([01]+)()", start + 2)
 
-	match = self:ConsumePattern("^0b")
-	if match then
-		local nums = self:ConsumePattern("^[0-1]+")
-		if nums then
-			return Token.new(TokenVariant.Binary, tonumber(nums, 2))
-		elseif self:ConsumePattern("^%w+") then
+		if digits then
+			self:Advance(pos)
+			return TokenVariant.Binary, tonumber(digits, 2)
+		end
+
+		self:Advance(string.match(code, "^%w*()", start + 2))
+
+		if self.pos > start + 2 then
 			return self:Error("Malformed binary number")
-		else
-			return self:Error("No valid digits found for number")
 		end
+
+		return self:Error("No valid digits found for number")
 	end
 
-	match = self:ConsumePattern("^[0-9]+%.?[0-9]*[eE][+-]?[0-9]+")
-	if match then
-		-- Decimal number with exponent part
-		local val = tonumber(match)
-		if val then
-			return Token.new(TokenVariant.Decimal, val)
+	-- Read the mantissa once. An exponent and an i/j/k suffix are mutually exclusive
+	local pos = string.match(code, "^%d+%.?%d*()", start)
+	local suffix = string.sub(code, pos, pos)
+
+	if suffix == "e" or suffix == "E" then
+		pos = string.match(code, "^[+-]?%d+()", pos + 1) or pos
+	elseif suffix == "i" or suffix == "j" or suffix == "k" then
+		local complex = suffix == "i"
+		self:Advance(pos + 1)
+
+		if string.find(code, "^[a-zA-Z_]", pos + 1) then
+			self:Advance(pos + 2)
+			self:Error(complex and "Malformed complex number literal" or "Malformed quaternion literal")
 		end
 
+		return complex and TokenVariant.Complex or TokenVariant.Quat, string.sub(code, start, pos)
+	end
+
+	self:Advance(pos)
+	local value = tonumber(string.sub(code, start, pos - 1))
+
+	if not value then
 		return self:Error("Malformed decimal number")
 	end
 
-	match = self:ConsumePattern("^[0-9]+%.?[0-9]*[jk]")
-	if match then
-		-- Quaternion number
-		if self:ConsumePattern("^[a-zA-Z_]") then
-			self:Error("Malformed quaternion literal")
+	return TokenVariant.Decimal, value
+end
+
+-- Return a variant and value, nil for an unknown symbol, or false for a reported error
+local function read_token(self, code, pos)
+	local char = string.byte(code, pos)
+	local uppercase = char >= 65 and char <= 90
+
+	if char == 32 or char >= 9 and char <= 13 then
+		self:Advance(string.match(code, "^%s+()", pos))
+		return TokenVariant.Whitespace
+	elseif char >= 48 and char <= 57 then
+		return read_number(self, code, pos)
+	elseif uppercase or char >= 97 and char <= 122 or char == 35 then -- Letter or #
+		local name, stop = string.match(code, "^([A-Za-z#][A-Za-z0-9_]*)()", pos)
+		self:Advance(stop)
+
+		if uppercase then
+			return TokenVariant.Ident, name
 		end
 
-		return Token.new(TokenVariant.Quat, match)
-	end
+		local keyword = E2Lib.KeywordLookup[name]
 
-	match = self:ConsumePattern("^[0-9]+%.?[0-9]*i")
-	if match then
-		-- Complex number
-		if self:ConsumePattern("^[a-zA-Z_]") then
-			self:Error("Malformed complex number literal")
-		end
-		return Token.new(TokenVariant.Complex, match)
-	end
-
-	match = self:ConsumePattern("^[0-9]+%.?[0-9]*")
-	if match then
-		-- Decimal number
-		local val = tonumber(match)
-		if val then
-			return Token.new(TokenVariant.Decimal, val)
+		if keyword then
+			return TokenVariant.Keyword, keyword
+		elseif name == "true" or name == "false" then
+			return TokenVariant.Boolean, name == "true"
+		elseif char ~= 35 then
+			return TokenVariant.LowerIdent, name
 		end
 
-		self:Error("Malformed decimal number")
+		return nil
+	elseif char == 95 then -- A single _ is a discard in a parameter list
+		local name, stop = string.match(code, "^(_[A-Z0-9_]*)()", pos)
+		self:Advance(stop)
+		return name == "_" and TokenVariant.Ident or TokenVariant.Constant, name
+	elseif char == 34 then
+		return read_string(self, code, pos + 1)
 	end
 
-	match = self:ConsumePattern("^[a-z#][a-zA-Z0-9_]*")
-	if match then
-		-- Keyword/Function
-		if E2Lib.KeywordLookup[match] then
-			return Token.new(TokenVariant.Keyword, E2Lib.KeywordLookup[match])
-		elseif match == "true" then
-			return Token.new(TokenVariant.Boolean, true)
-		elseif match == "false" then
-			return Token.new(TokenVariant.Boolean, false)
-		elseif string_sub(match, 1, 1) ~= "#" then
-			return Token.new(TokenVariant.LowerIdent, match)
-		end
+	local symbol = string.sub(code, pos, pos)
+	local grammar = E2Lib.GrammarLookup[symbol]
+
+	if grammar then
+		self:Advance(pos + 1)
+		return TokenVariant.Grammar, grammar
 	end
 
-	match = self:ConsumePattern("^[A-Z][a-zA-Z0-9_]*")
-	if match then
-		return Token.new(TokenVariant.Ident, match)
-	end
+	-- Follow the operator tree to the longest matching prefix
+	local op = E2Lib.optable[symbol]
+	local stop = pos + 1
 
-	match = self:ConsumePattern("^_[A-Z0-9_]+")
-	if match then
-		return Token.new(TokenVariant.Constant, match)
-	end
+	while op and op[2] do
+		local next_op = op[2][string.sub(code, stop, stop)]
 
-	if self:At() == "_" then
-		-- A discard is used to signal intent that something is intentionally not used.
-		-- This is mainly to avoid warnings for unused variables from events or functions.
-		-- You are not allowed to actually use the discard anywhere but in a signature, since you can have multiple in the signature.
-		self:SkipChar()
-		return Token.new(TokenVariant.Ident, "_")
-	end
-
-	if self:At() == "\"" then
-		self:SkipChar()
-		local buffer, nbuffer = {}, 0
-		while true do
-			local m = self:ConsumePatternMulti("^[^\"\\]*[\"\\]")
-			local line, col = self.line, self.col
-
-			if m then
-				nbuffer = nbuffer + 1
-				buffer[nbuffer] = string_sub(m, 1, -2)
-
-				-- See if the last char in the match was a quote or an escape char
-				if string_sub(m, -1, -1) == "\"" then
-					break
-				else -- Escape
-					local char = self:At()
-					local esc, err = ""
-
-					-- Using %g here just to be a bit more informative on warnings
-					if escapes[char] then
-						self:SkipChar() -- its crucial that this is only done without supporting newlines as long as `escapes` doesn't support doing \<newline>
-						esc = escapes[char]
-					elseif char == "u" then
-						self:SkipChar()
-						if self:At() ~= "{" then err = "Unicode escape must begin with {" goto _err end
-
-						esc = self:ConsumePatternMulti("^%b{}")
-
-						if not esc then err = "Unicode escape must end with }"
-						elseif #esc == 2 then err = "Unicode escape cannot be empty"
-						elseif #esc > 8 then err = "Unicode escape can only contain up to 6 characters"
-						else
-							esc = string_sub(esc, 2, -2)
-							local illegal = string_find(esc, "%X") -- Scan for bad characters
-							if illegal then
-								err = "Unicode escape must contain hexadecimal digits"
-								col = col + illegal + 1
-								goto _err
-							end
-							local num = tonumber(esc, 16)
-							if not num then
-								err = "Unicode escape is invalid"
-							elseif num < 0 then
-								err = "Unicode escape cannot be negative"
-							elseif num >= 0x10ffff then
-								err = "Unicode escape cannot be greater than 10ffff"
-							else
-								esc = toUnicodeChar(num)
-							end
-						end
-					elseif char == "x" then
-						self:SkipChar()
-						esc = self:ConsumePattern("^%x%x")
-						if not esc then
-							err = "Hexadecimal escape expects 2 hex digits"
-						else
-							esc = string_char(tonumber(esc, 16) or 0)
-						end
-					else
-						esc = "\\"
-						self:Warning("Invalid escape " .. "\\" .. string_gsub(char, "%G", " "), Trace.new(line, col, self.line, self.col), { { at = Trace.new(self.line, self.col - 1, self.line, self.col), replace = "" } })
-					end
-
-					::_err::
-					if err then
-						local tr = Trace.new(line, col, self.line, self.col)
-						self:ConsumePatternMulti("^.*")
-						return self:Error(err, tr)
-					end
-					nbuffer = nbuffer + 1
-					buffer[nbuffer] = esc
-				end
-			else
-				self:ConsumePatternMulti("^.*")
-				return self:Error("Missing \" to end string")
-			end
-		end
-
-		return Token.new(TokenVariant.String, table.concat(buffer, "", 1, nbuffer))
-	end
-
-	if E2Lib.GrammarLookup[self:At()] then
-		local c = self:At()
-		self:SkipChar()
-		return Token.new(TokenVariant.Grammar, E2Lib.GrammarLookup[c])
-	end
-
-	---@type string|Operator|nil
-	local op = E2Lib.optable[self:At()]
-
-	while op do
-		if op[2] and op[2][self:PeekChar()] then
-			op = op[2][self:NextChar()]
-		else
+		if not next_op then
 			break
 		end
+
+		op, stop = next_op, stop + 1
 	end
 
-	self:SkipChar()
+	self:Advance(stop)
 
 	if op then
-		return Token.new(TokenVariant.Operator, E2Lib.OperatorLookup[E2Lib.optable_inv[op[1]]])
+		return TokenVariant.Operator, E2Lib.OperatorLookup[string.sub(code, pos, stop - 1)]
 	end
 end
 
----@return string?
-function Tokenizer:At()
-	return string_sub(self.code, self.pos, self.pos)
+local function unexpected_symbol(self, symbols)
+	local text = table.concat(symbols)
+	local line, col = self.start_line, self.start_col
+	self:Error("Unexpected symbol '" .. text .. "'", Trace.new(line, col, line, col + #text))
 end
 
----@return string?
-function Tokenizer:Prev()
-	return string_sub(self.code, self.pos - 1, self.pos - 1)
-end
-
----@return string?
-function Tokenizer:PeekChar()
-	return string_sub(self.code, self.pos + 1, self.pos + 1)
-end
-
---- Doesn't take into account newlines.
-function Tokenizer:SkipChar()
-	self.pos = self.pos + 1
-	self.col = self.col + 1
-end
-
---- Doesn't take into account newlines.
-function Tokenizer:NextChar()
-	self.pos = self.pos + 1
-	self.col = self.col + 1
-
-	return string_sub(self.code, self.pos, self.pos)
-end
-
-function Tokenizer:ConsumePatternMulti(pattern --[[@param pattern string]])
-	local start, ed = string_find(self.code, pattern, self.pos)
-	if not start then return end
-
-	local match = string_sub(self.code, start, ed)
-
-	if string_find(match, "\n", 1, true) then
-		local _, newlines = string_gsub(match, "\n", "")
-		local final_nl, final_char = string_find(match, "\n[^\n]*$")
-
-		self.pos = ed + 1
-		self.col = final_char - final_nl + 1
-
-		self.line = self.line + newlines
-
-		return match
-	end
-
-	-- Assume no newlines were matched past here.
-
-	self.pos = ed + 1
-	self.col = self.col + (ed - start + 1)
-
-	return match
-end
-
-function Tokenizer:ConsumePattern(pattern --[[@param pattern string]])
-	local start, ed = string_find(self.code, pattern, self.pos)
-	if not start then return end
-
-	self.pos = ed + 1
-	self.col = self.col + (ed - start + 1)
-
-	return string_sub(self.code, start, ed)
-end
-
+---@param code string
 ---@return Token[]
 function Tokenizer:Process(code)
-	self.pos, self.col, self.line, self.code, self.warnings, self.errors = 1, 1, 1, code, {}, {}
+	self.code, self.pos, self.line, self.col = code, 1, 1, 1
+	self.line_offset, self.next_newline = 0, string.find(code, "\n", 1, true)
+	self.start_line, self.start_col = 1, 1
+	self.warnings, self.errors = {}, {}
 
-	local length = #code
-	local tokens, ntok, error, nerror = {}, 0, {}, 0
+	local tokens, whitespaced = {}, false
+	local unexpected
 
-	local line, col, whitespaced = 1, 1, false
+	while self.pos <= #code do
+		local pos = self.pos
+		local variant, value = read_token(self, code, pos)
 
-	function self:GetTrace()
-		return Trace.new(line, col, self.line, self.col)
-	end
-
-	while self.pos <= length do
-		local tok = self:Next()
-
-		if tok == nil then
-			nerror = nerror + 1
-			error[nerror] = self:Prev()
-		elseif tok ~= false then
-			if nerror ~= 0 then
-				self:Error("Unexpected symbol '" .. table.concat(error, '', 1, nerror) .. "'", Trace.new(line, col, line, col + nerror))
-				nerror = 0
+		if variant == nil then
+			unexpected = unexpected or {}
+			table.insert(unexpected, string.sub(code, pos, self.pos - 1))
+		elseif variant then
+			if unexpected then
+				unexpected_symbol(self, unexpected)
+				unexpected = nil
 			end
 
-			if tok.variant == TokenVariant.Whitespace then
-				line, col, whitespaced = self.line, self.col, true
-			else
-				tok.trace = Trace.new(line, col, self.line, self.col)
-				tok.whitespaced = whitespaced
-
-				line, col = self.line, self.col
-
-				ntok = ntok + 1
-				tokens[ntok] = tok
-
-				whitespaced = false
+			if variant ~= TokenVariant.Whitespace then
+				table.insert(tokens, Token.new(variant, value, self:GetTrace(), whitespaced))
 			end
+
+			whitespaced = variant == TokenVariant.Whitespace
+			self.start_line, self.start_col = self.line, self.col
 		end
 	end
 
-	if nerror ~= 0 then
-		self:Error("Unexpected symbol '" .. table.concat(error, '', 1, nerror) .. "'", Trace.new(line, col, line, col + nerror))
+	if unexpected then
+		unexpected_symbol(self, unexpected)
 	end
 
 	return tokens
