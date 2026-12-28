@@ -1,0 +1,36 @@
+local Parser = E2Lib.Parser
+local variant = Parser.Variant
+local ok, tokens = E2Lib.Tokenizer.Execute([=[
+#include "lib"
+A[B[1, normal], number] = X = T[$I, string]:length() + 2 * 3
+array(T[1, string], "b")
+table("key" = X, 2 = 3)
+]=])
+
+assert(ok)
+
+-- Reusing the token stream must preserve the deprecated type warning.
+for i = 1, 2 do
+	local parsed, tree, delta, includes, parser = Parser.Execute(tokens)
+	assert(parsed and #tree.data == 4)
+	assert(delta.I and #includes == 1 and includes[1] == "lib")
+	assert(#parser.warnings == 1 and parser.warnings[1].quick_fix[1].replace == "number")
+
+	local assignment = tree.data[2]
+	local targets, value = assignment.data[2], assignment.data[3]
+	assert(assignment.variant == variant.Assignment and #targets == 2)
+	assert(targets[1][1].value == "A" and targets[2][1].value == "X")
+	assert(value.data[1].variant == variant.ExprMethodCall)
+	assert(value.data[2] == E2Lib.Operator.Add and value.data[3].data[2] == E2Lib.Operator.Mul)
+	assert(tree.data[3].data[1].variant == variant.ExprIndex)
+	assert(tree.data[4].data[1][2].variant == variant.ExprIdent)
+end
+
+local _, condition = E2Lib.Tokenizer.Execute("if (A = 1) {}")
+local accepted, err = Parser.Execute(condition)
+assert(not accepted and err.trace.start_col == 7 and err.trace.end_col == 8)
+
+-- Leave the scope check to the compiler, even when return ends the file.
+local _, trailing = E2Lib.Tokenizer.Execute("return 1")
+local parsed, tree = Parser.Execute(trailing)
+assert(parsed and tree.data[1].trace.end_col == 9)
