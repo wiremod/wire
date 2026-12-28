@@ -3,7 +3,7 @@ WireToolSetup.open("balloondeployer", "Balloon Deployer", "gmod_wire_balloondepl
 
 if CLIENT then
 	language.Add("tool.wire_balloondeployer.name", "Balloon Deployer Tool (Wire)")
-	language.Add("tool.wire_balloondeployer.desc", "Spawns a balloon deployer for use with the wire system.")
+	language.Add("tool.wire_balloondeployer.desc", "Deploys or retracts a balloon with adjustable lift and rope length")
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 end
 

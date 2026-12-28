@@ -3,7 +3,7 @@ WireToolSetup.open( "twoway_radio", "Two-way Radio", "gmod_wire_twoway_radio", n
 
 if ( CLIENT ) then
 	language.Add( "Tool.wire_twoway_radio.name", "Two-Way Radio Tool (Wire)" )
-	language.Add( "Tool.wire_twoway_radio.desc", "Spawns a two-way radio for use with the wire system." )
+	language.Add( "Tool.wire_twoway_radio.desc", "Exchanges four signals in each direction between two paired radios" )
 
 	WireToolSetup.setToolMenuIcon("icon16/transmit.png")
 end

@@ -4,14 +4,8 @@ WireToolSetup.open( "sensor", "Beacon Sensor", "gmod_wire_sensor", nil, "Beacon 
 if ( CLIENT ) then
 	language.Add( "Tool.wire_sensor.name", "Beacon Sensor Tool (Wire)" )
 	language.Add( "Tool.wire_sensor.desc", "Returns distance and/or bearing to a beacon" )
-	language.Add( "WireSensorTool_outdist", "Output distance" )
-	language.Add( "WireSensorTool_outbrng", "Output bearing" )
-	language.Add( "WireSensorTool_xyz_mode", "Output local position, relative to beacon" )
-	language.Add( "WireSensorTool_gpscord", "Output world position ('split XYZ')" )
-	language.Add( "WireSensorTool_direction_vector", "Output direction Vector" )
-	language.Add( "WireSensorTool_direction_normalized", "Normalize direction Vector" )
-	language.Add( "WireSensorTool_target_velocity", "Output target's velocity" )
-	language.Add( "WireSensorTool_velocity_normalized", "Normalize velocity" )
+
+	WireToolSetup.setToolMenuIcon( "icon16/map_magnify.png" )
 end
 WireToolSetup.BaseLang()
 WireToolSetup.SetupMax( 20 )
@@ -40,12 +34,12 @@ TOOL.Model = "models/props_lab/huladoll.mdl"
 WireToolSetup.SetupLinking(true, "beacon")
 
 function TOOL.BuildCPanel( panel )
-	panel:CheckBox("#WireSensorTool_outdist", "wire_sensor_outdist")
-	panel:CheckBox("#WireSensorTool_outbrng", "wire_sensor_outbrng")
-	panel:CheckBox("#WireSensorTool_xyz_mode", "wire_sensor_xyz_mode")
-	panel:CheckBox("#WireSensorTool_gpscord", "wire_sensor_gpscord")
-	panel:CheckBox("#WireSensorTool_direction_vector", "wire_sensor_direction_vector")
-	panel:CheckBox("#WireSensorTool_direction_normalized", "wire_sensor_direction_normalized")
-	panel:CheckBox("#WireSensorTool_target_velocity", "wire_sensor_target_velocity")
-	panel:CheckBox("#WireSensorTool_velocity_normalized", "wire_sensor_velocity_normalized")
+	panel:CheckBox("Output distance", "wire_sensor_outdist")
+	panel:CheckBox("Output bearing", "wire_sensor_outbrng")
+	panel:CheckBox("Output local position, relative to beacon", "wire_sensor_xyz_mode")
+	panel:CheckBox("Output world position ('split XYZ')", "wire_sensor_gpscord")
+	panel:CheckBox("Output direction Vector", "wire_sensor_direction_vector")
+	panel:CheckBox("Normalize direction Vector", "wire_sensor_direction_normalized")
+	panel:CheckBox("Output target's velocity", "wire_sensor_target_velocity")
+	panel:CheckBox("Normalize velocity", "wire_sensor_velocity_normalized")
 end

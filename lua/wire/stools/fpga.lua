@@ -3,8 +3,7 @@ WireToolSetup.open("fpga", "FPGA", "gmod_wire_fpga", nil, "FPGAs")
 
 if CLIENT then
 	language.Add("Tool.wire_fpga.name", "FPGA Tool (Wire)")
-	language.Add("Tool.wire_fpga.desc", "Spawns a field programmable gate array for use with the wire system.")
-	language.Add("ToolWirecpu_Model",  "Model:" )
+	language.Add("Tool.wire_fpga.desc", "Lets you connect gates in a visual editor and run them on one chip")
 	TOOL.Information = {
 		{ name = "left", text = "Upload program to FPGA" },
 		{ name = "right", text = "Open editor" },

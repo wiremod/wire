@@ -6,21 +6,21 @@ ENT.Editable = true
 
 function ENT:SetupDataTables()
 	self:NetworkVar("Bool", 0, "SingleValue", { KeyName = "SingleValue",
-		Edit = { type = "Boolean", title = "#Tool_wire_screen_singlevalue", order = 1 } })
+		Edit = { type = "Boolean", title = "Only one value", order = 1 } })
 	self:NetworkVar("Bool", 1, "SingleBigFont", { KeyName = "SingleBigFont",
-		Edit = { type = "Boolean", title = "#Tool_wire_screen_singlebigfont", order = 2 } })
+		Edit = { type = "Boolean", title = "Use bigger font for single-value screen", order = 2 } })
 	self:NetworkVar("Bool", 2, "LeftAlign", { KeyName = "LeftAlign",
-		Edit = { type = "Boolean", title = "#Tool_wire_screen_leftalign", order = 3 } })
+		Edit = { type = "Boolean", title = "Left alignment", order = 3 } })
 	self:NetworkVar("Bool", 3, "Floor", { KeyName = "Floor",
-		Edit = { type = "Boolean", title = "#Tool_wire_screen_floor", order = 4 } })
+		Edit = { type = "Boolean", title = "Floor screen value", order = 4 } })
 	self:NetworkVar("Bool", 4, "FormatNumber", { KeyName = "FormatNumber",
-		Edit = { type = "Boolean", title = "#Tool_wire_screen_formatnumber", order = 5 } })
+		Edit = { type = "Boolean", title = "Format the number into millions, billions, etc", order = 5 } })
 	self:NetworkVar("Bool", 5, "FormatTime", { KeyName = "FormatTime",
-		Edit = { type = "Boolean", title = "#Tool_wire_screen_formattime", order = 6 } })
+		Edit = { type = "Boolean", title = "Format the number as a duration, in seconds", order = 6 } })
 	self:NetworkVar("String", 0, "TextA", { KeyName = "TextA",
-		Edit = { type = "Generic", title = "#Tool_wire_screen_texta", order = 7 } })
+		Edit = { type = "Generic", title = "Text A:", order = 7 } })
 	self:NetworkVar("String", 1, "TextB", { KeyName = "TextB",
-		Edit = { type = "Generic", title = "#Tool_wire_screen_textb", order = 8 } })
+		Edit = { type = "Generic", title = "Text B:", order = 8 } })
 	self:NetworkVar("String", 2, "DisplayA")
 	self:NetworkVar("String", 3, "DisplayB")
 

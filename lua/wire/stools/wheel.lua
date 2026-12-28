@@ -3,13 +3,8 @@ WireToolSetup.open( "wheel", "Wheel", "gmod_wire_wheel", nil, "Wheels" )
 
 if CLIENT then
 	language.Add( "tool.wire_wheel.name", "Wheel Tool (wire)" )
-	language.Add( "tool.wire_wheel.desc", "Attaches a wheel to something." )
+	language.Add( "tool.wire_wheel.desc", "Attaches a powered wheel with inputs for direction, braking and speed" )
 	TOOL.Information = { { name = "left", text = "Attach a wheel" } }
-
-	language.Add( "tool.wire_wheel.group", "Input value to go forward:" )
-	language.Add( "tool.wire_wheel.group_reverse", "Input value to go in reverse:" )
-	language.Add( "tool.wire_wheel.group_stop", "Input value for no acceleration:" )
-	language.Add( "tool.wire_wheel.group_desc", "All these values need to be different." )
 end
 WireToolSetup.BaseLang()
 WireToolSetup.SetupMax( 30 )
@@ -97,9 +92,9 @@ end
 
 function TOOL.BuildCPanel( panel )
 	WireToolHelpers.MakePresetControl(panel, "wire_wheel")
-	panel:NumSlider("#tool.wire_wheel.group", "wire_wheel_fwd", -10, 10, 0)
-	panel:NumSlider("#tool.wire_wheel.group_stop", "wire_wheel_stop", -10, 10, 0)
-	panel:NumSlider("#tool.wire_wheel.group_reverse", "wire_wheel_bck", -10, 10, 0)
+	panel:NumSlider("Input value to go forward:", "wire_wheel_fwd", -10, 10, 0)
+	panel:NumSlider("Input value for no acceleration:", "wire_wheel_stop", -10, 10, 0)
+	panel:NumSlider("Input value to go in reverse:", "wire_wheel_bck", -10, 10, 0)
 	--WireDermaExts.ModelSelect(panel, "wheel_model", list.Get( "WheelModels" ), 3, true) -- This doesn't seem to set the wheel_rx convars right
 	panel:AddControl( "PropSelect", { Label = "#tool.wheel.model",
 									 ConVar = "wheel_model",

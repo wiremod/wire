@@ -105,7 +105,7 @@ function PANEL:Init()
 		if oldval == value then return end -- wtfgarry
 		oldval = value
 
-		local childNodes = parent.List:Root().ChildNodes:GetChildren()
+		local childNodes = parent.List:Root():GetChildNodes()
 
 		if first then
 			-- this was the only way to get this to run at the right time... garry bypassing hacks wohoo
@@ -170,7 +170,7 @@ function PANEL:ReloadEverything()
 	self.ToolTable = {}
 
 	self:LoadToolsFromTable( self.OriginalToolTable )
-	expandbycookie( self.List:Root().ChildNodes:GetChildren() )
+	expandbycookie(self.List:Root():GetChildNodes())
 end
 
 
@@ -179,6 +179,25 @@ end
 -- This was so big, I moved it into its own function
 -- rather than doing it in PANEL:Init()
 ----------------------------------------------------------------------
+local function open_tool_menu(parent, item)
+	local menu = DermaMenu()
+	local copy = menu:AddOption("Copy to clipboard", function() SetClipboardText(item.Name) end)
+	copy:SetIcon("icon16/page_copy.png")
+
+	local cookie_key = item.WireFavouritesCookieText
+	local favorite = cookie.GetNumber(cookie_key) == 1
+
+	local option = menu:AddOption(favorite and "Remove from favorites" or "Add to favorites", function()
+		cookie.Set(cookie_key, favorite and 0 or 1)
+		parent:ReloadEverything()
+	end)
+
+	option:SetIcon("icon16/star.png")
+	menu:Open()
+
+	return true
+end
+
 function PANEL:SetupSearchbox()
 	local clearsearch = vgui.Create("DImageButton", self.SearchBox)
 	clearsearch:SetMaterial("icon16/cross.png")
@@ -281,17 +300,7 @@ function PANEL:SetupSearchbox()
 					-- the menu wasn't clickable unless the search list had focus for some reason
 					parent.SearchList:RequestFocus()
 
-					local menu = DermaMenu()
-
-					local b = cookie.GetNumber( self.WireFavouritesCookieText )
-					if b and b == 1 then
-						menu:AddOption( "Remove from favourites", function() cookie.Set( self.WireFavouritesCookieText, 0 ) parent:ReloadEverything() end )
-					else
-						menu:AddOption( "Add to favourites", function() cookie.Set( self.WireFavouritesCookieText, 1 ) parent:ReloadEverything() end )
-					end
-					menu:Open()
-
-					return true
+					return open_tool_menu(parent, self)
 				end
 			end
 		else
@@ -377,12 +386,12 @@ local function AddNode( list, text, icon, cookietext )
 		if b then
 			menu:AddOption( "Collapse all", function()
 				self:SetExpanded( false )
-				expandall( false, self.ChildNodes:GetChildren() )
+				expandall(false, self:GetChildNodes())
 			end )
 		else
 			menu:AddOption( "Expand all", function()
 				self:SetExpanded( true )
-				expandall( true, self.ChildNodes:GetChildren() )
+				expandall(true, self:GetChildNodes())
 			end )
 		end
 		menu:Open()
@@ -511,17 +520,23 @@ function PANEL:LoadToolsFromTable( inTable )
 	self.OriginalToolTable = table.Copy( inTable )
 	self.ToolTable = table.Copy( inTable )
 
-	-- If this tab has no favourites category, add one at the top
-	if self.ToolTable[1].ItemName ~= "Favourites" then
-		table.insert( self.ToolTable, 1, { ItemName = "Favourites", Text = "Favourites", Icon = "icon16/star.png" } )
-
-	-- If this tab DOES have a favourites category, set its icon to a star
-	elseif self.ToolTable[1].ItemName == "Favourites" then
-		self.ToolTable[1].Icon = "icon16/star.png"
-	end
-
 	-- First, we copy all tools into their multi categories
 	self:FixWireCategories()
+
+	-- Keep the original category ID for saved expansion state
+	for i, category in ipairs(self.ToolTable) do
+		if category.ItemName == "Favourites" then
+			table.remove(self.ToolTable, i)
+
+			if #category > 0 then
+				category.Text = "Favorites"
+				category.Icon = "icon16/star.png"
+				table.insert(self.ToolTable, 1, category)
+			end
+
+			break
+		end
+	end
 
 	-- Then we create the categories, so everything goes to the right place
 	self:CreateCategories()
@@ -584,24 +599,7 @@ function PANEL:AddCategory( Name, Label, tItems, CategoryID )
 		local parent = self
 
 		function item:DoRightClick()
-			local menu = DermaMenu()
-
-			local b = cookie.GetNumber( self.WireFavouritesCookieText )
-
-			local copy = menu:AddOption("Copy to clipboard", function() SetClipboardText(self.Name) end)
-			copy:SetIcon("icon16/page_copy.png")
-
-			if b and b == 1 then
-				local option = menu:AddOption( "Remove from favourites", function() cookie.Set( self.WireFavouritesCookieText, 0 ) parent:ReloadEverything() end )
-				option:SetIcon("icon16/star.png")
-			else
-				local option = menu:AddOption( "Add to favourites", function() cookie.Set( self.WireFavouritesCookieText, 1 ) parent:ReloadEverything() end )
-				option:SetIcon("icon16/star.png")
-			end
-
-			menu:Open()
-
-			return true
+			return open_tool_menu(parent, self)
 		end
 
 		item.WireFavouritesCookieText	= "ToolMenu.Wire.Favourites." .. v.ItemName

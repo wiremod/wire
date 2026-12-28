@@ -3,16 +3,8 @@ WireToolSetup.open( "dynamic_button", "Dynamic Button", "gmod_wire_dynamic_butto
 
 if CLIENT then
 	language.Add( "tool.wire_dynamic_button.name", "Dynamic Button Tool (Wire)" )
-	language.Add( "tool.wire_dynamic_button.desc", "Spawns a dynamic button for use with the wire system." )
+	language.Add( "tool.wire_dynamic_button.desc", "Changes its output, color and material when pressed or toggled" )
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
-	language.Add( "WireDynamicButtonTool_toggle", "Toggle" )
-	language.Add( "WireDynamicButtonTool_entityout", "Output Entity" )
-	language.Add( "WireDynamicButtonTool_value_on", "Value On:" )
-	language.Add( "WireDynamicButtonTool_value_off", "Value Off:" )
-	language.Add( "WireDynamicButtonTool_materials_on", "Material On:" )
-	language.Add( "WireDynamicButtonTool_materials_off", "Material Off:" )
-	language.Add( "WireDynamicButtonTool_colour_on", "Color On:" )
-	language.Add( "WireDynamicButtonTool_colour_off", "Color Off:" )
 
 	WireToolSetup.setToolMenuIcon( "icon16/add.png" )
 end
@@ -56,35 +48,35 @@ function TOOL.BuildCPanel(panel)
 		{	dynamic_button = "Normal",
 			dynamic_button_small = "Small"
 		},
-		"wire_dynamic_button", "#Dynamic_Button_Model", 1.3
+		"wire_dynamic_button", "Model:", 1.3
 	)
 
-	panel:NumSlider("#WireDynamicButtonTool_value_on", "wire_dynamic_button_value_on", -10, 10, 1)
+	panel:NumSlider("Value On:", "wire_dynamic_button_value_on", -10, 10, 1)
 	panel:AddControl("ListBox", {
-		Label = "#WireDynamicButtonTool_materials_on",
+		Label = "Material On:",
 		Options = list.Get( "WireDynamicButtonMaterialsOn" )
 	} )
 
 	panel:AddControl("Color", {
-		Label = "#WireDynamicButtonTool_colour_on",
+		Label = "Color On:",
 		Red = "wire_dynamic_button_on_r",
 		Green = "wire_dynamic_button_on_g",
 		Blue = "wire_dynamic_button_on_b",
 	})
 
-	panel:NumSlider("#WireDynamicButtonTool_value_off", "wire_dynamic_button_value_off", -10, 10, 1)
+	panel:NumSlider("Value Off:", "wire_dynamic_button_value_off", -10, 10, 1)
 	panel:AddControl("ListBox", {
-		Label = "#WireDynamicButtonTool_materials_off",
+		Label = "Material Off:",
 		Options = list.Get( "WireDynamicButtonMaterialsOff" )
 	} )
 
 	panel:AddControl("Color", {
-		Label = "#WireDynamicButtonTool_colour_off",
+		Label = "Color Off:",
 		Red = "wire_dynamic_button_off_r",
 		Green = "wire_dynamic_button_off_g",
 		Blue = "wire_dynamic_button_off_b",
 	})
 
-	panel:CheckBox("#WireDynamicButtonTool_toggle", "wire_dynamic_button_toggle")
-	panel:CheckBox("#WireDynamicButtonTool_entityout", "wire_dynamic_button_entityout")
+	panel:CheckBox("Toggle", "wire_dynamic_button_toggle")
+	panel:CheckBox("Output Entity", "wire_dynamic_button_entityout")
 end

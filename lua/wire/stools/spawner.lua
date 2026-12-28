@@ -9,7 +9,7 @@ TOOL.ClientConVar = {
 
 if CLIENT then
 	language.Add( "Tool.wire_spawner.name", "Prop Spawner (Wire)" )
-	language.Add( "Tool.wire_spawner.desc", "Spawns a prop at a pre-defined location" )
+	language.Add( "Tool.wire_spawner.desc", "Turns a prop into a spawner that creates copies on demand" )
 	TOOL.Information = { { name = "left", text = "Click a prop to turn it into a " .. TOOL.Name } }
 end
 
@@ -72,7 +72,7 @@ function TOOL:Think() end -- Disable ghost
 
 function TOOL.BuildCPanel( panel )
 	WireToolHelpers.MakePresetControl(panel, "wire_spawner")
-	panel:NumSlider("#Spawn Delay", "wire_spawner_delay", 0.1, 100, 2)
-	panel:NumSlider("#Automatic Undo Delay", "wire_spawner_undo_delay", 0.1, 100, 2)
-	panel:CheckBox("#Prop spawn effect", "wire_spawner_spawn_effect")
+	panel:NumSlider("Spawn Delay", "wire_spawner_delay", 0.1, 100, 2)
+	panel:NumSlider("Automatic Undo Delay", "wire_spawner_undo_delay", 0.1, 100, 2)
+	panel:CheckBox("Prop spawn effect", "wire_spawner_spawn_effect")
 end

@@ -12,9 +12,9 @@ local GRAPH_CURSOR = true -- (0, 0) is center, (1, 1) is top right
 
 function ENT:SetupDataTables()
 	self:NetworkVar("Bool", 0, "DrawBackground", { KeyName = "DrawBackground",
-		Edit = { type = "Boolean", title = "#Tool_wire_graphics_tablet_mode", order = 1 } })
+		Edit = { type = "Boolean", title = "Output mode: -1 to 1 (ticked), 0 to 1 (unticked)", order = 1 } })
 	self:NetworkVar("Bool", 1, "CursorMode", { KeyName = "CursorMode",
-		Edit = { type = "Boolean", title = "#Tool_wire_graphics_tablet_draw_background", order = 2 } })
+		Edit = { type = "Boolean", title = "Draw background", order = 2 } })
 end
 
 if CLIENT then

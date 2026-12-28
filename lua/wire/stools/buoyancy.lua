@@ -3,7 +3,7 @@ WireToolSetup.open("buoyancy", "Buoyancy", "gmod_wire_buoyancy", nil, "Buoyancys
 
 if CLIENT then
 	language.Add("tool.wire_buoyancy.name", "Buoyancy Tool (Wire)")
-	language.Add("tool.wire_buoyancy.desc", "Spawns a Buoyancy Controller for use with the wire system.")
+	language.Add("tool.wire_buoyancy.desc", "Adjusts the buoyancy of linked props in water")
 end
 
 WireToolSetup.BaseLang()

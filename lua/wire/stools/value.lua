@@ -3,7 +3,7 @@ WireToolSetup.open( "value", "Constant Value", "gmod_wire_value", nil, "Constant
 
 if CLIENT then
 	language.Add("Tool.wire_value.name", "Value Tool (Wire)")
-	language.Add("Tool.wire_value.desc", "Spawns a constant value for use with the wire system.")
+	language.Add("Tool.wire_value.desc", "Outputs fixed values such as numbers, strings and vectors")
 
 	TOOL.Information = {
 		{ name = "left", text = "Create/Update " .. TOOL.Name },

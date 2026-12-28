@@ -3,15 +3,15 @@ WireToolSetup.open( "waypoint", "Waypoint", "gmod_wire_waypoint", nil, "Waypoint
 
 if ( CLIENT ) then
 	language.Add( "Tool.wire_waypoint.name", "Waypoint Beacon Tool (Wire)" )
-	language.Add( "Tool.wire_waypoint.desc", "Spawns a waypoint beacon for use with the wire system." )
-	language.Add( "WireWaypointTool_range", "Range:" )
-	language.Add( "WireWaypointTool_alink", "Auto-link previous" )
+	language.Add( "Tool.wire_waypoint.desc", "Directs a Beacon Sensor to the next waypoint when it comes within range" )
 	TOOL.Information = {
 		{ name = "left_0", stage = 0, text = "Create/Update " .. TOOL.Name },
 		{ name = "right_0", stage = 0, text = "Link to next waypoint" },
 		{ name = "reload_0", stage = 0, text = "Remove link to next waypoint" },
 		{ name = "left_1", stage = 1, text = "Select waypoint to go to after this one" },
 	}
+
+	WireToolSetup.setToolMenuIcon( "icon16/flag_red.png" )
 end
 WireToolSetup.BaseLang()
 WireToolSetup.SetupMax( 30 )
@@ -90,7 +90,7 @@ end
 
 function TOOL.BuildCPanel(panel)
 	ModelPlug_AddToCPanel(panel, "Misc_Tools", "wire_waypoint")
-	panel:NumSlider("#WireWaypointTool_range","wire_waypoint_range",1,2000,2)
-	panel:CheckBox("#WireWaypointTool_alink","wire_waypoint_alink")
-	panel:CheckBox("#Create Flat to Surface", "wire_waypoint_createflat")
+	panel:NumSlider("Range:","wire_waypoint_range",1,2000,2)
+	panel:CheckBox("Auto-link previous","wire_waypoint_alink")
+	panel:CheckBox("Create Flat to Surface", "wire_waypoint_createflat")
 end

@@ -3,7 +3,7 @@ WireToolSetup.open( "weight", "Weight (Adjustable)", "gmod_wire_weight", nil, "A
 
 if CLIENT then
 	language.Add( "tool.wire_weight.name", "Weight Tool (Wire)" )
-	language.Add( "tool.wire_weight.desc", "Spawns a weight." )
+	language.Add( "tool.wire_weight.desc", "Changes its mass to match the input value" )
 	TOOL.Information = {
 		{ name = "left", text = "Create/Update " .. TOOL.Name },
 		{ name = "reload", text = "Copy model" },

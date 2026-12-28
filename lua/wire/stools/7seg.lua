@@ -6,10 +6,7 @@ TOOL.GhostMin = "x"
 
 if CLIENT then
 	language.Add( "tool.wire_7seg.name", "7-Segment Display Tool" )
-	language.Add( "tool.wire_7seg.desc", "Spawns 7 indicators for numeric display with the wire system." )
-	language.Add( "ToolWire7Seg_a_colour", "Off Colour:" )
-	language.Add( "ToolWire7Seg_b_colour", "On Colour:" )
-	language.Add( "ToolWire7SegTool_worldweld", "Allow weld to world" )
+	language.Add( "tool.wire_7seg.desc", "Displays a digit using seven individually wired segments" )
 	language.Add( "undone_wire7seg", "Undone 7-Segment Display" )
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 
@@ -76,7 +73,7 @@ function TOOL.BuildCPanel(panel)
 	WireToolHelpers.MakePresetControl(panel, "wire_7seg")
 
 	panel:AddControl("Color", {
-		Label = "#ToolWire7Seg_a_colour",
+		Label = "Off Colour:",
 		Red = "wire_7seg_ar",
 		Green = "wire_7seg_ag",
 		Blue = "wire_7seg_ab",
@@ -88,7 +85,7 @@ function TOOL.BuildCPanel(panel)
 	})
 
 	panel:AddControl("Color", {
-		Label = "#ToolWire7Seg_b_colour",
+		Label = "On Colour:",
 		Red = "wire_7seg_br",
 		Green = "wire_7seg_bg",
 		Blue = "wire_7seg_bb",
@@ -100,7 +97,7 @@ function TOOL.BuildCPanel(panel)
 	})
 
 	panel:AddControl("ComboBox", {
-		Label = "#wire_model",
+		Label = "Model:",
 		Options = {
 			["Huge 7-seg bar"]	= { wire_7seg_model = "models/segment2.mdl" },
 			["Normal 7-seg bar"]		= { wire_7seg_model = "models/segment.mdl" },
@@ -108,5 +105,5 @@ function TOOL.BuildCPanel(panel)
 		}
 	})
 
-	panel:CheckBox("#ToolWire7SegTool_worldweld", "wire_7seg_worldweld")
+	panel:CheckBox("Allow weld to world", "wire_7seg_worldweld")
 end

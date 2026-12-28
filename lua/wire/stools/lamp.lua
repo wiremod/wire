@@ -3,7 +3,7 @@ WireToolSetup.open("lamp", "Lamp", "gmod_wire_lamp", nil, "Lamps")
 
 if CLIENT then
 	language.Add("tool.wire_lamp.name", "Lamp Tool (Wire)")
-	language.Add("tool.wire_lamp.desc", "Spawns a lamp for use with the wire system.")
+	language.Add("tool.wire_lamp.desc", "Projects a beam of light with adjustable color, brightness and spread")
 
 	TOOL.Information = {
 		{ name = "left", text = "Create hanging lamp" },

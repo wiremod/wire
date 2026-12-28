@@ -3,8 +3,7 @@ WireToolSetup.open( "fx_emitter", "FX Emitter", "gmod_wire_fx_emitter", nil, "FX
 
 if ( CLIENT ) then
 	language.Add( "Tool.wire_fx_emitter.name", "Wire FX Emitter" )
-	language.Add( "Tool.wire_fx_emitter.desc", "Wire FX Emitter Emits effects eh?" )
-	language.Add( "Tool.wire_fx_emitter.delay", "Delay between effect pulses" )
+	language.Add( "Tool.wire_fx_emitter.desc", "Repeats a visual effect at a configurable interval" )
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 
 	WireToolSetup.setToolMenuIcon("icon16/wand.png")
@@ -30,12 +29,12 @@ end
 function TOOL.BuildCPanel( CPanel )
 	CPanel:AddControl( "Header", { Text = "#Tool.wire_fx_emitter.name", Description	= "#Tool.wire_fx_emitter.desc" }  )
 
-	// Effect types
-	local params = { Label = "#Effect", Height = "250", MenuButton="0", Options = {} }
-		for k,_ in pairs(ComboBox_Wire_FX_Emitter_Options) do
-			params.Options[ "#wire_fx_emitter_" .. k ] = { wire_fx_emitter_Effect = k }
-		end
-	CPanel:AddControl( "ListBox", params )
+	CPanel:AddControl( "ListBox", {
+		Label = "Effect",
+		Height = "250",
+		MenuButton = "0",
+		Options = list.Get("Wire_FX_Emitter_Options")
+	} )
 
-	CPanel:NumSlider("#Tool.wire_fx_emitter.delay", "wire_fx_emitter_Delay", 0.05, 5, 2)
+	CPanel:NumSlider("Delay between effect pulses", "wire_fx_emitter_Delay", 0.05, 5, 2)
 end

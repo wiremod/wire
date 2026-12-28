@@ -3,7 +3,7 @@ WireToolSetup.open( "vehicle", "Vehicle Controller", "gmod_wire_vehicle", nil, "
 
 if CLIENT then
 	language.Add("Tool.wire_vehicle.name", "Vehicle Controller Tool (Wire)")
-	language.Add("Tool.wire_vehicle.desc", "Spawn/link a Wire Vehicle controller.")
+	language.Add("Tool.wire_vehicle.desc", "Controls a linked vehicle's throttle, steering, handbrake and engine")
 
 	WireToolSetup.setToolMenuIcon("icon16/car.png")
 end

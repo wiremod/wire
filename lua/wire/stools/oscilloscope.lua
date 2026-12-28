@@ -3,8 +3,7 @@ WireToolSetup.open( "oscilloscope", "Oscilloscope", "gmod_wire_oscilloscope", ni
 
 if CLIENT then
 	language.Add( "tool.wire_oscilloscope.name", "Oscilloscope Tool (Wire)" )
-	language.Add( "tool.wire_oscilloscope.desc", "Spawns an oscilloscope that displays line graphs." )
-	language.Add( "tool.wire_oscilloscope.interactive", "Interactive (if available):" )
+	language.Add( "tool.wire_oscilloscope.desc", "Plots the X and Y inputs as a continuous line on a screen" )
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 
 	WireToolSetup.setToolMenuIcon("icon16/chart_line.png")
@@ -26,6 +25,6 @@ TOOL.ClientConVar = {
 
 function TOOL.BuildCPanel(panel)
 	WireDermaExts.ModelSelect(panel, "wire_oscilloscope_model", list.Get( "WireScreenModels" ), 5)
-	panel:CheckBox("#tool.wire_oscilloscope.interactive", "wire_oscilloscope_interactive")
-	panel:CheckBox("#Create Flat to Surface", "wire_oscilloscope_createflat")
+	panel:CheckBox("Interactive (if available):", "wire_oscilloscope_interactive")
+	panel:CheckBox("Create Flat to Surface", "wire_oscilloscope_createflat")
 end

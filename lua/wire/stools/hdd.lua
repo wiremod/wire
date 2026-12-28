@@ -3,7 +3,7 @@ WireToolSetup.open( "hdd", "Memory - Flash EEPROM", "gmod_wire_hdd", nil, "Flash
 
 if ( CLIENT ) then
 	language.Add( "Tool.wire_hdd.name", "Flash (EEPROM) tool (Wire)" )
-	language.Add( "Tool.wire_hdd.desc", "Spawns flash memory. It is used for permanent storage of data (carried over sessions)" )
+	language.Add( "Tool.wire_hdd.desc", "Stores data on a numbered drive across game sessions" )
 	TOOL.Information = { { name = "left", text = "Create/Update flash memory" } }
 
 	WireToolSetup.setToolMenuIcon( "icon16/database.png" )

@@ -3,10 +3,7 @@ WireToolSetup.open( "vthruster", "Vector Thruster", "gmod_wire_vectorthruster", 
 
 if ( CLIENT ) then
 	language.Add( "Tool.wire_vthruster.name", "Vector Thruster Tool (Wire)" )
-	language.Add( "Tool.wire_vthruster.desc", "Spawns a vector thruster for use with the wire system." )
-	language.Add( "WireVThrusterTool_Mode", "Mode:" )
-	language.Add( "WireVThrusterTool_Angle", "Use Yaw/Pitch Inputs Instead" )
-	language.Add( "WireVThrusterTool_LengthIsMul", "Use Vector Length for Mul" )
+	language.Add( "Tool.wire_vthruster.desc", "Directs thrust using a vector or pitch and yaw angles" )
 
 	TOOL.Information = {
 		{ name = "left_0", stage = 0, text = "Create/Update " .. TOOL.Name },
@@ -123,97 +120,7 @@ end
 function TOOL.BuildCPanel(panel)
 	WireToolHelpers.MakePresetControl(panel, "wire_vthruster")
 	WireDermaExts.ModelSelect(panel, "wire_vthruster_model", list.Get( "ThrusterModels" ), 4, true)
-
-		local Effects = {
-			["#No Effects"] = "none",
-			--["#Same as over water"] = "same",
-			["#Flames"] = "fire",
-			["#Plasma"] = "plasma",
-			["#Smoke"] = "smoke",
-			["#Smoke Random"] = "smoke_random",
-			["#Smoke Do it Youself"] = "smoke_diy",
-			["#Exhaust"] = "exhaust",
-			["#Exhaust Do it Yourself"] = "exhaust_diy",
-			["#Rings"] = "rings",
-			["#Rings Growing"] = "rings_grow",
-			["#Rings Shrinking"] = "rings_shrink",
-			["#Bubbles"] = "bubble",
-			["#Magic"] = "magic",
-			["#Magic Random"] = "magic_color",
-			["#Magic Do It Yourself"] = "magic_diy",
-			["#Colors"] = "color",
-			["#Colors Random"] = "color_random",
-			["#Colors Do It Yourself"] = "color_diy",
-			["#Blood"] = "blood",
-			["#Money"] = "money",
-			["#Sperms"] = "sperm",
-			["#Feathers"] = "feather",
-			["#Candy Cane"] = "candy_cane",
-			["#Goldstar"] = "goldstar",
-			["#Water Small"] = "water_small",
-			["#Water Medium"] = "water_medium",
-			["#Water Big"] = "water_big",
-			["#Water Huge"] = "water_huge",
-			["#Striderblood Small"] = "striderblood_small",
-			["#Striderblood Medium"] = "striderblood_medium",
-			["#Striderblood Big"] = "striderblood_big",
-			["#Striderblood Huge"] = "striderblood_huge",
-			["#More Sparks"] = "more_sparks",
-			["#Spark Fountain"] = "spark_fountain",
-			["#Jetflame"] = "jetflame",
-			["#Jetflame Do It Yourself"] = "jetflame_diy",
-			["#Jetflame Blue"] = "jetflame_blue",
-			["#Jetflame Red"] = "jetflame_red",
-			["#Jetflame Purple"] = "jetflame_purple",
-			["#Comic Balls"] = "balls",
-			["#Comic Balls Random"] = "balls_random",
-			["#Comic Balls Fire Colors"] = "balls_firecolors",
-			["#Souls"] = "souls",
-			--["#Debugger 10 Seconds"] = "debug_10", These are just buggy and shouldn't be used.
-			--["#Debugger 30 Seconds"] = "debug_30",
-			--["#Debugger 60 Seconds"] = "debug_60",
-			["#Fire and Smoke"] = "fire_smoke",
-			["#Fire and Smoke Huge"] = "fire_smoke_big",
-			["#Flamethrower"] = "flamethrower",
-			["#5 Growing Rings"] = "rings_grow_rings",
-			["#Color and Magic"] = "color_magic",
-		}
-
-		local CateGoryOW = vgui.Create("DCollapsibleCategory")
-			CateGoryOW:SetSize(0, 50)
-			CateGoryOW:SetExpanded(0)
-			CateGoryOW:SetLabel("Overwater Effect List")
-
-		local ctrl = vgui.Create( "MatSelect", CateGoryOW )
-			ctrl:SetItemWidth( 128 )
-			ctrl:SetItemHeight( 128 )
-			ctrl:SetConVar("wire_vthruster_oweffect")
-			for name, mat in pairs( Effects ) do
-				ctrl:AddMaterialEx( name, "gui/thrustereffects/"..mat, mat, {wire_vthruster_oweffect = mat} )
-			end
-
-		CateGoryOW:SetContents( ctrl )
-
-		panel:AddItem(CateGoryOW)
-
-		Effects["#Same as over water"] = "same"
-
-		local CateGoryUW = vgui.Create("DCollapsibleCategory")
-			CateGoryUW:SetSize(0, 50)
-			CateGoryUW:SetExpanded(0)
-			CateGoryUW:SetLabel("Underwater Effect List")
-
-		local ctrlUW = vgui.Create( "MatSelect", CateGoryUW )
-			ctrlUW:SetItemWidth( 128 )
-			ctrlUW:SetItemHeight( 128 )
-			ctrlUW:SetConVar("wire_vthruster_uweffect")
-			for name, mat in pairs( Effects ) do
-				ctrlUW:AddMaterialEx( name, "gui/thrustereffects/"..mat, mat, {wire_vthruster_uweffect = mat} )
-			end
-
-		CateGoryUW:SetContents( ctrlUW )
-
-		panel:AddItem(CateGoryUW)
+	WireToolHelpers.MakeThrusterEffects(panel, "wire_vthruster")
 
 	local lst = {}
 	for k,v in pairs( list.Get("ThrusterSounds") ) do
@@ -222,24 +129,24 @@ function TOOL.BuildCPanel(panel)
 			lst[k]["wire_v"..k2] = v2
 		end
 	end
-	panel:AddControl( "ListBox", { Label = "#Thruster_Sounds", Options = lst } )
+	panel:AddControl( "ListBox", { Label = "Select sound", Options = lst } )
 
-	panel:NumSlider("#WireThrusterTool_force", "wire_vthruster_force", 1, 10000, 2 )
-	panel:NumSlider("#WireThrusterTool_force_min", "wire_vthruster_force_min", -10000, 10000, 2 ):SetTooltip("#WireThrusterTool_force_min.help")
-	panel:NumSlider("#WireThrusterTool_force_max", "wire_vthruster_force_max", -10000, 10000, 2 )
-	panel:CheckBox("#WireThrusterTool_bidir", "wire_vthruster_bidir")
-	panel:CheckBox("#WireThrusterTool_owater", "wire_vthruster_owater")
-	panel:CheckBox("#WireThrusterTool_uwater", "wire_vthruster_uwater")
+	panel:NumSlider("Force multiplier:", "wire_vthruster_force", 1, 10000, 2 )
+	panel:NumSlider("Input threshold:", "wire_vthruster_force_min", -10000, 10000, 2 ):SetTooltip("If the input force is below this amount, the thruster will not fire.")
+	panel:NumSlider("Force maximum:", "wire_vthruster_force_max", -10000, 10000, 2 )
+	panel:CheckBox("Bi-directional", "wire_vthruster_bidir")
+	panel:CheckBox("Works out of water", "wire_vthruster_owater")
+	panel:CheckBox("Works under water", "wire_vthruster_uwater")
 
 	panel:AddControl("ListBox", {
-		Label = "#WireVThrusterTool_Mode",
+		Label = "Mode:",
 		Options = {
-			["#XYZ Local"]			= { wire_vthruster_mode = "0" },
-			["#XYZ World"]			= { wire_vthruster_mode = "1" },
-			["#XY Local, Z World"]	= { wire_vthruster_mode = "2" },
+			["XYZ Local"]			= { wire_vthruster_mode = "0" },
+			["XYZ World"]			= { wire_vthruster_mode = "1" },
+			["XY Local, Z World"]	= { wire_vthruster_mode = "2" },
 		}
 	})
 
-	panel:CheckBox("#WireVThrusterTool_Angle", "wire_vthruster_angleinputs")
-	panel:CheckBox("#WireVThrusterTool_LengthIsMul", "wire_vthruster_lengthismul")
+	panel:CheckBox("Use Yaw/Pitch Inputs Instead", "wire_vthruster_angleinputs")
+	panel:CheckBox("Use Vector Length for Mul", "wire_vthruster_lengthismul")
 end

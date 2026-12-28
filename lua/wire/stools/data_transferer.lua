@@ -3,13 +3,10 @@ WireToolSetup.open( "data_transferer", "Transferer", "gmod_wire_data_transferer"
 
 if ( CLIENT ) then
 	language.Add( "Tool.wire_data_transferer.name", "Data Transferer Tool (Wire)" )
-	language.Add( "Tool.wire_data_transferer.desc", "Spawns a data transferer." )
-	language.Add( "WireDataTransfererTool_data_transferer", "Data Transferer:" )
-	language.Add( "WireDataTransfererTool_Range", "Max Range:" )
-	language.Add( "WireDataTransfererTool_DefaultZero","Default To Zero")
-	language.Add( "WireDataTransfererTool_IgnoreZero","Ignore Zero")
-	language.Add( "WireDataTransfererTool_Model", "Choose a Model:")
+	language.Add( "Tool.wire_data_transferer.desc", "Sends or receives eight values over a beam" )
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
+
+	WireToolSetup.setToolMenuIcon( "icon16/transmit_go.png" )
 end
 WireToolSetup.BaseLang()
 WireToolSetup.SetupMax( 20 )
@@ -33,7 +30,7 @@ function TOOL.BuildCPanel(panel)
 	WireToolHelpers.MakePresetControl(panel, "wire_data_transferer")
 	ModelPlug_AddToCPanel(panel, "Laser_Tools", "wire_data_transferer")
 
-	panel:NumSlider("#WireDataTransfererTool_Range", "wire_data_transferer_Range", 1, 30000, 0)
-	panel:CheckBox("#WireDataTransfererTool_DefaultZero", "wire_data_transferer_DefaultZero")
-	panel:CheckBox("#WireDataTransfererTool_IgnoreZero", "wire_data_transferer_IgnoreZero")
+	panel:NumSlider("Max Range:", "wire_data_transferer_Range", 1, 30000, 0)
+	panel:CheckBox("Default To Zero", "wire_data_transferer_DefaultZero")
+	panel:CheckBox("Ignore Zero", "wire_data_transferer_IgnoreZero")
 end

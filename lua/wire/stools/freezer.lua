@@ -3,7 +3,7 @@ WireToolSetup.open("freezer", "Freezer", "gmod_wire_freezer", nil, "Freezers")
 
 if CLIENT then
 	language.Add("tool.wire_freezer.name", "Freezer Tool (Wire)")
-	language.Add("tool.wire_freezer.desc", "Spawns a Freezer Controller for use with the wire system.")
+	language.Add("tool.wire_freezer.desc", "Freezes or unfreezes linked props and controls their collisions")
 end
 
 WireToolSetup.BaseLang()

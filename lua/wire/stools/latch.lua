@@ -5,7 +5,7 @@ TOOL.ClientConVar[ "model" ] = "models/jaanus/wiretool/wiretool_siren.mdl"
 
 if CLIENT then
 	language.Add( "Tool.wire_latch.name", "Latch Tool (Wire)" )
-	language.Add( "Tool.wire_latch.desc", "Makes a controllable latch" )
+	language.Add( "Tool.wire_latch.desc", "Welds two entities together or releases them on command" )
 	TOOL.Information = {
 		{ name = "left_0", stage = 0, text = "Choose the first entity to be latched" },
 		{ name = "left_1", stage = 1, text = "Choose the second entity to be latched" },

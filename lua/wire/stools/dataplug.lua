@@ -3,18 +3,18 @@ WireToolSetup.open( "dataplug", "Data - Plug/Socket", "gmod_wire_datasocket", ni
 
 if ( CLIENT ) then
 	language.Add( "Tool.wire_dataplug.name", "Data Plug Tool (Wire)" )
-	language.Add( "Tool.wire_dataplug.desc", "Spawns plugs and sockets for use with the hi-speed wire system." )
+	language.Add( "Tool.wire_dataplug.desc", "Connects high-speed memory devices through a detachable plug and socket" )
 	language.Add( "sboxlimit_wire_dataplugs", "You've hit plugs limit!" )
 	language.Add( "sboxlimit_wire_datasockets", "You've hit sockets limit!" )
 	language.Add( "undone_wiredataplug", "Undone Wire Data Plug" )
 	language.Add( "undone_wiredatasocket", "Undone Wire Data Socket" )
-	language.Add( "Tool_wire_dataplug_weldforce", "Plug weld force:" )
-	language.Add( "Tool_wire_dataplug_attachrange", "Plug attachment detection range:" )
 	language.Add( "max_wire_dataplugs", "Max Wire Dataplugs:" )
 	TOOL.Information = {
 		{ name = "left", text = "Create/Update " .. TOOL.Name },
 		{ name = "right", text = "Create/Update Plug" },
 	}
+
+	WireToolSetup.setToolMenuIcon( "icon16/database_connect.png" )
 end
 
 WireToolSetup.BaseLang()
@@ -83,6 +83,6 @@ end
 function TOOL.BuildCPanel(panel)
 	WireToolHelpers.MakePresetControl(panel, "wire_dataplug")
 	ModelPlug_AddToCPanel(panel, "Socket", "wire_dataplug")
-	panel:NumSlider("#Tool_wire_dataplug_weldforce", "wire_dataplug_weldforce", 0, 100000)
-	panel:NumSlider("#Tool_wire_dataplug_attachrange", "wire_dataplug_attachrange", 1, 100)
+	panel:NumSlider("Plug weld force:", "wire_dataplug_weldforce", 0, 100000)
+	panel:NumSlider("Plug attachment detection range:", "wire_dataplug_attachrange", 1, 100)
 end

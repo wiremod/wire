@@ -3,12 +3,7 @@ WireToolSetup.open( "motor", "Motor", "gmod_wire_motor", nil, "Motors" )
 
 if CLIENT then
 	language.Add( "Tool.wire_motor.name", "Motor Tool (Wire)" )
-	language.Add( "Tool.wire_motor.desc", "Makes a controllable motor" )
-	language.Add( "WireMotorTool_torque", "Torque:" )
-	language.Add( "WireMotorTool_friction", "Hinge Friction:" )
-	language.Add( "WireMotorTool_nocollide", "No Collide" )
-	language.Add( "WireMotorTool_forcelimit", "Force Limit:" )
-	language.Add( "WireMotorTool_offset", "Position Offset:" )
+	language.Add( "Tool.wire_motor.desc", "Rotates one prop around an axle with adjustable torque and direction" )
 	TOOL.Information = {
 		{ name = "left_0",   stage = 0, text = "Choose the wheel's axis" },
 		{ name = "reload_0", stage = 0, text = "Remove wire motor constraint" },
@@ -218,9 +213,9 @@ function TOOL.BuildCPanel(panel)
 	}
 
 	WireDermaExts.ModelSelect( panel, "wire_motor_model", models, 1 )
-	panel:NumSlider( "#WireMotorTool_torque", "wire_motor_torque", 0, 10000, 5 )
-	panel:NumSlider( "#WireMotorTool_forcelimit", "wire_motor_forcelimit", 0, 50000, 10 )
-	panel:NumSlider( "#WireMotorTool_friction", "wire_motor_friction", 0, 100, 1 )
-	panel:NumSlider( "#WireMotorTool_offset", "wire_motor_offset", 0, 512, 2 )
-	panel:CheckBox( "#WireMotorTool_nocollide", "wire_motor_nocollide" )
+	panel:NumSlider( "Torque:", "wire_motor_torque", 0, 10000, 5 )
+	panel:NumSlider( "Force Limit:", "wire_motor_forcelimit", 0, 50000, 10 )
+	panel:NumSlider( "Hinge Friction:", "wire_motor_friction", 0, 100, 1 )
+	panel:NumSlider( "Position Offset:", "wire_motor_offset", 0, 512, 2 )
+	panel:CheckBox( "No Collide", "wire_motor_nocollide" )
 end

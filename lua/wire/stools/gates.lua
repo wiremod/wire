@@ -10,7 +10,7 @@ if CLIENT then
 	----------------------------------------------------------------------------------------------------
 
 	language.Add( "Tool.wire_gates.name", "Gates Tool (Wire)" )
-	language.Add( "Tool.wire_gates.desc", "Spawns gates for use with the wire system." )
+	language.Add( "Tool.wire_gates.desc", "Processes signals with logic, math, timing and other gates" )
 
 	TOOL.ClientConVar["model"] = "models/jaanus/wiretool/wiretool_gate.mdl"
 	TOOL.ClientConVar["parent"] = 0
@@ -19,10 +19,6 @@ if CLIENT then
 	TOOL.ClientConVar["action"] = "+"
 	TOOL.ClientConVar["searchresultnum"] = 28
 
-	language.Add( "WireGatesTool_action", "Gate action" )
-	language.Add( "WireGatesTool_noclip", "NoCollide" )
-	language.Add( "WireGatesTool_parent", "Parent" )
-	language.Add( "WireGatesTool_angleoffset", "Spawn angle offset" )
 	language.Add( "sboxlimit_wire_gates", "You've hit your gates limit!" )
 
 	WireToolSetup.setToolMenuIcon( "bull/gates/gate_logic_and" )
@@ -229,12 +225,12 @@ if CLIENT then
 
 		-- MISCELLANEOUS PLACEMENT OPTIONS, AND MODEL
 
-		local nocollidebox = panel:CheckBox("#WireGatesTool_noclip", "wire_gates_noclip")
-		local parentbox = panel:CheckBox("#WireGatesTool_parent","wire_gates_parent")
+		local nocollidebox = panel:CheckBox("NoCollide", "wire_gates_noclip")
+		local parentbox = panel:CheckBox("Parent","wire_gates_parent")
 
 		panel:Help("When parenting, you should check the nocollide box, or adv duplicator might not dupe the gate.")
 
-		panel:NumSlider( "#WireGatesTool_angleoffset","wire_gates_angleoffset", 0, 360, 0 )
+		panel:NumSlider( "Spawn angle offset","wire_gates_angleoffset", 0, 360, 0 )
 
 		WireDermaExts.ModelSelect(panel, "wire_gates_model", list.Get("Wire_gate_Models"), 3, true)
 

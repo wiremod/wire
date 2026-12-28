@@ -3,18 +3,7 @@ WireToolSetup.open( "relay", "Relay", "gmod_wire_relay", nil, "Relays" )
 
 if ( CLIENT ) then
 	language.Add( "Tool.wire_relay.name",      "Relay" )
-	language.Add( "Tool.wire_relay.desc",      "Spawns a multi pole, multi throw relay switch." )
-	language.Add( "WireRelayTool_keygroup1",   "Input 1 Key:" )
-	language.Add( "WireRelayTool_keygroup2",   "Input 2 Key:" )
-	language.Add( "WireRelayTool_keygroup3",   "Input 3 Key:" )
-	language.Add( "WireRelayTool_keygroup4",   "Input 4 Key:" )
-	language.Add( "WireRelayTool_keygroup5",   "Input 5 Key:" )
-	language.Add( "WireRelayTool_keygroupoff", "Open (off) Key:" )
-	language.Add( "WireRelayTool_nokey",       "No Key switching" )
-	language.Add( "WireRelayTool_toggle",      "Toggle" )
-	language.Add( "WireRelayTool_normclose",   "Normaly:" )
-	language.Add( "WireRelayTool_poles",       "Number of poles:" )
-	language.Add( "WireRelayTool_throws",      "Number of throws:" )
+	language.Add( "Tool.wire_relay.desc",      "Routes a selected group of inputs to the outputs" )
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 
 	WireToolSetup.setToolMenuIcon("icon16/transmit.png")
@@ -50,7 +39,7 @@ function TOOL.BuildCPanel(panel)
 	WireToolHelpers.MakePresetControl(panel, "wire_relay")
 
 	panel:AddControl("Slider", {
-		Label = "#WireRelayTool_poles",
+		Label = "Number of poles:",
 		Type = "Integer",
 		Min = "1",
 		Max = "8",
@@ -58,7 +47,7 @@ function TOOL.BuildCPanel(panel)
 	})
 
 	panel:AddControl("Slider", {
-		Label = "#WireRelayTool_throws",
+		Label = "Number of throws:",
 		Type = "Integer",
 		Min = "1",
 		Max = "10",
@@ -67,12 +56,12 @@ function TOOL.BuildCPanel(panel)
 
 
 	panel:AddControl("CheckBox", {
-		Label = "#WireRelayTool_toggle",
+		Label = "Toggle",
 		Command = "wire_relay_toggle"
 	})
 
 	panel:AddControl("ComboBox", {
-		Label = "#WireRelayTool_normclose",
+		Label = "Normally:",
 		Options = {
 			["Open"]        = { wire_relay_normclose = "0" },
 			["Closed to 1"] = { wire_relay_normclose = "1" },
@@ -84,22 +73,22 @@ function TOOL.BuildCPanel(panel)
 	})
 
 	panel:AddControl("CheckBox", {
-		Label = "#WireRelayTool_nokey",
+		Label = "No Key switching",
 		Command = "wire_relay_nokey"
 	})
 
 	panel:AddControl("Numpad", {
-		Label = "#WireRelayTool_keygroupoff", Label2 = "#WireRelayTool_keygroup1",
+		Label = "Open (off) Key:", Label2 = "Input 1 Key:",
 		Command = "wire_relay_keygroupoff", Command2 = "wire_relay_keygroup1",
 		ButtonSize = "22"
 	})
 	panel:AddControl("Numpad", {
-		Label = "#WireRelayTool_keygroup2", Label2 = "#WireRelayTool_keygroup3",
+		Label = "Input 2 Key:", Label2 = "Input 3 Key:",
 		Command = "wire_relay_keygroup2", Command2 = "wire_relay_keygroup3",
 		ButtonSize = "22"
 	})
 	panel:AddControl("Numpad", {
-		Label = "#WireRelayTool_keygroup4", Label2 = "#WireRelayTool_keygroup5",
+		Label = "Input 4 Key:", Label2 = "Input 5 Key:",
 		Command = "wire_relay_keygroup4", Command2 = "wire_relay_keygroup5",
 		ButtonSize = "22"
 	})

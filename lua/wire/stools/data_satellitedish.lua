@@ -3,7 +3,9 @@ WireToolSetup.open( "data_satellitedish", "Satellite Dish", "gmod_wire_data_sate
 
 if ( CLIENT ) then
 	language.Add( "Tool.wire_data_satellitedish.name", "Satellite Dish Tool (Wire)" )
-	language.Add( "Tool.wire_data_satellitedish.desc", "Spawns a Satellite Dish." )
+	language.Add( "Tool.wire_data_satellitedish.desc", "Forwards data from an incoming beam to a linked Transferer" )
+
+	WireToolSetup.setToolMenuIcon( "icon16/transmit_blue.png" )
 end
 WireToolSetup.BaseLang()
 WireToolSetup.SetupMax( 20 )

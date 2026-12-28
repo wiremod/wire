@@ -3,8 +3,10 @@ WireToolSetup.open( "addressbus", "Data - Address Bus", "gmod_wire_addressbus", 
 
 if ( CLIENT ) then
 	language.Add( "Tool.wire_addressbus.name", "Address bus tool (Wire)" )
-	language.Add( "Tool.wire_addressbus.desc", "Spawns an address bus. Address spaces may overlap!" )
+	language.Add( "Tool.wire_addressbus.desc", "Maps up to four memory devices to address ranges that can overlap" )
 	TOOL.Information = { { name = "left", text = "Create/Update address bus" } }
+
+	WireToolSetup.setToolMenuIcon( "icon16/chart_organisation.png" )
 end
 WireToolSetup.BaseLang()
 WireToolSetup.SetupMax( 20 )

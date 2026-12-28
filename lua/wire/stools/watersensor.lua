@@ -3,8 +3,7 @@ WireToolSetup.open( "watersensor", "Water Sensor", "gmod_wire_watersensor", nil,
 
 if CLIENT then
 	language.Add( "Tool.wire_watersensor.name", "Water Sensor Tool (Wire)" )
-	language.Add( "Tool.wire_watersensor.desc", "Spawns a constant Water Sensor prop for use with the wire system." )
-	language.Add( "WireWatersensorTool_watersensor", "Water Sensor:" )
+	language.Add( "Tool.wire_watersensor.desc", "Outputs 1 when the sensor is in water and 0 when it is dry" )
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 
 	WireToolSetup.setToolMenuIcon("icon16/water.png")

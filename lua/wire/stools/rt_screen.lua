@@ -3,13 +3,8 @@ WireToolSetup.open("rt_screen", "RT Screen", "gmod_wire_rt_screen", nil, "RT Scr
 
 if CLIENT then
     language.Add("tool.wire_rt_screen.name", "Render-Target Screen")
-    language.Add("tool.wire_rt_screen.desc", "Places Render Target screens")
+    language.Add("tool.wire_rt_screen.desc", "Displays the live feed from a connected RT Camera")
     TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
-
-    language.Add("tool.wire_rt_screen.settings.hint_serverside", "Following settings are server-side, they are stored during duplication and changes to them are visible to all clients")
-    language.Add("tool.wire_rt_screen.settings.screenmaterial", "Screen effect")
-    language.Add("tool.wire_rt_screen.settings.hint_clientside", "Following settings are client-side, they are player-specific, not stored via duplication and not visible by other players")
-    language.Add("tool.wire_rt_screen.settings.cl_renderdistance", "Render range")
 
     WireToolSetup.setToolMenuIcon( "icon16/camera.png" )
 end
@@ -30,9 +25,9 @@ if SERVER then
 end
 
 function TOOL.BuildCPanel(panel)
-    panel:Help("#tool.wire_rt_screen.settings.hint_serverside")
+    panel:Help("Following settings are server-side, they are stored during duplication and changes to them are visible to all clients")
     WireDermaExts.ModelSelect(panel, "wire_rt_screen_model", list.Get( "WireScreenModels" ), 5)
-    local materials = panel:ComboBox("#tool.wire_rt_screen.settings.screenmaterial", "wire_rt_screen_screenmaterial")
+    local materials = panel:ComboBox("Screen effect", "wire_rt_screen_screenmaterial")
 
     local files = file.Find("materials/improvedrt_screen/monitor_*.vmt", "GAME")
 
@@ -41,6 +36,6 @@ function TOOL.BuildCPanel(panel)
         if name ~= nil then materials:AddChoice(name) end
     end
 
-    panel:Help("#tool.wire_rt_screen.settings.hint_clientside")
-    panel:NumSlider("#tool.wire_rt_screen.settings.cl_renderdistance", "wire_rt_screen_renderdistance", 0, 999999, 0)
+    panel:Help("Following settings are client-side, they are player-specific, not stored via duplication and not visible by other players")
+    panel:NumSlider("Render range", "wire_rt_screen_renderdistance", 0, 999999, 0)
 end

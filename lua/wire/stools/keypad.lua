@@ -3,9 +3,7 @@ WireToolSetup.open( "keypad", "Keypad", "gmod_wire_keypad", nil, "Keypads" )
 
 if CLIENT then
 	language.Add( "tool."..TOOL.Mode..".name", TOOL.Name.." Tool (Wire)" )
-	language.Add( "tool."..TOOL.Mode..".desc", "Spawns a "..TOOL.Name )
-	language.Add( "tool."..TOOL.Mode..".password", "Password: " )
-	language.Add( "tool."..TOOL.Mode..".secure", "Display Asterisks: " )
+	language.Add( "tool."..TOOL.Mode..".desc", "Signals whether a player entered the correct access code" )
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 
 	WireToolSetup.setToolMenuIcon("icon16/key.png")
@@ -48,6 +46,6 @@ TOOL.ClientConVar = {
 
 function TOOL.BuildCPanel(panel)
 	WireToolHelpers.MakePresetControl(panel, "wire_keypad")
-	panel:TextEntry("#tool.wire_keypad.password", "wire_keypad_password"):SetNumeric(true)
-	panel:CheckBox("#tool.wire_keypad.secure", "wire_keypad_secure")
+	panel:TextEntry("Password: ", "wire_keypad_password"):SetNumeric(true)
+	panel:CheckBox("Display Asterisks: ", "wire_keypad_secure")
 end

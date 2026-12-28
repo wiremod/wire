@@ -3,11 +3,7 @@ WireToolSetup.open( "input", "Numpad Input", "gmod_wire_input", nil, "Numpad Inp
 
 if CLIENT then
 	language.Add( "tool.wire_input.name", "Input Tool (Wire)" )
-	language.Add( "tool.wire_input.desc", "Spawns a input for use with the wire system." )
-	language.Add( "WireInputTool_keygroup", "Key:" )
-	language.Add( "WireInputTool_toggle", "Toggle" )
-	language.Add( "WireInputTool_value_on", "Value On:" )
-	language.Add( "WireInputTool_value_off", "Value Off:" )
+	language.Add( "tool.wire_input.desc", "Switches between two output values when you press a bound key" )
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 
 	WireToolSetup.setToolMenuIcon("icon16/calculator.png")
@@ -35,10 +31,10 @@ function TOOL.BuildCPanel(panel)
 	WireToolHelpers.MakeModelSizer(panel, "wire_input_modelsize")
 	ModelPlug_AddToCPanel(panel, "Numpad", "wire_input", true)
 	panel:AddControl("Numpad", {
-		Label = "#WireInputTool_keygroup",
+		Label = "Key:",
 		Command = "wire_input_keygroup"
 	})
-	panel:CheckBox("#WireInputTool_toggle", "wire_input_toggle")
-	panel:NumSlider("#WireInputTool_value_on", "wire_input_value_on", -10, 10, 1)
-	panel:NumSlider("#WireInputTool_value_off", "wire_input_value_off", -10, 10, 1)
+	panel:CheckBox("Toggle", "wire_input_toggle")
+	panel:NumSlider("Value On:", "wire_input_value_on", -10, 10, 1)
+	panel:NumSlider("Value Off:", "wire_input_value_off", -10, 10, 1)
 end

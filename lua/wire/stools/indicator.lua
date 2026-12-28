@@ -3,13 +3,7 @@ WireToolSetup.open( "indicator", "Indicator", "gmod_wire_indicator", nil, "Indic
 
 if CLIENT then
 	language.Add( "tool.wire_indicator.name", "Indicator Tool (Wire)" )
-	language.Add( "tool.wire_indicator.desc", "Spawns a indicator for use with the wire system." )
-	language.Add( "ToolWireIndicator_a_value", "A Value:" )
-	language.Add( "ToolWireIndicator_a_colour", "A Colour:" )
-	language.Add( "ToolWireIndicator_b_value", "B Value:" )
-	language.Add( "ToolWireIndicator_b_colour", "B Colour:" )
-	language.Add( "ToolWireIndicator_Material", "Material:" )
-	language.Add( "ToolWireIndicator_90", "Rotate segment 90" )
+	language.Add( "tool.wire_indicator.desc", "Fades between two colors as the input value changes" )
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 
 	WireToolSetup.setToolMenuIcon( "icon16/lightbulb_add.png" )
@@ -78,10 +72,10 @@ end
 
 function TOOL.BuildCPanel(panel)
 	WireToolHelpers.MakePresetControl(panel, "wire_indicator")
-	panel:NumSlider("#ToolWireIndicator_a_value", "wire_indicator_a", -10, 10, 1)
+	panel:NumSlider("A Value:", "wire_indicator_a", -10, 10, 1)
 
 	panel:AddControl("Color", {
-		Label = "#ToolWireIndicator_a_colour",
+		Label = "A Colour:",
 		Red = "wire_indicator_ar",
 		Green = "wire_indicator_ag",
 		Blue = "wire_indicator_ab",
@@ -92,10 +86,10 @@ function TOOL.BuildCPanel(panel)
 		Multiplier = "255"
 	})
 
-	panel:NumSlider("#ToolWireIndicator_b_value", "wire_indicator_b", -10, 10, 1)
+	panel:NumSlider("B Value:", "wire_indicator_b", -10, 10, 1)
 
 	panel:AddControl("Color", {
-		Label = "#ToolWireIndicator_b_colour",
+		Label = "B Colour:",
 		Red = "wire_indicator_br",
 		Green = "wire_indicator_bg",
 		Blue = "wire_indicator_bb",
@@ -109,7 +103,7 @@ function TOOL.BuildCPanel(panel)
 	ModelPlug_AddToCPanel(panel, "indicator", "wire_indicator", true)
 
 	panel:AddControl("ComboBox", {
-		Label = "#ToolWireIndicator_Material",
+		Label = "Material:",
 		Options = {
 			["Matte"]	= { wire_indicator_material = "models/debug/debugwhite" },
 			["Shiny"]	= { wire_indicator_material = "models/shiny" },
@@ -117,5 +111,5 @@ function TOOL.BuildCPanel(panel)
 		}
 	})
 
-	panel:CheckBox("#ToolWireIndicator_90", "wire_indicator_rotate90")
+	panel:CheckBox("Rotate segment 90", "wire_indicator_rotate90")
 end

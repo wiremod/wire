@@ -3,7 +3,7 @@ WireToolSetup.open("trigger", "Trigger", "gmod_wire_trigger", nil, "Triggers")
 
 if CLIENT then
 	language.Add("tool.wire_trigger.name", "Trigger Tool (Wire)")
-	language.Add("tool.wire_trigger.desc", "Spawns a Trigger")
+	language.Add("tool.wire_trigger.desc", "Detects entities entering or leaving a box and counts those inside")
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 
 	local draw_triggers = CreateClientConVar("wire_trigger_drawalltriggers", "0")

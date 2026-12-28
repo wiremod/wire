@@ -3,7 +3,7 @@ WireToolSetup.open( "detonator", "Detonator", "gmod_wire_detonator", nil, "Deton
 
 if CLIENT then
 	language.Add( "tool.wire_detonator.name", "Detonator Tool (Wire)" )
-	language.Add( "tool.wire_detonator.desc", "Spawns a Detonator for use with the wire system." )
+	language.Add( "tool.wire_detonator.desc", "Deals a set amount of damage to the attached entity when triggered" )
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 
 	WireToolSetup.setToolMenuIcon("icon16/bomb.png")

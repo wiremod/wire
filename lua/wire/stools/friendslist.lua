@@ -3,22 +3,12 @@ WireToolSetup.open( "friendslist", "Friends List", "gmod_wire_friendslist", nil,
 
 if CLIENT then
 	language.Add( "tool.wire_friendslist.name", "Friends List Tool (Wire)" )
-	language.Add( "tool.wire_friendslist.desc", "Spawns a friends list entity for use with the wire system." )
+	language.Add( "tool.wire_friendslist.desc", "Checks players against your friends list and shows who's online" )
 
 	TOOL.Information = {
 		{ name = "left", text = "Create/Update " .. TOOL.Name },
 		{ name = "right", text = "Copy settings" },
 	}
-
-	language.Add( "wire_friendslist_save_on_entity", "Save On Entity" )
-	language.Add( "wire_friendslist_save_on_entity_help", "When 'Save On Entity' is enabled, the SteamIDs entered into the user interface below will be saved on the entity and carried across in dupes. When disabled, any changes you make in this UI below will be immediately synced to the friendslist entity." )
-	language.Add( "wire_friendslist_invalid_steamid", "Invalid SteamID" )
-	language.Add( "wire_friendslist_connected_players", "Currently connected players" )
-	language.Add( "wire_friendslist_not_connected", "Not Connected" )
-
-	language.Add( "wire_friendslist_sync_with_steam", "Sync With Steam Friends" )
-	language.Add( "wire_friendslist_sync_with_cppi", "Sync With CPPI (Prop Protection)" )
-	language.Add( "wire_friendslist_sync_with_help", "Sync with Steam/CPPI. These synced settings ignore the 'save on entity' setting - friends on your steam/cppi lists will always be synced regardless." )
 
 	WireToolSetup.setToolMenuIcon( "icon16/group.png" )
 end
@@ -149,7 +139,7 @@ else
 		cpanel_list:Clear()
 		for i=1,#friends do
 			local ply = player.GetBySteamID( friends[i] )
-			local col2 = "#wire_friendslist_not_connected"
+			local col2 = "Not Connected"
 			if IsValid(ply) then col2 = ply:Nick() end
 			cpanel_list:AddLine( friends[i], col2 )
 		end
@@ -161,7 +151,7 @@ else
 		end
 
 		if string.match( steamid, "^STEAM_%d:%d:%d+$") == nil then
-			WireLib.AddNotify( LocalPlayer(), "#wire_friendslist_invalid_steamid", NOTIFY_ERROR, 8, NOTIFYSOUND_ERROR1 )
+			WireLib.AddNotify( LocalPlayer(), "Invalid SteamID", NOTIFY_ERROR, 8, NOTIFYSOUND_ERROR1 )
 			return false
 		end
 
@@ -192,12 +182,12 @@ else
 		WireToolHelpers.MakeModelSizer(panel, "wire_friendslist_modelsize")
 		ModelPlug_AddToCPanel(panel, "Value", "wire_friendslist", true)
 
-		local sync_with_steam = panel:CheckBox( "#wire_friendslist_sync_with_steam", "wire_friendslist_sync_with_steam" )
-		local sync_with_cppi = panel:CheckBox( "#wire_friendslist_sync_with_cppi", "wire_friendslist_sync_with_cppi" )
-		panel:Help( "#wire_friendslist_sync_with_help" )
+		local sync_with_steam = panel:CheckBox( "Sync With Steam Friends", "wire_friendslist_sync_with_steam" )
+		local sync_with_cppi = panel:CheckBox( "Sync With CPPI (Prop Protection)", "wire_friendslist_sync_with_cppi" )
+		panel:Help( "Sync with Steam/CPPI. These synced settings ignore the 'save on entity' setting - friends on your steam/cppi lists will always be synced regardless." )
 
-		local save_on_entity = panel:CheckBox( "#wire_friendslist_save_on_entity", "wire_friendslist_save_on_entity" )
-		panel:Help( "#wire_friendslist_save_on_entity_help" )
+		local save_on_entity = panel:CheckBox( "Save On Entity", "wire_friendslist_save_on_entity" )
+		panel:Help( "When 'Save On Entity' is enabled, the SteamIDs entered into the user interface below will be saved on the entity and carried across in dupes. When disabled, any changes you make in this UI below will be immediately synced to the friendslist entity." )
 
 		local pnl = vgui.Create( "DPanel", panel )
 		pnl:Dock( TOP )
@@ -224,7 +214,7 @@ else
 
 			if addSteamID( steamid ) then
 				local ply = player.GetBySteamID( steamid )
-				local col2 = "#wire_friendslist_not_connected"
+				local col2 = "Not Connected"
 				if IsValid(ply) then col2 = ply:Nick() end
 				list:AddLine( steamid, col2 )
 
@@ -251,7 +241,7 @@ else
 
 		for i=1,#friends do
 			local ply = player.GetBySteamID( friends[i] )
-			local col2 = "#wire_friendslist_not_connected"
+			local col2 = "Not Connected"
 			if IsValid(ply) then col2 = ply:Nick() end
 			list:AddLine( friends[i], col2 )
 		end
@@ -262,7 +252,7 @@ else
 		pnl2:DockPadding( 2,2,2,2 )
 
 		local lbl = vgui.Create( "DLabel", pnl2 )
-		lbl:SetText( "#wire_friendslist_connected_players" )
+		lbl:SetText( "Currently connected players" )
 		lbl:SizeToContents()
 		lbl:Dock( TOP )
 		lbl:SetTextColor( Color(0,0,0,255) )

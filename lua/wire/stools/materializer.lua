@@ -3,8 +3,7 @@ WireToolSetup.open("materializer", "Materializer", "gmod_wire_materializer", nil
 
 if CLIENT then
 	language.Add("tool.wire_materializer.name", "Materializer Tool (Wire)")
-	language.Add("tool.wire_materializer.desc", "Spawns a materializer for use with the wire system.")
-	language.Add("tool.wire_materializer.maxrange", "Range:")
+	language.Add("tool.wire_materializer.desc", "Changes the material of the entity hit by its beam")
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 
 	WireToolSetup.setToolMenuIcon("icon16/picture.png")
@@ -29,7 +28,7 @@ function TOOL.BuildCPanel(panel)
 	WireToolHelpers.MakePresetControl(panel, "wire_materializer")
 	WireDermaExts.ModelSelect(panel, "wire_materializer_model", list.Get("Wire_Laser_Tools_Models"), 1, true)
 
-	panel:NumSlider("#tool.wire_materializer.maxrange", "wire_materializer_range", 1, 10000, 0)
+	panel:NumSlider("Range:", "wire_materializer_range", 1, 10000, 0)
 
 	local filter = panel:TextEntry("#spawnmenu.quick_filter_tool")
 	filter:SetUpdateOnType(true)

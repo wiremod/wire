@@ -4,7 +4,7 @@ TOOL.Tab = "Wire"
 
 if CLIENT then
 	language.Add("tool.wire_namer.name", "Namer")
-	language.Add("tool.wire_namer.desc", "Names wire components.")
+	language.Add("tool.wire_namer.desc", "Names Wire components")
 	language.Add("tool.wire_namer.left", "Set name")
 	language.Add("tool.wire_namer.right", "Copy name")
 	language.Add("tool.wire_namer.reload", "Reset name")

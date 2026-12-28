@@ -3,8 +3,7 @@ WireToolSetup.open( "soundemitter", "Sound Emitter", "gmod_wire_soundemitter", n
 
 if CLIENT then
 	language.Add( "tool.wire_soundemitter.name", "Sound Emitter Tool (Wire)" )
-	language.Add( "tool.wire_soundemitter.desc", "Spawns a sound emitter for use with the wire system." )
-	language.Add( "WireEmitterTool_sound", "Sound:" )
+	language.Add( "tool.wire_soundemitter.desc", "Plays a selected sound with adjustable volume and pitch" )
 	TOOL.Information = {
 		{ name = "left", text = "Create/Update " .. TOOL.Name },
 		{ name = "right", text = "Open Sound Browser" },

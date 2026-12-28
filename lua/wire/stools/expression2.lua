@@ -3,7 +3,7 @@ WireToolSetup.open("expression2", "Expression 2", "gmod_wire_expression2", nil, 
 
 if CLIENT then
 	language.Add("Tool.wire_expression2.name", "Expression 2 Tool (Wire)")
-	language.Add("Tool.wire_expression2.desc", "Spawns an Expression 2 chip for use with the wire system.")
+	language.Add("Tool.wire_expression2.desc", "Runs custom Expression 2 scripts to control your contraption")
 	language.Add("sboxlimit_wire_expressions", "You've hit the Expression limit!")
 
 	TOOL.Information = {

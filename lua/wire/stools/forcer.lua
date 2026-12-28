@@ -3,7 +3,7 @@ WireToolSetup.open( "forcer", "Forcer", "gmod_wire_forcer", nil, "Forcers" )
 
 if CLIENT then
 	language.Add( "tool.wire_forcer.name", "Forcer Tool (Wire)" )
-	language.Add( "tool.wire_forcer.desc", "Spawns a forcer prop for use with the wire system." )
+	language.Add( "tool.wire_forcer.desc", "Applies force or sets the velocity of the object hit by its beam" )
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 end
 WireToolSetup.BaseLang()

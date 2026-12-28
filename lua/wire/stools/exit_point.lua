@@ -3,7 +3,7 @@ WireToolSetup.open( "exit_point", "Vehicle Exit Point", "gmod_wire_exit_point", 
 
 if CLIENT then
 	language.Add( "tool."..TOOL.Mode..".name", TOOL.Name.." Tool (Wire)" )
-	language.Add( "tool."..TOOL.Mode..".desc", "Spawns a "..TOOL.Name )
+	language.Add( "tool."..TOOL.Mode..".desc", "Sets where players appear when they exit a linked vehicle" )
 
 	WireToolSetup.setToolMenuIcon( "icon16/door_out.png" )
 end
