@@ -31,9 +31,11 @@ function AddFXEmitterEffect(name, func, nicename)
 
 		local options = list.GetForEdit("Wire_FX_Emitter_Options")
 		local label = nicename or name
+
 		if options[label] and options[label].wire_fx_emitter_Effect ~= name then
 			label = label .. " (" .. name .. ")"
 		end
+
 		options[label] = { wire_fx_emitter_Effect = name }
 	end
 end
