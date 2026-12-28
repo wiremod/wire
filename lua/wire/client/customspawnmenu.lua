@@ -527,11 +527,13 @@ function PANEL:LoadToolsFromTable( inTable )
 	for i, category in ipairs(self.ToolTable) do
 		if category.ItemName == "Favourites" then
 			table.remove(self.ToolTable, i)
+
 			if #category > 0 then
 				category.Text = "Favorites"
 				category.Icon = "icon16/star.png"
 				table.insert(self.ToolTable, 1, category)
 			end
+
 			break
 		end
 	end
