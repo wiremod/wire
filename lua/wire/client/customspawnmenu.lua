@@ -186,11 +186,12 @@ local function open_tool_menu(parent, item)
 
 	local cookie_key = item.WireFavouritesCookieText
 	local favorite = cookie.GetNumber(cookie_key) == 1
-	local label = favorite and "Remove from favorites" or "Add to favorites"
-	local option = menu:AddOption(label, function()
+
+	local option = menu:AddOption(favorite and "Remove from favorites" or "Add to favorites", function()
 		cookie.Set(cookie_key, favorite and 0 or 1)
 		parent:ReloadEverything()
 	end)
+
 	option:SetIcon("icon16/star.png")
 	menu:Open()
 
