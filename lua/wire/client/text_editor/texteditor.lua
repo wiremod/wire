@@ -1262,7 +1262,7 @@ function EDITOR:Paint()
 			surface_SetFont("Default")
 			local w, h = surface_GetTextSize(str)
 
-			self.Status = {
+			status = {
 				line = line,
 				row = self.Caret[1],
 				byte = self.Caret[2],
@@ -1272,6 +1272,8 @@ function EDITOR:Paint()
 				w = w,
 				h = h
 			}
+
+			self.Status = status
 		end
 
 		local w, h = self:GetSize()
