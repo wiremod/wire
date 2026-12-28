@@ -1,5 +1,4 @@
 local Categories = {
-	"Favourites",
 	"Chips, Gates",
 	"Visuals",
 	"Detection",
