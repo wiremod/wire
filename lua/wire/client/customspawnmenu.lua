@@ -179,6 +179,24 @@ end
 -- This was so big, I moved it into its own function
 -- rather than doing it in PANEL:Init()
 ----------------------------------------------------------------------
+local function open_tool_menu(parent, item)
+	local menu = DermaMenu()
+	local copy = menu:AddOption("Copy to clipboard", function() SetClipboardText(item.Name) end)
+	copy:SetIcon("icon16/page_copy.png")
+
+	local cookie_key = item.WireFavouritesCookieText
+	local favorite = cookie.GetNumber(cookie_key) == 1
+	local label = favorite and "Remove from favorites" or "Add to favorites"
+	local option = menu:AddOption(label, function()
+		cookie.Set(cookie_key, favorite and 0 or 1)
+		parent:ReloadEverything()
+	end)
+	option:SetIcon("icon16/star.png")
+	menu:Open()
+
+	return true
+end
+
 function PANEL:SetupSearchbox()
 	local clearsearch = vgui.Create("DImageButton", self.SearchBox)
 	clearsearch:SetMaterial("icon16/cross.png")
@@ -281,17 +299,7 @@ function PANEL:SetupSearchbox()
 					-- the menu wasn't clickable unless the search list had focus for some reason
 					parent.SearchList:RequestFocus()
 
-					local menu = DermaMenu()
-
-					local b = cookie.GetNumber( self.WireFavouritesCookieText )
-					if b and b == 1 then
-						menu:AddOption( "Remove from favorites", function() cookie.Set( self.WireFavouritesCookieText, 0 ) parent:ReloadEverything() end )
-					else
-						menu:AddOption( "Add to favorites", function() cookie.Set( self.WireFavouritesCookieText, 1 ) parent:ReloadEverything() end )
-					end
-					menu:Open()
-
-					return true
+					return open_tool_menu(parent, self)
 				end
 			end
 		else
@@ -588,24 +596,7 @@ function PANEL:AddCategory( Name, Label, tItems, CategoryID )
 		local parent = self
 
 		function item:DoRightClick()
-			local menu = DermaMenu()
-
-			local b = cookie.GetNumber( self.WireFavouritesCookieText )
-
-			local copy = menu:AddOption("Copy to clipboard", function() SetClipboardText(self.Name) end)
-			copy:SetIcon("icon16/page_copy.png")
-
-			if b and b == 1 then
-				local option = menu:AddOption( "Remove from favorites", function() cookie.Set( self.WireFavouritesCookieText, 0 ) parent:ReloadEverything() end )
-				option:SetIcon("icon16/star.png")
-			else
-				local option = menu:AddOption( "Add to favorites", function() cookie.Set( self.WireFavouritesCookieText, 1 ) parent:ReloadEverything() end )
-				option:SetIcon("icon16/star.png")
-			end
-
-			menu:Open()
-
-			return true
+			return open_tool_menu(parent, self)
 		end
 
 		item.WireFavouritesCookieText	= "ToolMenu.Wire.Favourites." .. v.ItemName

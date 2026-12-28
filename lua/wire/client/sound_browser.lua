@@ -539,7 +539,7 @@ local function Sendmenu(strSound, SoundEmitter, nSoundVolume, nSoundPitch) -- Op
 				MenuItem = Menu:AddOption("Remove from favourites", function()
 					TabFavourites:RemoveItem(strSound)
 				end)
-				MenuItem:SetImage("icon16/bin_closed.png")
+				MenuItem:SetImage("icon16/star.png")
 
 		else
 
