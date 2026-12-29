@@ -97,19 +97,41 @@ end
 
 local SysTime = SysTime
 
+function ENT:Construct()
+	-- Finish all construct hooks before cleaning up a partially initialized chip
+	self:PCallHook("construct")
+	self.context.active = true
+
+	if self.error then
+		self:Destruct()
+	end
+end
+
 function ENT:Destruct()
+	local context = self.context
+
+	-- Contexts created before a Lua refresh may not have an active flag
+	if not context or context.active == false then return end
+
+	-- Older extensions call destruct after error while the script can still allocate resources
+	if self.error and context.stackdepth > 0 and not self.removing then return end
+
+	-- The removed event and destruct hooks can themselves raise errors
+	context.active = false
 	self:PCallHook("destruct")
 
 	if self.registered_events then
 		for evt in pairs(self.registered_events) do
-			if E2Lib.Env.Events[evt].destructor then
-				-- If the event has a destructor to run when the E2 is removed and listening to the event.
-				E2Lib.Env.Events[evt].destructor(self.context)
-			end
+			local event = E2Lib.Env.Events[evt]
 
-			for k, ent in pairs(E2Lib.Env.Events[evt].listening) do
+			for k, ent in ipairs(event.listening) do
 				if ent == self then
-					table.remove(E2Lib.Env.Events[evt].listening, k)
+					table.remove(event.listening, k)
+
+					if event.destructor then
+						event.destructor(context)
+					end
+
 					break
 				end
 			end
@@ -141,9 +163,8 @@ function ENT:Execute(script, context)
 	if not context or selfTbl.error or context.resetting then return end
 
 	local bench = SysTime()
-	self:PCallHook("preexecute")
-
 	context.stackdepth = context.stackdepth + 1
+	self:PCallHook("preexecute")
 
 	if context.stackdepth >= 150 then
 		self:Error("Expression 2 (" .. selfTbl.name .. "): stack quota exceeded", "stack quota exceeded")
@@ -167,8 +188,6 @@ function ENT:Execute(script, context)
 			end
 		end
 	end
-
-	context.stackdepth = context.stackdepth - 1
 
 	local forceTriggerOutputs = selfTbl.first or selfTbl.duped
 	selfTbl.first = false -- if hooks call execute
@@ -207,7 +226,9 @@ function ENT:Execute(script, context)
 		self:Error("Expression 2 (" .. selfTbl.name .. "): tick quota exceeded (at line " .. trace.start_line .. ", char " .. trace.start_col .. ")", "hard quota exceeded")
 	end
 
-	if self.error then
+	context.stackdepth = context.stackdepth - 1
+
+	if selfTbl.error and context.stackdepth == 0 then
 		self:Destruct()
 	end
 end
@@ -225,15 +246,14 @@ function ENT:ExecuteEvent(evt, args)
 	if not handlers then return end
 
 	local bench = SysTime()
+	context.stackdepth = context.stackdepth + 1
 	self:PCallHook("preexecute")
 
+	if context.stackdepth >= 150 then
+		self:Error("Expression 2 (" .. selfTbl.name .. "): stack quota exceeded", "stack quota exceeded")
+	end
+
 	for name, handler in pairs(handlers) do
-		context.stackdepth = context.stackdepth + 1
-
-		if context.stackdepth >= 150 then
-			self:Error("Expression 2 (" .. selfTbl.name .. "): stack quota exceeded", "stack quota exceeded")
-		end
-
 		local ok, msg = pcall(handler, context, args)
 
 		if not ok then
@@ -252,8 +272,6 @@ function ENT:ExecuteEvent(evt, args)
 				end
 			end
 		end
-
-		context.stackdepth = context.stackdepth - 1
 	end
 
 	context.triggerinput = nil -- if hooks call execute
@@ -278,7 +296,9 @@ function ENT:ExecuteEvent(evt, args)
 		self:Error("Expression 2 (" .. selfTbl.name .. "): tick quota exceeded (at line " .. trace.start_line .. ", char " .. trace.start_col .. ")", "hard quota exceeded")
 	end
 
-	if selfTbl.error then
+	context.stackdepth = context.stackdepth - 1
+
+	if selfTbl.error and context.stackdepth == 0 then
 		self:Destruct()
 	end
 end
@@ -353,7 +373,6 @@ function PlayerChips:checkCpuTime()
 		if max_chip then
 			total_time = total_time - max_time
 			max_chip:Error("Expression 2 (" .. max_chip.name .. "): Per-player time quota exceeded", "per-player time quota exceeded")
-			max_chip:Destruct()
 		else
 			-- It shouldn't happen, but if something breaks, it will prevent an infinity loop
 			break
@@ -414,7 +433,6 @@ hook.Add("Think", "E2_Think", function()
 
 		if max_chip then
 			max_chip:Error("Expression 2 (" .. max_chip.name .. "): Global time quota exceeded", "global time quota exceeded")
-			max_chip:Destruct()
 		end
 	end
 end)
@@ -427,10 +445,8 @@ function ENT:CallHook(hookname, ...)
 end
 
 function ENT:OnRemove()
-	if not self.error and not self.removing then -- make sure destruct hooks aren't called twice (once on error, once on remove)
-		self.removing = true
-		self:Destruct()
-	end
+	self.removing = true
+	self:Destruct()
 
 	E2Lib.PlayerChips:remove(self)
 	BaseClass.OnRemove(self)
@@ -451,7 +467,12 @@ function ENT:Error(message, overlaytext)
 
 	self.error = true
 	self.lastResetOrError = CurTime()
-	-- ErrorNoHalt(message .. "\n")
+
+	-- External callbacks have no execute or executeEvent frame to clean up for them
+	if self.context and self.context.stackdepth == 0 then
+		self:Destruct()
+	end
+
 	WireLib.ClientError(message, self.player)
 end
 
@@ -570,6 +591,7 @@ function ENT:ResetContext()
 			:withTime(self.context.time * resetPrfMult, self.context.timebench * resetPrfMult)
 	end
 
+	context.active = false
 	self.context = context:build()
 	self.GlobalScope = context.GlobalScope
 	self._vars = self.GlobalScope -- Dupevars
@@ -621,6 +643,8 @@ function ENT:ResetContext()
 		end
 	end
 
+	self.error = false
+
 	for k, v in pairs(self.Inputs) do
 		if wire_expression_types[v.Type][3] then
 			self.GlobalScope[k] = wire_expression_types[v.Type][3](self.context, v.Value)
@@ -632,8 +656,6 @@ function ENT:ResetContext()
 	for k, _ in pairs(self.dvars) do
 		self.GlobalScope["$" .. k] = self.GlobalScope[k]
 	end
-
-	self.error = false
 end
 
 function ENT:IsCodeDifferent(buffer, includes)
@@ -662,29 +684,29 @@ function ENT:Setup(buffer, includes, restore, forcecompile, filepath)
 	self.uid = IsValid(self.player) and self.player:UniqueID() or "World"
 	self:SetColor(Color(255, 255, 255, self:GetColor().a))
 
-	if forcecompile or self:IsCodeDifferent(buffer, includes) then
+	if forcecompile or not self.script or self:IsCodeDifferent(buffer, includes) then
 		self:CompileCode(buffer, includes, filepath)
+
 		if self.error then
+			self.script = nil
 			self._original = string.Replace(string.Replace(self.original, "\"", string.char(163)), "\n", string.char(128))
 			self._name = self.name
 			self._inputs = { {}, {} }
 			self._outputs = { {}, {} }
+			return
 		end
 	else
 		self:ResetContext()
+
+		if self.error then
+			return
+		end
 	end
 
 	self:SetOverlayText(self.name)
+	self:Construct()
 
-	local ok, msg = pcall(self.CallHook, self, "construct")
-	if not ok then
-		Msg("Construct hook(s) failed, executing destruct hooks...\n")
-		local ok2, msg2 = pcall(self.CallHook, self, "destruct")
-		if ok2 then
-			self:Error(msg .. "\nDestruct hooks succeeded.")
-		else
-			self:Error(msg .. "\n" .. msg2)
-		end
+	if self.error then
 		return
 	end
 
@@ -693,6 +715,11 @@ function ENT:Setup(buffer, includes, restore, forcecompile, filepath)
 	if not restore then
 		self.first = true
 		self:Execute()
+
+		if self.error then
+			return
+		end
+
 		self:Think()
 	end
 
@@ -854,7 +881,6 @@ hook.Add("EntityRemoved", "Wire_Expression2_Player_Disconnected", function(ply)
 		for _, v in ipairs(ents.FindByClass("gmod_wire_expression2")) do
 			if v.player == ply and not v.error then
 				v:Error("Owner disconnected")
-				v:Destruct()
 			end
 		end
 	end
@@ -972,7 +998,7 @@ local function enableEmergencyShutdown()
 							hook.Run("Wire_EmergencyRamClear")
 							v:Destruct()
 							v:ResetContext()
-							v:PCallHook("construct")
+							v:Construct()
 
 							-- Notify the user why we shut down
 							v:Error( "High server RAM usage detected! Emergency E2 shutdown!" )
