@@ -160,7 +160,7 @@ __e2setcost(30)
 --- Posts a string to the chat of <this>'s driver. Returns 1 if the text was printed, 0 if not.
 e2function number entity:printDriver(string text)
 	if not checkVehicle(self, this) then return 0 end
-	if text:find('"', 1, true) then return 0 end
+	if text:find("\"", 1, true) then return 0 end
 
 	local driver = this:GetDriver()
 	if not IsValid(driver) then return 0 end
@@ -222,7 +222,7 @@ end
 e2function number entity:printDriver(print_type, string text)
 	if not checkVehicle(self, this) then return 0 end
 	if not valid_print_types[print_type] then return self:throw("Invalid print type " .. print_type) end
-	if text:find('"', 1, true) then return 0 end
+	if text:find("\"", 1, true) then return 0 end
 
 	local driver = this:GetDriver()
 	if not IsValid(driver) then return 0 end

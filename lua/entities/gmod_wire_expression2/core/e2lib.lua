@@ -692,13 +692,13 @@ local Grammar = {
 
 E2Lib.Grammar = Grammar
 E2Lib.GrammarLookup = {
-	['{'] = Grammar.LCurly,
-	['}'] = Grammar.RCurly,
-	['('] = Grammar.LParen,
-	[')'] = Grammar.RParen,
-	['['] = Grammar.LSquare,
-	[']'] = Grammar.RSquare,
-	[','] = Grammar.Comma
+	["{"] = Grammar.LCurly,
+	["}"] = Grammar.RCurly,
+	["("] = Grammar.LParen,
+	[")"] = Grammar.RParen,
+	["["] = Grammar.LSquare,
+	["]"] = Grammar.RSquare,
+	[","] = Grammar.Comma
 }
 
 local GrammarNames = {}

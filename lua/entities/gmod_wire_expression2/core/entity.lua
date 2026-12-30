@@ -1026,7 +1026,7 @@ E2Lib.registerEvent("playerPhysicsDrop", {
 --[[******************************************************************************]]
 
 local function composedata(startSize, endSize, length, material, color, alpha)
-	if string.find(material, '"', 1, true) then return nil end
+	if string.find(material, "\"", 1, true) then return nil end
 
 	endSize = math.Clamp(endSize, 0, 128)
 	startSize = math.Clamp(startSize, 0, 128)

@@ -23,7 +23,7 @@ local invalid_filename_chars = {
 	["<"] = "",
 	["|"] = "",
 	["\\"] = "",
-	['"'] = "",
+	["\""] = "",
 	[" "] = "_",
 }
 
@@ -33,7 +33,7 @@ local invalid_chars = {
 	[">"] = "",
 	["<"] = "",
 	["\\"] = "",
-	['"'] = "",
+	["\""] = "",
 }
 
 local function ConnectPathes(path1, path2)

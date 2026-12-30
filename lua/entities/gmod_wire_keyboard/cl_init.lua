@@ -1,4 +1,4 @@
-include('shared.lua')
+include("shared.lua")
 include("remap.lua") -- For stools/keyboard.lua's layout selector
 
 net.Receive("wire_keyboard_blockinput", function(netlen)

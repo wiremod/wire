@@ -61,7 +61,7 @@ local function temp(ret, tbl, k, v, orientvertical, isnum)
 	if isnum then
 		ret = ret .. k .. "="
 	else
-		ret = ret .. '"' .. k .. '"' .. "="
+		ret = ret .. "\"" .. k .. "\"" .. "="
 	end
 
 	local longtype = wire_expression_types2[id][1]

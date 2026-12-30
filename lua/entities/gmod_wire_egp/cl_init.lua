@@ -1,4 +1,4 @@
-include('shared.lua')
+include("shared.lua")
 
 DEFINE_BASECLASS("base_wire_entity")
 ENT.gmod_wire_egp = true

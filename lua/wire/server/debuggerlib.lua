@@ -9,7 +9,7 @@ function formatPort.NORMAL(value)
 end
 
 function formatPort.STRING(value)
-	return '"' .. value .. '"'
+	return "\"" .. value .. "\""
 end
 
 function formatPort.VECTOR(value)

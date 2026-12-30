@@ -2,8 +2,8 @@ AddCSLuaFile("cl_init.lua")
 AddCSLuaFile("shared.lua")
 AddCSLuaFile("remap.lua")
 
-include('shared.lua')
-include('remap.lua')
+include("shared.lua")
+include("remap.lua")
 
 DEFINE_BASECLASS("base_wire_entity")
 

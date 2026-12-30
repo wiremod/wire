@@ -55,7 +55,7 @@ local function runE2Tests(path, failures, passes)
 
 	for _, name in ipairs(files) do
 		local ext = string.match(name, "%.(.+)$")
-		local filepath = path .. '/' .. name
+		local filepath = path .. "/" .. name
 
 		if ext == "txt" then
 			local ok = runE2Test(filepath, name)
@@ -79,7 +79,7 @@ local function runE2Tests(path, failures, passes)
 
 	-- Recurse folders
 	for _, folder in ipairs(folders) do
-		runE2Tests(path .. '/' .. folder, failures, passes)
+		runE2Tests(path .. "/" .. folder, failures, passes)
 	end
 
 	return failures, passes

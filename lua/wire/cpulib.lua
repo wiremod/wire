@@ -1228,7 +1228,7 @@ end
 function CPULib:ToExtensionString(exttable)
 	local ext_str = ""
 	for _, ext in ipairs(exttable) do
-		ext_str = ext_str .. ext .. ';'
+		ext_str = ext_str .. ext .. ";"
 	end
 	return ext_str
 end

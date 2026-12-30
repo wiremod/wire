@@ -234,7 +234,7 @@ function HCOMP:BlockStart(blockType)
 		if self.Settings.AutoBusyRegisters then
 			for _, range in ipairs(self.Settings.AutoBusyRegisterRanges) do
 				for i = range[2], range[3] do
-					if self.RegisterName[i] ~= 'N/A' then
+					if self.RegisterName[i] ~= "N/A" then
 						self.BusyRegisters[i] = range[1]
 					end
 				end

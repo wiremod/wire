@@ -58,15 +58,15 @@ function HCOMP:ParsePreprocessMacro(lineText, macroPosition)
 		local InComment = false
 		-- If this while loop hits end of file before #endif it won't produce an error, seems like the original behavior for ifdefs
 		while self:getChar() ~= "" do
-			if self:getChar() == '/' and not InComment then
+			if self:getChar() == "/" and not InComment then
 				self:nextChar()
-				if self:getChar() == '*' then
+				if self:getChar() == "*" then
 					self:nextChar()
 					InComment = true
 				end
-			if self:getChar() == '*' then
+			if self:getChar() == "*" then
 				self:nextChar()
-				if self:getChar() == '/' then
+				if self:getChar() == "/" then
 					self:nextChar()
 					InComment = false
 				end

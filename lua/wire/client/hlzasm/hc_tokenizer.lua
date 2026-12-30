@@ -650,7 +650,7 @@ function HCOMP:CurrentSourcePosition()
 			return self.Tokens[self.CurrentToken - 1].Position
 		end
 	elseif self.FileName then
-			return { Line = 1, Col = 1, File = self.FileName, ParentFile = 'HL-ZASM' }
+			return { Line = 1, Col = 1, File = self.FileName, ParentFile = "HL-ZASM" }
 	end
 	return { Line = 1, Col = 1, File = "HL-ZASM", ParentFile = "HL-ZASM" }
 end

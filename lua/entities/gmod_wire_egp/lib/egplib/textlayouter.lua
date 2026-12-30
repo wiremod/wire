@@ -50,7 +50,7 @@ function EGP:TextLayouter(fontName)
 	self:SetTabWidth(5);
 	self:SetSpacing(0);
 	self:SetPos(0, 0);
-	self:SetCutoffText('-');
+	self:SetCutoffText("-");
 	self:SetHeightCutoffText("..");
 	self:SetJustify(true);
 	self:SetJustifyLast(false);
@@ -71,8 +71,8 @@ function TextWrapIndex:SetFont(fontName)
 	surface.SetFont(fontName);
 
 	-- cache these
-	self.SpaceW, self.SpaceH = surface.GetTextSize(' ');
-	self.CharW, self.CharH = surface.GetTextSize('W');
+	self.SpaceW, self.SpaceH = surface.GetTextSize(" ");
+	self.CharW, self.CharH = surface.GetTextSize("W");
 	self.CutoffW, self.CutoffH = surface.GetTextSize(self:GetCutoffText());
 
 end

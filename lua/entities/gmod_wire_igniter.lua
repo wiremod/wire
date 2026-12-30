@@ -34,7 +34,7 @@ function ENT:DoTrace()
 		trace.filter = { self }
 	local trace = util.TraceLine(trace)
 
-	local cvarTargetPlayers = GetConVarNumber('sbox_wire_igniters_allowtrgply') > 0
+	local cvarTargetPlayers = GetConVarNumber("sbox_wire_igniters_allowtrgply") > 0
 
 	if not IsValid(trace.Entity) then return false end
 	if not gamemode.Call("CanProperty", self:GetPlayer(), "ignite", trace.Entity) then return false end

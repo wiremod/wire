@@ -28,23 +28,23 @@ if SERVER then
 	local p_funcname = "[a-z][a-zA-Z0-9_]*"
 
 	local typeimages = {
-		a = '![Angle](Type-Angle.png "Angle")',
-		e = '![Entity](Type-Entity.png "Entity")',
-		b = '![Bone](Type-Bone.png "Bone")',
-		xwl = '![WireLink](Type-WireLink.png "WireLink")',
-		c = '![ComplexNumber](Type-ComplexNumber.png "ComplexNumber")',
-		r = '![Array](Type-Array.png "Array")',
-		xrd = '![RangerData](Type-RangerData.png "RangerData")',
-		s = '![String](Type-String.png "String")',
-		v = '![Vector](Type-Vector.png "Vector")',
-		xv2 = '![Vector2](Type-Vector2.png "Vector2")',
-		xv4 = '![Vector4](Type-Vector4.png "Vector4")',
-		m = '![Matrix](Type-Matrix.png "Matrix")',
-		xm2 = '![Matrix4](Type-Matrix2.png "Matrix2")',
-		xm4 = '![Matrix4](Type-Matrix4.png "Matrix4")',
-		t = '![Table](Type-Table.png "Table")',
-		q = '![Quaternion](Type-Quaternion.png "Quaternion")',
-		n = '![Number](Type-Number.png "Number")'
+		a = "![Angle](Type-Angle.png \"Angle\")",
+		e = "![Entity](Type-Entity.png \"Entity\")",
+		b = "![Bone](Type-Bone.png \"Bone\")",
+		xwl = "![WireLink](Type-WireLink.png \"WireLink\")",
+		c = "![ComplexNumber](Type-ComplexNumber.png \"ComplexNumber\")",
+		r = "![Array](Type-Array.png \"Array\")",
+		xrd = "![RangerData](Type-RangerData.png \"RangerData\")",
+		s = "![String](Type-String.png \"String\")",
+		v = "![Vector](Type-Vector.png \"Vector\")",
+		xv2 = "![Vector2](Type-Vector2.png \"Vector2\")",
+		xv4 = "![Vector4](Type-Vector4.png \"Vector4\")",
+		m = "![Matrix](Type-Matrix.png \"Matrix\")",
+		xm2 = "![Matrix4](Type-Matrix2.png \"Matrix2\")",
+		xm4 = "![Matrix4](Type-Matrix4.png \"Matrix4\")",
+		t = "![Table](Type-Table.png \"Table\")",
+		q = "![Quaternion](Type-Quaternion.png \"Quaternion\")",
+		n = "![Number](Type-Number.png \"Number\")"
 	}
 
 	local wireextras = {

@@ -43,7 +43,7 @@ end
 
 function E2Lib.ExtPP.Pass1(contents)
 	-- look for registerType lines and fill preparsed_types with them
-	for typename, typeid in string.gmatch("\n" .. contents, '%WregisterType%(%s*"(' .. p_typename .. ')"%s*,%s*"(' .. p_typeid .. ')"') do
+	for typename, typeid in string.gmatch("\n" .. contents, "%WregisterType%(%s*\"(" .. p_typename .. ")\"%s*,%s*\"(" .. p_typeid .. ")\"") do
 		preparsed_types[string.upper(typename)] = typeid
 	end
 end
@@ -234,7 +234,7 @@ function E2Lib.ExtPP.Pass2(contents, filename)
 
 			local param_names, param_names_quot = {}, {}
 			for i, param in ipairs(params) do
-				param_names[i], param_names_quot[i] = param[1], '"' .. param[1] .. '"'
+				param_names[i], param_names_quot[i] = param[1], "\"" .. param[1] .. "\""
 			end
 
 			if aliasflag == 1 then
