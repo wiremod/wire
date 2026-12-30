@@ -296,8 +296,8 @@ elseif CLIENT then
 			if outputs then
 				local found = false
 				for i = 1, #outputs do
-					if (outputs[i][1] == "entity" and outputs[i][2] == "ENTITY") or
-						(outputs[i][1] == "Create Entity" and outputs[i][2] == "ENTITY") then found = true break end
+					if outputs[i][1] == "entity" and outputs[i][2] == "ENTITY" or
+						outputs[i][1] == "Create Entity" and outputs[i][2] == "ENTITY" then found = true break end
 				end
 				if not found then
 					if not copied then -- we don't want to copy it twice
@@ -598,7 +598,7 @@ elseif CLIENT then
 					if port > #outputs then
 						port = 1
 					end
-				until port == oldport or (matchingByName and matchingByType)
+				until port == oldport or matchingByName and matchingByType
 
 				if matchingByName then
 					self.CurrentWireIndex = matchingByName
@@ -982,8 +982,8 @@ elseif CLIENT then
 
 	local function getName(input)
 		local name = input[1]
-		local tp = input[8] or (type(input[2]) == "string" and input[2] or "")
-		local desc = (IsEntity(input[3]) and "" or input[3]) or ""
+		local tp = input[8] or type(input[2]) == "string" and input[2] or ""
+		local desc = IsEntity(input[3]) and "" or input[3] or ""
 		return name .. (tp ~= "NORMAL" and " [" .. tp .. "]" or ""), desc
 	end
 
@@ -1249,7 +1249,7 @@ elseif CLIENT then
 
 				local scroll = 0.5
 				render.SetMaterial(mat)
-				render.StartBeam((#nodes * 2) + 1 + 1 + 1) -- + startpoint + same as last node (to not have transition to aiming point) +point where player is aiming
+				render.StartBeam(#nodes * 2 + 1 + 1 + 1) -- + startpoint + same as last node (to not have transition to aiming point) +point where player is aiming
 				render.AddBeam(start, width, scroll, color)
 
 				for j = 1, #nodes do
@@ -1297,8 +1297,8 @@ elseif CLIENT then
 	-----------------------------------------------------------------
 	function TOOL:IsMatch(inputname, inputtype, outputname, outputtype, checkcreated)
 		if checkcreated then
-			return (outputname == inputname and outputtype == inputtype) or (inputtype == "WIRELINK" and (outputname == "wirelink" or outputname == "Create Wirelink") and outputtype == "WIRELINK") or
-				(inputtype == "ENTITY" and (outputname == "entity" or outputname == "Create Entity") and outputtype == "ENTITY")
+			return outputname == inputname and outputtype == inputtype or inputtype == "WIRELINK" and (outputname == "wirelink" or outputname == "Create Wirelink") and outputtype == "WIRELINK" or
+				inputtype == "ENTITY" and (outputname == "entity" or outputname == "Create Entity") and outputtype == "ENTITY"
 		else
 			return outputname == inputname and outputtype == inputtype
 		end

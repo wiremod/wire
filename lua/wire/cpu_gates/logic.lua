@@ -97,7 +97,7 @@ CPUGateActions["logic-xor"] = {
 	inputs = { "A", "B" },
 	outputs = { "A^B" },
 	output = function(gate, A, B)
-		if (A ~= 0 and B == 0) or (A == 0 and B ~= 0) then
+		if A ~= 0 and B == 0 or A == 0 and B ~= 0 then
 			return 1
 		else
 			return 0
@@ -112,7 +112,7 @@ CPUGateActions["logic-xnor"] = {
 	inputs = { "A", "B" },
 	outputs = { "~(A^B)" },
 	output = function(gate, A, B)
-		if (A ~= 0 and B == 0) or (A == 0 and B ~= 0) then
+		if A ~= 0 and B == 0 or A == 0 and B ~= 0 then
 			return 0
 		else
 			return 1

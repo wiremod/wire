@@ -1,7 +1,7 @@
 WireToolSetup.setCategory("Physics/Force")
 WireToolSetup.open("vthruster", "Vector Thruster", "gmod_wire_vectorthruster", nil, "Vector Thrusters")
 
-if (CLIENT) then
+if CLIENT then
 	language.Add("Tool.wire_vthruster.name", "Vector Thruster Tool (Wire)")
 	language.Add("Tool.wire_vthruster.desc", "Directs thrust using a vector or pitch and yaw angles")
 
@@ -40,12 +40,12 @@ function TOOL:LeftClick(trace)
 
 	local ply = self:GetOwner()
 
-	if (numobj == 0) then
+	if numobj == 0 then
 		if IsValid(trace.Entity) and trace.Entity:IsPlayer() then return false end
 
 		-- If there's no physics object then we can't constraint it!
-		if (SERVER and not util.IsValidPhysicsObject(trace.Entity, trace.PhysicsBone)) then return false end
-		if (CLIENT) then return true end
+		if SERVER and not util.IsValidPhysicsObject(trace.Entity, trace.PhysicsBone) then return false end
+		if CLIENT then return true end
 
 		local ent = WireToolObj.LeftClick_Make(self, trace, ply)
 		if isbool(ent) then return ent end
@@ -65,7 +65,7 @@ function TOOL:LeftClick(trace)
 			self:SetStage(1)
 		end
 	else
-		if (CLIENT) then return true end
+		if CLIENT then return true end
 
 		local anchor, wire_thruster = self:GetEnt(1), self:GetEnt(2)
 		local anchorbone = self:GetBone(1)
@@ -85,14 +85,14 @@ end
 local degrees = 0
 
 function TOOL:Think()
-	if (self:NumObjects() > 0) then
-		if (SERVER) then
+	if self:NumObjects() > 0 then
+		if SERVER then
 			local Phys2 = self:GetPhys(2)
 			local Norm2 = self:GetNormal(2)
 			local cmd = self:GetOwner():GetCurrentCommand()
 			degrees = degrees + cmd:GetMouseX() * 0.05
 			local ra = degrees
-			if (self:GetOwner():KeyDown(IN_SPEED)) then ra = math.Round(ra / 45) * 45 end
+			if self:GetOwner():KeyDown(IN_SPEED) then ra = math.Round(ra / 45) * 45 end
 			local Ang = Norm2:Angle()
 			Ang.pitch = Ang.pitch + 90
 			Ang:RotateAroundAxis(Norm2, ra)
@@ -104,7 +104,7 @@ function TOOL:Think()
 	end
 end
 
-if (CLIENT) then
+if CLIENT then
 	function TOOL:FreezeMovement()
 		return self:GetStage() == 1
 	end

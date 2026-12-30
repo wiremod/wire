@@ -47,7 +47,7 @@ if CLIENT then
 
 		for i = self.a, self.b - step / 2, step do
 			local color, factor = self:GetColorFromValue(i)
-			local pos_x = math.floor(x + (factor * w))
+			local pos_x = math.floor(x + factor * w)
 
 			-- we're not stepping over every single possible value here,
 			-- so we have to check if we're close-ish to the user's selected value
@@ -74,7 +74,7 @@ if CLIENT then
 		if find_selected then
 			find_selected = math.Clamp(find_selected, math.min(self.a, self.b) + step / 2, math.max(self.a, self.b) - step / 2)
 			local factor = self:GetFactorFromValue(find_selected)
-			local pos_x = math.floor(x + (factor * w))
+			local pos_x = math.floor(x + factor * w)
 			drawSquare(pos_x - step / 2, y - h * 0.15, math.ceil(w / 50), h * 1.4)
 		end
 	end

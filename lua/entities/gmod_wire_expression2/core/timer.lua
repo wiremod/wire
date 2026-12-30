@@ -10,7 +10,7 @@ local function Execute(self, name)
 
 	self.data["timer"].timers[name] = nil
 
-	if (self.entity and self.entity.Execute) then
+	if self.entity and self.entity.Execute then
 		self.entity:Execute()
 	end
 
@@ -393,7 +393,7 @@ local function luaDateToE2Table(time, utc)
 
 	for k, v in pairs(time) do
 		if k == "isdst" then
-			ret.s.isdst = (v and 1 or 0)
+			ret.s.isdst = v and 1 or 0
 			ret.stypes.isdst = "n"
 		else
 			ret.s[k] = v
@@ -457,7 +457,7 @@ e2function number time(table data)
 		if data.stypes[k] ~= "n" or not validkeys[k] then continue end
 
 		if k == "isdst" then
-			args.isdst = (v == 1)
+			args.isdst = v == 1
 		else
 			args[k] = v
 		end

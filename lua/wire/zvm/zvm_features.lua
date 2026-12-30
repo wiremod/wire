@@ -148,7 +148,7 @@ end
 --------------------------------------------------------------------------------
 -- Checks if address is valid
 local function IsValidAddress(n)
-	return n and (math.floor(n) == n) and (n >= -140737488355327) and (n <= 140737488355328)
+	return n and math.floor(n) == n and n >= -140737488355327 and n <= 140737488355328
 end
 
 
@@ -233,18 +233,18 @@ function ZVM:ReadCell(Address)
 		-- Permission and remap checks need to happen before override check
 		-- so that we have data for the override interrupt to process
 		-- Page permissions
-		if (self.EF == 1) and (self.CurrentPage.RunLevel > Page.RunLevel) and (Page.Read == 0) then
+		if self.EF == 1 and self.CurrentPage.RunLevel > Page.RunLevel and Page.Read == 0 then
 			self:Interrupt(12, Address)
 			return
 		end
 
 		-- Page remapping
-		if (Page.Remapped == 1) and (Page.MappedIndex ~= PageIndex) then
+		if Page.Remapped == 1 and Page.MappedIndex ~= PageIndex then
 			Address = Address % 128 + Page.MappedIndex * 128
 		end
 		local value
 		-- Perform I/O operation
-		if (Address >= 0) and (Address < self.RAMSize) then
+		if Address >= 0 and Address < self.RAMSize then
 			value = tonumber(self.Memory[Address]) or 0
 		else
 		-- Extra cycles for the external operation
@@ -269,7 +269,7 @@ function ZVM:ReadCell(Address)
 	end
 
 	-- Perform I/O operation
-	if (Address >= 0) and (Address < self.RAMSize) then
+	if Address >= 0 and Address < self.RAMSize then
 		return tonumber(self.Memory[Address]) or 0
 	else
 		-- Extra cycles for the external operation
@@ -343,13 +343,13 @@ function ZVM:WriteCell(Address, Value)
 		end
 
 		-- Page permissions
-		if (self.EF == 1) and (self.CurrentPage.RunLevel > Page.RunLevel) and (Page.Write == 0) then
+		if self.EF == 1 and self.CurrentPage.RunLevel > Page.RunLevel and Page.Write == 0 then
 			self:Interrupt(9, Address)
 			return false
 		end
 
 		-- Page remapping
-		if (Page.Remapped == 1) and (Page.MappedIndex ~= PageIndex) then
+		if Page.Remapped == 1 and Page.MappedIndex ~= PageIndex then
 			Address = Address % 128 + Page.MappedIndex * 128
 		end
 	end
@@ -357,7 +357,7 @@ function ZVM:WriteCell(Address, Value)
 	-- Invalidate precompiled data (Moved so the address will be changed to physical if necessary)
 		self:InvalidatePrecompileAddress(Address)
 		-- Perform I/O operation
-	if (Address >= 0) and (Address < self.RAMSize) then
+	if Address >= 0 and Address < self.RAMSize then
 		self.Memory[Address] = Value
 	else
 		-- Extra cycles for the external operation
@@ -418,7 +418,7 @@ function ZVM:WriteToStack(Index, Value)
 	if self.BusLock == 1 then return false end
 
 	-- Write to stack
-	if (Index > self.ESZ) or (Index < 0) then self:Interrupt(6, Index) return false end
+	if Index > self.ESZ or Index < 0 then self:Interrupt(6, Index) return false end
 	self:WriteCell(self.SS + Index, Value)
 end
 
@@ -432,7 +432,7 @@ function ZVM:ReadFromStack(Index)
 	if self.BusLock == 1 then return 0 end
 
 	-- Read from stack
-	if (Index > self.ESZ) or (Index < 0) then self:Interrupt(6, Index) return 0 end
+	if Index > self.ESZ or Index < 0 then self:Interrupt(6, Index) return 0 end
 	local Value = self:ReadCell(self.SS + Index)
 	if Value then return Value else self:Interrupt(6, Index) return 0 end
 end
@@ -524,7 +524,7 @@ function ZVM:GetPageByIndex(index)
 		if self.MF == 1 then
 			-- Find page entry offset
 			local pageEntryOffset
-			if (index >= self.PTBE) or (index < 0)
+			if index >= self.PTBE or index < 0
 			then pageEntryOffset = self.PTBL
 			else pageEntryOffset = self.PTBL + (index + 1) * 2
 			end
@@ -535,7 +535,7 @@ function ZVM:GetPageByIndex(index)
 			local pageMappedTo = self:ReadCell(pageEntryOffset + 1)
 			self.PCAP = 1
 
-			if (not pagePermissionMask) or (not pageMappedTo) then
+			if not pagePermissionMask or not pageMappedTo then
 				self:Interrupt(13, 8)
 				return errorPage
 			end
@@ -560,7 +560,7 @@ function ZVM:SetPageByIndex(index)
 		if self.MF == 1 then
 			-- Find page entry offset
 			local pageEntryOffset
-			if (index >= self.PTBE) or (index < 0)
+			if index >= self.PTBE or index < 0
 			then pageEntryOffset = self.PTBL
 			else pageEntryOffset = self.PTBL + (index + 1) * 2
 			end
@@ -608,7 +608,7 @@ function ZVM:Jump(newIP, newCS)
 	local targetPage = self:GetPageByIndex(math.floor(targetXEIP / 128))
 
 	-- Do not allow execution if not calling from kernel page
-	if (self.PCAP == 1) and (targetPage.Execute == 0) and (self.CurrentPage.RunLevel ~= 0) then
+	if self.PCAP == 1 and targetPage.Execute == 0 and self.CurrentPage.RunLevel ~= 0 then
 		self:Interrupt(14, newIP)
 		return -- Jump failed
 	end
@@ -624,7 +624,7 @@ end
 
 --------------------------------------------------------------------------------
 function ZVM:ExternalInterrupt(interruptNo)
-	if ((self.IF == 1) and
+	if self.IF == 1 and
 		self:Push(self.LS) and
 		self:Push(self.KS) and
 		self:Push(self.ES) and
@@ -644,20 +644,20 @@ function ZVM:ExternalInterrupt(interruptNo)
 		self:Push(self.EAX) and
 
 		self:Push(self.CMPR) and
-		self:Push(self.IP)) then
+		self:Push(self.IP) then
 			self:Interrupt(interruptNo, 0, 1)
 	end
 end
 
 
 function ZVM:MakeErrorCode(code, param)
-	return code + (param * (10 ^ math.floor(-math.log10(math.abs(param) + 1e-12) - 1)))
+	return code + param * 10 ^ math.floor(-math.log10(math.abs(param) + 1e-12) - 1)
 end
 
 --------------------------------------------------------------------------------
 function ZVM:Interrupt(interruptNo, interruptParameter, isExternal, cascadeInterrupt)
 	-- Do not allow cascade interrupts unless they are explicty stated as such
-	if (not cascadeInterrupt) and (self.INTR == 1) then return end
+	if not cascadeInterrupt and self.INTR == 1 then return end
 
 	-- Interrupt is active, lock the bus to prevent any further read/write
 	self.INTR = 1
@@ -673,7 +673,7 @@ function ZVM:Interrupt(interruptNo, interruptParameter, isExternal, cascadeInter
 	if self.IF == 1 then
 		if self.EF == 1 then -- Extended mode
 			-- Boundary check
-			if (interruptNo < 0) or (interruptNo > 255) then
+			if interruptNo < 0 or interruptNo > 255 then
 				if not cascadeInterrupt then self:Interrupt(13, 3, false, true) end
 				return
 			end
@@ -727,7 +727,7 @@ function ZVM:Interrupt(interruptNo, interruptParameter, isExternal, cascadeInter
 			--8  [256] = Replace PTBE with NewPTE
 			--9  [512] = Push extended registers (R0-R31)
 
-			if isExternal and (FLAGS[6] ~= 1) then
+			if isExternal and FLAGS[6] ~= 1 then
 				if not cascadeInterrupt then self:Interrupt(13, 4, false, true) end
 				return
 			end
@@ -794,7 +794,7 @@ function ZVM:Interrupt(interruptNo, interruptParameter, isExternal, cascadeInter
 
 		elseif self.PF == 1 then -- Compatibility extended mode
 			-- Boundary check
-			if (interruptNo < 0) or (interruptNo > 255) then
+			if interruptNo < 0 or interruptNo > 255 then
 				if not cascadeInterrupt then self:Interrupt(13, 3, false, true) end
 				return
 			end
@@ -813,18 +813,18 @@ function ZVM:Interrupt(interruptNo, interruptParameter, isExternal, cascadeInter
 
 			interruptOffset = self.Memory[interruptOffset]
 			local interruptFlags = self.Memory[interruptOffset + 1]
-			if (interruptFlags == 32) or (interruptFlags == 96) then
+			if interruptFlags == 32 or interruptFlags == 96 then
 				self.BusLock = 0
 				self.IF = 0
 				self.INTR = 0
-				if (interruptNo == 4) or
-					(interruptNo == 7) or
-					(interruptNo == 9) or
-					(interruptNo == 10) then
+				if interruptNo == 4 or
+					interruptNo == 7 or
+					interruptNo == 9 or
+					interruptNo == 10 then
 					self:Push(self.LADD)
 				end
-				if (interruptNo == 4) or
-					(interruptNo == 31) then
+				if interruptNo == 4 or
+					interruptNo == 31 then
 					self:Push(self.LINT)
 				end
 				if self:Push(self.IP) and self:Push(self.XEIP) then
@@ -846,7 +846,7 @@ function ZVM:Interrupt(interruptNo, interruptParameter, isExternal, cascadeInter
 				self.CMPR = 1
 			end
 		else
-			if (interruptNo < 0) or (interruptNo > 255) or (interruptNo > self.NIDT - 1) then
+			if interruptNo < 0 or interruptNo > 255 or interruptNo > self.NIDT - 1 then
 				-- Interrupt not handled
 				return
 			end
@@ -881,12 +881,12 @@ function ZVM:TimerLogic()
 
 	if self.TimerMode ~= 0 then
 		if self.TimerMode == 1 then
-			if (self.TIMER - self.TimerPrevTime) >= self.TimerRate then
+			if self.TIMER - self.TimerPrevTime >= self.TimerRate then
 				self:ExternalInterrupt(math.floor(self.TimerAddress))
 				self.TimerPrevTime = self.TIMER
 			end
 		elseif self.TimerMode == 2 then
-			if (self.TMR - self.TimerPrevTime) >= self.TimerRate then
+			if self.TMR - self.TimerPrevTime >= self.TimerRate then
 				self:ExternalInterrupt(math.floor(self.TimerAddress))
 				self.TimerPrevTime = self.TMR
 			end
@@ -977,7 +977,7 @@ function ZVM:IntegerToBinary(n)
 	-- Convert to binary
 	local bits = {}
 	local cnt = 0
-	while (n > 0) and (cnt < self.IPREC) do
+	while n > 0 and cnt < self.IPREC do
 		local bit = n % 2
 		bits[cnt] = bit
 
@@ -1004,7 +1004,7 @@ function ZVM:BinaryToInteger(bits)
 
 	-- Convert to integer
 	for i = 0, self.IPREC - 2 do
-		result = result + (bits[i] or 0) * (2 ^ i)
+		result = result + (bits[i] or 0) * 2 ^ i
 	end
 
 	-- Add sign

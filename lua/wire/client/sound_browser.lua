@@ -138,7 +138,7 @@ local function FormatLength(nduration)
 
 	local nm = math.floor(nduration / 60)
 	local ns = math.floor(nduration % 60)
-	local nms = (nduration % 1) * 1000
+	local nms = nduration % 1 * 1000
 	return nduration, string.format("%01d:%02d.%03d", nm, ns, nms)
 end
 
@@ -719,7 +719,7 @@ local function CreateSoundBrowser(path, se)
 		parent:SetSelectedItem(node)
 
 		local Clicktime = CurTime()
-		if (Clicktime - oldClicktime) > 0.3 then oldClicktime = Clicktime return end
+		if Clicktime - oldClicktime > 0.3 then oldClicktime = Clicktime return end
 		oldClicktime = Clicktime
 
 		if not node.IsSoundNode then return end

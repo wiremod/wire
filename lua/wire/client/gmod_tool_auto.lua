@@ -23,7 +23,7 @@ local function pattern_mappings(ent, class, ntapped)
 			if narray == 0 then
 				return maprep(replacement[result], result, ...)
 			else
-				return maprep(replacement[((ntapped - 1) % narray) + 1], result, ...)
+				return maprep(replacement[(ntapped - 1) % narray + 1], result, ...)
 			end
 		elseif isfunction(replacement) then
 			return maprep(replacement(ent, ntapped, result, ...), result, ...)

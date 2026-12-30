@@ -191,13 +191,13 @@ end
 duplicator.RegisterEntityClass("gmod_wire_latch", WireLib.MakeWireEnt, "Data")
 
 function MakeWireLatch(Ent1, Ent2, Bone1, Bone2, forcelimit)
-	if (not constraint.CanConstrain(Ent1, Bone1)) then return false end
-	if (not constraint.CanConstrain(Ent2, Bone2)) then return false end
+	if not constraint.CanConstrain(Ent1, Bone1) then return false end
+	if not constraint.CanConstrain(Ent2, Bone2) then return false end
 
 	local Phys1 = Ent1:GetPhysicsObjectNum(Bone1)
 	local Phys2 = Ent2:GetPhysicsObjectNum(Bone2)
 
-	if (Phys1 == Phys2) then return false end
+	if Phys1 == Phys2 then return false end
 
 	local const = constraint.Weld(Ent1, Ent2, Bone1, Bone2, forcelimit or 0)
 

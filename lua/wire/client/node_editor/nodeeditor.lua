@@ -681,7 +681,7 @@ function Editor:DrawCircle(x, y, radius, segments)
 	local circle = {}
 
 	for i = 0, segments do
-		local angle = (i / segments) * math.pi * 2
+		local angle = i / segments * math.pi * 2
 		table.insert(circle, {
 			x = x + math.cos(angle) * radius,
 			y = y + math.sin(angle) * radius
@@ -878,9 +878,9 @@ function Editor:GetNodeAt(x, y)
 
 			if visual.method == "text" then
 				if visual.font == "auto" then
-					if (self.Zoom > self.ZoomThreshold) then
+					if self.Zoom > self.ZoomThreshold then
 						surface.SetFont("FPGATextBig")
-					elseif (self.Zoom <= self.ZoomHideThreshold) then
+					elseif self.Zoom <= self.ZoomHideThreshold then
 						continue
 					else
 						surface.SetFont("FPGAText")
@@ -890,10 +890,10 @@ function Editor:GetNodeAt(x, y)
 				end
 				local tx, ty = surface.GetTextSize(node.value)
 
-				if gx < node.x - (tx / 2) / self.Zoom then continue end
-				if gx > node.x + (tx / 2) / self.Zoom then continue end
-				if gy < node.y - (ty / 2) / self.Zoom then continue end
-				if gy > node.y + (ty / 2) / self.Zoom then continue end
+				if gx < node.x - tx / 2 / self.Zoom then continue end
+				if gx > node.x + tx / 2 / self.Zoom then continue end
+				if gy < node.y - ty / 2 / self.Zoom then continue end
+				if gy > node.y + ty / 2 / self.Zoom then continue end
 			else
 				continue
 			end
@@ -1076,7 +1076,7 @@ function Editor:GetConnectionSegmentAt(x, y)
 						flipEnd = goingLeft
 					else
 						flipStart = lastFlipped
-						flipEnd = (i < #points - 1) and goingLeft
+						flipEnd = i < #points - 1 and goingLeft
 					end
 					lastFlipped = goingLeft
 				end
@@ -1133,7 +1133,7 @@ function Editor:PaintConnection(nodeFrom, output, nodeTo, input, type)
 				flipEnd = goingLeft
 			else
 				flipStart = lastFlipped
-				flipEnd = (i < #points - 1) and goingLeft
+				flipEnd = i < #points - 1 and goingLeft
 			end
 			lastFlipped = goingLeft
 		end
@@ -1156,8 +1156,8 @@ function Editor:PaintConnection(nodeFrom, output, nodeTo, input, type)
 			if self.SelectedWaypoints[wpKey] then
 				surface.SetDrawColor(self.WaypointSelectedColor)
 				self:DrawCircle(sx, sy, r + 2)
-			elseif (self.DraggingWaypoint and self.DraggingWaypoint[1] == key and self.DraggingWaypoint[2] == i)
-				or (self.HoveringWaypoint and self.HoveringWaypoint[1] == key and self.HoveringWaypoint[2] == i) then
+			elseif self.DraggingWaypoint and self.DraggingWaypoint[1] == key and self.DraggingWaypoint[2] == i
+				or self.HoveringWaypoint and self.HoveringWaypoint[1] == key and self.HoveringWaypoint[2] == i then
 				surface.SetDrawColor(self.WaypointHoverColor)
 				self:DrawCircle(sx, sy, r + 1)
 			end
@@ -1183,7 +1183,7 @@ function Editor:PaintInput(x, y, type, name, ioSize)
 	surface.SetDrawColor(FPGATypeColor[type])
 	surface.DrawRect(x, y, ioSize * 2, ioSize)
 
-	if (self.Zoom > self.ZoomHideThreshold) then
+	if self.Zoom > self.ZoomHideThreshold then
 		local tx, ty = surface.GetTextSize(name)
 		surface.SetTextPos(x - tx - ioSize * 0.3, y + ioSize / 2 - ty / 2)
 		surface.DrawText(name)
@@ -1194,7 +1194,7 @@ function Editor:PaintOutput(x, y, type, name, ioSize)
 	surface.SetDrawColor(FPGATypeColor[type])
 	surface.DrawRect(x, y, ioSize * 2, ioSize)
 
-	if (self.Zoom > self.ZoomHideThreshold) then
+	if self.Zoom > self.ZoomHideThreshold then
 		local _, ty = surface.GetTextSize(name)
 		surface.SetTextPos(x + ioSize * 2.3, y + ioSize / 2 - ty / 2)
 		surface.DrawText(name)
@@ -1217,7 +1217,7 @@ function Editor:PaintGate(nodeId, node, gate)
 	local ioSize = self.Zoom * self.IOSize
 
 	-- Inputs
-	if (self.Zoom > self.ZoomThreshold) then
+	if self.Zoom > self.ZoomThreshold then
 		surface.SetFont("FPGAIOBig")
 	else
 		surface.SetFont("FPGAIO")
@@ -1300,13 +1300,13 @@ function Editor:PaintGate(nodeId, node, gate)
 	surface.DrawLine(x + size / 2, y - size / 2 + cornerRadius, x + size / 2, y - size / 2 + size * height - cornerRadius)
 
 	-- Name
-	if (self.Zoom > self.ZoomThreshold) then
+	if self.Zoom > self.ZoomThreshold then
 		surface.SetFont("FPGATextBig")
 	else
 		surface.SetFont("FPGAText")
 	end
 	surface.SetTextColor(255, 255, 255)
-	if (self.Zoom > self.ZoomHideThreshold) then
+	if self.Zoom > self.ZoomHideThreshold then
 		local tx, ty = surface.GetTextSize(gate.name)
 		surface.SetTextPos(x - tx / 2, y - ty / 2 - size / 1.2)
 		surface.DrawText(gate.name)
@@ -1332,9 +1332,9 @@ function Editor:PaintEditorNode(nodeId, node, visual)
 
 	if visual.method == "text" then
 		if visual.font == "auto" then
-			if (self.Zoom > self.ZoomThreshold) then
+			if self.Zoom > self.ZoomThreshold then
 				surface.SetFont("FPGATextBig")
-			elseif (self.Zoom <= self.ZoomHideThreshold) then
+			elseif self.Zoom <= self.ZoomHideThreshold then
 				return
 			else
 				surface.SetFont("FPGAText")
@@ -1503,7 +1503,7 @@ function Editor:PaintMinimap()
 						flipEnd = goingLeft
 					else
 						flipStart = lastFlipped
-						flipEnd = (i < #points - 1) and goingLeft
+						flipEnd = i < #points - 1 and goingLeft
 					end
 					lastFlipped = goingLeft
 				end
@@ -1602,7 +1602,7 @@ function Editor:Animate(key, targetValue, speed)
 	anim.target = targetValue
 
 	-- Smooth lerp
-	local delta = self.LastFrameTime and (SysTime() - self.LastFrameTime) or 0
+	local delta = self.LastFrameTime and SysTime() - self.LastFrameTime or 0
 	local step = delta * speed
 
 	if math.abs(anim.target - anim.value) > 0.01 then
@@ -2085,8 +2085,8 @@ function Editor:PasteNodes(x, y)
 			}
 		end
 
-		nodeCopy.x = (copyNode.x - copyOffset[1]) + x
-		nodeCopy.y = (copyNode.y - copyOffset[2]) + y
+		nodeCopy.x = copyNode.x - copyOffset[1] + x
+		nodeCopy.y = copyNode.y - copyOffset[2] + y
 
 		self.Nodes[nodeIdLookup[copyNodeId]] = nodeCopy
 	end
@@ -2699,7 +2699,7 @@ function Editor:OpenConstantSetWindow(node, x, y, type)
 		end
 	elseif type == "VECTOR" then
 		self.ConstantSetString:SetVisible(true)
-		self.ConstantSetString:SetText(node.valueAsString or (node.value.x .. ", " .. node.value.y .. ", " .. node.value.z))
+		self.ConstantSetString:SetText(node.valueAsString or node.value.x .. ", " .. node.value.y .. ", " .. node.value.z)
 		self.ConstantSetString:RequestFocus()
 		self.ConstantSetString.OnEnter = function(pnl)
 			local valid, x, y, z = validateVector(pnl:GetValue())
@@ -2717,7 +2717,7 @@ function Editor:OpenConstantSetWindow(node, x, y, type)
 		end
 	elseif type == "ANGLE" then
 		self.ConstantSetString:SetVisible(true)
-		self.ConstantSetString:SetText(node.valueAsString or (node.value.x .. ", " .. node.value.y .. ", " .. node.value.z))
+		self.ConstantSetString:SetText(node.valueAsString or node.value.x .. ", " .. node.value.y .. ", " .. node.value.z)
 		self.ConstantSetString:RequestFocus()
 		self.ConstantSetString.OnEnter = function(pnl)
 			local valid, p, y, r = validateVector(pnl:GetValue())

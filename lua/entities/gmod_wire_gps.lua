@@ -77,14 +77,14 @@ function ENT:Think()
 end
 
 function ENT:TriggerInput(iname, value)
-	if (iname == "Store/Save Pos") then
-		if (value ~= 0) then
+	if iname == "Store/Save Pos" then
+		if value ~= 0 then
 			local curpos = self:GetPos()
 			table.insert(self.storedpositions, curpos)
 			self.arrayindex = self.arrayindex + 1
 		end
-	elseif (iname == "Next") then
-		if (value ~= 0) then
+	elseif iname == "Next" then
+		if value ~= 0 then
 			if #self.storedpositions > 0 then
 				if self.arrayindex < #self.storedpositions then
 					self.arrayindex = self.arrayindex + 1;
@@ -93,15 +93,15 @@ function ENT:TriggerInput(iname, value)
 				end
 			end
 		end
-	elseif (iname == "Remove Save Position") then
-		if (value ~= 0) then
+	elseif iname == "Remove Save Position" then
+		if value ~= 0 then
 			if self.arrayindex ~= 0 then
 				table.remove(self.storedpositions, self.arrayindex)
 			end
-			if (self.arrayindex == 1) and (#self.storedpositions == 0) then
+			if self.arrayindex == 1 and #self.storedpositions == 0 then
 				self.arrayindex = 0
 			end
-			if (self.arrayindex == (#self.storedpositions + 1)) then
+			if self.arrayindex == #self.storedpositions + 1 then
 				self.arrayindex = self.arrayindex - 1
 			end
 		end

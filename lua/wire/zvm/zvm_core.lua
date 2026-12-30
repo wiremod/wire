@@ -28,7 +28,7 @@ if ZVM.MicrocodeDebug then -- Debug microcode generator
 	local pad = 0
 	function ZVM:Emit(text)
 		-- TODO: Remove microcode debugging, it's not possible to access normally.
-		if string.find(text, "end") and (not string.find(text, "if"))
+		if string.find(text, "end") and not string.find(text, "if")
 		then pad = pad - 1 end
 
 		if string.find(text, "elseif") or string.find(text, "else")
@@ -37,8 +37,8 @@ if ZVM.MicrocodeDebug then -- Debug microcode generator
 		end
 
 		if (string.find(text, "if") or string.find(text, "for"))
-				and (not string.find(text, "elseif"))
-				and (not string.find(text, "end"))
+				and not string.find(text, "elseif")
+				and not string.find(text, "end")
 		then pad = pad + 1 end
 	end
 else
@@ -201,8 +201,8 @@ function ZVM:Dyn_EmitBreak(emitIP)
 	self:Emit("VM.TMR = VM.TMR + %d", self.PrecompileInstruction)
 	self:Emit("VM.CODEBYTES = VM.CODEBYTES + %d", self.PrecompileBytes)
 	if emitIP then
-		self:Emit("VM.IP = %d", (self.PrecompileIP or 0))
-		self:Emit("VM.XEIP = %d", (self.PrecompileTrueXEIP or 0))
+		self:Emit("VM.IP = %d", self.PrecompileIP or 0)
+		self:Emit("VM.XEIP = %d", self.PrecompileTrueXEIP or 0)
 	end
 	if self.ExtraEmitFunction then self.ExtraEmitFunction(self) end
 	self:Emit("if true then return end")
@@ -269,8 +269,8 @@ end
 -- intParam can only be numeric or "IDX"
 function ZVM:Dyn_EmitInterrupt(intNo, intParam)
 	self:Dyn_EmitState()
-	self:Emit("VM.IP = %d", (self.PrecompileIP or 0))
-	self:Emit("VM.XEIP = %d", (self.PrecompileTrueXEIP or 0))
+	self:Emit("VM.IP = %d", self.PrecompileIP or 0)
+	self:Emit("VM.XEIP = %d", self.PrecompileTrueXEIP or 0)
 	self:Dyn_Emit("VM:Interrupt(%s,%s)", intNo, intParam)
 	self:Dyn_EmitBreak()
 end
@@ -285,7 +285,7 @@ function ZVM:Dyn_EmitInterruptCheck()
 		self:Emit("if VM.MEMRQ > 0 then") -- Extended memory request
 			self:Emit("if VM.MEMRQ == 1 then") -- Delayed request
 		self:Emit("VM.IP = %d", self.PrecompileStartIP)
-		self:Emit("VM.XEIP = %d", (self.PrecompileTrueXEIP or 0))
+		self:Emit("VM.XEIP = %d", self.PrecompileTrueXEIP or 0)
 		self:Emit("VM.IDLE = 1")
 		self:Dyn_EmitState(true)
 		self:Dyn_EmitBreak()
@@ -293,14 +293,14 @@ function ZVM:Dyn_EmitInterruptCheck()
 		self:Dyn_EmitState(true)
 		self:Emit("VM.MEMRQ = 4")
 		self:Emit("VM.IP = %d", self.PrecompileStartIP)
-		self:Emit("VM.XEIP = %d", (self.PrecompileTrueXEIP or 0))
+		self:Emit("VM.XEIP = %d", self.PrecompileTrueXEIP or 0)
 		self:Emit("VM:Interrupt(28,VM.LADD)")
 		self:Dyn_EmitBreak()
 			self:Emit("elseif VM.MEMRQ == 3 then") -- Writing
 		self:Dyn_EmitState(true)
 		self:Emit("VM.MEMRQ = 5")
 		self:Emit("VM.IP = %d", self.PrecompileStartIP)
-		self:Emit("VM.XEIP = %d", (self.PrecompileTrueXEIP or 0))
+		self:Emit("VM.XEIP = %d", self.PrecompileTrueXEIP or 0)
 		self:Emit("VM:Interrupt(29,VM.LADD)")
 		self:Dyn_EmitBreak()
 			self:Emit("end")
@@ -363,7 +363,7 @@ function ZVM:Dyn_StartQuotaInterrupt()
 	self:Dyn_Emit("if VM.QuotaSupported then")
 		self:Dyn_Emit("if VM.TMR > VM.Quota then")
 	self:Dyn_EmitState()
-	self:Dyn_Emit("VM.LASTQUO = VM.TIMER+%d*VM.TimerDT", (self.PrecompileInstruction or 0))
+	self:Dyn_Emit("VM.LASTQUO = VM.TIMER+%d*VM.TimerDT", self.PrecompileInstruction or 0)
 	self:Dyn_Emit("VM.QUOFLAG = 1")
 	self:Dyn_Emit("VM.IP = %d", self.PrecompileIP)
 	self:Dyn_Emit("VM.XEIP = %d", self.PrecompileXEIP)
@@ -518,21 +518,21 @@ function ZVM:Precompile_Step()
 		Opcode = Opcode * -1
 	end
 	-- Check if it is a fixed-size instruction
-	if ((Opcode >= 2000) and (Opcode < 4000)) or
-		((Opcode >= 12000) and (Opcode < 14000)) then
+	if Opcode >= 2000 and Opcode < 4000 or
+		Opcode >= 12000 and Opcode < 14000 then
 		Opcode = Opcode - 2000
 		isFixedSize = true
 	end
 
 	-- Fetch RM if required
 
-	if (OpCount[Opcode % 1000] and (OpCount[Opcode % 1000] > 0))
-		or (self:Precompile_Peek() == 0) or isFixedSize then
+	if OpCount[Opcode % 1000] and OpCount[Opcode % 1000] > 0
+		or self:Precompile_Peek() == 0 or isFixedSize then
 		RM = self:Precompile_Fetch()
 	end
 
 	-- If failed to fetch opcode/RM then report an error
-	if (not Opcode) or (not RM) then--if self.INTR == 1 then
+	if not Opcode or not RM then--if self.INTR == 1 then
 		self.IF = 1
 		self:Interrupt(5, 12)
 		return
@@ -590,7 +590,7 @@ function ZVM:Precompile_Step()
 	end
 
 	-- If failed to fetch segment prefix then report an error
-	if (not Segment1) or (not Segment2) then--if self.INTR == 1 then
+	if not Segment1 or not Segment2 then--if self.INTR == 1 then
 		self:Interrupt(5, 12)
 		return
 	end
@@ -639,8 +639,8 @@ function ZVM:Precompile_Step()
 
 		-- Emit interrupt check prefix
 		if self.EmitNeedInterruptCheck then
-			self:Emit("VM.IP = %d", (self.PrecompileIP or 0))
-			self:Emit("VM.XEIP = %d", (self.PrecompileTrueXEIP or 0))
+			self:Emit("VM.IP = %d", self.PrecompileIP or 0)
+			self:Emit("VM.XEIP = %d", self.PrecompileTrueXEIP or 0)
 		end
 
 		-- Emit opcode
@@ -651,7 +651,7 @@ function ZVM:Precompile_Step()
 		end
 
 		-- Write back the values
-		if OpCount[Opcode] and (OpCount[Opcode] > 0) then
+		if OpCount[Opcode] and OpCount[Opcode] > 0 then
 			self:Dyn_WriteOperand(1, dRM1)
 			if OpCount[Opcode] > 1 then
 				self:Dyn_WriteOperand(2, dRM2)
@@ -677,7 +677,7 @@ function ZVM:InvalidateVirtualPrecompileAddress(Address)
 	local Page = self:GetPageByIndex(math.floor(Address / 128))
 	local newAddress = Address
 	if Page.Remapped == 1 then
-		Address = (Page.MappedIndex * 128) + (Address % 128)
+		Address = Page.MappedIndex * 128 + Address % 128
 	end
 	self:InvalidatePrecompileAddress(Address)
 end
@@ -706,8 +706,8 @@ function ZVM:Step(overrideSteps, extraEmitFunction)
 	self:SetCurrentPage(math.floor(self.XEIP / 128))
 
 	-- Do not allow execution if we are not on kernel page, or not calling from kernel page
-	if (self.PCAP == 1) and (self.CurrentPage.Execute == 0) and
-		(self.PreviousPage.RunLevel ~= 0) then
+	if self.PCAP == 1 and self.CurrentPage.Execute == 0 and
+		self.PreviousPage.RunLevel ~= 0 then
 		self:Interrupt(14, self.IP)
 		return -- Step failed
 	end
@@ -721,7 +721,7 @@ function ZVM:Step(overrideSteps, extraEmitFunction)
 
 	local address = self.XEIP
 	if self.CurrentPage.Remapped == 1 then
-		address = (self.CurrentPage.MappedIndex * 128) + (self.XEIP % 128)
+		address = self.CurrentPage.MappedIndex * 128 + self.XEIP % 128
 	end
 
 	-- Check if current instruction is precompiled
@@ -732,10 +732,10 @@ function ZVM:Step(overrideSteps, extraEmitFunction)
 			self:Precompile_Initialize()
 			self.ExtraEmitFunction = extraEmitFunction
 			local instruction = 1
-			while (instruction <= overrideSteps) and self:Precompile_Step() do
+			while instruction <= overrideSteps and self:Precompile_Step() do
 				if self.ExtraEmitFunction then
-					self:Emit("VM.IP = %d", (self.PrecompileIP or 0))
-					self:Emit("VM.XEIP = %d", (self.PrecompileTrueXEIP or 0))
+					self:Emit("VM.IP = %d", self.PrecompileIP or 0)
+					self:Emit("VM.XEIP = %d", self.PrecompileTrueXEIP or 0)
 					self.ExtraEmitFunction(self)
 				end
 				instruction = instruction + 1
@@ -761,7 +761,7 @@ function ZVM:Step(overrideSteps, extraEmitFunction)
 		self:Precompile_Initialize()
 
 		local instruction = 1
-		while (instruction <= 24) and self:Precompile_Step() do
+		while instruction <= 24 and self:Precompile_Step() do
 			instruction = instruction + 1
 		end
 

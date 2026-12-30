@@ -85,7 +85,7 @@ function ENT:UpdateMotor()
 	local mdir = self.direction
 	local Speed = mdir * mul * (self.BaseTorque / WHEEL_BASE_TORQUE) * (1 + self.SpeedMod)
 
-	self:UpdateOverlayText(mul ~= 0 and (mdir * mul * (1 + self.SpeedMod)) or 0)
+	self:UpdateOverlayText(mul ~= 0 and mdir * mul * (1 + self.SpeedMod) or 0)
 
 	Motor:Fire("Scale", Speed, 0)
 	Motor:Fire("Activate", "", 0)
@@ -94,14 +94,14 @@ function ENT:UpdateMotor()
 end
 
 function ENT:TriggerInput(iname, value)
-	if (iname == "A: Go") then
-		if (value == self.fwd) then self.Go = 1
-		elseif (value == self.bck) then self.Go = -1
-		elseif (value == self.stop) then self.Go = 0 end
-	elseif (iname == "B: Break") then
+	if iname == "A: Go" then
+		if value == self.fwd then self.Go = 1
+		elseif value == self.bck then self.Go = -1
+		elseif value == self.stop then self.Go = 0 end
+	elseif iname == "B: Break" then
 		self.Breaking = value
-	elseif (iname == "C: SpeedMod") then
-		self.SpeedMod = (value / 100)
+	elseif iname == "C: SpeedMod" then
+		self.SpeedMod = value / 100
 	end
 	self:UpdateMotor()
 end
@@ -114,8 +114,8 @@ end
 function ENT:PhysicsUpdate(physobj)
 	local vel = physobj:GetVelocity()
 
-	if (self.Breaking > 0) then -- to prevent badness
-		if (self.Breaking >= 100) then --100% breaking!!!
+	if self.Breaking > 0 then -- to prevent badness
+		if self.Breaking >= 100 then --100% breaking!!!
 			vel.x = 0 --full stop!
 			vel.y = 0
 		else
@@ -152,8 +152,8 @@ function ENT:Use(activator, caller, type, value)
 	local Motor = self:GetMotor()
 	local Owner = self:GetPlayer()
 
-	if (Motor and (Owner == nil or Owner == activator)) then
-		if (self.direction == 1) then
+	if Motor and (Owner == nil or Owner == activator) then
+		if self.direction == 1 then
 			self.direction = -1
 		else
 			self.direction = 1

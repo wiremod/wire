@@ -8,7 +8,7 @@ Obj.h = 0
 local base = Obj.BaseClass
 
 Obj.Draw = function(self)
-	if (self.a > 0) then
+	if self.a > 0 then
 		surface.SetDrawColor(self.r, self.g, self.b, self.a)
 		surface.DrawTexturedRectRotated(self.x, self.y, self.w, self.h, self.angle)
 	end

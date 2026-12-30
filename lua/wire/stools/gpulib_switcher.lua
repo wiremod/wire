@@ -3,7 +3,7 @@ WireToolSetup.open("gpulib_switcher", "GPULib Switcher", "gmod_wire_gpulib_contr
 
 TOOL.ClientConVar["model"] = "models/jaanus/wiretool/wiretool_siren.mdl"
 
-if (CLIENT) then
+if CLIENT then
 	language.Add("Tool.wire_gpulib_switcher.name", "GPULib Screen Switcher")
 	language.Add("Tool.wire_gpulib_switcher.desc", "Redirects a linked screen's display to another entity")
 

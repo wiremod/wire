@@ -26,9 +26,9 @@ function ENT:Initialize()
 end
 
 function ENT:TriggerInput(iname, value)
-	if (iname == "Disable") then
+	if iname == "Disable" then
 		self.DisableLinking = value
-		if (value >= 1) and (self.Const) then
+		if value >= 1 and self.Const then
 			self.Const:Remove()
 			--self.NoCollideConst:Remove()
 
@@ -58,8 +58,8 @@ function ENT:Think()
 		local local_ents = ents.FindInSphere(lockCenter, DISK_IN_ATTACH_RANGE)
 		for key, disk in pairs(local_ents) do
 			-- If we find a disk, try to attach it to us
-			if (disk:IsValid() and disk:GetClass() == "gmod_wire_cd_disk") then
-				if (disk.Lock == nil) then
+			if disk:IsValid() and disk:GetClass() == "gmod_wire_cd_disk" then
+				if disk.Lock == nil then
 					self:AttachDisk(disk)
 				end
 			end
@@ -79,7 +79,7 @@ function ENT:AttachDisk(disk)
 	disk:SetAngles(lockAng)
 
 	self.NoCollideConst = constraint.NoCollide(self, disk, 0, 0)
-	if (not self.NoCollideConst) then
+	if not self.NoCollideConst then
 		WireLib.TriggerOutput(self, "Locked", 0)
 		WireLib.TriggerOutput(self, "DiskEntity", nil)
 		return
@@ -87,7 +87,7 @@ function ENT:AttachDisk(disk)
 
 	--Constrain together
 	self.Const = constraint.Weld(self, disk, 0, 0, DISK_IN_SOCKET_CONSTRAINT_POWER, true)
-	if (not self.Const) then
+	if not self.Const then
 		self.NoCollideConst:Remove()
 		self.NoCollideConst = nil
 		WireLib.TriggerOutput(self, "Locked", 0)

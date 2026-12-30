@@ -46,7 +46,7 @@ end
 function ENT:Think()
 	BaseClass.Think(self)
 
-	if (not self.Other) or (not self.Other:IsValid()) then
+	if not self.Other or not self.Other:IsValid() then
 		self.Other = nil
 		self.PairID = nil
 	end
@@ -56,13 +56,13 @@ local function IsRadio(entity)
 	return false
 end
 function ENT:ReceiveRadio(iname, value)
-	if (iname == "A") and (self.Other) and (self.Other:IsValid()) then
+	if iname == "A" and self.Other and self.Other:IsValid() then
 		Wire_TriggerOutput(self, "A", value)
-	elseif (iname == "B") and (self.Other) and (self.Other:IsValid()) then
+	elseif iname == "B" and self.Other and self.Other:IsValid() then
 		Wire_TriggerOutput(self, "B", value)
-	elseif (iname == "C") and (self.Other) and (self.Other:IsValid()) then
+	elseif iname == "C" and self.Other and self.Other:IsValid() then
 		Wire_TriggerOutput(self, "C", value)
-	elseif (iname == "D") and (self.Other) and (self.Other:IsValid()) then
+	elseif iname == "D" and self.Other and self.Other:IsValid() then
 		Wire_TriggerOutput(self, "D", value)
 	end
 	self:ShowOutput(iname, value)
@@ -110,30 +110,30 @@ end
 
 function ENT:ShowOutput(iname, value)
 	local changed
-	if (iname == "A") then
-		if (value ~= self.PrevOutputA) then
-			self.PrevOutputA = (value or 0)
+	if iname == "A" then
+		if value ~= self.PrevOutputA then
+			self.PrevOutputA = value or 0
 			changed = 1
 		end
-	elseif (iname == "B") then
-		if (value ~= self.PrevOutputB) then
-			self.PrevOutputB = (value or 0)
+	elseif iname == "B" then
+		if value ~= self.PrevOutputB then
+			self.PrevOutputB = value or 0
 			changed = 1
 		end
-	elseif (iname == "C") then
-		if (value ~= self.PrevOutputC) then
-			self.PrevOutputC = (value or 0)
+	elseif iname == "C" then
+		if value ~= self.PrevOutputC then
+			self.PrevOutputC = value or 0
 			changed = 1
 		end
-	elseif (iname == "D") then
-		if (value ~= self.PrevOutputD) then
-			self.PrevOutputD = (value or 0)
+	elseif iname == "D" then
+		if value ~= self.PrevOutputD then
+			self.PrevOutputD = value or 0
 			changed = 1
 		end
-	elseif (iname == "update") then
+	elseif iname == "update" then
 		changed = 1
 	end
-	if (changed) then
+	if changed then
 		if self.PairID == nil then
 			self:SetOverlayText("(Not Paired) Transmit: 0, 0, 0, 0")
 		else
@@ -154,7 +154,7 @@ end
 function ENT:BuildDupeInfo()
 	local info = BaseClass.BuildDupeInfo(self) or {}
 
-	if (self.Other) and (self.Other:IsValid()) then
+	if self.Other and self.Other:IsValid() then
 		info.Other = self.Other:EntIndex()
 	end
 

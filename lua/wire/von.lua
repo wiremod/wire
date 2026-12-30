@@ -358,9 +358,9 @@ _deserialize = {
 			local c = sub(s, i, a)
 
 			return tonumber(c) or
-				(c == "inf" and math.huge) or
-				(c == "-inf" and -math.huge) or
-				((c == "nan" or c == "an") and 0 / 0) or
+				c == "inf" and math.huge or
+				c == "-inf" and -math.huge or
+				(c == "nan" or c == "an") and 0 / 0 or
 				error("vON: Number definition does not contain a valid number!"),
 				a
 		end
@@ -451,7 +451,7 @@ _serialize = {
 		--	pairs(data) is slower than next, data as far as my tests tell me.
 		for k, v in next, data do
 			--	Skip the numeric keyz.
-			if type(k) ~= "number" or k < 1 or k > len or (k % 1 ~= 0) then --	k % 1 == 0 is, as proven by personal benchmarks,
+			if type(k) ~= "number" or k < 1 or k > len or k % 1 ~= 0 then --	k % 1 == 0 is, as proven by personal benchmarks,
 				keyvals[#keyvals + 1] = k --	the quickest way to check if a number is an integer.
 			end --	k % 1 ~= 0 is the fastest way to check if a number
 		end --	is NOT an integer. > is proven slower.

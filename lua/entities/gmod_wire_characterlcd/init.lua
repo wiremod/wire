@@ -74,10 +74,10 @@ function ENT:Setup(ScreenWidth, ScreenHeight, bgred, bggreen, bgblue, fgred, fgg
 	self:WriteCell(1004, tonumber(bggreen) or 178)
 	self:WriteCell(1003, tonumber(bgred) or 148)
 	self:WriteCell(1023, 1)
-	self.IsInteractive = WireLib.IsValidInteractiveModel(self:GetModel()) and (IsInteractive == 1)
+	self.IsInteractive = WireLib.IsValidInteractiveModel(self:GetModel()) and IsInteractive == 1
 end
 function ENT:SendPixel()
-	if (self.Memory[1023] ~= 0) and (self.CharAddress >= 0) and (self.CharAddress < self.ScreenWidth * self.ScreenHeight) then
+	if self.Memory[1023] ~= 0 and self.CharAddress >= 0 and self.CharAddress < self.ScreenWidth * self.ScreenHeight then
 		local pixelno = math.floor(self.CharAddress)
 
 		self:WriteCell(pixelno, self.Char)

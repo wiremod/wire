@@ -14,17 +14,17 @@ if CLIENT then
 
 		if self:GetModel() == "models/bull/various/gyroscope.mdl" then
 
-			local lineOfNodes = self:WorldToLocal((Vector(0, 0, 1):Cross(self:GetUp())):GetNormal() + self:GetPos())
+			local lineOfNodes = self:WorldToLocal(Vector(0, 0, 1):Cross(self:GetUp()):GetNormal() + self:GetPos())
 
 			self:SetPoseParameter("rot_yaw", math.deg(math.atan2(lineOfNodes[2], lineOfNodes[1])))
 			self:SetPoseParameter("rot_roll", -math.deg(math.acos(self:GetUp():DotProduct(Vector(0, 0, 1))) or 0))
 		end
 
 		local ang = self:GetAngles()
-		if (ang.p < 0 and not self:GetOut180()) then ang.p = ang.p + 360 end
-		if (ang.y < 0 and not self:GetOut180()) then ang.y = ang.y + 360 end
-		if (ang.r < 0 and not self:GetOut180()) then ang.r = ang.r + 360
-		elseif (ang.r > 180 and self:GetOut180()) then ang.r = ang.r - 360 end
+		if ang.p < 0 and not self:GetOut180() then ang.p = ang.p + 360 end
+		if ang.y < 0 and not self:GetOut180() then ang.y = ang.y + 360 end
+		if ang.r < 0 and not self:GetOut180() then ang.r = ang.r + 360
+		elseif ang.r > 180 and self:GetOut180() then ang.r = ang.r - 360 end
 		self:ShowOutput(ang.p, ang.y, ang.r)
 
 		self:NextThink(CurTime() + 0.04)
@@ -61,10 +61,10 @@ function ENT:Think()
 	BaseClass.Think(self)
 
 	local ang = self:GetAngles()
-	if (ang.p < 0 and not self:GetOut180()) then ang.p = ang.p + 360 end
-	if (ang.y < 0 and not self:GetOut180()) then ang.y = ang.y + 360 end
-	if (ang.r < 0 and not self:GetOut180()) then ang.r = ang.r + 360
-	elseif (ang.r > 180 and self:GetOut180()) then ang.r = ang.r - 360 end
+	if ang.p < 0 and not self:GetOut180() then ang.p = ang.p + 360 end
+	if ang.y < 0 and not self:GetOut180() then ang.y = ang.y + 360 end
+	if ang.r < 0 and not self:GetOut180() then ang.r = ang.r + 360
+	elseif ang.r > 180 and self:GetOut180() then ang.r = ang.r - 360 end
 	Wire_TriggerOutput(self, "Pitch", ang.p)
 	Wire_TriggerOutput(self, "Yaw", ang.y)
 	Wire_TriggerOutput(self, "Roll", ang.r)

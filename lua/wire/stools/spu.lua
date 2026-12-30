@@ -40,8 +40,8 @@ if SERVER then
 		if trace.Entity:IsPlayer() then return false end
 
 		local player = self:GetOwner()
-		if (trace.Entity:IsValid()) and
-			(trace.Entity:GetClass() == "gmod_wire_spu") then
+		if trace.Entity:IsValid() and
+			trace.Entity:GetClass() == "gmod_wire_spu" then
 			trace.Entity:SetMemoryModel(self:GetClientInfo("memorymodel"))
 			return true
 		end

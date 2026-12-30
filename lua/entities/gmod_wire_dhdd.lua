@@ -75,7 +75,7 @@ function ENT:ShowOutputs()
 end
 
 function ENT:TriggerInput(name, value)
-	if (name == "Data") then
+	if name == "Data" then
 		if not value then return end -- if the value is invalid, abort
 		if not self.AllowWrite then return end -- if we don't allow writing, abort
 
@@ -92,13 +92,13 @@ function ENT:TriggerInput(name, value)
 		end
 		self.Size = size
 		self.WantsUpdate = true
-	elseif (name == "Clear") then
+	elseif name == "Clear" then
 		if value ~= 0 then
 			self.Memory = {}
 			self.Size = 0
 			self.WantsUpdate = true
 		end
-	elseif (name == "AllowWrite") then
+	elseif name == "AllowWrite" then
 		self.AllowWrite = value >= 1
 	end
 end
@@ -112,7 +112,7 @@ function ENT:BuildDupeInfo()
 	info.DHDD.Memory = {}
 	for k, v in pairs(self.Memory) do -- Only save the first 512^2 values
 		n = n + 1
-		if (n > 512 * 512) then break end
+		if n > 512 * 512 then break end
 		info.DHDD.Memory[k] = v
 	end
 
@@ -122,8 +122,8 @@ function ENT:BuildDupeInfo()
 end
 
 function ENT:ApplyDupeInfo(ply, ent, info, GetEntByID)
-	if (info.DHDD) then
-		ent.Memory = (info.DHDD.Memory or {})
+	if info.DHDD then
+		ent.Memory = info.DHDD.Memory or {}
 
 		local size = table.maxn(ent.Memory)
 		if size ~= 0 or ent.Memory[0] ~= nil then

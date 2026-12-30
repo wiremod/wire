@@ -86,7 +86,7 @@ local function stringToNumber(index, str, bytes)
 	str = str:sub(index, newpos - 1)
 	local n = 0
 	for j = 1, bytes do
-		n = n + str:byte(j) * (256 ^ (j - 1))
+		n = n + str:byte(j) * 256 ^ (j - 1)
 	end
 	return n, newpos
 end
@@ -180,7 +180,7 @@ function ENT:WriteCell(Address, value)
 		self.IsClear = false
 	end
 
-	if (self.NewClk) then
+	if self.NewClk then
 		self.Memory1[Address] = value -- visible buffer
 		self.NeedRefresh = true
 		if self.Memory1[1048569] == 1 then -- R G B mode
@@ -286,7 +286,7 @@ function ENT:RedrawRow(y)
 	for x = 0, self.ScreenWidth - 1 do
 		local cr, cg, cb
 
-		if (colormode == 1) then
+		if colormode == 1 then
 			cr = self.Memory1[(a + x) * 3] or 0
 			cg = self.Memory1[(a + x) * 3 + 1] or 0
 			cb = self.Memory1[(a + x) * 3 + 2] or 0
@@ -321,16 +321,16 @@ function ENT:Draw(flags)
 				return
 			end
 
-			if (#self.RefreshRows > 0) then
+			if #self.RefreshRows > 0 then
 				idx = #self.RefreshRows
-				while ((idx > 0) and (SysTime() < maxtime)) do
+				while idx > 0 and SysTime() < maxtime do
 					self:RedrawRow(self.RefreshRows[idx])
 					self.RefreshRows[idx] = nil
 					idx = idx - 1
 				end
 			else
 				idx = #self.RefreshPixels
-				while ((idx > 0) and (SysTime() < maxtime)) do
+				while idx > 0 and SysTime() < maxtime do
 					self:RedrawPixel(self.RefreshPixels[idx])
 					self.RefreshPixels[idx] = nil
 					idx = idx - 1

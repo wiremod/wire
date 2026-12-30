@@ -110,7 +110,7 @@ end
 function ENT:Setup(ScreenWidth, ScreenHeight, IsInteractive)
 	self:WriteCell(1048572, ScreenHeight or 32)
 	self:WriteCell(1048573, ScreenWidth or 32)
-	self.IsInteractive = WireLib.IsValidInteractiveModel(self:GetModel()) and (IsInteractive == 1)
+	self.IsInteractive = WireLib.IsValidInteractiveModel(self:GetModel()) and IsInteractive == 1
 end
 
 function ENT:SendPixel()
@@ -273,7 +273,7 @@ function ENT:FlushCache(ply)
 
 		-- if the queue length keeps growing faster than we can process it, just clear it
 		-- this check is mostly to detect the worst possible case where the user spams single random pixels
-		(n > self.ScreenWidth * self.ScreenHeight and self.deltaStep * 4 < self.deltaN) then
+		n > self.ScreenWidth * self.ScreenHeight and self.deltaStep * 4 < self.deltaN then
 
 		self.ChangedCellRanges = {}
 		self.ChangedStep = 1
@@ -347,7 +347,7 @@ function ENT:WriteCell(Address, value)
 
 	if Address < 1048500 then -- RGB data
 		if self.Memory[Address] == value or
-			(value == 0 and self.Memory[Address] == nil) then
+			value == 0 and self.Memory[Address] == nil then
 			return true
 		end
 	else
@@ -408,23 +408,23 @@ function ENT:Think()
 end
 
 function ENT:TriggerInput(iname, value)
-	if (iname == "PixelX") then
+	if iname == "PixelX" then
 		self.PixelX = math.floor(value)
 		self:SendPixel()
-	elseif (iname == "PixelY") then
+	elseif iname == "PixelY" then
 		self.PixelY = math.floor(value)
 		self:SendPixel()
-	elseif (iname == "PixelG") then
+	elseif iname == "PixelG" then
 		self.PixelG = math.floor(value)
 		self:SendPixel()
-	elseif (iname == "Clk") then
+	elseif iname == "Clk" then
 		self:WriteCell(1048575, value)
 		self:SendPixel()
-	elseif (iname == "FillColor") then
+	elseif iname == "FillColor" then
 		self:WriteCell(1048574, value)
-	elseif (iname == "ClearCol") then
+	elseif iname == "ClearCol" then
 		self:WriteCell(1048571, math.Clamp(value, 0, 31))
-	elseif (iname == "ClearRow") then
+	elseif iname == "ClearRow" then
 		self:WriteCell(1048570, math.Clamp(value, 0, 31))
 	end
 end

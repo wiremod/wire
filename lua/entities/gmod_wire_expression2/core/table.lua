@@ -52,13 +52,13 @@ registerType("table", "t", newE2Table(),
 local formatPort = WireLib.Debugger.formatPort
 local function temp(ret, tbl, k, v, orientvertical, isnum)
 	local id
-	if (isnum) then
+	if isnum then
 		id = tbl.ntypes[k]
 	else
 		id = tbl.stypes[k]
 	end
 
-	if (isnum) then
+	if isnum then
 		ret = ret .. k .. "="
 	else
 		ret = ret .. '"' .. k .. '"' .. "="
@@ -66,13 +66,13 @@ local function temp(ret, tbl, k, v, orientvertical, isnum)
 
 	local longtype = wire_expression_types2[id][1]
 
-	if (tbls[id] == true) then
-		if (id == "xgt") then
+	if tbls[id] == true then
+		if id == "xgt" then
 			ret = ret .. "wtf how did this get here"
 		else
-			if (id == "r") then
+			if id == "r" then
 				ret = ret .. "Array with " .. #v .. " elements"
-			elseif (id == "t") then
+			elseif id == "t" then
 				ret = ret .. "Table with " .. v.size .. " elements"
 			else
 				ret = ret .. "Error! Should never get down here!"
@@ -82,7 +82,7 @@ local function temp(ret, tbl, k, v, orientvertical, isnum)
 			ret = ret .. formatPort[longtype](v, orientvertical)
 	end
 
-	if (orientvertical) then
+	if orientvertical then
 		ret = ret .. "\n"
 	else
 		ret = ret .. ", "
@@ -97,12 +97,12 @@ WireLib.registerDebuggerFormat("table", function(value, orientvertical)
 	local n = 0
 	for k2, v2 in pairs(value.n) do
 		n = n + 1
-		if (n > 7) then break end
+		if n > 7 then break end
 		ret = temp(ret, value, k2, v2, orientvertical, true)
 	end
 	for k3, v3 in pairs(value.s) do
 		n = n + 1
-		if (n > 7) then break end
+		if n > 7 then break end
 		ret = temp(ret, value, k3, v3, orientvertical, false)
 	end
 	return "{" .. ret:sub(1, orientvertical and -2 or -3) .. "}"
@@ -208,7 +208,7 @@ local table_tostring
 local function var_tostring(k, v, typeid, indenting, printed, abortafter, cost)
 	local ret = ""
 	local cost = (cost or 0) + 1
-	if (typeid == "t" and not printed[v]) then -- If it's a table
+	if typeid == "t" and not printed[v] then -- If it's a table
 		printed[v] = true
 		ret = rep("\t", indenting) .. k .. ":\n"
 		local ret2, cost2 = table_tostring(v, indenting + 2, printed, abortafter, cost)
@@ -317,7 +317,7 @@ local function deepCopy(self, tbl, lookup)
 	end
 
 	if before then -- `before` is only init on first run
-		local mem = (collectgarbage("count") - before)
+		local mem = collectgarbage("count") - before
 		if mem > 0 then
 			self.prf = self.prf + mem * 20
 		end
@@ -386,7 +386,7 @@ end
 __e2setcost(1)
 
 e2function number operator_is(table this)
-	return (this.size > 0) and 1 or 0
+	return this.size > 0 and 1 or 0
 end
 
 --------------------------------------------------------------------------------
@@ -480,13 +480,13 @@ __e2setcost(5)
 e2function table table:flip()
 	local ret = newE2Table()
 	for k, v in pairs(this.n) do
-		if (this.ntypes[k] == "s") then
+		if this.ntypes[k] == "s" then
 			ret.s[v] = k
 			ret.stypes[v] = "n"
 		end
 	end
 	for k, v in pairs(this.s) do
-		if (this.stypes[k] == "n") then
+		if this.stypes[k] == "n" then
 			ret.n[v] = k
 			ret.ntypes[v] = "s"
 		end
@@ -523,7 +523,7 @@ end
 
 -- Removes the specified entry from the array-part and returns 1 if removed
 e2function number table:remove(number index)
-	if (#this.n == 0) then return 0 end
+	if #this.n == 0 then return 0 end
 	if this:Remove(index) then
 		self.GlobalScope.vclk[this] = true
 		return 1
@@ -532,7 +532,7 @@ e2function number table:remove(number index)
 end
 
 e2function number table:remove(string index)
-	if (IsEmpty(this.s)) then return 0 end
+	if IsEmpty(this.s) then return 0 end
 	if this:Unset(index) then
 		self.GlobalScope.vclk[this] = true
 		return 1
@@ -594,7 +594,7 @@ e2function table table:clipFromTypeid(string typeid)
 	local ret = newE2Table()
 
 	for k, v in pairs(this.n) do
-		if (this.ntypes[k] ~= typeid) then
+		if this.ntypes[k] ~= typeid then
 			if istable(v) then
 				ret.n[k] = prf_clone(self, v)
 			else
@@ -606,7 +606,7 @@ e2function table table:clipFromTypeid(string typeid)
 	end
 
 	for k, v in pairs(this.s) do
-		if (this.stypes[k] ~= typeid) then
+		if this.stypes[k] ~= typeid then
 			if istable(v) then
 				ret.s[k] = prf_clone(self, v)
 			else
@@ -782,7 +782,7 @@ __e2setcost(3)
 -- Removes the last entry in the array-part and returns 1 if removed
 e2function number table:pop()
 	local n = #this.n
-	if (n == 0) then return 0 end
+	if n == 0 then return 0 end
 	this.n[n] = nil
 	this.ntypes[n] = nil
 	this.size = this.size - 1
@@ -803,12 +803,12 @@ __e2setcost(5)
 
 -- Returns the smallest number in the array-part
 e2function number table:min()
-	if (IsEmpty(this.n)) then return 0 end
+	if IsEmpty(this.n) then return 0 end
 	table_perf_check(self, this)
 	local smallest = nil
 	for k, v in pairs(this.n) do
-		if (this.ntypes[k] == "n") then
-			if (smallest == nil or v < smallest) then
+		if this.ntypes[k] == "n" then
+			if smallest == nil or v < smallest then
 				smallest = v
 			end
 		end
@@ -818,12 +818,12 @@ end
 
 -- Returns the largest number in the array-part
 e2function number table:max()
-	if (IsEmpty(this.n)) then return 0 end
+	if IsEmpty(this.n) then return 0 end
 	table_perf_check(self, this)
 	local largest = nil
 	for k, v in pairs(this.n) do
-		if (this.ntypes[k] == "n") then
-			if (largest == nil or v > largest) then
+		if this.ntypes[k] == "n" then
+			if largest == nil or v > largest then
 				largest = v
 			end
 		end
@@ -833,13 +833,13 @@ end
 
 -- Returns the index of the largest number in the array-part
 e2function number table:maxIndex()
-	if (IsEmpty(this.n)) then return 0 end
+	if IsEmpty(this.n) then return 0 end
 	table_perf_check(self, this)
 	local largest = nil
 	local index = 0
 	for k, v in pairs(this.n) do
-		if (this.ntypes[k] == "n") then
-			if (largest == nil or v > largest) then
+		if this.ntypes[k] == "n" then
+			if largest == nil or v > largest then
 				largest = v
 				index = k
 			end
@@ -850,13 +850,13 @@ end
 
 -- Returns the index of the smallest number in the array-part
 e2function number table:minIndex()
-	if (IsEmpty(this.n)) then return 0 end
+	if IsEmpty(this.n) then return 0 end
 	table_perf_check(self, this)
 	local smallest = nil
 	local index = 0
 	for k, v in pairs(this.n) do
-		if (this.ntypes[k] == "n") then
-			if (smallest == nil or v < smallest) then
+		if this.ntypes[k] == "n" then
+			if smallest == nil or v < smallest then
 				smallest = v
 				index = k
 			end
@@ -887,7 +887,7 @@ e2function array table:toArray()
 	local ret = {}
 	for k, v in pairs(this.n) do
 		local id = this.ntypes[k]
-		if (tbls[id] ~= true) then
+		if tbls[id] ~= true then
 			ret[k] = v
 		end
 	end
@@ -975,7 +975,7 @@ e2function table invert(array arr)
 			ret.s[tostring_this(v)] = i
 			ret.stypes[tostring_this(v)] = "n"
 			size = size + 1
-		elseif (checkOwner(self)) then
+		elseif checkOwner(self) then
 			self.player:ChatPrint("E2: invert(R): Invalid type (" .. type(v) .. ") in array. Ignored.")
 		end
 	end
@@ -1031,12 +1031,12 @@ e2function array table:values()
 	table_perf_check(self, this)
 	local ret = {}
 	for index, value in pairs(this.n) do
-		if (not tbls[this.ntypes[index]]) then
+		if not tbls[this.ntypes[index]] then
 			ret[#ret + 1] = value
 		end
 	end
 	for index, value in pairs(this.s) do
-		if (not tbls[this.stypes[index]]) then
+		if not tbls[this.stypes[index]] then
 			ret[#ret + 1] = value
 		end
 	end
@@ -1055,7 +1055,7 @@ registerCallback("postinit", function()
 		local default = v[2]
 		local typecheck = v[6]
 
-		if (not blocked_types[id]) then -- blocked check start
+		if not blocked_types[id] then -- blocked check start
 
 		--------------------------------------------------------------------------------
 		-- Set/Get functions, t[index,type] syntax
@@ -1137,9 +1137,9 @@ registerCallback("postinit", function()
 		__e2setcost(8)
 
 		local function removefunc(self, rv1, rv2, numidx)
-			if (not rv1 or not rv2) then return fixDefault(v[2]) end
-			if (numidx) then
-				if (not rv1.n[rv2] or rv1.ntypes[rv2] ~= id) then return fixDefault(v[2]) end
+			if not rv1 or not rv2 then return fixDefault(v[2]) end
+			if numidx then
+				if not rv1.n[rv2] or rv1.ntypes[rv2] ~= id then return fixDefault(v[2]) end
 				local ret = rv1.n[rv2]
 				if rv2 < 1 then -- table.remove doesn't work if the index is below 1
 					rv1.n[rv2] = nil
@@ -1152,7 +1152,7 @@ registerCallback("postinit", function()
 				self.GlobalScope.vclk[rv1] = true
 				return ret
 			else
-				if (not rv1.s[rv2] or rv1.stypes[rv2] ~= id) then return fixDefault(v[2]) end
+				if not rv1.s[rv2] or rv1.stypes[rv2] ~= id then return fixDefault(v[2]) end
 				local ret = rv1.s[rv2]
 				rv1.s[rv2] = nil
 				rv1.stypes[rv2] = nil
@@ -1163,7 +1163,7 @@ registerCallback("postinit", function()
 		end
 
 		name = upperfirst(name)
-		if (name == "Normal") then name = "Number" end
+		if name == "Normal" then name = "Number" end
 		registerFunction("remove" .. name, "t:s", id, function(self, args)
 			local op1, op2 = args[2], args[3]
 			local rv1, rv2 = op1[1](self, op1), op2[1](self, op2)
@@ -1305,8 +1305,8 @@ registerCallback("construct", function(self)
 	for k, v in pairs(Scope) do
 		if k ~= "lookup" then
 			local datatype = self.entity.outports[3][k]
-			if (E2Lib.IOTableTypes[datatype]) then
-				if (not Scope.lookup[v]) then Scope.lookup[v] = {} end
+			if E2Lib.IOTableTypes[datatype] then
+				if not Scope.lookup[v] then Scope.lookup[v] = {} end
 				Scope.lookup[v][k] = true
 			end
 		end

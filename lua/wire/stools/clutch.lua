@@ -205,7 +205,7 @@ function TOOL:RightClick(trace)
 		return
 	end
 
-	if (not IsValid(trace.Entity) and not trace.Entity:IsWorld()) or trace.Entity:IsPlayer() then return end
+	if not IsValid(trace.Entity) and not trace.Entity:IsWorld() or trace.Entity:IsPlayer() then return end
 
 	-- First click: select the first entity
 	if stage == 0 then

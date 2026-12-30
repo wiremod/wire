@@ -63,7 +63,7 @@ function ENT:Prompt(ply)
 end
 
 function ENT:Setup(IsInteractive)
-	self.IsInteractive = WireLib.IsValidInteractiveModel(self:GetModel()) and (IsInteractive == 1)
+	self.IsInteractive = WireLib.IsValidInteractiveModel(self:GetModel()) and IsInteractive == 1
 end
 
 function ENT:Use(ply)
@@ -131,8 +131,8 @@ function ENT:Initialize()
 end
 
 function ENT:SendPixel()
-	if (self.Memory[2047] ~= 0) and (self.CharX >= 0) and (self.CharX < 30) and
-		(self.CharY >= 0) and (self.CharY < 18) then
+	if self.Memory[2047] ~= 0 and self.CharX >= 0 and self.CharX < 30 and
+		self.CharY >= 0 and self.CharY < 18 then
 		local pixelno = math.floor(self.CharY) * 30 + math.floor(self.CharX)
 
 		self:WriteCell(pixelno * 2, self.Char)

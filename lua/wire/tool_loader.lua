@@ -27,7 +27,7 @@ WireToolObj.Tab = "Wire"
 
 -- optional LeftClick tool function for basic tools that just place/weld a device [default]
 function WireToolObj:LeftClick(trace)
-	if not trace.HitPos or trace.Entity:IsPlayer() or trace.Entity:IsNPC() or (SERVER and not util.IsValidPhysicsObject(trace.Entity, trace.PhysicsBone)) then return false end
+	if not trace.HitPos or trace.Entity:IsPlayer() or trace.Entity:IsNPC() or SERVER and not util.IsValidPhysicsObject(trace.Entity, trace.PhysicsBone) then return false end
 	if self.NoLeftOnClass and trace.HitNonWorld and (trace.Entity:GetClass() == self.WireClass or NoGhostOn(self, trace)) then return false end
 
 	if CLIENT then return true end
@@ -89,9 +89,9 @@ if SERVER then
 		-- Parenting
 		local nocollide, const
 		if self:GetClientNumber("parent") == 1 then
-			if (trace.Entity:IsValid()) then
+			if trace.Entity:IsValid() then
 				-- Nocollide the gate to the prop to make adv duplicator (and normal duplicator) find it
-				if (not self.ClientConVar.noclip or self:GetClientNumber("noclip") == 1) then
+				if not self.ClientConVar.noclip or self:GetClientNumber("noclip") == 1 then
 					nocollide = constraint.NoCollide(ent, trace.Entity, 0, trace.PhysicsBone)
 				end
 
@@ -109,8 +109,8 @@ if SERVER then
 
 		undo.Create(self.WireClass)
 			undo.AddEntity(ent)
-			if (const) then undo.AddEntity(const) end
-			if (nocollide) then undo.AddEntity(nocollide) end
+			if const then undo.AddEntity(const) end
+			if nocollide then undo.AddEntity(nocollide) end
 			undo.SetPlayer(self:GetOwner())
 		undo.Finish()
 
@@ -131,7 +131,7 @@ function WireToolObj:Reload(trace)
 		self:GetOwner():PrintMessage(HUD_PRINTTALK, self.Name .. " model set to " .. trace.Entity:GetModel())
 		return true
 	end
-	if (trace.Entity:GetParent():IsValid()) then
+	if trace.Entity:GetParent():IsValid() then
 
 		-- Get its position
 		local pos = trace.Entity:GetPos()
@@ -144,7 +144,7 @@ function WireToolObj:Reload(trace)
 
 		-- Wake
 		local phys = trace.Entity:GetPhysicsObject()
-		if (phys) then
+		if phys then
 			phys:Wake()
 		end
 
@@ -196,7 +196,7 @@ end
 
 if SERVER then
 	function WireToolObj:CheckMaxLimit()
-		return self:GetSWEP():CheckLimit(self.MaxLimitName or (self.Mode .. "s"))
+		return self:GetSWEP():CheckLimit(self.MaxLimitName or self.Mode .. "s")
 	end
 end
 
@@ -266,7 +266,7 @@ function WireToolObj:SetPos(ent, trace)
 		ent:SetPos(trace.HitPos - trace.HitNormal * self:GetGhostMin(min, trace))
 	elseif self.GhostMin then -- tool gives the axis for the OBBmin to use
 		ent:SetPos(trace.HitPos - trace.HitNormal * min[self.GhostMin])
-	elseif self.ClientConVar.createflat and (self:GetClientNumber("createflat") == 1) ~= ((string.find(self:GetModel(), "pcb") or string.find(self:GetModel(), "hunter")) ~= nil) then
+	elseif self.ClientConVar.createflat and self:GetClientNumber("createflat") == 1 ~= ((string.find(self:GetModel(), "pcb") or string.find(self:GetModel(), "hunter")) ~= nil) then
 		-- Screens have odd models. If createflat is 1, or its 0 and its a PHX model, use max.x
 		ent:SetPos(trace.HitPos + trace.HitNormal * ent:OBBMaxs().x)
 	else -- default to the z OBBmin
@@ -294,7 +294,7 @@ if CLIENT then
 			for size = 60, 20, -2 do
 				surface.SetFont("GmodToolScreen" .. size)
 				local x, y = surface.GetTextSize(text)
-				if x <= (width - 16) then
+				if x <= width - 16 then
 					self.ScreenFont = "GmodToolScreen" .. size
 					break
 				end

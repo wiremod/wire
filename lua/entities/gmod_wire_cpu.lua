@@ -142,8 +142,8 @@ local memoryModels = {
 
 function ENT:SetMemoryModel(model, cram, crom)
 	if model == "custom" then
-		self.VM.RAMSize = math.floor(math.Clamp((tonumber(cram) or 512), 0, 1024)) * 128 -- 65536
-		self.VM.ROMSize = math.floor(math.Clamp((tonumber(crom) or 512), 0, 1024)) * 128 -- 65536
+		self.VM.RAMSize = math.floor(math.Clamp(tonumber(cram) or 512, 0, 1024)) * 128 -- 65536
+		self.VM.ROMSize = math.floor(math.Clamp(tonumber(crom) or 512, 0, 1024)) * 128 -- 65536
 		return
 	end
 	self.VM.RAMSize = memoryModels[model][1] or 65536
@@ -202,9 +202,9 @@ function ENT:Run()
 	else
 		-- How many steps VM must make to keep up with execution
 		local Cycles = math.max(1, math.floor(self.Frequency * DeltaTime * 0.5))
-		self.VM.TimerDT = (DeltaTime / Cycles)
+		self.VM.TimerDT = DeltaTime / Cycles
 
-		while (Cycles > 0) and (self.Clk) and (not self.VMStopped) and (self.VM.Idle == 0) do
+		while Cycles > 0 and self.Clk and not self.VMStopped and self.VM.Idle == 0 do
 			-- Run VM step
 			self.VM.QuotaSupported = true
 			local previousTMR = self.VM.TMR
@@ -230,7 +230,7 @@ function ENT:Run()
 end
 
 function ENT:Think()
-	if (not game.SinglePlayer()) and (self.Frequency > cpu_max_frequency) then self.Frequency = cpu_max_frequency end
+	if not game.SinglePlayer() and self.Frequency > cpu_max_frequency then self.Frequency = cpu_max_frequency end
 	self:Run()
 	if self.Clk and not self.VMStopped then self:NextThink(CurTime()) end
 	return true
@@ -241,7 +241,7 @@ function ENT:FlashData(data)
 	self.VM:Reset()
 	for k, v in pairs(data) do
 		self.VM:WriteCell(k, tonumber(v) or 0)
-		if (k >= 0) and (k < self.VM.ROMSize) then
+		if k >= 0 and k < self.VM.ROMSize then
 			self.VM.ROM[k] = tonumber(v) or 0
 		end
 	end
@@ -251,7 +251,7 @@ function ENT:SetCPUName(name)
 	local overlayStr = ""
 	local a = math.floor(self.VM.SerialNo / 100000)
 	local b = math.floor(self.VM.SerialNo % 100000)
-	if name and (name ~= "") then
+	if name and name ~= "" then
 		self:SetOverlayText(string.format("%s\nS/N %05d%05d", name, a, b))
 	else
 		self:SetOverlayText(string.format("Zyelios CPU\nS/N %05d%05d", a, b))
@@ -300,7 +300,7 @@ WireLib.AddInputAlias("NMI", "Interrupt")
 
 function ENT:TriggerInput(iname, value)
 	if iname == "Clk" then
-		self.Clk = (value >= 1)
+		self.Clk = value >= 1
 		if self.Clk then
 			self.VMStopped = false
 			self:NextThink(CurTime())
@@ -312,14 +312,14 @@ function ENT:TriggerInput(iname, value)
 	elseif iname == "Reset" then --VM may be nil
 		if self.VM.HWDEBUG ~= 0 then
 			self.VM.DBGSTATE = math.floor(value)
-			if (value > 0) and (value <= 1.0) then self.VM:Reset() end
+			if value > 0 and value <= 1.0 then self.VM:Reset() end
 		else
 			if value >= 1.0 then self.VM:Reset() end
 		end
 		Wire_TriggerOutput(self, "Error", 0)
 	elseif iname == "Interrupt" then
-		if (value >= 32) and (value < 256) then
-			if (self.Clk and not self.VMStopped) then self.VM:ExternalInterrupt(math.floor(value)) end
+		if value >= 32 and value < 256 then
+			if self.Clk and not self.VMStopped then self.VM:ExternalInterrupt(math.floor(value)) end
 		end
 	end
 end

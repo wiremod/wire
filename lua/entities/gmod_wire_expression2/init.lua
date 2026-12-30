@@ -111,7 +111,7 @@ function ENT:Destruct()
 	local context = self.context
 
 	-- Avoid premature or repeated cleanup
-	if not context or context.active == false or (self.error and context.stackdepth > 0 and not self.removing) then
+	if not context or context.active == false or self.error and context.stackdepth > 0 and not self.removing then
 		return
 	end
 
@@ -814,7 +814,7 @@ function ENT:ApplyDupeInfo(ply, ent, info, GetEntByID, GetConstByID)
 		for k, v in pairs(self.dupevars) do
 			-- Backwards compatibility to fix dupes with the old {n, n, n} angle and vector types
 			-- $ check is for delta variables stored in dupevars. ugly one liner.
-			local vartype = self.globvars[k] and self.globvars[k].type or (k:sub(1, 1) == "$" and (self.globvars[k:sub(2)] and self.globvars[k:sub(2)].type))
+			local vartype = self.globvars[k] and self.globvars[k].type or k:sub(1, 1) == "$" and self.globvars[k:sub(2)] and self.globvars[k:sub(2)].type
 			if vartype == "a" then
 				self.GlobalScope[k] = istable(v) and Angle(v[1], v[2], v[3]) or v
 			elseif vartype == "v" then

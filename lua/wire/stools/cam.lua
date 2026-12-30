@@ -1,7 +1,7 @@
 WireToolSetup.setCategory("Vehicle Control", "Visuals")
 WireToolSetup.open("cam", "Cam Controller", "gmod_wire_cameracontroller", nil, "Cam Controllers")
 
-if (CLIENT) then
+if CLIENT then
 	language.Add("Tool.wire_cam.name", "Cam Controller Tool (Wire)")
 	language.Add("Tool.wire_cam.desc", "Controls the position and angle of a player's view")
 

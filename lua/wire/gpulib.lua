@@ -343,7 +343,7 @@ if CLIENT then
 			local ok, err = xpcall(function()
 				local aspect = 1 / monitor.RatioX
 				local w = (width or 1024) * aspect
-				local h = (height or 1024)
+				local h = height or 1024
 				local x = -w / 2
 				local y = -h / 2
 
@@ -611,9 +611,9 @@ elseif SERVER then
 	-- Get size of the value to write
 	------------------------------------------------------------------------------
 	local function getSize(value)
-		if (value >= -128) and (value <= 127) and (math.floor(value) == value) then return 1, false end
-		if (value >= -32768) and (value <= 32767) and (math.floor(value) == value) then return 2, false end
-		if (value >= -2147483648) and (value <= 2147483647) and (math.floor(value) == value) then return 4, false end
+		if value >= -128 and value <= 127 and math.floor(value) == value then return 1, false end
+		if value >= -32768 and value <= 32767 and math.floor(value) == value then return 2, false end
+		if value >= -2147483648 and value <= 2147483647 and math.floor(value) == value then return 4, false end
 		return 4, true
 	end
 
@@ -675,7 +675,7 @@ elseif SERVER then
 		-- RLE-encode the data
 		local compressInfo = {}
 		for _, data in ipairs(self.Cache) do
-			local address, value, size, isfloat = data[1], (data[2] or 0), (data[3] or 1), (data[4] or false)
+			local address, value, size, isfloat = data[1], data[2] or 0, data[3] or 1, data[4] or false
 			local compressBlock = compressInfo[#compressInfo]
 			local sequentialBlock
 			local previousBlockEnd
@@ -696,9 +696,9 @@ elseif SERVER then
 				}
 				table.insert(compressInfo, compressBlock)
 			elseif sequentialBlock and
-				(compressBlock.Size == size) then
+				compressBlock.Size == size then
 				-- Add to previous block of data
-				if (#compressBlock.Data == 1) and (compressBlock.Data[1] == value) and (sequentialBlock) and (compressBlock.Repeat < 256) then
+				if #compressBlock.Data == 1 and compressBlock.Data[1] == value and sequentialBlock and compressBlock.Repeat < 256 then
 					-- RLE compression
 					compressBlock.Repeat = compressBlock.Repeat + 1
 				elseif compressBlock.Repeat > 1 then
@@ -800,7 +800,7 @@ elseif SERVER then
 			if #v.Data > 1 then
 				if #v.Data == 2 then
 					dataFlags = dataFlags + 32
-				elseif (#v.Data == 3) and (not v.IsFloat) then
+				elseif #v.Data == 3 and not v.IsFloat then
 					dataFlags = dataFlags + 48
 				else
 					dataFlags = dataFlags + 16
@@ -809,8 +809,8 @@ elseif SERVER then
 
 			if v.Size == 1 then dataFlags = dataFlags + 0 end
 			if v.Size == 2 then dataFlags = dataFlags + 64 end
-			if (v.Size == 4) and (not v.IsFloat) then dataFlags = dataFlags + 128 end
-			if (v.Size == 4) and (v.IsFloat) then dataFlags = dataFlags + 192 end
+			if v.Size == 4 and not v.IsFloat then dataFlags = dataFlags + 128 end
+			if v.Size == 4 and v.IsFloat then dataFlags = dataFlags + 192 end
 
 			umsg.Char(dataFlags - 128)
 			messageSize = messageSize + 4
@@ -826,21 +826,21 @@ elseif SERVER then
 				if offsetSize == 4 then umsg.Float(v.SetOffset) messageSize = messageSize + 4 end
 			end
 
-			if (#v.Data > 2) then
-				if (#v.Data ~= 3) or (v.IsFloat) then
+			if #v.Data > 2 then
+				if #v.Data ~= 3 or v.IsFloat then
 					umsg.Char(#v.Data - 130) messageSize = messageSize + 1
 				end
 			end
 
-			if (v.Repeat > 1) and
-				(v.Repeat ~= 2) and
-				(v.Repeat ~= 4) then umsg.Char(v.Repeat - 130) messageSize = messageSize + 1 end
+			if v.Repeat > 1 and
+				v.Repeat ~= 2 and
+				v.Repeat ~= 4 then umsg.Char(v.Repeat - 130) messageSize = messageSize + 1 end
 
 			for _, value in ipairs(v.Data) do
 				if v.Size == 1 then umsg.Char(value) messageSize = messageSize + 1 end
 				if v.Size == 2 then umsg.Short(value) messageSize = messageSize + 2 end
-				if (v.Size == 4) and (not v.IsFloat) then umsg.Long(value) messageSize = messageSize + 4 end
-				if (v.Size == 4) and (v.IsFloat) then umsg.Float(value) messageSize = messageSize + 4 end
+				if v.Size == 4 and not v.IsFloat then umsg.Long(value) messageSize = messageSize + 4 end
+				if v.Size == 4 and v.IsFloat then umsg.Float(value) messageSize = messageSize + 4 end
 			end
 
 

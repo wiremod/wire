@@ -43,7 +43,7 @@ end
 
 function ENT:ReadCell(Address)
 	Address = math.floor(Address)
-	if (Address >= 0) and (Address < self.ControlDataSize) then
+	if Address >= 0 and Address < self.ControlDataSize then
 		if Address < 16 then
 			if Address % 2 == 0 then
 				return self.MemStart[Address / 2 + 1]
@@ -62,8 +62,8 @@ function ENT:ReadCell(Address)
 		return 0
 	else
 		for i = 1, 8 do
-			if (Address - self.ControlDataSize >= self.MemStart[i]) and
-				(Address - self.ControlDataSize <= self.MemEnd[i]) then
+			if Address - self.ControlDataSize >= self.MemStart[i] and
+				Address - self.ControlDataSize <= self.MemEnd[i] then
 				if self.Memory[i] then
 					if self.Memory[i].ReadCell then
 						self.DataBytes = self.DataBytes + 1
@@ -129,8 +129,8 @@ function ENT:GetDeviceInfo(deviceEnt)
 	if self.PerformRecursiveScan >= 1 then
 		recursiveCounter = recursiveCounter + 1
 		if recursiveCounter < 256 then
-			if (deviceEnt:GetClass() == "gmod_wire_addressbus") or
-				(deviceEnt:GetClass() == "gmod_wire_extbus") then
+			if deviceEnt:GetClass() == "gmod_wire_addressbus" or
+				deviceEnt:GetClass() == "gmod_wire_extbus" then
 				for i = 1, 8 do
 					if deviceEnt.Memory[i] then
 						self:GetDeviceInfo(deviceEnt.Memory[i])
@@ -145,7 +145,7 @@ end
 
 function ENT:WriteCell(Address, Value)
 	Address = math.floor(Address)
-	if (Address >= 0) and (Address < self.ControlDataSize) then
+	if Address >= 0 and Address < self.ControlDataSize then
 		-- [0..15] Address bus settings
 		-- [16] Control data area size
 		-- [17] Write to request device info
@@ -178,8 +178,8 @@ function ENT:WriteCell(Address, Value)
 	else
 		local res = false
 		for i = 1, 8 do
-			if (Address - self.ControlDataSize >= self.MemStart[i]) and
-				(Address - self.ControlDataSize <= self.MemEnd[i]) then
+			if Address - self.ControlDataSize >= self.MemStart[i] and
+				Address - self.ControlDataSize <= self.MemEnd[i] then
 				if self.Memory[i] then
 					if self.Memory[i].WriteCell then
 						self.Memory[i]:WriteCell(Address - self.ControlDataSize - self.MemStart[i], Value)

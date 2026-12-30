@@ -1,7 +1,7 @@
 WireToolSetup.setCategory("Input, Output/Keyboard Interaction", "Vehicle Control")
 WireToolSetup.open("keyboard", "Keyboard", "gmod_wire_keyboard", nil, "Keyboards")
 
-if (CLIENT) then
+if CLIENT then
 	language.Add("Tool.wire_keyboard.name", "Wired Keyboard Tool (Wire)")
 	language.Add("Tool.wire_keyboard.desc", "Outputs text and individual key codes as a player types")
 
@@ -10,7 +10,7 @@ end
 WireToolSetup.BaseLang()
 WireToolSetup.SetupMax(20)
 
-if (SERVER) then
+if SERVER then
 	function TOOL:GetConVars()
 		return self:GetClientNumber("autobuffer") ~= 0, self:GetClientNumber("sync") ~= 0, self:GetClientNumber("enterkeyascii") ~= 0
 	end

@@ -14,7 +14,7 @@
 -- Its arguments are the same as the last arguments of WireLib.Timedpairs
 -- endcallback(lastkey, lastvalue, ...)
 
-if (not WireLib) then return end
+if not WireLib then return end
 
 local next = next
 local pairs = pairs
@@ -78,7 +78,7 @@ local function Timedpairs()
 		functions[toremove[i]] = nil
 	end
 end
-if (CLIENT) then
+if CLIENT then
 	hook.Add("PostRenderVGUI", "WireLib_Timedpairs", Timedpairs) -- Doesn't get paused in single player. Can be important for vguis.
 else
 	hook.Add("Think", "WireLib_Timedpairs", Timedpairs) -- Servers still uses Think.

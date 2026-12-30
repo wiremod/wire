@@ -5,7 +5,7 @@
 __e2setcost(0) -- cascaded
 
 e2function number operator_is(number this)
-	return (this ~= 0) and 1 or 0
+	return this ~= 0 and 1 or 0
 end
 
 --------------------------------------------------------------------------------
@@ -69,7 +69,7 @@ E2Lib.registerEvent("removed", {
 
 local function dupefinished(TimedPasteData, TimedPasteDataCurrent)
 	for k, v in pairs(TimedPasteData[TimedPasteDataCurrent].CreatedEntities) do
-		if (isentity(v) and v:IsValid() and v:GetClass() == "gmod_wire_expression2") then
+		if isentity(v) and v:IsValid() and v:GetClass() == "gmod_wire_expression2" then
 			v.dupefinished = true
 			v:Execute()
 			v.dupefinished = nil

@@ -1,7 +1,7 @@
 WireToolSetup.setCategory("Advanced")
 WireToolSetup.open("dataport", "Data - Port", "gmod_wire_dataport", nil, "Data Ports")
 
-if (CLIENT) then
+if CLIENT then
 	language.Add("Tool.wire_dataport.name", "Data port tool (Wire)")
 	language.Add("Tool.wire_dataport.desc", "Maps eight Wire inputs and outputs to memory addresses 0 through 7")
 	TOOL.Information = { { name = "left", text = "Create/Update data port" } }

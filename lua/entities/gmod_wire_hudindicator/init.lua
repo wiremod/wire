@@ -78,7 +78,7 @@ function ENT:HUDSetup(showinhud, huddesc, hudaddname, hudshowvalue, hudstyle, al
 
 		-- Adjust inputs back to normal
 		--Wire_AdjustInputs(self, { "A" })
-	elseif (showinhud) then
+	elseif showinhud then
 		-- Basic style is useless without a value
 		-- to show so set a default if necessary
 		if hudstyle == 0 and hudshowvalue == 0 then
@@ -92,9 +92,9 @@ function ENT:HUDSetup(showinhud, huddesc, hudaddname, hudshowvalue, hudstyle, al
 		end
 
 		-- Add name if desired
-		if (hudaddname) then
+		if hudaddname then
 			self:SetNW2String("WireName", huddesc)
-		elseif (self:GetNW2String("WireName") == huddesc) then
+		elseif self:GetNW2String("WireName") == huddesc then
 			-- Only remove it if the HUD Description was there
 			-- because there might be another name on it
 			self:SetNW2String("WireName", "")
@@ -117,7 +117,7 @@ function ENT:HUDSetup(showinhud, huddesc, hudaddname, hudshowvalue, hudstyle, al
 	self.FullCircleAngle = fullcircleangle
 
 	-- To tell if you can hook a HUD Indicator at a glance
-	if (allowhook) then
+	if allowhook then
 		self.PrefixText = "(Hud) Color = "
 	else
 		self.PrefixText = "(Hud - Locked) Color = "
@@ -145,7 +145,7 @@ function ENT:SetupHUDStyle(hudstyle, rplayer)
 	-- Allow for hooked players
 	--if (rplayer) then pl = rplayer end
 
-	if (hudstyle == 2) then -- Percent Bar
+	if hudstyle == 2 then -- Percent Bar
 		-- Send as string (there should be a way to send colors)
 		local ainfo = self.AR .. "|" .. self.AG .. "|" .. self.AB
 		local binfo = self.BR .. "|" .. self.BG .. "|" .. self.BB
@@ -154,7 +154,7 @@ function ENT:SetupHUDStyle(hudstyle, rplayer)
 			umsg.String(ainfo)
 			umsg.String(binfo)
 		umsg.End()
-	elseif (hudstyle == 3) then -- Full Circle Gauge
+	elseif hudstyle == 3 then -- Full Circle Gauge
 		umsg.Start("HUDIndicatorStyleFullCircle", pl)
 			umsg.Short(self:EntIndex())
 			umsg.Float(self.FullCircleAngle)
@@ -187,7 +187,7 @@ function ENT:RegisterPlayer(ply, hookhidehud, podonly)
 	-- Force factor to update
 	self.PrevOutput = nil
 	self:TriggerInput("A", self.Inputs.A.Value)
-	if (hookhidehud) then
+	if hookhidehud then
 		self:TriggerInput("HideHUD", self.Inputs.HideHUD.Value)
 	end
 end
@@ -212,7 +212,7 @@ function ENT:CheckPodOnly(ply)
 end
 
 function ENT:TriggerInput(iname, value)
-	if (iname == "A") then
+	if iname == "A" then
 		local factor = math.Clamp((value - self.A) / (self.B - self.A), 0, 1)
 		self:ShowOutput(factor, value)
 
@@ -221,18 +221,18 @@ function ENT:TriggerInput(iname, value)
 		local b = math.Clamp((self.BB - self.AB) * factor + self.AB, 0, 255)
 		local a = math.Clamp((self.BA - self.AA) * factor + self.AA, 0, 255)
 		self:SetColor(Color(r, g, b, a))
-	elseif (iname == "HideHUD") then
-		if (self.PrevHideHUD == (value > 0)) then return end
+	elseif iname == "HideHUD" then
+		if self.PrevHideHUD == (value > 0) then return end
 
-		self.PrevHideHUD = (value > 0)
+		self.PrevHideHUD = value > 0
 		-- Value has updated, so send information
 		self:SendHUDInfo(self.PrevHideHUD)
 	end
 end
 
 function ENT:ShowOutput(factor, value)
-	if (factor ~= self.PrevOutput) then
-		self:SetOverlayText(self.PrefixText .. string.format("%.1f", (factor * 100)) .. "%")
+	if factor ~= self.PrevOutput then
+		self:SetOverlayText(self.PrefixText .. string.format("%.1f", factor * 100) .. "%")
 		self.PrevOutput = factor
 
 		local rf = RecipientFilter()
@@ -240,8 +240,8 @@ function ENT:ShowOutput(factor, value)
 
 		-- RecipientFilter will contain all registered players
 		for index, rplayer in pairs(self.RegisteredPlayers) do
-			if (rplayer.ply and rplayer.ply:IsValid()) then
-				if rplayer.ply ~= pl or (self.ShowInHUD or self.PodPly == pl) then
+			if rplayer.ply and rplayer.ply:IsValid() then
+				if rplayer.ply ~= pl or self.ShowInHUD or self.PodPly == pl then
 					rf:AddPlayer(rplayer.ply)
 				end
 			else
@@ -263,12 +263,12 @@ function ENT:SendHUDInfo(hidehud)
 	local pl = self:GetPlayer()
 
 	for index, rplayer in pairs(self.RegisteredPlayers) do
-		if (IsValid(rplayer.ply)) then
-			if rplayer.ply ~= pl or (self.ShowInHUD or self.PodPly == pl) then
+		if IsValid(rplayer.ply) then
+			if rplayer.ply ~= pl or self.ShowInHUD or self.PodPly == pl then
 				umsg.Start("HUDIndicatorHideHUD", rplayer.ply)
 					umsg.Short(self:EntIndex())
 					-- Check player's preference
-					if (rplayer.hookhidehud) then
+					if rplayer.hookhidehud then
 						umsg.Bool(hidehud)
 					else
 						umsg.Bool(false)
@@ -289,7 +289,7 @@ function ENT:LinkEnt(pod)
 	local ply = nil
 	-- Check if a player is in pod first
 	for _, v in player.Iterator() do
-		if (v:GetVehicle() == pod) then
+		if v:GetVehicle() == pod then
 			ply = v
 			break
 		end
@@ -332,7 +332,7 @@ function ENT:Think()
 
 		if not IsValid(self.PodPly) or self.PodPly:GetVehicle() ~= self.Pod then
 			for _, v in player.Iterator() do
-				if (v:GetVehicle() == self.Pod) then
+				if v:GetVehicle() == self.Pod then
 					ply = v
 					break
 				end
@@ -373,7 +373,7 @@ end
 function ENT:BuildDupeInfo()
 	local info = BaseClass.BuildDupeInfo(self) or {}
 
-	if (self.Pod) and (self.Pod:IsValid()) then
+	if self.Pod and self.Pod:IsValid() then
 		info.pod = self.Pod:EntIndex()
 	end
 

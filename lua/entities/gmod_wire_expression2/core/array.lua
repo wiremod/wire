@@ -100,13 +100,13 @@ registerCallback("postinit", function()
 			local function getter(self, array, index, doremove)
 				if not array or not index then return fixDefault(default) end -- Make sure array and index are value
 				local ret
-				if (doremove) then
+				if doremove then
 					ret = table_remove(array, index)
 					self.GlobalScope.vclk[array] = true
 				else
 					ret = array[floor(index)]
 				end
-				if (typecheck and typecheck(ret)) then return fixDefault(default) end -- If typecheck returns true, the type is wrong.
+				if typecheck and typecheck(ret) then return fixDefault(default) end -- If typecheck returns true, the type is wrong.
 				return ret
 			end
 
@@ -139,8 +139,8 @@ registerCallback("postinit", function()
 
 			local function setter(self, array, index, value, doinsert)
 				if not array or not index then return fixDefault(default) end -- Make sure array and index are valid
-				if (typecheck and typecheck(value)) then return fixDefault(default) end -- If typecheck returns true, the type is wrong.
-				if (doinsert) then
+				if typecheck and typecheck(value) then return fixDefault(default) end -- If typecheck returns true, the type is wrong.
+				if doinsert then
 					if index > 2 ^ 31 or index < 0 then return fixDefault(default) end -- too large, possibility of crashing gmod
 					table_insert(array, index, value)
 				else
@@ -410,7 +410,7 @@ e2function number array:min()
 	for k, v in pairs(this) do
 		indexes = indexes + 1
 		local val = tonumber(v) or 0
-		if (num == nil or val < num) then
+		if num == nil or val < num then
 			num = val
 		end
 	end
@@ -430,7 +430,7 @@ e2function number array:minIndex()
 	for k, v in pairs(this) do
 		indexes = indexes + 1
 		local val = tonumber(v) or 0
-		if (num == nil or val < num) then
+		if num == nil or val < num then
 			num = val
 			index = k
 		end
@@ -450,7 +450,7 @@ e2function number array:max()
 	for k, v in pairs(this) do
 		indexes = indexes + 1
 		local val = tonumber(v) or 0
-		if (num == nil or val > num) then
+		if num == nil or val > num then
 			num = val
 		end
 	end
@@ -470,7 +470,7 @@ e2function number array:maxIndex()
 	for k, v in pairs(this) do
 		indexes = indexes + 1
 		local val = tonumber(v) or 0
-		if (num == nil or val > num) then
+		if num == nil or val > num then
 			num = val
 			index = k
 		end

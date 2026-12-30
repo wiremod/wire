@@ -99,7 +99,7 @@ function ENT:Initialize()
 end
 
 function ENT:Setup(outColor, Range)
-	if (outColor) then
+	if outColor then
 		self.outColor = outColor
 		WireLib.AdjustOutputs(self, { "R", "G", "B", "A" })
 	else
@@ -117,7 +117,7 @@ function ENT:TriggerInput(iname, value)
 
 		local trace = util.TraceLine {
 			start = vStart,
-			endpos = vStart + (vForward * self:GetBeamLength()),
+			endpos = vStart + vForward * self:GetBeamLength(),
 			filter = { self }
 		}
 		if not IsValid(trace.Entity) then return end
@@ -164,7 +164,7 @@ function ENT:Think()
 
 		local trace = {}
 			trace.start = vStart
-			trace.endpos = vStart + (vForward * self:GetBeamLength())
+			trace.endpos = vStart + vForward * self:GetBeamLength()
 			trace.filter = { self }
 		local trace = util.TraceLine(trace)
 

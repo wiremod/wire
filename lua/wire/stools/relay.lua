@@ -1,7 +1,7 @@
 WireToolSetup.setCategory("Input, Output/Data Transfer")
 WireToolSetup.open("relay", "Relay", "gmod_wire_relay", nil, "Relays")
 
-if (CLIENT) then
+if CLIENT then
 	language.Add("Tool.wire_relay.name", "Relay")
 	language.Add("Tool.wire_relay.desc", "Routes a selected group of inputs to the outputs")
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }

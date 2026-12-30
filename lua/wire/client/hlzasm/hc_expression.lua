@@ -482,10 +482,10 @@ function HCOMP:Expression_Level2()
 	local leftLeaf = self:Expression_LevelLeaf(3)
 
 	local token = self:PeekToken()
-	if (token == self.TOKEN.TIMES) or
-		(token == self.TOKEN.SLASH) or
-		(token == self.TOKEN.POWER) or
-		(token == self.TOKEN.MODULUS) then
+	if token == self.TOKEN.TIMES or
+		token == self.TOKEN.SLASH or
+		token == self.TOKEN.POWER or
+		token == self.TOKEN.MODULUS then
 		self:NextToken()
 		local rightLeaf = self:Expression_LevelLeaf(2)
 
@@ -504,23 +504,23 @@ function HCOMP:Expression_Level1()
 	local leftLeaf = self:Expression_LevelLeaf(2)
 
 	local token = self:PeekToken()
-	if (token == self.TOKEN.PLUS) or
-		(token == self.TOKEN.MINUS) then -- +-
+	if token == self.TOKEN.PLUS or
+		token == self.TOKEN.MINUS then -- +-
 		-- Treat "-" as negate instead of subtraction FIXME
 		if token == self.TOKEN.PLUS then self:NextToken() end
 
 		local rightLeaf = self:Expression_LevelLeaf(0)
 		return self:NewOpcode("add", leftLeaf, rightLeaf)
-	elseif (token == self.TOKEN.LAND) or
-		(token == self.TOKEN.LOR) then -- &&, ||
+	elseif token == self.TOKEN.LAND or
+		token == self.TOKEN.LOR then -- &&, ||
 		self:NextToken()
 		local rightLeaf = self:Expression_LevelLeaf(0)
 
 		if token == self.TOKEN.LAND then return self:NewOpcode("and", leftLeaf, rightLeaf) end
 		if token == self.TOKEN.LOR then return self:NewOpcode("or", leftLeaf, rightLeaf) end
-	elseif (token == self.TOKEN.AND) or
-		(token == self.TOKEN.OR) or
-		(token == self.TOKEN.XOR) then -- &, |, ^
+	elseif token == self.TOKEN.AND or
+		token == self.TOKEN.OR or
+		token == self.TOKEN.XOR then -- &, |, ^
 		self:NextToken()
 		local rightLeaf = self:Expression_LevelLeaf(0)
 
@@ -762,7 +762,7 @@ function HCOMP:ConstantExpression_Level3()
 			if label.Type == "Pointer" then
 				self:Error("Ident " .. self.TokenData .. " is not a variable")
 			elseif label.Type == "Variable" then
-				if label.Value and (not self.Settings.GenerateLibrary)
+				if label.Value and not self.Settings.GenerateLibrary
 				then return true, true, label.Value * constSign
 				else return true, false, self.Settings.MagicValue
 				end
@@ -787,7 +787,7 @@ function HCOMP:ConstantExpression_Level3()
 		return true, true, self.TokenData * constSign
 	elseif self:MatchToken(self.TOKEN.CHAR) then
 		return true, true, self.TokenData * constSign
-	elseif self:MatchToken(self.TOKEN.STRING) and (not self.IgnoreStringInExpression) then
+	elseif self:MatchToken(self.TOKEN.STRING) and not self.IgnoreStringInExpression then
 		local stringData = self.TokenData
 		while self:MatchToken(self.TOKEN.STRING) do
 			stringData = stringData .. self.TokenData
@@ -835,14 +835,14 @@ function HCOMP:ConstantExpression_Level3()
 
 		if label.Type == "Pointer" then
 			-- Pointers are constant
-			if label.Value and (not self.Settings.GenerateLibrary)
+			if label.Value and not self.Settings.GenerateLibrary
 			then return true, true, label.Value * constSign
 			else return true, false, self.Settings.MagicValue
 			end
 		elseif label.Type == "Variable" then
 			if label.Array then
 				-- Array variables must be treated as pointers
-				if label.Value and (not self.Settings.GenerateLibrary)
+				if label.Value and not self.Settings.GenerateLibrary
 				then return true, true, label.Value * constSign
 				else return true, false, self.Settings.MagicValue
 				end
@@ -893,18 +893,18 @@ function HCOMP:ConstantExpression_Level2()
 	if not leftConst then return false end
 
 	local token = self:PeekToken()
-	if (token == self.TOKEN.TIMES) or
-		(token == self.TOKEN.SLASH) or
-		(token == self.TOKEN.POWER) or
-		(token == self.TOKEN.MODULUS) then
+	if token == self.TOKEN.TIMES or
+		token == self.TOKEN.SLASH or
+		token == self.TOKEN.POWER or
+		token == self.TOKEN.MODULUS then
 		self:NextToken()
 		local rightConst, rightPrecise, rightValue = self:ConstantExpression_Level2()
 		if not rightConst then return false end
 
-		if token == self.TOKEN.TIMES then return true, (leftPrecise and rightPrecise), leftValue * rightValue end
-		if token == self.TOKEN.SLASH then return true, (leftPrecise and rightPrecise), leftValue / rightValue end
-		if token == self.TOKEN.POWER then return true, (leftPrecise and rightPrecise), leftValue ^ rightValue end
-		if token == self.TOKEN.MODULUS then return true, (leftPrecise and rightPrecise), leftValue % rightValue end
+		if token == self.TOKEN.TIMES then return true, leftPrecise and rightPrecise, leftValue * rightValue end
+		if token == self.TOKEN.SLASH then return true, leftPrecise and rightPrecise, leftValue / rightValue end
+		if token == self.TOKEN.POWER then return true, leftPrecise and rightPrecise, leftValue ^ rightValue end
+		if token == self.TOKEN.MODULUS then return true, leftPrecise and rightPrecise, leftValue % rightValue end
 	else
 		return true, leftPrecise, leftValue
 	end
@@ -917,43 +917,43 @@ function HCOMP:ConstantExpression_Level1()
 	if not leftConst then return false end
 
 	local token = self:PeekToken()
-	if (token == self.TOKEN.PLUS) or
-		(token == self.TOKEN.MINUS) then
+	if token == self.TOKEN.PLUS or
+		token == self.TOKEN.MINUS then
 		if token == self.TOKEN.PLUS then self:NextToken() end
 		local rightConst, rightPrecise, rightValue = self:ConstantExpression_Level0()
 		if not rightConst then return false end
 
-		return true, (leftPrecise and rightPrecise), leftValue + rightValue
-	elseif (token == self.TOKEN.LAND) or
-		(token == self.TOKEN.LOR) then -- &&, ||
+		return true, leftPrecise and rightPrecise, leftValue + rightValue
+	elseif token == self.TOKEN.LAND or
+		token == self.TOKEN.LOR then -- &&, ||
 		self:NextToken()
 		local rightConst, rightPrecise, rightValue = self:ConstantExpression_Level0()
 		if not rightConst then return false end
 
 		if token == self.TOKEN.LAND then
-			if (leftValue > 0) and (rightValue > 0) then
-				return true, (leftPrecise and rightPrecise), 1
+			if leftValue > 0 and rightValue > 0 then
+				return true, leftPrecise and rightPrecise, 1
 			else
-				return true, (leftPrecise and rightPrecise), 0
+				return true, leftPrecise and rightPrecise, 0
 			end
 		end
 		if token == self.TOKEN.LOR then
-			if (leftValue > 0) or (rightValue > 0) then
-				return true, (leftPrecise and rightPrecise), 1
+			if leftValue > 0 or rightValue > 0 then
+				return true, leftPrecise and rightPrecise, 1
 			else
-				return true, (leftPrecise and rightPrecise), 0
+				return true, leftPrecise and rightPrecise, 0
 			end
 		end
-	elseif (token == self.TOKEN.AND) or
-		(token == self.TOKEN.OR) or
-		(token == self.TOKEN.XOR) then -- &, |, ^
+	elseif token == self.TOKEN.AND or
+		token == self.TOKEN.OR or
+		token == self.TOKEN.XOR then -- &, |, ^
 		self:NextToken()
 		local rightConst, rightPrecise, rightValue = self:ConstantExpression_Level0()
 		if not rightConst then return false end
 
-		if token == self.TOKEN.AND then return true, (leftPrecise and rightPrecise), self:BinaryAnd(leftValue, rightValue) end
-		if token == self.TOKEN.OR then return true, (leftPrecise and rightPrecise), self:BinaryOr(leftValue, rightValue) end
-		if token == self.TOKEN.XOR then return true, (leftPrecise and rightPrecise), self:BinaryXor(leftValue, rightValue) end
+		if token == self.TOKEN.AND then return true, leftPrecise and rightPrecise, self:BinaryAnd(leftValue, rightValue) end
+		if token == self.TOKEN.OR then return true, leftPrecise and rightPrecise, self:BinaryOr(leftValue, rightValue) end
+		if token == self.TOKEN.XOR then return true, leftPrecise and rightPrecise, self:BinaryXor(leftValue, rightValue) end
 	else
 		return true, leftPrecise, leftValue
 	end
@@ -972,73 +972,73 @@ function HCOMP:ConstantExpression_Level0()
 		if not rightConst then return false end
 
 		if leftValue < rightValue
-		then return true, (leftPrecise and rightPrecise), 1
-		else return true, (leftPrecise and rightPrecise), 0
+		then return true, leftPrecise and rightPrecise, 1
+		else return true, leftPrecise and rightPrecise, 0
 		end
 	elseif self:MatchToken(self.TOKEN.GTR) then -- >
 		local rightConst, rightPrecise, rightValue = self:ConstantExpression_Level0()
 		if not rightConst then return false end
 
 		if leftValue > rightValue
-		then return true, (leftPrecise and rightPrecise), 1
-		else return true, (leftPrecise and rightPrecise), 0
+		then return true, leftPrecise and rightPrecise, 1
+		else return true, leftPrecise and rightPrecise, 0
 		end
 	elseif self:MatchToken(self.TOKEN.LEQ) then -- <=
 		local rightConst, rightPrecise, rightValue = self:ConstantExpression_Level0()
 		if not rightConst then return false end
 
 		if leftValue <= rightValue
-		then return true, (leftPrecise and rightPrecise), 1
-		else return true, (leftPrecise and rightPrecise), 0
+		then return true, leftPrecise and rightPrecise, 1
+		else return true, leftPrecise and rightPrecise, 0
 		end
 	elseif self:MatchToken(self.TOKEN.GEQ) then -- >=
 		local rightConst, rightPrecise, rightValue = self:ConstantExpression_Level0()
 		if not rightConst then return false end
 
 		if leftValue >= rightValue
-		then return true, (leftPrecise and rightPrecise), 1
-		else return true, (leftPrecise and rightPrecise), 0
+		then return true, leftPrecise and rightPrecise, 1
+		else return true, leftPrecise and rightPrecise, 0
 		end
 	elseif self:MatchToken(self.TOKEN.EQL) then -- ==
 		local rightConst, rightPrecise, rightValue = self:ConstantExpression_Level0()
 		if not rightConst then return false end
 
 		if leftValue == rightValue
-		then return true, (leftPrecise and rightPrecise), 1
-		else return true, (leftPrecise and rightPrecise), 0
+		then return true, leftPrecise and rightPrecise, 1
+		else return true, leftPrecise and rightPrecise, 0
 		end
 	elseif self:MatchToken(self.TOKEN.NEQ) then -- !=
 		local rightConst, rightPrecise, rightValue = self:ConstantExpression_Level0()
 		if not rightConst then return false end
 
 		if leftValue ~= rightValue
-		then return true, (leftPrecise and rightPrecise), 1
-		else return true, (leftPrecise and rightPrecise), 0
+		then return true, leftPrecise and rightPrecise, 1
+		else return true, leftPrecise and rightPrecise, 0
 		end
 	elseif self:MatchToken(self.TOKEN.EQLADD) then -- +=
 		local rightConst, rightPrecise, rightValue = self:ConstantExpression_Level0()
 		if not rightConst then return false end
-		return true, (leftPrecise and rightPrecise), leftValue + rightValue
+		return true, leftPrecise and rightPrecise, leftValue + rightValue
 	elseif self:MatchToken(self.TOKEN.EQLSUB) then -- -=
 		local rightConst, rightPrecise, rightValue = self:ConstantExpression_Level0()
 		if not rightConst then return false end
-		return true, (leftPrecise and rightPrecise), leftValue - rightValue
+		return true, leftPrecise and rightPrecise, leftValue - rightValue
 	elseif self:MatchToken(self.TOKEN.EQLMUL) then -- *=
 		local rightConst, rightPrecise, rightValue = self:ConstantExpression_Level0()
 		if not rightConst then return false end
-		return true, (leftPrecise and rightPrecise), leftValue * rightValue
+		return true, leftPrecise and rightPrecise, leftValue * rightValue
 	elseif self:MatchToken(self.TOKEN.EQLDIV) then -- /=
 		local rightConst, rightPrecise, rightValue = self:ConstantExpression_Level0()
 		if not rightConst then return false end
-		return true, (leftPrecise and rightPrecise), leftValue / rightValue
+		return true, leftPrecise and rightPrecise, leftValue / rightValue
 	elseif self:MatchToken(self.TOKEN.SHR) then -- >>
 		local rightConst, rightPrecise, rightValue = self:ConstantExpression_Level0()
 		if not rightConst then return false end
-		return true, (leftPrecise and rightPrecise), self:BinarySHR(leftValue, rightValue)
+		return true, leftPrecise and rightPrecise, self:BinarySHR(leftValue, rightValue)
 	elseif self:MatchToken(self.TOKEN.SHL) then -- <<
 		local rightConst, rightPrecise, rightValue = self:ConstantExpression_Level0()
 		if not rightConst then return false end
-		return true, (leftPrecise and rightPrecise), self:BinarySHL(leftValue, rightValue)
+		return true, leftPrecise and rightPrecise, self:BinarySHL(leftValue, rightValue)
 	end
 
 	return true, leftPrecise, leftValue

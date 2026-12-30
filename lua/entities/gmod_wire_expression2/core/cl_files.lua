@@ -44,7 +44,7 @@ net.Receive("wire_expression2_request_file", function()
 	local fpath, fname = process_filepath(net.ReadString())
 	local fullpath = fpath .. fname
 
-	if file.Exists(fullpath, "DATA") and file.Size(fullpath, "DATA") <= (cv_max_transfer_size:GetInt() * 1024) then
+	if file.Exists(fullpath, "DATA") and file.Size(fullpath, "DATA") <= cv_max_transfer_size:GetInt() * 1024 then
 		local data = file.Read(fullpath, "DATA") or ""
 		net.Start("wire_expression2_file_upload")
 			net.WriteBool(true)

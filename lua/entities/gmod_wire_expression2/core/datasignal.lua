@@ -56,7 +56,7 @@ local function IsAllowed(froment, toent, fromscope, signaltype)
 
 	local toscope = toent.context.data.datasignal.scope
 
-	if (fromscope == 2 and toscope == 2) or isOwner(froment, toent) then -- both scopes are 2 or the receiver E2 is yours
+	if fromscope == 2 and toscope == 2 or isOwner(froment, toent) then -- both scopes are 2 or the receiver E2 is yours
 		return true
 	elseif fromscope == 2 and toscope == 1 and isFriend(toent.player, froment.player) then -- if sending to everyone, and receiving from only friends, check if receiver is friend with sender
 		return true
@@ -223,7 +223,7 @@ local function leaveGroup(self, groupname)
 	groups[groupname][self.entity] = nil
 
 	-- If there are no more E2s in this group, remove it
-	if (next(groups[groupname]) == nil) then
+	if next(groups[groupname]) == nil then
 		groups[groupname] = nil
 	end
 end
@@ -246,7 +246,7 @@ registerCallback("postinit", function()
 	for k, v in pairs(wire_expression_types) do
 		if not non_allowed_types[v[1]] then
 
-			if (k == "NORMAL") then k = "NUMBER" end
+			if k == "NORMAL" then k = "NUMBER" end
 			k = string.lower(k)
 
 			__e2setcost(10)
@@ -308,11 +308,11 @@ __e2setcost(10)
 e2function void dsClearGroups()
 	for i = 1, #self.data.datasignal.groups do
 		local name = self.data.datasignal.groups[i]
-		if (groups[name]) then
-			if (groups[name][self.entity] == true) then
+		if groups[name] then
+			if groups[name][self.entity] == true then
 				groups[name][self.entity] = nil
 			end
-			if (next(groups[name]) == nil) then
+			if next(groups[name]) == nil then
 				groups[name] = nil
 			end
 		end
@@ -409,12 +409,12 @@ end
 
 -- When an E2 is removed, clear it from the groups table
 registerCallback("destruct", function(self)
-	if (self.data.datasignal.groups) then
-		if (#self.data.datasignal.groups > 0) then
+	if self.data.datasignal.groups then
+		if #self.data.datasignal.groups > 0 then
 			for k, v in pairs(self.data.datasignal.groups) do
-				if (groups[v]) then
+				if groups[v] then
 					groups[v][self.entity] = nil
-					if (next(groups[v]) == nil) then
+					if next(groups[v]) == nil then
 						groups[v] = nil
 					end
 				end

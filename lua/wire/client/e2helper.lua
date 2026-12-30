@@ -352,7 +352,7 @@ function E2Helper.Update()
 		end
 	end
 
-	if (not is_e2 or category == "All" or category == "Functions") then
+	if not is_e2 or category == "All" or category == "Functions" then
 		for _, v in pairs(CurrentTable()) do
 			local name, from, args, rets, cost
 			if is_e2 then

@@ -279,9 +279,9 @@ e2function vector vector:rotateAroundAxis(vector axis, degrees)
 	x, y, z = x / length, y / length, z / length
 
 	return Vector(
-		(ca + (x ^ 2) * (1 - ca)) * tx + (x * y * (1 - ca) - z * sa) * ty + (x * z * (1 - ca) + y * sa) * tz,
-		(y * x * (1 - ca) + z * sa) * tx + (ca + (y ^ 2) * (1 - ca)) * ty + (y * z * (1 - ca) - x * sa) * tz,
-		(z * x * (1 - ca) - y * sa) * tx + (z * y * (1 - ca) + x * sa) * ty + (ca + (z ^ 2) * (1 - ca)) * tz
+		(ca + x ^ 2 * (1 - ca)) * tx + (x * y * (1 - ca) - z * sa) * ty + (x * z * (1 - ca) + y * sa) * tz,
+		(y * x * (1 - ca) + z * sa) * tx + (ca + y ^ 2 * (1 - ca)) * ty + (y * z * (1 - ca) - x * sa) * tz,
+		(z * x * (1 - ca) - y * sa) * tx + (z * y * (1 - ca) + x * sa) * ty + (ca + z ^ 2 * (1 - ca)) * tz
 	)
 end
 
@@ -337,9 +337,9 @@ e2function vector clamp(vector vec, min, max)
 	local length = x * x + y * y + z * z
 
 	if length < min * min then
-		length = min * (length ^ -0.5)
+		length = min * length ^ -0.5
 	elseif length > max * max then
-		length = max * (length ^ -0.5)
+		length = max * length ^ -0.5
 	else
 		return Vector(vec)
 	end

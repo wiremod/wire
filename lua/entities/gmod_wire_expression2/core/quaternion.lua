@@ -194,7 +194,7 @@ end
 
 --- Converts angle of <ent> to a quaternion
 e2function quaternion quat(entity ent)
-	if (not IsValid(ent)) then
+	if not IsValid(ent) then
 		return { 0, 0, 0, 0 }
 	end
 	local ang = ent:GetAngles()
@@ -374,10 +374,10 @@ e2function quaternion operator/(number lhs, quaternion rhs)
 	local rhs1, rhs2, rhs3, rhs4 = rhs[1], rhs[2], rhs[3], rhs[4]
 	local l = rhs1 * rhs1 + rhs2 * rhs2 + rhs3 * rhs3 + rhs4 * rhs4
 	return {
-		(lhs * rhs1) / l,
-		(-lhs * rhs2) / l,
-		(-lhs * rhs3) / l,
-		(-lhs * rhs4) / l
+		lhs * rhs1 / l,
+		-lhs * rhs2 / l,
+		-lhs * rhs3 / l,
+		-lhs * rhs4 / l
 	}
 end
 
@@ -443,10 +443,10 @@ end)
 __e2setcost(6)
 
 e2function number operator==(quaternion lhs, quaternion rhs)
-	return (lhs[1] == rhs[1]
+	return lhs[1] == rhs[1]
 		and lhs[2] == rhs[2]
 		and lhs[3] == rhs[3]
-		and lhs[4] == rhs[4])
+		and lhs[4] == rhs[4]
 		and 1 or 0
 end
 

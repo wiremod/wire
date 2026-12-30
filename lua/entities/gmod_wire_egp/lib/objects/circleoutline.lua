@@ -6,7 +6,7 @@ local base = Obj.BaseClass
 
 local cos, sin, rad = math.cos, math.sin, math.rad
 Obj.Draw = function(self)
-	if (self.a > 0 and self.w > 0 and self.h > 0) then
+	if self.a > 0 and self.w > 0 and self.h > 0 then
 		if EGP:CacheNeedsUpdate(self, { "x", "y", "w", "h", "angle", "fidelity" }) then
 			local vertices = {}
 			local ang = -rad(self.angle)

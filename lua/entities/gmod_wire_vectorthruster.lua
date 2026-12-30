@@ -13,8 +13,8 @@ function ENT:GetEffect()
 end
 
 function ENT:SetOn(boolon)
-	if (self:IsOn() ~= boolon) then
-		if (boolon) then
+	if self:IsOn() ~= boolon then
+		if boolon then
 			if self.soundname then
 				self:StopSound(self.soundname)
 				self:EmitSound(self.soundname)
@@ -112,7 +112,7 @@ function ENT:Initialize()
 	self.ThrustOffset = Vector(0, 0, max.z)
 
 	local phys = self:GetPhysicsObject()
-	if (phys:IsValid()) then
+	if phys:IsValid() then
 		local massCenter = phys:GetMassCenter()
 		self.ThrustOffset.x = massCenter.x
 		self.ThrustOffset.y = massCenter.y
@@ -149,9 +149,9 @@ function ENT:CalcForce(phys)
 
 	local ThrusterWorldForce = Vector(-self.X, -self.Y, -self.Z)
 
-	if (self.mode == 0) then
+	if self.mode == 0 then
 		ThrusterWorldForce = phys:LocalToWorldVector(ThrusterWorldForce)
-	elseif (self.mode == 2) then
+	elseif self.mode == 2 then
 		ThrusterWorldForce = phys:LocalToWorldVector(ThrusterWorldForce)
 		ThrusterWorldForce.z = -self.Z
 	end
@@ -211,7 +211,7 @@ function ENT:Setup(force, force_min, force_max, oweffect, uweffect, owater, uwat
 	self:SetMode(self.mode)
 	self:ShowOutput()
 
-	if (angleinputs) then
+	if angleinputs then
 		WireLib.AdjustInputs(self, { "Mul", "Pitch", "Yaw" })
 	else
 		WireLib.AdjustInputs(self, { "Mul", "X", "Y", "Z", "Vector [VECTOR]" })
@@ -219,21 +219,21 @@ function ENT:Setup(force, force_min, force_max, oweffect, uweffect, owater, uwat
 end
 
 function ENT:TriggerInput(iname, value)
-	if (iname == "Mul") then
+	if iname == "Mul" then
 		self.mul = value
-	elseif (iname == "X") then
+	elseif iname == "X" then
 		self.X = value
-	elseif (iname == "Y") then
+	elseif iname == "Y" then
 		self.Y = value
-	elseif (iname == "Z") then
+	elseif iname == "Z" then
 		self.Z = value
-	elseif (iname == "Vector") then
+	elseif iname == "Vector" then
 		self.X = value.x
 		self.Y = value.y
 		self.Z = value.z
-	elseif (iname == "Yaw") then
+	elseif iname == "Yaw" then
 		self.yaw = math.rad(value)
-	elseif (iname == "Pitch") then
+	elseif iname == "Pitch" then
 		self.pitch = math.rad(value)
 	end
 
@@ -249,28 +249,28 @@ function ENT:TriggerInput(iname, value)
 	if self.lengthismul then
 		self:SetOn(true)
 	else
-		self:SetOn(self.mul ~= 0 and (self.bidir and (math.abs(self.mul) > 0.01) and (math.abs(self.mul) > self.force_min)) or ((self.mul > 0.01) and (self.mul > self.force_min)))
+		self:SetOn(self.mul ~= 0 and self.bidir and math.abs(self.mul) > 0.01 and math.abs(self.mul) > self.force_min or self.mul > 0.01 and self.mul > self.force_min)
 	end
 		self:ShowOutput()
 end
 
 function ENT:PhysicsSimulate(phys, deltatime)
-	if (not self:IsOn()) then return SIM_NOTHING end
-	if (self:IsPlayerHolding()) then return SIM_NOTHING end
+	if not self:IsOn() then return SIM_NOTHING end
+	if self:IsPlayerHolding() then return SIM_NOTHING end
 
-	if (self:WaterLevel() > 0) then
-		if (not self.uwater) then
+	if self:WaterLevel() > 0 then
+		if not self.uwater then
 			self:SetEffect("none")
 			return SIM_NOTHING
 		end
 
-		if (self.uweffect == "same") then
+		if self.uweffect == "same" then
 			self:SetEffect(self.oweffect)
 		else
 			self:SetEffect(self.uweffect)
 		end
 	else
-		if (not self.owater) then
+		if not self.owater then
 			self:SetEffect("none")
 			return SIM_NOTHING
 		end
@@ -289,7 +289,7 @@ function ENT:ShowOutput()
 		self.force,
 		self.mul,
 		self:IsOn() and math.min(self.force * self.mul, self.force_max) or 0,
-		(mode == 0 and "XYZ Local") or (mode == 1 and "XYZ World") or (mode == 2 and "XY Local, Z World")
+		mode == 0 and "XYZ Local" or mode == 1 and "XYZ World" or mode == 2 and "XY Local, Z World"
 	))
 end
 

@@ -7,7 +7,7 @@ WireToolSetup.open("hudindicator", "Hud Indicator", "gmod_wire_hudindicator", ni
 -- This needs to be called here to prevent it from overwriting anything
 WireToolSetup.SetupLinking(true, "vehicle")
 
-if (CLIENT) then
+if CLIENT then
 	language.Add("Tool.wire_hudindicator.name", "Hud Indicator Tool (Wire)")
 	language.Add("Tool.wire_hudindicator.desc", "Displays an input value as a number or gauge on the player's HUD")
 
@@ -62,13 +62,13 @@ function TOOL:RightClick(trace)
 	-- Can only right-click on HUD Indicators
 	if not IsValid(trace.Entity) or trace.Entity:GetClass() ~= self.WireClass then return false end
 
-	if (CLIENT) then return true end
+	if CLIENT then return true end
 
 	local ply = self:GetOwner()
-	local hookhidehud = (self:GetClientNumber("hookhidehud") > 0)
+	local hookhidehud = self:GetClientNumber("hookhidehud") > 0
 
 	-- Can't hook your own HUD Indicators
-	if (ply == trace.Entity:GetPlayer()) then
+	if ply == trace.Entity:GetPlayer() then
 		WireLib.AddNotify(self:GetOwner(), "You cannot hook your own HUD Indicators!", NOTIFY_GENERIC, 7)
 		return false
 	end
@@ -94,7 +94,7 @@ function TOOL:Reload(trace)
 	-- The class checks are done later on, no need to do it twice
 	if not IsValid(trace.Entity) then return false end
 
-	if (CLIENT) then return true end
+	if CLIENT then return true end
 
 	if self:GetStage() == 0 then
 		if self:CheckHitOwnClass(trace) then
@@ -134,7 +134,7 @@ function TOOL:GetAngle(trace)
 	if Model == "models/props_borealis/bluebarrel001.mdl" or Model == "models/props_junk/PopCan01a.mdl" then
 		return Ang + Angle(270, 0, 0)
 	elseif Model == "models/props_trainstation/trainstation_clock001.mdl" or Model == "models/segment.mdl" or Model == "models/segment2.mdl" then
-		return Ang + Angle(0, 0, (self:GetClientNumber("rotate90") * 90))
+		return Ang + Angle(0, 0, self:GetClientNumber("rotate90") * 90)
 	else
 		return Ang + Angle(90, 0, 0)
 	end
@@ -158,10 +158,10 @@ function TOOL:Think()
 
 	self:UpdateGhost(self.GhostEntity)
 
-	if (SERVER) then
+	if SERVER then
 		-- Add check to see if player is registered with
 		-- the HUD Indicator at which they are pointing
-		if ((self.NextCheckTime or 0) < CurTime()) then
+		if (self.NextCheckTime or 0) < CurTime() then
 			local ply = self:GetOwner()
 			local trace = ply:GetEyeTrace()
 
@@ -172,7 +172,7 @@ function TOOL:Think()
 					self:GetWeapon():SetNWBool("HUDIndicatorCheckRegister", currentcheck)
 				end
 			else
-				if (self.LastRegisterCheck == true) then
+				if self.LastRegisterCheck == true then
 					-- Don't need to set this every 1/10 of a second
 					self.LastRegisterCheck = false
 					self:GetWeapon():SetNWBool("HUDIndicatorCheckRegister", false)
@@ -183,13 +183,13 @@ function TOOL:Think()
 	end
 end
 
-if (CLIENT) then
+if CLIENT then
 	-- Override the DrawHUD method from SetupLinking()
 	local _DrawHUD = TOOL.DrawHUD
 	function TOOL:DrawHUD()
 		local isregistered = self:GetWeapon():GetNWBool("HUDIndicatorCheckRegister")
 
-		if (isregistered) then
+		if isregistered then
 			draw.WordBox(8, ScrW() / 2 + 10, ScrH() / 2 + 10, "Registered", "Default", Color(50, 50, 75, 192), Color(255, 255, 255, 255))
 		end
 
@@ -328,10 +328,10 @@ function TOOL.BuildCPanel(panel)
 
 	-- Get the currently registered HUD Indicators for this player that can be unregistered
 	local registered = HUDIndicator_GetCurrentRegistered()
-	if (#registered > 0) then
+	if #registered > 0 then
 		local options = {}
 		for _, indinfo in pairs(registered) do
-			local txt = indinfo.Description or ("Indicator #" .. indinfo.EIndex)
+			local txt = indinfo.Description or "Indicator #" .. indinfo.EIndex
 			options[txt] = { wire_hudindicator_registerdelete = tostring(indinfo.EIndex) }
 		end
 
@@ -364,7 +364,7 @@ end
 -- Concommand to unregister HUD Indicator through control panel
 local function HUDIndicator_RemoteUnRegister(ply, cmd, arg)
 	local eindex = ply:GetInfoNum("wire_hudindicator_registerdelete", 0)
-	if (eindex == 0) then return end
+	if eindex == 0 then return end
 	local ent = ents.GetByIndex(eindex)
 	if IsValid(ent) then
 		ent:UnRegisterPlayer(ply)

@@ -16,8 +16,8 @@ function ENT:GetLinkPos()
 end
 
 function ENT:CanLink(Target)
-	if (Target.Socket and Target.Socket:IsValid()) then return false end
-	if (self.SockData.plug ~= Target:GetModel()) then return false end
+	if Target.Socket and Target.Socket:IsValid() then return false end
+	if self.SockData.plug ~= Target:GetModel() then return false end
 
 	if SERVER then
 		local ply = WireLib.GetOwner(self)
@@ -36,9 +36,9 @@ function ENT:GetClosestPlug()
 	local Closest
 
 	for k, v in ipairs(plugs) do
-		if (v:GetClass() == self:GetPlugClass() and not v:GetLinked()) then
+		if v:GetClass() == self:GetPlugClass() and not v:GetLinked() then
 			local Dist = v:GetPos():Distance(Pos)
-			if (ClosestDist == nil or ClosestDist > Dist) then
+			if ClosestDist == nil or ClosestDist > Dist then
 				ClosestDist = Dist
 				Closest = v
 			end
@@ -62,7 +62,7 @@ end
 if CLIENT then
 	local sockets = ents.FindByClass("gmod_wire_socket") or {}
 	function ENT:DrawEntityOutline()
-		if (GetConVar("wire_plug_drawoutline"):GetBool()) then
+		if GetConVar("wire_plug_drawoutline"):GetBool() then
 			BaseClass.DrawEntityOutline(self)
 		end
 	end
@@ -127,7 +127,7 @@ function ENT:Setup(ArrayInput, WeldForce, AttachRange)
 	self.ArrayInput = ArrayInput or false
 
 	if not (self.Inputs and self.Outputs and self.ArrayInput == old) then
-		if (self.ArrayInput) then
+		if self.ArrayInput then
 			self.Inputs = WireLib.CreateInputs(self, { "In [ARRAY]" })
 			self.Outputs = WireLib.CreateOutputs(self, { "Out [ARRAY]" })
 		else
@@ -144,7 +144,7 @@ function ENT:Setup(ArrayInput, WeldForce, AttachRange)
 end
 
 function ENT:TriggerInput(name, value)
-	if (self.Plug and self.Plug:IsValid()) then
+	if self.Plug and self.Plug:IsValid() then
 		self.Plug:SetValue(name, value)
 	end
 	self:ShowOutput()
@@ -152,8 +152,8 @@ end
 
 function ENT:SetValue(name, value)
 	if not (self.Plug and self.Plug:IsValid()) then return end
-	if (name == "In") then
-		if (self.ArrayInput) then -- Both have array
+	if name == "In" then
+		if self.ArrayInput then -- Both have array
 			WireLib.TriggerOutput(self, "Out", table.Copy(value))
 		else -- Target has array, this does not
 			for i = 1, #LETTERS do
@@ -164,14 +164,14 @@ function ENT:SetValue(name, value)
 			end
 		end
 	else
-		if (self.ArrayInput) then -- Target does not have array, this does
-			if (value ~= nil) then
+		if self.ArrayInput then -- Target does not have array, this does
+			if value ~= nil then
 				local data = table.Copy(self.Outputs.Out.Value)
 				data[LETTERS_INV[name]] = value
 				WireLib.TriggerOutput(self, "Out", data)
 			end
 		else -- Niether have array
-			if (value ~= nil) then
+			if value ~= nil then
 				WireLib.TriggerOutput(self, name, value)
 			end
 		end
@@ -185,11 +185,11 @@ end
 ------------------------------------------------------------
 function ENT:WriteCell(Address, Value, WriteToMe)
 	Address = math.floor(Address)
-	if (WriteToMe) then
+	if WriteToMe then
 		self.Memory[Address or 1] = Value or 0
 		return true
 	else
-		if (self.Plug and self.Plug:IsValid()) then
+		if self.Plug and self.Plug:IsValid() then
 			self.Plug:WriteCell(Address, Value, true)
 			return true
 		else
@@ -208,7 +208,7 @@ function ENT:ReadCell(Address)
 end
 
 function ENT:ResetValues()
-	if (self.ArrayInput) then
+	if self.ArrayInput then
 		WireLib.TriggerOutput(self, "Out", {})
 	else
 		for i = 1, #LETTERS do
@@ -224,8 +224,8 @@ end
 -- Resends the values when plugging in
 ------------------------------------------------------------
 function ENT:ResendValues()
-	if (not self.Plug) then return end
-	if (self.ArrayInput) then
+	if not self.Plug then return end
+	if self.ArrayInput then
 		self.Plug:SetValue("In", self.Inputs.In.Value)
 	else
 		for i = 1, #LETTERS do
@@ -259,7 +259,7 @@ local function FindConstraint(ent, plug)
 	if IsValid(ent) then
 		local welds = constraint.FindConstraints(ent, "Weld")
 		for k, v in ipairs(welds) do
-			if (v.Ent2 == plug) then
+			if v.Ent2 == plug then
 				return v.Constraint
 			end
 		end
@@ -267,7 +267,7 @@ local function FindConstraint(ent, plug)
 	if IsValid(plug) then
 		local welds = constraint.FindConstraints(plug, "Weld")
 		for k, v in ipairs(welds) do
-			if (v.Ent2 == ent) then
+			if v.Ent2 == ent then
 				return v.Constraint
 			end
 		end
@@ -289,7 +289,7 @@ function ENT:Think()
 	if not IsValid(self.Plug) then -- currently not linked, check for nearby links|
 		local Pos, Ang = self:GetLinkPos()
 		local Closest = self:GetClosestPlug()
-		if (Closest and Closest:IsValid() and self:CanLink(Closest) and not Closest:IsPlayerHolding() and Closest:GetClosestSocket() == self) then
+		if Closest and Closest:IsValid() and self:CanLink(Closest) and not Closest:IsPlayerHolding() and Closest:GetClosestSocket() == self then
 			self.Plug = Closest
 			Closest.Socket = self
 
@@ -323,12 +323,12 @@ end
 
 function ENT:ShowOutput()
 	local OutText = "Socket [" .. self:EntIndex() .. "]\n"
-	if (self.ArrayInput) then
+	if self.ArrayInput then
 		OutText = OutText .. "Array input/outputs."
 	else
 		OutText = OutText .. "Number input/outputs."
 	end
-	if (self.Plug and self.Plug:IsValid()) then
+	if self.Plug and self.Plug:IsValid() then
 		OutText = OutText .. "\nLinked to plug [" .. self.Plug:EntIndex() .. "]"
 	end
 	self:SetOverlayText(OutText)
@@ -364,7 +364,7 @@ end
 function ENT:ApplyDupeInfo(ply, ent, info, GetEntByID, GetConstByID)
 	BaseClass.ApplyDupeInfo(self, ply, ent, info, GetEntByID)
 
-	if (info.Socket) then
+	if info.Socket then
 		ent:Setup(self:GetApplyDupeInfoParams(info))
 		if info.Socket.Plug ~= -1 then -- check for the strangely required -1 here (see BuildDupeInfo)
 			local plug = GetEntByID(info.Socket.Plug)

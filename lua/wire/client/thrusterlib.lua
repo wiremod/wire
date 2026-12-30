@@ -235,7 +235,7 @@ WireLib.ThrusterEffectDraw.fire_smoke = function(self)
 	render.EndBeam()
 
 	self.SmokeTimer = self.SmokeTimer or 0
-	if (self.SmokeTimer > CurTime()) then return end
+	if self.SmokeTimer > CurTime() then return end
 
 	self.SmokeTimer = CurTime() + 0.015
 
@@ -258,7 +258,7 @@ end
 WireLib.ThrusterEffectDraw.fire_smoke_big = function(self)
 
 	self.RingTimer = self.RingTimer or 0
-	if (self.RingTimer > CurTime()) then return end
+	if self.RingTimer > CurTime() then return end
 	self.RingTimer = CurTime() + 0.005
 
 	local vOffset = self:LocalToWorld(self:GetOffset())
@@ -295,7 +295,7 @@ local function smoke(color)
 	return function(self)
 
 		self.SmokeTimer = self.SmokeTimer or 0
-		if (self.SmokeTimer > CurTime()) then return end
+		if self.SmokeTimer > CurTime() then return end
 
 		self.SmokeTimer = CurTime() + 0.015
 
@@ -322,7 +322,7 @@ local function exhaust(color)
 	return function(self)
 
 		self.SmokeTimer = self.SmokeTimer or 0
-		if (self.SmokeTimer > CurTime()) then return end
+		if self.SmokeTimer > CurTime() then return end
 
 		self.SmokeTimer = CurTime() + 0.015
 
@@ -348,7 +348,7 @@ WireLib.ThrusterEffectThink.exhaust_diy = exhaust(function(self) local c = self:
 WireLib.ThrusterEffectThink.flamethrower = function(self)
 
 	self.FlamethrowerTimer = self.FlamethrowerTimer or 0
-	if (self.FlamethrowerTimer > CurTime()) then return end
+	if self.FlamethrowerTimer > CurTime() then return end
 
 	self.SmokeTimer = CurTime() + 0.003
 
@@ -415,7 +415,7 @@ WireLib.ThrusterEffectDraw.color_magic = function(self)
 	render.EndBeam()
 
 	self.SmokeTimer = self.SmokeTimer or 0
-	if (self.SmokeTimer > CurTime()) then return end
+	if self.SmokeTimer > CurTime() then return end
 
 	self.SmokeTimer = CurTime() + 0.00005
 
@@ -437,7 +437,7 @@ end
 WireLib.ThrusterEffectThink.money = function(self)
 
 	self.SmokeTimer = self.SmokeTimer or 0
-	if (self.SmokeTimer > CurTime()) then return end
+	if self.SmokeTimer > CurTime() then return end
 
 	self.SmokeTimer = CurTime() + math.random(0.005, 0.00005)
 
@@ -460,7 +460,7 @@ local function debugcross(lifetime)
 	return function(self)
 
 		self.SmokeTimer = self.SmokeTimer or 0
-		if (self.SmokeTimer > CurTime()) then return end
+		if self.SmokeTimer > CurTime() then return end
 
 		self.SmokeTimer = CurTime() + 0.05
 
@@ -486,7 +486,7 @@ WireLib.ThrusterEffectThink.debug_60 = debugcross(60)
 WireLib.ThrusterEffectThink.souls = function(self)
 
 	self.SmokeTimer = self.SmokeTimer or 0
-	if (self.SmokeTimer > CurTime()) then return end
+	if self.SmokeTimer > CurTime() then return end
 
 	self.SmokeTimer = CurTime() + 0.05
 
@@ -509,7 +509,7 @@ end
 WireLib.ThrusterEffectThink.sperm = function(self)
 
 	self.SmokeTimer = self.SmokeTimer or 0
-	if (self.SmokeTimer > CurTime()) then return end
+	if self.SmokeTimer > CurTime() then return end
 
 	self.SmokeTimer = CurTime() + math.random(0.005, 0.00005)
 
@@ -551,7 +551,7 @@ end
 WireLib.ThrusterEffectThink.feather = function(self)
 
 	self.SmokeTimer = self.SmokeTimer or 0
-	if (self.SmokeTimer > CurTime()) then return end
+	if self.SmokeTimer > CurTime() then return end
 
 	self.SmokeTimer = CurTime() + math.random(0.005, 0.00005)
 
@@ -573,7 +573,7 @@ end
 WireLib.ThrusterEffectThink.goldstar = function(self)
 
 	self.SmokeTimer = self.SmokeTimer or 0
-	if (self.SmokeTimer > CurTime()) then return end
+	if self.SmokeTimer > CurTime() then return end
 
 	self.SmokeTimer = CurTime() + math.random(0.005, 0.00005)
 
@@ -595,7 +595,7 @@ end
 WireLib.ThrusterEffectThink.candy_cane = function(self)
 
 	self.SmokeTimer = self.SmokeTimer or 0
-	if (self.SmokeTimer > CurTime()) then return end
+	if self.SmokeTimer > CurTime() then return end
 
 	self.SmokeTimer = CurTime() + math.random(0.005, 0.00005)
 
@@ -618,7 +618,7 @@ local function jetflame(color)
 	return function(self)
 
 		self.SmokeTimer = self.SmokeTimer or 0
-		if (self.SmokeTimer > CurTime()) then return end
+		if self.SmokeTimer > CurTime() then return end
 
 		self.SmokeTimer = CurTime() + 0.0000005
 
@@ -671,7 +671,7 @@ WireLib.ThrusterEffectThink.jetflame_diy = jetflame(function(self) local c = sel
 local function balls(color)
 	return function(self)
 		self.SmokeTimer = self.SmokeTimer or 0
-		if (self.SmokeTimer > CurTime()) then return end
+		if self.SmokeTimer > CurTime() then return end
 
 		self.SmokeTimer = CurTime() + 0.025
 
@@ -698,7 +698,7 @@ WireLib.ThrusterEffectThink.balls = balls(function(self) local color = self:GetC
 WireLib.ThrusterEffectThink.plasma_rings = function(self)
 
 	self.SmokeTimer = self.SmokeTimer or 0
-	if (self.SmokeTimer > CurTime()) then return end
+	if self.SmokeTimer > CurTime() then return end
 
 	self.SmokeTimer = CurTime() + 0.00005
 
@@ -721,7 +721,7 @@ local function magic(color)
 	return function(self)
 
 		self.SmokeTimer = self.SmokeTimer or 0
-		if (self.SmokeTimer > CurTime()) then return end
+		if self.SmokeTimer > CurTime() then return end
 
 		self.SmokeTimer = CurTime() + 0.00005
 
@@ -751,7 +751,7 @@ local function squirt(effect, delay, scale, growthrate)
 	growthrate = growthrate or 0
 	return function(self)
 		self.RingTimer = self.RingTimer or 0
-		if (self.RingTimer > CurTime()) then return end
+		if self.RingTimer > CurTime() then return end
 		self.RingTimer = CurTime() + delay
 
 		local vOffset = self:LocalToWorld(self:GetOffset())
@@ -790,7 +790,7 @@ WireLib.ThrusterEffectDraw.rings_grow = squirt("thruster_ring", 0.00005, 1, 0.08
 
 WireLib.ThrusterEffectDraw.rings_grow_rings = function(self)
 	self.RingTimer = self.RingTimer or 0
-	if (self.RingTimer > CurTime()) then return end
+	if self.RingTimer > CurTime() then return end
 	self.RingTimer = CurTime() + 0.00005
 
 	local effectdata = EffectData()
@@ -813,7 +813,7 @@ WireLib.ThrusterEffectDraw.rings_shrink = squirt("thruster_ring", 0.00005, 1, -0
 
 WireLib.ThrusterEffectThink.bubble = function(self)
 	self.SmokeTimer = self.SmokeTimer or 0
-	if (self.SmokeTimer > CurTime()) then return end
+	if self.SmokeTimer > CurTime() then return end
 
 	self.SmokeTimer = CurTime() + 0.005
 

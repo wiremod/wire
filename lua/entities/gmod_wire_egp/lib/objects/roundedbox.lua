@@ -16,16 +16,16 @@ function Obj:Calculate()
 		for x = 1, 4 do
 			for i = 0, (self.fidelity + 1) / 4 do
 			local srx, sry = source[x].x, source[x].y
-			local scx, scy = srx * (sx - (radius * 2)) / 2, sry * (sy - (radius * 2)) / 2
+			local scx, scy = srx * (sx - radius * 2) / 2, sry * (sy - radius * 2) / 2
 			scx, scy = scx * cos(angle) - scy * sin(angle),
 				scx * sin(angle) + scy * cos(angle)
-			local a, r = rad(div * i + (x * 90)), radius
+			local a, r = rad(div * i + x * 90), radius
 			local dir = { x = sin(-(a + angle)), y = cos(-(a + angle)) }
 			local dirUV = { x = sin(-a), y = cos(-a) }
-			local ru, rv = (radius / sx), (radius / sy)
-			local u, v = 0.5 + (dirUV.x * ru) + (srx / 2) * (1 - (ru * 2)),
-					0.5 + (dirUV.y * rv) + (sry / 2) * (1 - (rv * 2))
-					polys[#polys + 1] = { x = xs + scx + (dir.x * r), y = ys + scy + (dir.y * r), u = u, v = v }
+			local ru, rv = radius / sx, radius / sy
+			local u, v = 0.5 + dirUV.x * ru + srx / 2 * (1 - ru * 2),
+					0.5 + dirUV.y * rv + sry / 2 * (1 - rv * 2)
+					polys[#polys + 1] = { x = xs + scx + dir.x * r, y = ys + scy + dir.y * r, u = u, v = v }
 			end
 	end
 	self.vert_cache.verts = polys

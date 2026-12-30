@@ -38,7 +38,7 @@ end
 
 function ENT:ReadCell(Address)
 	Address = math.floor(Address)
-	if (Address >= 0) and (Address <= 7) then
+	if Address >= 0 and Address <= 7 then
 		return self.Ports[Address]
 	else
 		return nil
@@ -47,7 +47,7 @@ end
 
 function ENT:WriteCell(Address, value)
 	Address = math.floor(Address)
-	if (Address >= 0) and (Address <= 7) then
+	if Address >= 0 and Address <= 7 then
 		self.OutPorts[Address] = value
 		return true
 	else
@@ -57,7 +57,7 @@ end
 
 function ENT:TriggerInput(iname, value)
 	for i = 0, 7 do
-		if iname == ("Port" .. i) then
+		if iname == "Port" .. i then
 			self.Ports[i] = value
 		end
 	end

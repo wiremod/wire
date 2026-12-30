@@ -76,7 +76,7 @@ function ENT:Initialize()
 	self:DrawShadow(false)
 
 	local phys = self:GetPhysicsObject()
-	if (phys:IsValid()) then
+	if phys:IsValid() then
 		phys:Wake()
 	end
 
@@ -110,14 +110,14 @@ function ENT:OnRemove()
 end
 
 function ENT:SetForce(force, mul)
-	if (force) then
+	if force then
 		self.force = force
 		self:ShowOutput()
 	end
 	self.mul = mul or 1
 
 	local phys = self:GetPhysicsObject()
-	if (not phys:IsValid()) then
+	if not phys:IsValid() then
 		Msg("Warning: [", self, "] Physics object isn't valid!\n")
 		return
 	end
@@ -127,7 +127,7 @@ function ENT:SetForce(force, mul)
 		self.updateeffect = true
 	end
 
-	if (self.mul > 0) then
+	if self.mul > 0 then
 		self:SetOffset(self.ThrustOffset)
 	else
 		self:SetOffset(self.ThrustOffsetR)
@@ -190,8 +190,8 @@ function ENT:Setup(force, force_min, force_max, oweffect, uweffect, owater, uwat
 end
 
 function ENT:TriggerInput(iname, value)
-	if (iname == "A") then
-		if ((self.bidir) and (math.abs(value) > 0.01) and (math.abs(value) > self.force_min)) or ((value > 0.01) and (value > self.force_min)) then
+	if iname == "A" then
+		if self.bidir and math.abs(value) > 0.01 and math.abs(value) > self.force_min or value > 0.01 and value > self.force_min then
 			self:Switch(true, math.min(value, self.force_max))
 		else
 			self:Switch(false, 0)
@@ -208,21 +208,21 @@ function ENT:Think()
 end
 
 function ENT:PhysicsSimulate(phys, deltatime)
-	if (not self:IsOn()) then return SIM_NOTHING end
+	if not self:IsOn() then return SIM_NOTHING end
 
-	if (self:WaterLevel() > 0) then
-		if (not self.uwater) then
+	if self:WaterLevel() > 0 then
+		if not self.uwater then
 			self:SetEffect("none")
 			return SIM_NOTHING
 		end
 
-		if (self.uweffect == "same") then
+		if self.uweffect == "same" then
 			self:SetEffect(self.oweffect)
 		else
 			self:SetEffect(self.uweffect)
 		end
 	else
-		if (not self.owater) then
+		if not self.owater then
 			self:SetEffect("none")
 			return SIM_NOTHING
 		end
@@ -236,14 +236,14 @@ function ENT:PhysicsSimulate(phys, deltatime)
 end
 
 function ENT:Switch(on, mul)
-	if (not self:IsValid()) then return false end
+	if not self:IsValid() then return false end
 
-	local changed = (self:IsOn() ~= on)
+	local changed = self:IsOn() ~= on
 	self:SetOn(on)
 
 
-	if (on) then
-		if (changed) and self.soundname then
+	if on then
+		if changed and self.soundname then
 			self:StopSound(self.soundname)
 			self:EmitSound(self.soundname)
 		end
@@ -261,7 +261,7 @@ function ENT:Switch(on, mul)
 	self:ShowOutput()
 
 	local phys = self:GetPhysicsObject()
-	if (phys:IsValid()) then
+	if phys:IsValid() then
 		phys:Wake()
 	end
 
@@ -280,7 +280,7 @@ end
 function ENT:OnRestore()
 	local phys = self:GetPhysicsObject()
 
-	if (phys:IsValid()) then
+	if phys:IsValid() then
 		phys:Wake()
 	end
 

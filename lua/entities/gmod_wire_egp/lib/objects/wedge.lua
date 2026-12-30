@@ -35,7 +35,7 @@ Obj.Draw = function(self)
 	end
 end
 Obj.Transmit = function(self)
-	net.WriteInt((self.size % 360) * 20, 16)
+	net.WriteInt(self.size % 360 * 20, 16)
 	base.Transmit(self)
 end
 Obj.Receive = function(self)

@@ -23,7 +23,7 @@ TOOL.ClientConVar = {
 }
 TOOL.ReloadSetsModel = true
 
-if (CLIENT) then
+if CLIENT then
 	language.Add("Tool.wire_explosive.name", "Wired Explosives Tool")
 	language.Add("Tool.wire_explosive.desc", "Creates a charge with adjustable health, fuse time and blast radius")
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }

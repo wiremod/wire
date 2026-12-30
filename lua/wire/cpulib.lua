@@ -131,7 +131,7 @@ if CLIENT or TESTING then
 				end
 			end,
 			function(error, errorPos)
-				local issue = (error or "unknown error")
+				local issue = error or "unknown error"
 
 				local line, char = 0, 0
 
@@ -163,7 +163,7 @@ if CLIENT or TESTING then
 			local status, result = pcall(HCOMP.Compile, HCOMP)
 			if not status then
 				print("==================================================")
-				if CPULib.ErrorCallback then CPULib.ErrorCallback(HCOMP.ErrorMessage or ("Internal error: " .. result), HCOMP.ErrorPosition) end
+				if CPULib.ErrorCallback then CPULib.ErrorCallback(HCOMP.ErrorMessage or "Internal error: " .. result, HCOMP.ErrorPosition) end
 				timer.Remove("cpulib_compile")
 				CPULib.Compiling = false
 
@@ -304,7 +304,7 @@ if CLIENT or TESTING then
 		if CPULib.Debugger.Variables.IP == INVALID_BREAKPOINT_IP then
 			table.insert(result, "CS:IP = #####")
 		else
-			table.insert(result, "CS:IP = " .. ((CPULib.Debugger.Variables.CSIP) or "#####"))
+			table.insert(result, "CS:IP = " .. (CPULib.Debugger.Variables.CSIP or "#####"))
 		end
 		if CPULib.Debugger.Variables.IP == INVALID_BREAKPOINT_IP then
 			table.insert(result, "PHYS IP = #####")
@@ -402,7 +402,7 @@ if CLIENT or TESTING then
 
 				local textEditor = CPULib.SelectTab(ZCPU_Editor, file)
 				if textEditor then
-					if currentPosition and (currentPosition.Line == line) then
+					if currentPosition and currentPosition.Line == line then
 						if breakpoint == true then
 							textEditor:HighlightLine(line, 130, 70, 20, 255)
 						else
@@ -511,7 +511,7 @@ if SERVER then
 	util.AddNetworkString("wire_cpulib_bufferstart")
 	net.Receive("wire_cpulib_bufferstart", function(netlen, player)
 		local Buffer = CPULib.DataBuffer[player:UserID()]
-		if (not Buffer) or (Buffer.Player ~= player) then return end
+		if not Buffer or Buffer.Player ~= player then return end
 		if not IsValid(Buffer.Entity) then return end
 
 		net.Start("CPULib.ServerUploading") net.WriteBit(true) net.Send(player)
@@ -524,7 +524,7 @@ if SERVER then
 	util.AddNetworkString("wire_cpulib_buffer")
 	net.Receive("wire_cpulib_buffer", function(netlen, player)
 		local Buffer = CPULib.DataBuffer[player:UserID()]
-		if (not Buffer) or (Buffer.Player ~= player) then return end
+		if not Buffer or Buffer.Player ~= player then return end
 		if not IsValid(Buffer.Entity) then return end
 
 		for _ = 1, net.ReadUInt(16) do
@@ -542,7 +542,7 @@ if SERVER then
 					Buffer.Entity.Memory[k] = v
 				end
 				Buffer.Entity:ShowOutputs()
-			elseif (Buffer.Entity:GetClass() == "gmod_wire_gpu") or (Buffer.Entity:GetClass() == "gmod_wire_spu") then
+			elseif Buffer.Entity:GetClass() == "gmod_wire_gpu" or Buffer.Entity:GetClass() == "gmod_wire_spu" then
 				Buffer.Entity:WriteCell(65535, 0)
 				if Buffer.Entity.WriteCell then
 					for k, v in pairs(Buffer.Data) do
@@ -727,7 +727,7 @@ if SERVER then
 			umsg.Start("cpulib_debugdata_registers", umsgrp)
 				umsg.Float(VM.CS)
 				umsg.Float(VM.IP)
-				if (VM.CurrentPage.Remapped == 1) then
+				if VM.CurrentPage.Remapped == 1 then
 					umsg.Float(VM.CurrentPage.MappedIndex)
 				else
 					umsg.Float(math.floor((VM.CS + VM.IP) / 128))
@@ -764,7 +764,7 @@ if SERVER then
 	-- Concommand to step forward
 	concommand.Add("wire_cpulib_debugstep", function(player, command, args)
 		local Data = CPULib.DebuggerData[player:UserID()]
-		if (not Data) or (Data.Player ~= player) then return end
+		if not Data or Data.Player ~= player then return end
 		if not IsValid(Data.Entity) then return end
 
 		if not args[1] then -- Step forward
@@ -787,7 +787,7 @@ if SERVER then
 	-- Concommand to run till breakpoint
 	concommand.Add("wire_cpulib_debugrun", function(player, command, args)
 		local Data = CPULib.DebuggerData[player:UserID()]
-		if (not Data) or (Data.Player ~= player) then return end
+		if not Data or Data.Player ~= player then return end
 		if not IsValid(Data.Entity) then return end
 
 		-- Send a fake update that messes up line pointer
@@ -803,7 +803,7 @@ if SERVER then
 	-- Concommand to reset
 	concommand.Add("wire_cpulib_debugreset", function(player, command, args)
 		local Data = CPULib.DebuggerData[player:UserID()]
-		if (not Data) or (Data.Player ~= player) then return end
+		if not Data or Data.Player ~= player then return end
 		if not IsValid(Data.Entity) then return end
 
 		Data.Entity.VM:Reset()
@@ -813,7 +813,7 @@ if SERVER then
 	-- Concommand to add a variable
 	concommand.Add("wire_cpulib_debugvar", function(player, command, args)
 		local Data = CPULib.DebuggerData[player:UserID()]
-		if (not Data) or (Data.Player ~= player) then return end
+		if not Data or Data.Player ~= player then return end
 		if not IsValid(Data.Entity) then return end
 
 		Data.MemPointers[tonumber(args[1]) or 0] = tonumber(args[2])
@@ -823,7 +823,7 @@ if SERVER then
 	-- Concommand to set a debug breakpoint
 	concommand.Add("wire_cpulib_debugbreakpoint", function(player, command, args)
 		local Data = CPULib.DebuggerData[player:UserID()]
-		if (not Data) or (Data.Player ~= player) then return end
+		if not Data or Data.Player ~= player then return end
 		if not IsValid(Data.Entity) then return end
 
 		if tonumber(args[2]) == 0 then
@@ -856,8 +856,8 @@ local sessionBase, sessionDate
 function CPULib.GenerateSN(entityType)
 	local currentDate = os.date("*t")
 
-	local SNDate = (currentDate.year - 2007) * 500 + (currentDate.yday)
-	if (not sessionBase) or (SNDate ~= sessionDate) then
+	local SNDate = (currentDate.year - 2007) * 500 + currentDate.yday
+	if not sessionBase or SNDate ~= sessionDate then
 		sessionBase = math.floor(math.random() * 99999)
 		sessionDate = SNDate
 	else
@@ -941,8 +941,8 @@ if CLIENT then
 
 			-- Add help on all opcodes
 			for _, instruction in ipairs(CPULib.InstructionTable) do
-				if (instruction.Mnemonic ~= "RESERVED") and
-					(not instruction.Obsolete) then
+				if instruction.Mnemonic ~= "RESERVED" and
+					not instruction.Obsolete then
 					local instructionArgs = instruction.Operand1
 					if instruction.Operand2 ~= "" then
 						instructionArgs = instructionArgs .. ", " .. instruction.Operand2
@@ -1035,7 +1035,7 @@ end
 CPULib.InstructionTable = {}
 local W1, R0, OB, UB, CB, TR, OL, BL, PR = 1, 2, 4, 8, 16, 32, 64, 128, 256
 
-local function Bit(x, n) return (math.floor(x / n) % 2) == 1 end
+local function Bit(x, n) return math.floor(x / n) % 2 == 1 end
 local function Entry(Set, Opc, Mnemonic, Ops, Version, Flags, Op1, Op2, Reference)
 	table.insert(CPULib.InstructionTable,
 		{ Set = Set,

@@ -23,7 +23,7 @@ function LoadCPUGates()
 	local entries = file.Find("wire/cpu_gates/*.lua", "LUA")
 	for _, v in pairs(entries) do
 		include("cpu_gates/" .. v)
-		if (SERVER) then AddCSLuaFile("cpu_gates/" .. v) end
+		if SERVER then AddCSLuaFile("cpu_gates/" .. v) end
 	end
 	CPUGateActions = gates
 

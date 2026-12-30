@@ -41,12 +41,12 @@ function ENT:Initialize()
 end
 
 function ENT:TriggerInput(name, value)
-	if (name == "0 to 512") then
+	if name == "0 to 512" then
 		self:SetResolution(value ~= 0)
 	elseif name == "Vehicles" then
 		for k, v in ipairs(value) do
-			if (TypeID(v) ~= TYPE_ENTITY) then continue end
-			if (not IsValid(v)) then continue end
+			if TypeID(v) ~= TYPE_ENTITY then continue end
+			if not IsValid(v) then continue end
 			self:LinkEnt(v)
 		end
 	end

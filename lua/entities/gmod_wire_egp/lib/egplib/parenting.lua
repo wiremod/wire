@@ -10,7 +10,7 @@ EGP.HookPostInit(function()
 end)
 
 local function addUV(v, t) -- Polygon u v fix
-	if (v.verticesindex) then
+	if v.verticesindex then
 		local t2 = v[v.verticesindex]
 		for k, v in ipairs(t) do
 			t[k].u = t2[k].u
@@ -161,7 +161,7 @@ EGP.GetGlobalVertices = getGlobalVertices
 --------------------------------------------------------
 
 function EGP:AddParentIndexes(v)
-	if (v.verticesindex) then
+	if v.verticesindex then
 		-- Copy original positions
 		if isstring(v.verticesindex) then
 			v["_" .. v.verticesindex] = table.Copy(v[v.verticesindex])
@@ -181,7 +181,7 @@ end
 local function GetChildren(Ent, Obj)
 	local ret = {}
 	for k, v in ipairs(Ent.RenderTable) do
-		if (v.parent == Obj.index) then
+		if v.parent == Obj.index then
 			ret[#ret + 1] = v
 		end
 	end
@@ -189,14 +189,14 @@ local function GetChildren(Ent, Obj)
 end
 
 local function CheckParents(Ent, Obj, parentindex, checked)
-	if (Obj.index == parentindex) then
+	if Obj.index == parentindex then
 		return false
 	end
-	if (not checked[Obj.index]) then
+	if not checked[Obj.index] then
 		checked[Obj.index] = true
 		local ret = true
 		for k, v in ipairs(GetChildren(Ent, Obj)) do
-			if (not CheckParents(Ent, v, parentindex, checked)) then
+			if not CheckParents(Ent, v, parentindex, checked) then
 				ret = false
 				break
 			end
@@ -213,26 +213,26 @@ function EGP:SetParent(Ent, index, parentindex)
 	else
 		bool, v = index ~= nil, index
 	end
-	if (bool) then
-		if (parentindex == -1) then -- Parent to cursor?
-			if (v:Set("parent", parentindex)) then return true, v end
+	if bool then
+		if parentindex == -1 then -- Parent to cursor?
+			if v:Set("parent", parentindex) then return true, v end
 		else
 			if isnumber(parentindex) then
 				bool = hasObject(Ent, parentindex)
 			else
 				bool, parentindex = parentindex ~= nil, parentindex.index
 			end
-			if (bool) then
+			if bool then
 				EGP:AddParentIndexes(v)
 
-				if (SERVER) then parentindex = math.Clamp(parentindex, 1, EGP.ConVars.MaxObjects:GetInt()) end
+				if SERVER then parentindex = math.Clamp(parentindex, 1, EGP.ConVars.MaxObjects:GetInt()) end
 
 				-- If it's already parented to that object
-				if (v.parent and v.parent == parentindex) then return false end
+				if v.parent and v.parent == parentindex then return false end
 				-- If the user is trying to parent it to itself
-				if (v.parent and v.parent == v.index) then return false end
+				if v.parent and v.parent == v.index then return false end
 				-- If the user is trying to create a circle of parents, causing an infinite loop
-				if (not CheckParents(Ent, v, parentindex, {})) then return false end
+				if not CheckParents(Ent, v, parentindex, {}) then return false end
 
 				if v:Set("parent", parentindex) then return true, v end
 			end
@@ -241,7 +241,7 @@ function EGP:SetParent(Ent, index, parentindex)
 end
 
 function EGP:RemoveParentIndexes(v, hasVertices)
-	if (hasVertices) then
+	if hasVertices then
 		-- Remove original positions
 		if isstring(v.verticesindex) then
 			v["_" .. v.verticesindex] = nil
@@ -267,11 +267,11 @@ function EGP:UnParent(Ent, index)
 		v = index
 		index = v.index
 	end
-	if (bool) then
+	if bool then
 		local hasVertices, data = EGP:GetGlobalPos(Ent, index)
 		EGP:RemoveParentIndexes(v, hasVertices)
 
-		if (not v.parent or v.parent == 0) then return false end
+		if not v.parent or v.parent == 0 then return false end
 
 		data.parent = 0
 

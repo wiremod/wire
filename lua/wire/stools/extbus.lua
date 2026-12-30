@@ -1,7 +1,7 @@
 WireToolSetup.setCategory("Advanced")
 WireToolSetup.open("extbus", "Data - Extended Bus", "gmod_wire_extbus", nil, "Extended Buses")
 
-if (CLIENT) then
+if CLIENT then
 	language.Add("Tool.wire_extbus.name", "Extended bus tool (Wire)")
 	language.Add("Tool.wire_extbus.desc", "Maps up to eight memory devices to programmable address ranges")
 	TOOL.Information = { { name = "left", text = "Create/Update extended bus" } }

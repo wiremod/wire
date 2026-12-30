@@ -133,7 +133,7 @@ function ENT:PrepareOverlayData()
 	local txt
 
 	if action then
-		txt = (action.name or "No Name")
+		txt = action.name or "No Name"
 
 		if action.label then
 			txt = txt .. "\n" .. action.label(selfTbl.GetActionOutputs(self, selfTbl), unpack(selfTbl.GetActionInputs(self, Wire_EnableGateInputValues:GetBool(), selfTbl), 1, #action.inputs))

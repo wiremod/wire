@@ -25,7 +25,7 @@ local function triggerSignal(receiverid, signaldata)
 	receiver.context.data.currentSignal = signaldata
 	receiver:Execute()
 	receiver.context.data.currentSignal = nil
-	if (signaldata.sender and signaldata.sender:IsValid()) then signaldata.sender.context.prf = signaldata.sender.context.prf + 80 end
+	if signaldata.sender and signaldata.sender:IsValid() then signaldata.sender.context.prf = signaldata.sender.context.prf + 80 end
 end
 
 local timerRunning = false
@@ -140,28 +140,28 @@ end
 e2function number signalClk(string name)
 	if not self.data.currentSignal then return 0 end
 	local currentSignal = self.data.currentSignal
-	return (currentSignal and currentSignal[2] == name) and 1 or 0
+	return currentSignal and currentSignal[2] == name and 1 or 0
 end
 
 --- Returns 1 if the chip was executed because the signal <name> was sent to the scope <scope>, regardless of group. Returns 0 otherwise.
 e2function number signalClk(string name, scope)
 	if not self.data.currentSignal then return 0 end
 	local currentSignal = self.data.currentSignal
-	return (currentSignal and currentSignal[2] == name and currentSignal[3] == scope) and 1 or 0
+	return currentSignal and currentSignal[2] == name and currentSignal[3] == scope and 1 or 0
 end
 
 --- Returns 1 if the chip was executed because the signal <name> was sent in the group <group>, regardless of scope. Returns 0 otherwise.
 e2function number signalClk(string group, string name)
 	if not self.data.currentSignal then return 0 end
 	local currentSignal = self.data.currentSignal
-	return (currentSignal and currentSignal[1] == group and currentSignal[2] == name) and 1 or 0
+	return currentSignal and currentSignal[1] == group and currentSignal[2] == name and 1 or 0
 end
 
 --- Returns 1 if the chip was executed because the signal <name> was sent in the group <group> to the scope <scope>. Returns 0 otherwise.
 e2function number signalClk(string group, string name, scope)
 	if not self.data.currentSignal then return 0 end
 	local currentSignal = self.data.currentSignal
-	return (currentSignal and currentSignal[1] == group and currentSignal[2] == name and currentSignal[3] == scope) and 1 or 0
+	return currentSignal and currentSignal[1] == group and currentSignal[2] == name and currentSignal[3] == scope and 1 or 0
 end
 
 __e2setcost(4)

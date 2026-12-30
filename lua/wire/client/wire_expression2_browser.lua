@@ -234,7 +234,7 @@ function PANEL:Init()
 
 		Derma_Query("Delete this file?\n\n" .. fileName(filePath), "Delete",
 			"Delete", function()
-				if (file.Exists(filePath, "DATA")) then
+				if file.Exists(filePath, "DATA") then
 					file.Delete(filePath)
 					self:UpdateFolders()
 				end
@@ -364,7 +364,7 @@ function PANEL:OpenMenu(menu)
 	self.Menu = vgui.Create("DMenu", self.Folders)
 	for k, v in pairs(menu) do
 		local name, option = v[1], v[2]
-		if (name == "*SPACER*") then
+		if name == "*SPACER*" then
 			self.Menu:AddSpacer()
 		else
 			self.Menu:AddOption(name, option)
@@ -387,7 +387,7 @@ end
 
 function PANEL:RemoveRightClick(name)
 	for k, v in pairs(self.filemenu) do
-		if (v[1] == name) then
+		if v[1] == name then
 			self.filemenu[k] = nil
 			break
 		end

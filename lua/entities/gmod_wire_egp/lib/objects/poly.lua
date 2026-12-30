@@ -14,7 +14,7 @@ local function counterclockwise(a, b, c)
 end
 
 Obj.Draw = function(self)
-	if (self.a > 0 and #self.vertices > 2) then
+	if self.a > 0 and #self.vertices > 2 then
 		render.CullMode(counterclockwise(unpack(self.vertices)) and MATERIAL_CULLMODE_CCW or MATERIAL_CULLMODE_CW)
 		surface.SetDrawColor(self.r, self.g, self.b, self.a)
 		surface.DrawPoly(self.vertices)
@@ -24,7 +24,7 @@ end
 Obj.Transmit = function(self, ent, ply)
 	net.WriteBool(self.VerticesUpdate)
 	if self.VerticesUpdate then
-		if (#self.vertices <= 255) then
+		if #self.vertices <= 255 then
 			net.WriteUInt(#self.vertices, 8)
 			for i = 1, #self.vertices do
 				net.WriteInt(self.vertices[i].x, 16)

@@ -37,19 +37,19 @@ function ENT:Setup(Force, Length, ShowBeam, Reaction)
 end
 
 function ENT:TriggerInput(name, value)
-	if (name == "Force") then
+	if name == "Force" then
 		self.Force = value
 		self:SetBeamHighlight(value ~= 0)
 		self:ShowOutput()
-	elseif (name == "OffsetForce") then
+	elseif name == "OffsetForce" then
 		self.OffsetForce = value
 		self:SetBeamHighlight(value ~= 0)
 		self:ShowOutput()
-	elseif (name == "Velocity") then
+	elseif name == "Velocity" then
 		self.Velocity = math.Clamp(value, -100000, 100000)
 		self:SetBeamHighlight(value ~= 0)
 		self:ShowOutput()
-	elseif (name == "Length") then
+	elseif name == "Length" then
 		self:SetBeamLength(math.Round(value))
 		self:ShowOutput()
 	end
@@ -99,7 +99,7 @@ function ENT:Think()
 		if self.Velocity ~= 0 then ent:SetVelocity(velocity) end
 	end
 
-	if self.Reaction and IsValid(self:GetPhysicsObject()) and (self.Force + self.OffsetForce ~= 0) then
+	if self.Reaction and IsValid(self:GetPhysicsObject()) and self.Force + self.OffsetForce ~= 0 then
 		local reactionForce = clamp(Forward * -(self.Force + self.OffsetForce) * self.ForceMul)
 		self:GetPhysicsObject():ApplyForceCenter(reactionForce)
 	end

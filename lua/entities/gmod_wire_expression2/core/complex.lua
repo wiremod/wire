@@ -91,20 +91,20 @@ e2function number operator_is(complex this)
 end
 
 e2function number operator==(complex lhs, complex rhs)
-	return (lhs[1] == rhs[1]
-		and lhs[2] == rhs[2])
+	return lhs[1] == rhs[1]
+		and lhs[2] == rhs[2]
 		and 1 or 0
 end
 
 e2function number operator==(complex lhs, number rhs)
-	return (lhs[1] == rhs
-		and lhs[2] == 0)
+	return lhs[1] == rhs
+		and lhs[2] == 0
 		and 1 or 0
 end
 
 e2function number operator==(number lhs, complex rhs)
-	return (lhs == rhs[1]
-		and rhs[2] == 0)
+	return lhs == rhs[1]
+		and rhs[2] == 0
 		and 1 or 0
 end
 

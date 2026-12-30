@@ -60,7 +60,7 @@ local function decode(text, pos)
 			value = value * 64 + byte - 128
 		end
 
-		if (size == 3 and value < 0x800) or (size == 4 and value < 0x10000) or (value >= 0xD800 and value <= 0xDFFF) or value > 0x10FFFF then
+		if size == 3 and value < 0x800 or size == 4 and value < 0x10000 or value >= 0xD800 and value <= 0xDFFF or value > 0x10FFFF then
 			return -1, pos + 1
 		end
 
@@ -176,7 +176,7 @@ local function boundaries(text)
 			indic = prop
 		elseif prop == "Linker" and indic then
 			indic = prop
-		elseif (prop ~= "Extend" and prop ~= "ZWJ") or cp == 0x200C then
+		elseif prop ~= "Extend" and prop ~= "ZWJ" or cp == 0x200C then
 			indic = nil
 		end
 
@@ -184,7 +184,7 @@ local function boundaries(text)
 			emoji = prop
 		elseif emoji == "Pictograph" and prop == "ZWJ" then
 			emoji = prop
-		elseif emoji ~= "Pictograph" or (prop ~= "Extend" and prop ~= "Linker") then
+		elseif emoji ~= "Pictograph" or prop ~= "Extend" and prop ~= "Linker" then
 			emoji = nil
 		end
 
@@ -352,7 +352,7 @@ function line_layout:Class(index)
 
 	if code >= 48 and code <= 57 or code >= 65 and code <= 90 or code >= 97 and code <= 122 or code == 95 then
 		return "word"
-	elseif code == 9 or code == 32 or code == 160 or code == 0x1680 or (code >= 0x2000 and code <= 0x200A) or code == 0x202F or code == 0x205F or code == 0x3000 then
+	elseif code == 9 or code == 32 or code == 160 or code == 0x1680 or code >= 0x2000 and code <= 0x200A or code == 0x202F or code == 0x205F or code == 0x3000 then
 		return "space"
 	elseif code >= 128 then
 		words = words or read_ranges(word_ranges)
@@ -664,7 +664,7 @@ function EDITOR:OpenContextMenu()
 			for _, v in ipairs(colors) do
 				local color = v[2][1]
 
-				if (prev_colors and prev_colors == color) or WireLib.Trim(v[1]) == "" then
+				if prev_colors and prev_colors == color or WireLib.Trim(v[1]) == "" then
 					str = str .. v[1]
 				else
 					prev_colors = color
@@ -856,7 +856,7 @@ function EDITOR:GetPaintRow(row)
 	for i = first, row do
 		cells = cache[i]
 
-		if not cells or cells.incoming ~= state or (i == row and cells.pending) then
+		if not cells or cells.incoming ~= state or i == row and cells.pending then
 			if i < row and scan(self.Rows[i], state) == state then
 				cells = pending_rows[state or false]
 			else
@@ -1357,7 +1357,7 @@ end
 function EDITOR:MakeSelection(selection)
 	local start, stop = selection[1], selection[2]
 
-	if start[1] < stop[1] or (start[1] == stop[1] and start[2] < stop[2]) then
+	if start[1] < stop[1] or start[1] == stop[1] and start[2] < stop[2] then
 		return start, stop
 	else
 		return stop, start
@@ -1553,7 +1553,7 @@ function EDITOR:_OnTextChanged()
 	end
 
 	if not ctrlv then
-		if text == "\n" or text == "\r\n" or text == "`" or (text == "\t" and input.IsKeyDown(KEY_TAB)) then
+		if text == "\n" or text == "\r\n" or text == "`" or text == "\t" and input.IsKeyDown(KEY_TAB) then
 			return
 		end
 
@@ -1688,7 +1688,7 @@ local function matches(layout, query, words_only, from, limit)
 				first, last = string_find(source, query, pos, true)
 			end
 
-			if not first or (limit and first >= limit) then
+			if not first or limit and first >= limit then
 				return
 			end
 
@@ -1703,7 +1703,7 @@ local function matches(layout, query, words_only, from, limit)
 				local a, b = layout:Index(start), layout:Index(stop)
 				local boundary = layout:Byte(a) == start and layout:Byte(b) == stop
 
-				if boundary and (not whole or (layout:Class(a - 1) ~= "word" and layout:Class(b) ~= "word")) then
+				if boundary and (not whole or layout:Class(a - 1) ~= "word" and layout:Class(b) ~= "word") then
 					pos = last + 1
 					return start, stop
 				end
@@ -1751,7 +1751,7 @@ function EDITOR:Find(str)
 			end
 		elseif last <= from then
 			a, b = first, last
-		elseif (a and b <= from) or not wrap then
+		elseif a and b <= from or not wrap then
 			break
 		else
 			a, b = first, last
@@ -1834,7 +1834,7 @@ end
 
 function EDITOR:FindAllWords(str, text, line, from, limit)
 	local found = {}
-	line = line or (text and new_layout(text)) or search_layout(self)
+	line = line or text and new_layout(text) or search_layout(self)
 
 	for first, last in matches(line, str, true, from, limit) do
 		found[#found + 1] = { first, last }
@@ -2725,8 +2725,8 @@ function EDITOR:_OnKeyCodeTyped(code)
 		handled = true
 	end
 
-	if code == KEY_TAB or (control and (code == KEY_I or code == KEY_O)) then
-		if code == KEY_O or (code == KEY_TAB and control) then
+	if code == KEY_TAB or control and (code == KEY_I or code == KEY_O) then
+		if code == KEY_O or code == KEY_TAB and control then
 			shift = not shift
 		end
 
@@ -3033,7 +3033,7 @@ local function find_functions(self, has_colon, word)
 
 		local receiver, args = string_match(types, "^%((%w*):(.*)%)$")
 
-		if (receiver ~= nil) ~= has_colon then
+		if receiver ~= nil ~= has_colon then
 			return
 		end
 
@@ -3663,7 +3663,7 @@ function EDITOR:AC_FillInfoList(suggestion)
 	end
 
 	if others and #others > 0 then -- If there are other functions with the same name...
-		desc = (desc or "") .. ((desc and desc ~= "") and "\n" or "") .. "Others with the same name:"
+		desc = (desc or "") .. (desc and desc ~= "" and "\n" or "") .. "Others with the same name:"
 
 		-- Loop through the "others" table to add all of them
 		surface_SetFont(self.CurrentFont)
@@ -3766,7 +3766,7 @@ function EDITOR:AC_FillList()
 			surface.SetFont(self.CurrentFont)
 			local _, h2 = surface.GetTextSize(nice_name)
 
-			surface.SetTextPos(6, (h / 2) - (h2 / 2))
+			surface.SetTextPos(6, h / 2 - h2 / 2)
 			surface.SetTextColor(255, 255, 255, 255)
 			surface.DrawText(nice_name)
 		end

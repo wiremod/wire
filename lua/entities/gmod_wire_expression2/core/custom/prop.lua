@@ -88,7 +88,7 @@ function PropCore.ValidAction(self, entity, cmd, bone)
 		entity.e2_propcore_last_action[cmd] = CurTime()
 	end
 
-	return sbox_E2_PropCore:GetInt() == 2 or (sbox_E2_PropCore:GetInt() == 1 and self.player:IsAdmin())
+	return sbox_E2_PropCore:GetInt() == 2 or sbox_E2_PropCore:GetInt() == 1 and self.player:IsAdmin()
 end
 local ValidAction = PropCore.ValidAction
 
@@ -916,7 +916,7 @@ __e2setcost(30)
 local function removeAllIn(self, tbl)
 	local count = 0
 	for k, v in pairs(tbl) do
-		if (IsValid(v) and isOwner(self, v) and not v:IsPlayer()) then
+		if IsValid(v) and isOwner(self, v) and not v:IsPlayer() then
 			count = count + 1
 			v:Remove()
 		end
@@ -1245,7 +1245,7 @@ __e2setcost(5000)
 e2function void entity:makeStatue(enable)
 	if sbox_E2_canMakeStatue:GetInt() == 0 then return end
 	if not ValidAction(self, this, "statue") then return end
-	if (enable ~= 0) == this:GetNWBool("IsStatue") then return end
+	if enable ~= 0 == this:GetNWBool("IsStatue") then return end
 
 	local bones = this:GetPhysicsObjectCount()
 	if bones < 2 then return self:throw("You can only makeStatue on ragdolls!", nil) end
@@ -1462,7 +1462,7 @@ local function parent_check(self, child, parent)
 		parent = parent:GetParent()
 	end
 
-	return (parents + getChildLength(child, 1)) <= 16
+	return parents + getChildLength(child, 1) <= 16
 end
 
 local function parent_antispam(child)

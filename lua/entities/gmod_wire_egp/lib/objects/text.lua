@@ -33,7 +33,7 @@ if CLIENT then
 end
 
 function Obj:Draw(ent, drawMat)
-	if (self.text and #self.text > 0) then
+	if self.text and #self.text > 0 then
 		surface_SetTextColor(self.r, self.g, self.b, self.a)
 
 		local font = EGP.CreateFont(self.font, self.size)
@@ -42,13 +42,13 @@ function Obj:Draw(ent, drawMat)
 		if self.angle == 0 then
 			local w, h
 			local x, y = self.x, self.y
-			if (self.halign ~= 0) then
+			if self.halign ~= 0 then
 				w, h = surface_GetTextSize(self.text)
-				x = x - (w * ((self.halign % 10) / 2))
+				x = x - w * (self.halign % 10 / 2)
 			end
-			if (self.valign) then
-				if (not h) then local _, new_h = surface_GetTextSize(self.text) h = new_h end
-				y = y - (h * ((self.valign % 10) / 2))
+			if self.valign then
+				if not h then local _, new_h = surface_GetTextSize(self.text) h = new_h end
+				y = y - h * (self.valign % 10 / 2)
 			end
 
 			surface_SetTextPos(x, y)
@@ -56,13 +56,13 @@ function Obj:Draw(ent, drawMat)
 		else
 			local w, h
 			local x, y = 0, 0
-			if (self.halign ~= 0) then
+			if self.halign ~= 0 then
 				w, h = surface_GetTextSize(self.text)
-				x = (w * ((self.halign % 10) / 2))
+				x = w * (self.halign % 10 / 2)
 			end
-			if (self.valign) then
-				if (not h) then local _, new_h = surface_GetTextSize(self.text) h = new_h end
-				y = (h * ((self.valign % 10) / 2))
+			if self.valign then
+				if not h then local _, new_h = surface_GetTextSize(self.text) h = new_h end
+				y = h * (self.valign % 10 / 2)
 			end
 
 			mat:Set(drawMat)

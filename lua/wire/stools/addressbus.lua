@@ -1,7 +1,7 @@
 WireToolSetup.setCategory("Advanced")
 WireToolSetup.open("addressbus", "Data - Address Bus", "gmod_wire_addressbus", nil, "Address Buses")
 
-if (CLIENT) then
+if CLIENT then
 	language.Add("Tool.wire_addressbus.name", "Address bus tool (Wire)")
 	language.Add("Tool.wire_addressbus.desc", "Maps up to four memory devices to address ranges that can overlap")
 	TOOL.Information = { { name = "left", text = "Create/Update address bus" } }
@@ -38,11 +38,11 @@ end
 
 function TOOL:RightClick(trace)
 	if trace.Entity:IsPlayer() then return false end
-	if (CLIENT) then return true end
+	if CLIENT then return true end
 
 	local ply = self:GetOwner()
 
-	if (trace.Entity:IsValid() and trace.Entity:GetClass() == "gmod_wire_addressbus") then
+	if trace.Entity:IsValid() and trace.Entity:GetClass() == "gmod_wire_addressbus" then
 		WireLib.SetConvar(ply, "wire_addressbus_addrspace1sz", trace.Entity.MemEnd[1] - trace.Entity.MemStart[1] + 1)
 		WireLib.SetConvar(ply, "wire_addressbus_addrspace1st", trace.Entity.MemStart[1])
 		WireLib.SetConvar(ply, "wire_addressbus_addrspace2sz", trace.Entity.MemEnd[2] - trace.Entity.MemStart[2] + 1)

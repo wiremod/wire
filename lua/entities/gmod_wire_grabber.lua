@@ -77,7 +77,7 @@ end
 
 function ENT:CanGrab(trace)
 	if not trace.Entity or not isentity(trace.Entity) then return false end
-	if (not trace.Entity:IsValid() and not trace.Entity:IsWorld()) or trace.Entity:IsPlayer() then return false end
+	if not trace.Entity:IsValid() and not trace.Entity:IsWorld() or trace.Entity:IsPlayer() then return false end
 	-- If there's no physics object then we can't constraint it!
 	if not util.IsValidPhysicsObject(trace.Entity, trace.PhysicsBone) then return false end
 
@@ -99,7 +99,7 @@ function ENT:TriggerInput(iname, value)
 
 			local trace = util.TraceLine {
 				start = vStart,
-				endpos = vStart + (vForward * self:GetBeamLength()),
+				endpos = vStart + vForward * self:GetBeamLength(),
 				filter = filter
 			}
 			if not self:CanGrab(trace) then return end

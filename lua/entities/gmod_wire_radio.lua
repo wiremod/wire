@@ -68,7 +68,7 @@ end
 function ENT:Setup(channel, values, secure)
 	self.Channel = tostring(tonumber(channel) or "0")
 	self.Secure = secure == true
-	if (tonumber(values) == nil) then
+	if tonumber(values) == nil then
 		self.values = 4
 		self.Old = true
 	else
@@ -99,17 +99,17 @@ function ENT:Setup(channel, values, secure)
 end
 
 function ENT:TriggerInput(iname, value)
-	if (iname == "Channel") then
+	if iname == "Channel" then
 		self:Register(tostring(value))
 	else
-		if (self.Old == true) then
-			if (iname == "A") then
+		if self.Old == true then
+			if iname == "A" then
 				self.ChannelData:send(self, 1, value)
-			elseif (iname == "B") then
+			elseif iname == "B" then
 				self.ChannelData:send(self, 2, value)
-			elseif (iname == "C") then
+			elseif iname == "C" then
 				self.ChannelData:send(self, 3, value)
-			elseif (iname == "D") then
+			elseif iname == "D" then
 				self.ChannelData:send(self, 4, value)
 			end
 		else
@@ -159,7 +159,7 @@ end
 
 function ENT:ReadCell(Address)
 	Address = math.floor(Address + 1)
-	if (Address > 0) and (Address <= self.values) then
+	if Address > 0 and Address <= self.values then
 		return self.ChannelData.data[Address]
 	else
 		return nil
@@ -168,7 +168,7 @@ end
 
 function ENT:WriteCell(Address, value)
 	Address = math.floor(Address + 1)
-	if (Address > 0) and (Address <= self.values) then
+	if Address > 0 and Address <= self.values then
 		self.ChannelData:send(self, Address, value)
 		self.Inputs[self.inames[Address]].Value = value
 		self:NextThink(CurTime())
@@ -181,13 +181,13 @@ end
 function ENT:ShowOutput()
 	local overlay = { "(Channel " .. self.Channel .. ")\nTransmit" }
 	for i = 1, self.values do
-		overlay[#overlay + 1] = " " .. i .. ":" .. math.Round((self.Inputs[self.inames[i]].Value) * 1000) / 1000
+		overlay[#overlay + 1] = " " .. i .. ":" .. math.Round(self.Inputs[self.inames[i]].Value * 1000) / 1000
 	end
 	overlay[#overlay + 1] = "\nReceive"
 	for i = 1, self.values do
-		overlay[#overlay + 1] = " " .. i .. ":" .. math.Round((self.Outputs[self.onames[i]].Value) * 1000) / 1000
+		overlay[#overlay + 1] = " " .. i .. ":" .. math.Round(self.Outputs[self.onames[i]].Value * 1000) / 1000
 	end
-	if (self.Secure == true) then overlay[#overlay + 1] = "\nSecured" end
+	if self.Secure == true then overlay[#overlay + 1] = "\nSecured" end
 	self:SetOverlayText(table.concat(overlay))
 end
 

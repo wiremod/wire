@@ -129,7 +129,7 @@ end
 ------------------------------------------------------------------------------------------------
 function TextWrapIndex:Draw()
 
-	if (not self.TextData) then
+	if not self.TextData then
 
 		self:Reset();
 
@@ -169,7 +169,7 @@ function TextWrapIndex:Reset()
 
 	end
 
-	if (numWords == 0) then return 0; end
+	if numWords == 0 then return 0; end
 
 	return y + self:GetSpacing() + self.CharH;
 
@@ -180,10 +180,10 @@ end
 ------------------------------------------------------------------------------------------------
 function TextWrapIndex:JustifyLine(width, startI, endI)
 
-	if (not self:GetJustify()) then return; end
+	if not self:GetJustify() then return; end
 
 	-- TODO: figure out why this needs to be here
-	if (not self.TextData[startI] or not self.TextData[endI]) then return; end
+	if not self.TextData[startI] or not self.TextData[endI] then return; end
 
 	-- calculate the new width of the space character
 	local x = self.TextData[startI][1];
@@ -205,22 +205,22 @@ end
 function TextWrapIndex:SplitWord(word, width, x, y, lineWidth, lastI, numWords)
 
 	-- no need to split, return what we got
-	if (width <= self:GetWide()) then
+	if width <= self:GetWide() then
 
 		return false, x, y, lineWidth, lastI, numWords;
 
 	end
 
-	local nextX = (x == 0 and 0 or (x + self.SpaceW)) + width;
+	local nextX = (x == 0 and 0 or x + self.SpaceW) + width;
 
 	-- split up the word until it can fit
-	while (nextX > self:GetWide()) do
+	while nextX > self:GetWide() do
 
 		-- calculate roughly where we want to cut
 		local cutoffPos = math.floor((width - nextX + self:GetWide()) / width * #word);
 
 		-- only add it if there's something to cut off, else just move it down
-		if (cutoffPos > 0) then
+		if cutoffPos > 0 then
 
 			-- split and append the cutoff text
 			local part1 = word:sub(1, cutoffPos) .. self:GetCutoffText();
@@ -284,12 +284,12 @@ function TextWrapIndex:ComputeParagraph(line, y, numWords)
 
 
 		-- the SplitWord method handles this stuff on its own
-		if (not splitWord) then
+		if not splitWord then
 
 			-- this word exceeds the width, move it down
-			if ((x + self.SpaceW + width) >= self:GetWide()) then
+			if x + self.SpaceW + width >= self:GetWide() then
 
-				if (y + self.CharH > self:GetTall()) then
+				if y + self.CharH > self:GetTall() then
 					self.TextData[#self.TextData][3] = string.Left(self.TextData[#self.TextData][3], -3) .. self:GetHeightCutoffText()
 					break
 				end
@@ -323,7 +323,7 @@ function TextWrapIndex:ComputeParagraph(line, y, numWords)
 	end
 
 	-- don't justify the last line if it's not the only one
-	if (onlyLine) then
+	if onlyLine then
 
 		self:JustifyLine(lineWidth, lastI, numWords);
 

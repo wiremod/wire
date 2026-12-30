@@ -174,7 +174,7 @@ function ENT:DrawCircle(x, y, radius, segments)
 	local circle = {}
 
 	for i = 0, segments do
-		local angle = (i / segments) * math.pi * 2
+		local angle = i / segments * math.pi * 2
 		table.insert(circle, {
 			x = x + math.cos(angle) * radius,
 			y = y + math.sin(angle) * radius
@@ -192,8 +192,8 @@ local nodeColor = Color(100, 100, 100, 255)
 function ENT:DrawInsideView()
 	local centerX = ScrW() / 2 + (FPGAInsideViewPosition[2] - FPGAInsideViewPosition[1]) / 2 + FPGAInsideViewPosition[1]
 	local centerY = ScrH() / 2 + (FPGAInsideViewPosition[4] - FPGAInsideViewPosition[3]) / 2 + FPGAInsideViewPosition[3]
-	local scaleX = (FPGAInsideViewPosition[2] - FPGAInsideViewPosition[1]) - 20
-	local scaleY = (FPGAInsideViewPosition[4] - FPGAInsideViewPosition[3]) - 20
+	local scaleX = FPGAInsideViewPosition[2] - FPGAInsideViewPosition[1] - 20
+	local scaleY = FPGAInsideViewPosition[4] - FPGAInsideViewPosition[3] - 20
 
 	local scale = math.min(scaleX, scaleY)
 
@@ -240,7 +240,7 @@ function ENT:DrawInsideView()
 					flipEnd = goingLeft
 				else
 					flipStart = lastFlipped
-					flipEnd = (i < #points - 1) and goingLeft
+					flipEnd = i < #points - 1 and goingLeft
 				end
 				lastFlipped = goingLeft
 			end

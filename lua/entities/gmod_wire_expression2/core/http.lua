@@ -17,8 +17,8 @@ local function player_can_request(ply)
 	local preq = requests[ply]
 
 	return not preq or
-		(preq.in_progress and preq.t_start and (CurTime() - preq.t_start) >= cvar_timeout:GetFloat()) or
-		(not preq.in_progress and preq.t_end and (CurTime() - preq.t_end) >= cvar_delay:GetFloat())
+		preq.in_progress and preq.t_start and CurTime() - preq.t_start >= cvar_timeout:GetFloat() or
+		not preq.in_progress and preq.t_end and CurTime() - preq.t_end >= cvar_delay:GetFloat()
 end
 
 __e2setcost(20)
@@ -81,7 +81,7 @@ end
 __e2setcost(5)
 
 e2function number httpCanRequest()
-	return (player_can_request(self.player)) and 1 or 0
+	return player_can_request(self.player) and 1 or 0
 end
 
 e2function number httpClk()
@@ -110,7 +110,7 @@ e2function string httpUrlEncode(string data)
 	local ndata = string.gsub(data, "[^%w _~%.%-]", function(str)
 		local nstr = string.format("%X", string.byte(str))
 
-		return "%" .. ((string.len(nstr) == 1) and "0" or "") .. nstr
+		return "%" .. (string.len(nstr) == 1 and "0" or "") .. nstr
 	end)
 
 	return string.gsub(ndata, " ", "+")

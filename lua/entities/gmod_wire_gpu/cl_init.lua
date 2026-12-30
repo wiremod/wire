@@ -182,7 +182,7 @@ function ENT:Run(isAsync)
 		return mem
 	end
 	-- Run until interrupt, or if async thread then until async thread stops existing
-	while (Cycles > 0) and (self.VM.INTR == 0) do -- and (not (isAsync and (self.VM.Entrypoint4 == 0)))
+	while Cycles > 0 and self.VM.INTR == 0 do -- and (not (isAsync and (self.VM.Entrypoint4 == 0)))
 		self.VM.QuotaSupported = 1
 		self.VM.Quota = self.VM.TMR + Cycles
 		local previousTMR = self.VM.TMR
@@ -193,8 +193,8 @@ function ENT:Run(isAsync)
 		end
 		Cycles = Cycles - (self.VM.TMR - previousTMR)
 
-		if (self.VM.ASYNC == 0) and (Cycles < 0) and not self.VM.QuotaOverrunFunc then self.VM:Interrupt(17, 0) end
-		if (self.VM.ASYNC == 0) and (self.VM.LateFrames > 1) then self.VM:Interrupt(18, 0) end
+		if self.VM.ASYNC == 0 and Cycles < 0 and not self.VM.QuotaOverrunFunc then self.VM:Interrupt(17, 0) end
+		if self.VM.ASYNC == 0 and self.VM.LateFrames > 1 then self.VM:Interrupt(18, 0) end
 		self.VM.QuotaSupported = 0
 	end
 
@@ -236,7 +236,7 @@ function ENT:SetRendertarget(ID)
 			self.VM.ScreenWidth = self.VM.VertexScreenWidth or 512
 			self.VM.ScreenHeight = self.VM.VertexScreenHeight or 512
 		end
-		if self.VertexCamSettings and (not self.In3D2D) then
+		if self.VertexCamSettings and not self.In3D2D then
 			cam.Start3D2D(self.VertexCamSettings[1], self.VertexCamSettings[2], self.VertexCamSettings[3])
 			self.In3D2D = true
 		end
@@ -336,11 +336,11 @@ function ENT:RenderMisc(pos, ang, resolution, aspect, monitor)
 	self.VM:WriteCell(65513, aspect)
 	local ply = LocalPlayer()
 	local trace = ply:GetEyeTraceNoCursor()
-	if (trace.Entity and trace.Entity:IsValid() and trace.Entity == self) then
-		local dist = trace.Normal:Dot(trace.HitNormal) * trace.Fraction * (-32768)
+	if trace.Entity and trace.Entity:IsValid() and trace.Entity == self then
+		local dist = trace.Normal:Dot(trace.HitNormal) * trace.Fraction * -32768
 		dist = math.max(dist, trace.Fraction * 32768 - self:BoundingRadius())
 
-		if (dist < 256) then
+		if dist < 256 then
 			local pos = WorldToLocal(trace.HitPos, Angle(), pos, ang)
 			local x = 0.5 + pos.x / (monitor.RS * (1024 / monitor.RatioX))
 			local y = 0.5 - pos.y / (monitor.RS * 1024)
@@ -353,7 +353,7 @@ function ENT:RenderMisc(pos, ang, resolution, aspect, monitor)
 			self.VM:WriteCell(65505, x - cursorOffset)
 			self.VM:WriteCell(65504, y - cursorOffset)
 
-			if (self.VM:ReadCell(65503) == 1) then
+			if self.VM:ReadCell(65503) == 1 then
 				surface.SetDrawColor(255, 255, 255, 255)
 				surface.SetTexture(surface.GetTextureID("gui/arrow"))
 				x = math.Clamp(x, 0 + cursorOffset, 1 + cursorOffset)

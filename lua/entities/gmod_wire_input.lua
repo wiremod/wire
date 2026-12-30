@@ -27,12 +27,12 @@ end
 
 function ENT:Setup(keygroup, toggle, value_off, value_on)
 	self.keygroup = keygroup
-	self.toggle = (toggle == 1 or toggle == true)
+	self.toggle = toggle == 1 or toggle == true
 	self.value_off = value_off
 	self.value_on = value_on
 	self.Value = value_off
 
-	if (self.OnUpImpulse) then
+	if self.OnUpImpulse then
 		numpad.Remove(self.OnUpImpulse)
 		numpad.Remove(self.OnDownImpulse)
 	end
@@ -47,7 +47,7 @@ function ENT:Setup(keygroup, toggle, value_off, value_on)
 end
 
 function ENT:InputActivate(mul)
-	if (self.toggle) then
+	if self.toggle then
 		return self:Switch(not self.On, mul)
 	end
 
@@ -55,17 +55,17 @@ function ENT:InputActivate(mul)
 end
 
 function ENT:InputDeactivate(mul)
-	if (self.toggle) then return true end
+	if self.toggle then return true end
 
 	return self:Switch(false, mul)
 end
 
 function ENT:Switch(on, mul)
-	if (not self:IsValid()) then return false end
+	if not self:IsValid() then return false end
 
 	self.On = on
 
-	if (on) then
+	if on then
 		self:ShowOutput(self.value_on)
 		self.Value = self.value_on
 	else
@@ -83,13 +83,13 @@ function ENT:ShowOutput(value)
 end
 
 local function On(pl, ent, mul)
-	if (not ent:IsValid()) then return false end
+	if not ent:IsValid() then return false end
 	if not gamemode.Call("PlayerUse", pl, ent) then return end
 	return ent:InputActivate(mul)
 end
 
 local function Off(pl, ent, mul)
-	if (not ent:IsValid()) then return false end
+	if not ent:IsValid() then return false end
 	if not gamemode.Call("PlayerUse", pl, ent) then return end
 	return ent:InputDeactivate(mul)
 end

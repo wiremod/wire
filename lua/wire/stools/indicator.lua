@@ -55,7 +55,7 @@ function TOOL:GetAngle(trace)
 	if Model == "models/props_borealis/bluebarrel001.mdl" or Model == "models/props_junk/PopCan01a.mdl" then
 		return Ang + Angle(-90, 0, 0)
 	elseif Model == "models/props_trainstation/trainstation_clock001.mdl" or Model == "models/segment.mdl" or Model == "models/segment2.mdl" then
-		return Ang + Angle(0, 0, (self:GetClientNumber("rotate90") * 90))
+		return Ang + Angle(0, 0, self:GetClientNumber("rotate90") * 90)
 	end
 	Ang.pitch = Ang.pitch + 90
 	return Ang

@@ -243,7 +243,7 @@ end
 e2function array fileReadList()
 	local plist = lists[self.player]
 
-	return (plist.uploaded and not plist.uploading and plist.data) and plist.data or {}
+	return plist.uploaded and not plist.uploading and plist.data and plist.data or {}
 end
 
 --- runOnFile event ---
@@ -252,7 +252,7 @@ __e2setcost(5)
 
 [deprecated = "Use the file events instead"]
 e2function void runOnFile(active)
-	run_on.file.ents[self.entity] = (active ~= 0)
+	run_on.file.ents[self.entity] = active ~= 0
 end
 
 [deprecated = "Use the file events instead"]
@@ -262,7 +262,7 @@ end
 
 [deprecated = "Use the file events instead"]
 e2function number fileClk(string filename)
-	return (self.data.runOnFile and run_on.file.name == filename) and 1 or 0
+	return self.data.runOnFile and run_on.file.name == filename and 1 or 0
 end
 
 -- runOnList event ---
@@ -281,7 +281,7 @@ end
 
 [deprecated = "Use the file events instead"]
 e2function number fileListClk(string dir)
-	return (self.data.runOnFileList and run_on.list.dir == dir) and 1 or 0
+	return self.data.runOnFileList and run_on.list.dir == dir and 1 or 0
 end
 
 --- Hooks 'n' Shit ---

@@ -60,7 +60,7 @@ end
 function ENT:ReadCell(Address)
 	Address = math.floor(Address)
 	for i = 1, 4 do
-		if (Address >= self.MemStart[i]) and (Address <= self.MemEnd[i]) then
+		if Address >= self.MemStart[i] and Address <= self.MemEnd[i] then
 			if self.Memory[i] then
 				if self.Memory[i].ReadCell then
 					self.DataBytes = self.DataBytes + 1
@@ -79,7 +79,7 @@ function ENT:WriteCell(Address, value)
 	Address = math.floor(Address)
 	local res = false
 	for i = 1, 4 do
-		if (Address >= self.MemStart[i]) and (Address <= self.MemEnd[i]) then
+		if Address >= self.MemStart[i] and Address <= self.MemEnd[i] then
 			if self.Memory[i] then
 				if self.Memory[i].WriteCell then
 					self.Memory[i]:WriteCell(Address + self.MemOffsets[i] - self.MemStart[i], value)

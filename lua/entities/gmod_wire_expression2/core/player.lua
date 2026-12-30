@@ -224,51 +224,51 @@ end
 __e2setcost(2)
 
 e2function number entity:keyForward()
-	return (IsValid(this) and this:IsPlayer() and this:KeyDown(IN_FORWARD)) and 1 or 0
+	return IsValid(this) and this:IsPlayer() and this:KeyDown(IN_FORWARD) and 1 or 0
 end
 
 e2function number entity:keyLeft()
-	return (IsValid(this) and this:IsPlayer() and this:KeyDown(IN_MOVELEFT)) and 1 or 0
+	return IsValid(this) and this:IsPlayer() and this:KeyDown(IN_MOVELEFT) and 1 or 0
 end
 
 e2function number entity:keyBack()
-	return (IsValid(this) and this:IsPlayer() and this:KeyDown(IN_BACK)) and 1 or 0
+	return IsValid(this) and this:IsPlayer() and this:KeyDown(IN_BACK) and 1 or 0
 end
 
 e2function number entity:keyRight()
-	return (IsValid(this) and this:IsPlayer() and this:KeyDown(IN_MOVERIGHT)) and 1 or 0
+	return IsValid(this) and this:IsPlayer() and this:KeyDown(IN_MOVERIGHT) and 1 or 0
 end
 
 e2function number entity:keyJump()
-	return (IsValid(this) and this:IsPlayer() and this:KeyDown(IN_JUMP)) and 1 or 0
+	return IsValid(this) and this:IsPlayer() and this:KeyDown(IN_JUMP) and 1 or 0
 end
 
 e2function number entity:keyAttack1()
-	return (IsValid(this) and this:IsPlayer() and this:KeyDown(IN_ATTACK)) and 1 or 0
+	return IsValid(this) and this:IsPlayer() and this:KeyDown(IN_ATTACK) and 1 or 0
 end
 
 e2function number entity:keyAttack2()
-	return (IsValid(this) and this:IsPlayer() and this:KeyDown(IN_ATTACK2)) and 1 or 0
+	return IsValid(this) and this:IsPlayer() and this:KeyDown(IN_ATTACK2) and 1 or 0
 end
 
 e2function number entity:keyUse()
-	return (IsValid(this) and this:IsPlayer() and this:KeyDown(IN_USE)) and 1 or 0
+	return IsValid(this) and this:IsPlayer() and this:KeyDown(IN_USE) and 1 or 0
 end
 
 e2function number entity:keyReload()
-	return (IsValid(this) and this:IsPlayer() and this:KeyDown(IN_RELOAD)) and 1 or 0
+	return IsValid(this) and this:IsPlayer() and this:KeyDown(IN_RELOAD) and 1 or 0
 end
 
 e2function number entity:keyZoom()
-	return (IsValid(this) and this:IsPlayer() and this:KeyDown(IN_ZOOM)) and 1 or 0
+	return IsValid(this) and this:IsPlayer() and this:KeyDown(IN_ZOOM) and 1 or 0
 end
 
 e2function number entity:keyWalk()
-	return (IsValid(this) and this:IsPlayer() and this:KeyDown(IN_WALK)) and 1 or 0
+	return IsValid(this) and this:IsPlayer() and this:KeyDown(IN_WALK) and 1 or 0
 end
 
 e2function number entity:keySprint()
-	return (IsValid(this) and this:IsPlayer() and this:KeyDown(IN_SPEED)) and 1 or 0
+	return IsValid(this) and this:IsPlayer() and this:KeyDown(IN_SPEED) and 1 or 0
 end
 
 e2function number entity:keyDuck()
@@ -277,11 +277,11 @@ e2function number entity:keyDuck()
 end
 
 e2function number entity:keyLeftTurn()
-	return (IsValid(this) and this:IsPlayer() and this:KeyDown(IN_LEFT)) and 1 or 0
+	return IsValid(this) and this:IsPlayer() and this:KeyDown(IN_LEFT) and 1 or 0
 end
 
 e2function number entity:keyRightTurn()
-	return (IsValid(this) and this:IsPlayer() and this:KeyDown(IN_RIGHT)) and 1 or 0
+	return IsValid(this) and this:IsPlayer() and this:KeyDown(IN_RIGHT) and 1 or 0
 end
 
 e2function number entity:keyPressed(string char)
@@ -342,8 +342,8 @@ local function UpdateKeys(ply, bind, key, state)
 	for chip, plys in pairs(KeyAlert) do
 		if IsValid(chip) then
 			local filter = plys[uid]
-			if (isbool(filter) and filter == true) or
-				(istable(filter) and (filter[keystate.pressedKey] == true or filter[keystate.pressedBind] == true)) then
+			if isbool(filter) and filter == true or
+				istable(filter) and (filter[keystate.pressedKey] == true or filter[keystate.pressedBind] == true) then
 
 				chip.context.data.runOnKeys = keystate
 				chip:Execute()
@@ -383,7 +383,7 @@ local function toggleRunOnKeys(self, ply, on, filter)
 	if on ~= 0 then
 		if not KeyAlert[ent] then KeyAlert[ent] = {} end
 
-		if filter == nil or (istable(filter) and next(filter) == nil) then
+		if filter == nil or istable(filter) and next(filter) == nil then
 			-- if no filter was specified (or an empty array) then allow all keys
 			filter = true
 		elseif istable(filter) then

@@ -84,9 +84,9 @@ function ENT:GetCap()
 			self.MaxAddress = self.DriveCap * 1024
 		else
 			local formatInfo = string.Explode("\n", formatData)
-			if (formatInfo[1] == "FLASH1") then
+			if formatInfo[1] == "FLASH1" then
 				self.DriveCap = tonumber(formatInfo[2]) or 0
-				self.MaxAddress = tonumber(formatInfo[3]) or (self.DriveCap * 1024)
+				self.MaxAddress = tonumber(formatInfo[3]) or self.DriveCap * 1024
 				self.FlashType = 1
 				self.BlockSize = 32
 			else
@@ -101,7 +101,7 @@ function ENT:GetCap()
 	end
 
 	--Can't have cap bigger than 256 in MP
-	if (not game.SinglePlayer()) and (self.DriveCap > 256) then
+	if not game.SinglePlayer() and self.DriveCap > 256 then
 		self.DriveCap = 256
 	end
 
@@ -126,7 +126,7 @@ function ENT:GetFloatTable(Text)
 	local text = Text
 	local tbl = {}
 	local ptr = 0
-	while (string.len(text) > 0) do
+	while string.len(text) > 0 do
 		local value = string.sub(text, 1, 24)
 		text = string.sub(text, 25)
 		tbl[ptr] = tonumber(value)
@@ -152,7 +152,7 @@ end
 function ENT:ReadCell(Address)
 	Address = math.floor(Address)
 	--DriveID should be > 0, and less than  4 in MP
-	if ((self.DriveID < 0) or (not game.SinglePlayer() and (self.DriveID >= 4))) then
+	if self.DriveID < 0 or not game.SinglePlayer() and self.DriveID >= 4 then
 		return nil
 	end
 
@@ -160,7 +160,7 @@ function ENT:ReadCell(Address)
 	if player:IsValid() then
 		local steamid = player:SteamID()
 		steamid = string.gsub(steamid, ":", "_")
-		if (steamid ~= "UNKNOWN") then
+		if steamid ~= "UNKNOWN" then
 			self.Owner_SteamID = steamid
 		else
 			self.Owner_SteamID = "SINGLEPLAYER"
@@ -173,7 +173,7 @@ function ENT:ReadCell(Address)
 		end
 
 		-- Check if address is valid
-		if (Address < self.DriveCap * 1024) and (Address >= 0) then
+		if Address < self.DriveCap * 1024 and Address >= 0 then
 			-- Compute address
 			local block = math.floor(Address / self.BlockSize)
 			local blockaddress = math.floor(Address) % self.BlockSize
@@ -211,15 +211,15 @@ end
 function ENT:WriteCell(Address, value)
 	Address = math.floor(Address)
 	--DriveID should be > 0, and less than  4 in MP
-	if ((self.DriveID < 0) or (not game.SinglePlayer() and (self.DriveID >= 4))) then
+	if self.DriveID < 0 or not game.SinglePlayer() and self.DriveID >= 4 then
 		return false
 	end
 
 	local player = self:GetPlayer()
-	if (player:IsValid()) then
+	if player:IsValid() then
 		local steamid = player:SteamID()
 		steamid = string.gsub(steamid, ":", "_")
-		if (steamid ~= "UNKNOWN") then
+		if steamid ~= "UNKNOWN" then
 			self.Owner_SteamID = steamid
 		else
 			self.Owner_SteamID = "SINGLEPLAYER"
@@ -232,7 +232,7 @@ function ENT:WriteCell(Address, value)
 		end
 
 		-- Check if address is valid
-		if (Address < self.DriveCap * 1024) and (Address >= 0) then
+		if Address < self.DriveCap * 1024 and Address >= 0 then
 			-- Compute address
 			local block = math.floor(Address / self.BlockSize)
 			local blockaddress = math.floor(Address) % self.BlockSize
@@ -294,37 +294,37 @@ function ENT:Think()
 end
 
 function ENT:TriggerInput(iname, value)
-	if (iname == "Clk") then
+	if iname == "Clk" then
 		self.Clk = value
-		if (self.Clk >= 1) then
+		if self.Clk >= 1 then
 			self:WriteCell(self.AWrite, self.Data)
-			if (self.ARead == self.AWrite) then
+			if self.ARead == self.AWrite then
 				local val = self:ReadCell(self.ARead)
-				if (val) then
+				if val then
 					Wire_TriggerOutput(self, "Data", val)
 					self.Out = val
 				end
 			end
 		end
-	elseif (iname == "AddrRead") then
+	elseif iname == "AddrRead" then
 		self.ARead = value
 		local val = self:ReadCell(value)
-		if (val) then
+		if val then
 			Wire_TriggerOutput(self, "Data", val)
 			self.Out = val
 		end
-	elseif (iname == "AddrWrite") then
+	elseif iname == "AddrWrite" then
 		self.AWrite = value
-		if (self.Clk >= 1) then
+		if self.Clk >= 1 then
 			self:WriteCell(self.AWrite, self.Data)
 		end
-	elseif (iname == "Data") then
+	elseif iname == "Data" then
 		self.Data = value
-		if (self.Clk >= 1) then
+		if self.Clk >= 1 then
 			self:WriteCell(self.AWrite, self.Data)
-			if (self.ARead == self.AWrite) then
+			if self.ARead == self.AWrite then
 				local val = self:ReadCell(self.ARead)
-				if (val) then
+				if val then
 					Wire_TriggerOutput(self, "Data", val)
 					self.Out = val
 				end

@@ -177,7 +177,7 @@ if SERVER then
 					chip.player,
 					string.format("The %s '%s' just accessed your chip '%s' via prop protection", playerType, player:Nick(), chip.name)
 				)
-			elseif (chip.alwaysAllow and chip.alwaysAllow[player]) then -- The player doesnt have prop protection perms, however the owner always allows for this chip (or they're invalid)
+			elseif chip.alwaysAllow and chip.alwaysAllow[player] then -- The player doesnt have prop protection perms, however the owner always allows for this chip (or they're invalid)
 				self:Download(player, chip)
 				player:SetAnimation(PLAYER_ATTACK1)
 			else -- The player doesn't have prop protection perms on the chip, ask the owner to give contents
@@ -353,7 +353,7 @@ if SERVER then
 		local toentID = net.ReadUInt(16)
 		local toent = Entity(toentID)
 
-		if (not IsValid(toent) or toent:GetClass() ~= "gmod_wire_expression2") then
+		if not IsValid(toent) or toent:GetClass() ~= "gmod_wire_expression2" then
 			SendFailedUpload(ply, "Invalid Expression chip specified. Upload aborted.")
 			return
 		end
@@ -464,7 +464,7 @@ if SERVER then
 				E2.player,
 				string.format("The %s '%s' just accessed your chip '%s' via prop protection", playerType, player:Nick(), E2.name)
 			)
-		elseif (E2.alwaysAllow and E2.alwaysAllow[player]) then
+		elseif E2.alwaysAllow and E2.alwaysAllow[player] then
 			WireLib.Expression2Download(player, E2)
 		else
 			if IsValid(E2.player) then
@@ -861,7 +861,7 @@ if CLIENT then
 			}
 		})
 
-		if (wire_expression2_editor == nil) then initE2Editor() end
+		if wire_expression2_editor == nil then initE2Editor() end
 
 		local FileBrowser = vgui.Create("wire_expression2_browser", panel)
 		FileBrowser.OpenOnSingleClick = wire_expression2_editor
@@ -893,7 +893,7 @@ if CLIENT then
 	end
 
 	function openE2Editor()
-		if (wire_expression2_editor == nil) then initE2Editor() end
+		if wire_expression2_editor == nil then initE2Editor() end
 		wire_expression2_editor:Open()
 	end
 
@@ -993,13 +993,13 @@ if CLIENT then
 			DrawTextOutline(what, "Expression2ToolScreenFont", 128, 128, Color(224, 224, 224, 255), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER, Color(0, 0, 0, 255), 4)
 
 			if percent then
-				draw.RoundedBox(4, 128 - w / 2 - 2, 128 + h / 2 - 0, ((w + 4) * percent) / 100, h2 - 4, Color(0, 0, 0, 255))
-				draw.RoundedBox(2, 128 - w / 2 + 2, 128 + h / 2 + 4, ((w - 4) * percent) / 100, h2 - 12, Color(224, 224, 224, 255))
+				draw.RoundedBox(4, 128 - w / 2 - 2, 128 + h / 2 - 0, (w + 4) * percent / 100, h2 - 4, Color(0, 0, 0, 255))
+				draw.RoundedBox(2, 128 - w / 2 + 2, 128 + h / 2 + 4, (w - 4) * percent / 100, h2 - 12, Color(224, 224, 224, 255))
 			end
 
 			if percent2 then
-				draw.RoundedBox(4, 128 - w / 2 - 2, 128 + h / 2 + 24, ((w + 4) * percent2) / 100, h2 - 4, Color(0, 0, 0, 255))
-				draw.RoundedBox(2, 128 - w / 2 + 2, 128 + h / 2 + 28, ((w - 4) * percent2) / 100, h2 - 12, Color(224, 224, 224, 255))
+				draw.RoundedBox(4, 128 - w / 2 - 2, 128 + h / 2 + 24, (w + 4) * percent2 / 100, h2 - 4, Color(0, 0, 0, 255))
+				draw.RoundedBox(2, 128 - w / 2 + 2, 128 + h / 2 + 28, (w - 4) * percent2 / 100, h2 - 12, Color(224, 224, 224, 255))
 			end
 		elseif name then
 			DrawTextOutline("Expression 2", "Expression2ToolScreenFont", 128, 128, Color(224, 224, 224, 255), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER, Color(0, 0, 0, 255), 4)

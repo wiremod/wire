@@ -99,13 +99,13 @@ end
 function ENT:UpdateOverlay()
 	self:SetOverlayText(
 		string.format("Default to Zero: %s\nCumulative: %s\nMin: %s,%s\nMax: %s,%s\n%s\n\nActivated: %s%s",
-			(self.DefaultToZero == 1) and "Yes" or "No",
-			(self.ShowRateOfChange == 0) and "Yes" or "No",
+			self.DefaultToZero == 1 and "Yes" or "No",
+			self.ShowRateOfChange == 0 and "Yes" or "No",
 			self.ClampXMin, self.ClampYMin,
 			self.ClampXMax, self.ClampYMax,
 			IsValid(self.pod) and "Linked to: " .. self.pod:GetModel() or "Not linked",
 			self.enabled and "Yes" or "No",
-			(self.enabled == true and IsValid(self.driver)) and "\nIn use by: " .. self.driver:Nick() or ""
+			self.enabled == true and IsValid(self.driver) and "\nIn use by: " .. self.driver:Nick() or ""
 		)
 	)
 end
@@ -292,14 +292,14 @@ function ENT:TriggerInput(iname, value)
 	elseif iname == "UnfreezeYaw" then
 		self.freezeYaw = value == 0
 	elseif iname == "Vehicle" then
-		if (TypeID(value) ~= TYPE_ENTITY) then return end
-		if (not IsValid(value)) then return end
+		if TypeID(value) ~= TYPE_ENTITY then return end
+		if not IsValid(value) then return end
 
 		self:LinkEnt(value)
 	elseif iname == "Vehicles" then
 		for k, v in ipairs(value) do
-			if (TypeID(v) ~= TYPE_ENTITY) then continue end
-			if (not IsValid(v)) then continue end
+			if TypeID(v) ~= TYPE_ENTITY then continue end
+			if not IsValid(v) then continue end
 			self:LinkEnt(v)
 		end
 	end

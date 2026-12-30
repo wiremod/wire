@@ -60,7 +60,7 @@ function HCOMP:formatPrefix(param1, param2, param3)
 		file = currentPosition.File
 	end
 
-	if (not file) or (not line) or (not col) then
+	if not file or not line or not col then
 		error("[global 1:1] Internal error 048")
 	end
 
@@ -466,7 +466,7 @@ function HCOMP:UnprotectedCompile()
 								Vector = labelData.Value,
 								Size = labelData.DebugAsVector -- vector size
 							}
-						elseif (labelData.Type == "Variable") or (labelData.DebugAsVariable) then
+						elseif labelData.Type == "Variable" or labelData.DebugAsVariable then
 							self.DebugInfo.Labels[string.upper(labelData.Name)] = {
 								Offset = labelData.Value
 							}
@@ -768,7 +768,7 @@ function HCOMP:IntegerToBinary(n)
 	-- Convert to binary
 	local bits = {}
 	local cnt = 0
-	while (n > 0) and (cnt < 48) do
+	while n > 0 and cnt < 48 do
 		local bit = n % 2
 		bits[cnt] = bit
 
@@ -796,7 +796,7 @@ function HCOMP:BinaryToInteger(bits)
 
 	-- Convert to integer
 	for i = 0, 48 - 2 do
-		result = result + (bits[i] or 0) * (2 ^ i)
+		result = result + (bits[i] or 0) * 2 ^ i
 	end
 
 	-- Add sign

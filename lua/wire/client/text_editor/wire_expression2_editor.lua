@@ -2239,7 +2239,7 @@ function Editor:Setup(title, location, editor_type)
 	self:SetEditorMode(editor_type or "Default")
 	local editor_mode = WireTextEditor.Modes[self:GetEditorMode() or "Default"]
 
-	local help_mode = E2Helper.Modes[editor_type or ""] or E2Helper.Modes[(editor_mode and editor_mode.E2HelperCategory) or ""]
+	local help_mode = E2Helper.Modes[editor_type or ""] or E2Helper.Modes[editor_mode and editor_mode.E2HelperCategory or ""]
 
 	if help_mode then -- Add "E2Helper" button
 		local e2_help = vgui.Create("Button", self.C.Menu)

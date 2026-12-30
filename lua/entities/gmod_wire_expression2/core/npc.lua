@@ -69,7 +69,7 @@ e2function void entity:npcGiveWeapon(string rv2)
 
 	local weapon = this:GetActiveWeapon()
 	if weapon:IsValid() then
-		if weapon:GetClass() == ("weapon_" .. rv2) then return end
+		if weapon:GetClass() == "weapon_" .. rv2 then return end
 		weapon:Remove()
 	end
 

@@ -76,7 +76,7 @@ function ENT:SetSpeed(s) self.speed = s end
 function ENT:SetStrength(s)
 	self.strength = s
 	local phys = self:GetPhysicsObject()
-	if (phys:IsValid()) then
+	if phys:IsValid() then
 		phys:SetMass(150 * s)
 	end
 end
@@ -170,11 +170,11 @@ function ENT:Think()
 end
 
 function ENT:PhysicsSimulate(phys, deltatime)
-	if (self:IsOn()) then
+	if self:IsOn() then
 		local Pos = phys:GetPos()
 
-		if (self:GetZVelocity() ~= 0) then
-			self:SetZTarget(self:GetZTarget() + (self:GetZVelocity() * deltatime * self:GetSpeed()))
+		if self:GetZVelocity() ~= 0 then
+			self:SetZTarget(self:GetZTarget() + self:GetZVelocity() * deltatime * self:GetSpeed())
 		end
 
 		phys:Wake()
@@ -183,11 +183,11 @@ function ENT:PhysicsSimulate(phys, deltatime)
 		local Distance = self:GetZTarget() - Pos.z
 		local AirResistance = self:GetAirResistance()
 
-		if (Distance == 0) then return end
+		if Distance == 0 then return end
 
 		local Exponent = Distance ^ 2
 
-		if (Distance < 0) then
+		if Distance < 0 then
 			Exponent = Exponent * -1
 		end
 
@@ -196,7 +196,7 @@ function ENT:PhysicsSimulate(phys, deltatime)
 		local physVel = phys:GetVelocity()
 		local zVel = physVel.z
 
-		Exponent = Exponent - (zVel * deltatime * 600 * (AirResistance + 1))
+		Exponent = Exponent - zVel * deltatime * 600 * (AirResistance + 1)
 		-- The higher you make this 300 the less it will flop about
 		-- I'm thinking it should actually be relative to any objects we're connected to
 		-- Since it seems to flop more and more the heavier the object

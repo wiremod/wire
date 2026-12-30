@@ -7,7 +7,7 @@
 WireToolSetup.setCategory("Input, Output/Mouse Interaction")
 WireToolSetup.open("graphics_tablet", "Graphics Tablet", "gmod_wire_graphics_tablet", nil, "Graphics Tablet")
 
-if (CLIENT) then
+if CLIENT then
 	language.Add("Tool.wire_graphics_tablet.name", "Graphics Tablet Tool (Wire)")
 	language.Add("Tool.wire_graphics_tablet.desc", "Tracks cursor coordinates and Use key presses on the tablet")
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }

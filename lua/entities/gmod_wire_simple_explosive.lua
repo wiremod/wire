@@ -14,7 +14,7 @@ function ENT:Initialize()
 	self:SetSolid(SOLID_VPHYSICS)
 
 	local phys = self:GetPhysicsObject()
-	if (phys:IsValid()) then
+	if phys:IsValid() then
 		phys:Wake()
 	end
 
@@ -31,7 +31,7 @@ function ENT:Setup(key, damage, removeafter, radius)
 	self.radius = math.Clamp(radius, 1, wire_explosive_range:GetFloat())
 	self.Exploded = false
 
-	if (self.damage > 0) then
+	if self.damage > 0 then
 		self.NormInfo = "Damage: " .. math.floor(self.damage) .. "\nRadius: " .. math.floor(self.radius)
 	else
 		self.NormInfo = "Radius: " .. math.floor(self.radius)
@@ -46,10 +46,10 @@ function ENT:OnTakeDamage(dmginfo)
 end
 
 function ENT:TriggerInput(iname, value)
-	if (iname == "Detonate") then
-		if (not self.Exploded) and (math.abs(value) == self.key) then
+	if iname == "Detonate" then
+		if not self.Exploded and math.abs(value) == self.key then
 			self:Explode()
-		elseif (value == 0) then
+		elseif value == 0 then
 			self.Exploded = false
 		end
 	end
@@ -57,15 +57,15 @@ end
 
 function ENT:Explode()
 
-	if (not self:IsValid()) then return end
-	if (self.Exploded) then return end
+	if not self:IsValid() then return end
+	if self.Exploded then return end
 	if self.DisabledByTimeUntil > CurTime() then return end
 	self.DisabledByTimeUntil = CurTime() + wire_explosive_delay:GetFloat()
 
 	local ply = self:GetPlayer()
 	if not IsValid(ply) then ply = self end
 
-	if (self.damage > 0) then
+	if self.damage > 0 then
 		util.BlastDamage(self, ply, self:GetPos(), self.radius, self.damage)
 	end
 
@@ -76,14 +76,14 @@ function ENT:Explode()
 	self.Exploded = true
 	self:ShowOutput()
 
-	if (self.removeafter) then
+	if self.removeafter then
 		self:Remove()
 		return
 	end
 end
 
 function ENT:ShowOutput()
-	if (self.Exploded) then
+	if self.Exploded then
 		self:SetOverlayText("Exploded\n" .. self.NormInfo)
 	else
 		self:SetOverlayText("Explosive\n" .. self.NormInfo)

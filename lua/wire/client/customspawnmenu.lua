@@ -368,7 +368,7 @@ local function AddNode(list, text, icon, cookietext)
 
 	function node:DoClick()
 		if autocollapse:GetBool() then
-			local parent = (list.RootNode and list.RootNode.ChildNodes:GetChildren() or list.ChildNodes:GetChildren())
+			local parent = list.RootNode and list.RootNode.ChildNodes:GetChildren() or list.ChildNodes:GetChildren()
 			expandall(false, parent)
 		end
 
@@ -544,7 +544,7 @@ function PANEL:LoadToolsFromTable(inTable)
 	-- Then, we add all tools to the DTree
 	for k, v in pairs(self.ToolTable) do
 
-		if (istable(v)) then
+		if istable(v) then
 
 			-- Remove these from the table so we can
 			-- send the rest of the table to the other

@@ -412,7 +412,7 @@ function WireLib.AdjustSpecialInputs(ent, names, types, descs)
 	for n, v in ipairs(names) do
 		local name, desc, tp = ParsePortName(v, types[n] or "NORMAL", descs and descs[n])
 
-		if (ent_ports[name]) then
+		if ent_ports[name] then
 			if tp ~= ent_ports[name].Type then
 				timer.Simple(0, function() WireLib.Link_Clear(ent, name) end)
 				ent_ports[name].Value = WireLib.GetDefaultForType(tp)
@@ -440,7 +440,7 @@ function WireLib.AdjustSpecialInputs(ent, names, types, descs)
 	end
 
 	for portname, port in pairs(ent_ports) do
-		if (port.Keep) then
+		if port.Keep then
 			port.Keep = nil
 		else
 			WireLib.Link_Clear(ent, portname)
@@ -509,7 +509,7 @@ function WireLib.AdjustSpecialOutputs(ent, names, types, descs)
 	end
 
 	for portname, port in pairs(ent_ports) do
-		if (port.Keep) then
+		if port.Keep then
 			port.Keep = nil
 		else
 			WireLib.DisconnectOutput(ent, portname)
@@ -538,7 +538,7 @@ function WireLib.RetypeInputs(ent, iname, itype, descs)
 	if not HasPorts(ent) then return end
 
 	local ent_ports = ent.Inputs
-	if (not ent_ports[iname]) or (not itype) then return end
+	if not ent_ports[iname] or not itype then return end
 	if itype ~= ent_ports[iname].Type then
 		WireLib.Link_Clear(ent, iname)
 		ent_ports[iname].Type = itype
@@ -554,7 +554,7 @@ function WireLib.RetypeOutputs(ent, oname, otype, descs)
 	if not HasPorts(ent) then return end
 
 	local ent_ports = ent.Outputs
-	if (not ent_ports[oname]) or (not otype) then return end
+	if not ent_ports[oname] or not otype then return end
 	if otype ~= ent_ports[oname].Type then
 		WireLib.DisconnectOutput(ent, oname)
 		ent_ports[oname].Type = otype
@@ -571,12 +571,12 @@ function WireLib.Restored(ent, force_outputs)
 	if not HasPorts(ent) then return end
 
 	local ent_ports = ent.Inputs
-	if (ent_ports) then
+	if ent_ports then
 		for name, port in pairs(ent_ports) do
-			if (not port.Material) then -- Must be an old save
+			if not port.Material then -- Must be an old save
 				port.Name = name
 
-				if (port.Ropes) then
+				if port.Ropes then
 					for _, rope in pairs(port.Ropes) do
 						rope:Remove()
 					end
@@ -590,19 +590,19 @@ function WireLib.Restored(ent, force_outputs)
 			port.Color = port.Color or Color(255, 255, 255, 255)
 			port.Width = port.Width or 2
 			port.StartPos = port.StartPos or Vector(0, 0, 0)
-			if port.Src and (not port.Path) then
+			if port.Src and not port.Path then
 				port.Path = { { Entity = port.Src, Pos = Vector(0, 0, 0) } }
 			end
 		end
 	end
 
 	local ent_ports = ent.Outputs
-	if (ent_ports) then
+	if ent_ports then
 		for _, port in pairs(ent_ports) do
 			port.Entity = ent
 			port.Type = port.Type or "NORMAL"
 		end
-	elseif (force_outputs) then
+	elseif force_outputs then
 		ent.Outputs = WireLib.CreateOutputs(ent, force_outputs)
 	end
 end
@@ -612,16 +612,16 @@ local function ClearPorts(ports, ConnectEnt, DontSendToCL, Removing)
 
 	-- There is a strange bug, not all the links get removed at once.
 	-- It works when you run it multiple times.
-	while (Valid and (EmergencyBreak < 32)) do
+	while Valid and EmergencyBreak < 32 do
 		local newValid = nil
 
 		for k, v in ipairs(ports) do
 			local Ent, Name = v.Entity, v.Name
-			if (IsValid(Ent) and (not ConnectEnt or (ConnectEnt == Ent))) then
+			if IsValid(Ent) and (not ConnectEnt or ConnectEnt == Ent) then
 				local ports = Ent.Inputs
-				if (ports) then
+				if ports then
 					local port = ports[Name]
-					if (port) then
+					if port then
 						WireLib.Link_Clear(Ent, Name, DontSendToCL, Removing)
 						newValid = true
 					end
@@ -678,11 +678,11 @@ function WireLib.Remove(ent, DontUnList)
 end
 
 local function Wire_Link(dst, dstid, src, srcid, path)
-	if (not IsValid(dst) or not HasPorts(dst) or not dst.Inputs or not dst.Inputs[dstid]) then
+	if not IsValid(dst) or not HasPorts(dst) or not dst.Inputs or not dst.Inputs[dstid] then
 		Msg("Wire_link: Invalid destination!\n")
 		return
 	end
-	if (not IsValid(src) or not HasPorts(src) or not src.Outputs or not src.Outputs[srcid]) then
+	if not IsValid(src) or not HasPorts(src) or not src.Outputs or not src.Outputs[srcid] then
 		Msg("Wire_link: Invalid source!\n")
 		return
 	end
@@ -690,12 +690,12 @@ local function Wire_Link(dst, dstid, src, srcid, path)
 	local input = dst.Inputs[dstid]
 	local output = src.Outputs[srcid]
 
-	if (IsValid(input.Src)) then
-		if (input.Src.Outputs) then
+	if IsValid(input.Src) then
+		if input.Src.Outputs then
 			local oldOutput = input.Src.Outputs[input.SrcId]
-			if (oldOutput) then
+			if oldOutput then
 				for k, v in ipairs(oldOutput.Connected) do
-					if (v.Entity == dst) and (v.Name == dstid) then
+					if v.Entity == dst and v.Name == dstid then
 						table.remove(oldOutput.Connected, k)
 					end
 				end
@@ -782,13 +782,13 @@ local function Wire_Unlink(ent, iname, DontSendToCL, Removing)
 	if not HasPorts(ent) then return end
 
 	local input = ent.Inputs[iname]
-	if (input) then
-		if (IsValid(input.Src)) then
+	if input then
+		if IsValid(input.Src) then
 			local outputs = input.Src.Outputs or {}
 			local output = outputs[input.SrcId]
-			if (output) then
+			if output then
 				for k, v in ipairs(output.Connected) do
-					if (v.Entity == ent) and (v.Name == iname) then
+					if v.Entity == ent and v.Name == iname then
 						table.remove(output.Connected, k)
 					end
 				end
@@ -809,10 +809,10 @@ local function Wire_Unlink(ent, iname, DontSendToCL, Removing)
 		input.SrcId = nil
 		input.Path = nil
 
-		if (Removing) then return end
+		if Removing then return end
 		WireLib.TriggerInput(ent, iname, WireLib.GetDefaultForType(input.Type), nil)
 
-		if (DontSendToCL) then return end
+		if DontSendToCL then return end
 		WireLib._SetLink(input)
 	end
 end
@@ -820,7 +820,7 @@ end
 function WireLib.Link_Start(idx, ent, pos, iname, material, color, width)
 	if not IsValid(ent) then return end
 	if not HasPorts(ent) then return end
-	if (not ent.Inputs or not ent.Inputs[iname]) then return end
+	if not ent.Inputs or not ent.Inputs[iname] then return end
 
 	local input = ent.Inputs[iname]
 
@@ -866,7 +866,7 @@ function WireLib.Link_End(idx, ent, pos, oname, pl)
 	if not HasPorts(ent) then return end
 	if not ent.Outputs then return end
 
-	if (CurLink[idx].Dst:GetClass() == "gmod_wire_sensor") and (ent:GetClass() ~= "gmod_wire_target_finder") then
+	if CurLink[idx].Dst:GetClass() == "gmod_wire_sensor" and ent:GetClass() ~= "gmod_wire_target_finder" then
 		MsgN("Wire_link: Beacon Sensor can only be wired to a Target Finder!")
 		if pl then
 			WireLib.AddNotify(pl, "Beacon Sensor can only be wired to a Target Finder!", NOTIFY_GENERIC, 7)
@@ -886,7 +886,7 @@ function WireLib.Link_End(idx, ent, pos, oname, pl)
 		return
 	end
 	--Msg("input type= " .. input.Type .. "  output type= " .. (output.Type or "NIL") .. "\n")	-- I bet that was getting anoying (TAD2020)
-	if (input.Type ~= output.Type) and (input.Type ~= "ANY") and (output.Type ~= "ANY") then
+	if input.Type ~= output.Type and input.Type ~= "ANY" and output.Type ~= "ANY" then
 		local text = "Data Type Mismatch! Input takes " .. input.Type .. " and Output gives " .. output.Type
 		MsgN(text)
 		if pl then WireLib.AddNotify(pl, text, NOTIFY_GENERIC, 7) end
@@ -897,7 +897,7 @@ function WireLib.Link_End(idx, ent, pos, oname, pl)
 	table.insert(CurLink[idx].Path, { Entity = ent, Pos = pos })
 	Wire_Link(CurLink[idx].Dst, CurLink[idx].DstId, ent, oname, CurLink[idx].Path)
 
-	if (WireLib.DT[input.Type].BiDir) then
+	if WireLib.DT[input.Type].BiDir then
 		Wire_Link(ent, oname, CurLink[idx].Dst, CurLink[idx].DstId, {})
 	end
 
@@ -978,12 +978,12 @@ end)
 
 -- used for welding wired stuff, if trace is world, the ent is not welded and is frozen instead
 function WireLib.Weld(ent, traceEntity, tracePhysicsBone, DOR, collision, AllowWorldWeld)
-	if (not ent or not traceEntity or traceEntity:IsNPC() or traceEntity:IsPlayer()) then return end
+	if not ent or not traceEntity or traceEntity:IsNPC() or traceEntity:IsPlayer() then return end
 	local phys = ent:GetPhysicsObject()
-	if (traceEntity:IsValid()) or (traceEntity:IsWorld() and AllowWorldWeld) then
+	if traceEntity:IsValid() or traceEntity:IsWorld() and AllowWorldWeld then
 		local const = constraint.Weld(ent, traceEntity, 0, tracePhysicsBone, 0, not collision, DOR)
 		-- Don't disable collision if it's not attached to anything
-		if (not collision) then
+		if not collision then
 			if phys:IsValid() then phys:EnableCollisions(false) end
 			ent.nocollide = true
 		end
@@ -1059,7 +1059,7 @@ function WireLib.BuildDupeInfo(Ent)
 				end
 
 				local n = #info.Wires[portname].Path
-				if (n > 0) and (info.Wires[portname].Path[n].Entity == info.Wires[portname].Src) then
+				if n > 0 and info.Wires[portname].Path[n].Entity == info.Wires[portname].Src then
 					info.Wires[portname].SrcPos = info.Wires[portname].Path[n].Pos
 					table.remove(info.Wires[portname].Path, n)
 				end
@@ -1081,7 +1081,7 @@ hook.Add("Wire_ApplyDupeInfo", "Wire_AddWirelink", function(ply, inputEnt, outpu
 		if not outputEnt.extended then
 			WireLib.CreateWirelinkOutput(ply, outputEnt, { true })
 		end
-	elseif inputData.SrcId == "entity" and ((outputEnt.Outputs and not outputEnt.Outputs.entity) or not outputEnt.Outputs) then -- if the input name is 'entity', and the target entity doesn't have that output...
+	elseif inputData.SrcId == "entity" and (outputEnt.Outputs and not outputEnt.Outputs.entity or not outputEnt.Outputs) then -- if the input name is 'entity', and the target entity doesn't have that output...
 		WireLib.CreateEntityOutput(ply, outputEnt, { true })
 	end
 end)

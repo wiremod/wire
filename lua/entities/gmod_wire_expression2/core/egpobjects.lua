@@ -69,7 +69,7 @@ e2function number operator_is(egpobject egpo)
 end
 
 e2function number operator==(egpobject lhs, egpobject rhs)
-	return (lhs == rhs) and 1 or 0
+	return lhs == rhs and 1 or 0
 end
 
 ---- Functions
@@ -102,7 +102,7 @@ e2function void egpobject:setOrder(order)
 	local egp = this.EGP
 	if not EGP:IsAllowed(self, egp) then return end
 	local bool, k = hasObject(egp, this.index)
-	if (bool) then
+	if bool then
 		if EGP:SetOrder(egp, k, order) then
 			EGP:DoAction(egp, self, "SendObject", this)
 			Update(self, egp)
@@ -617,20 +617,20 @@ __e2setcost(3)
 [nodiscard]
 e2function vector2 egpobject:getPos()
 	if not isValid(this) then return self:throw("Invalid EGP Object", { -1, -1 }) end
-	return (this.x and this.y and { this.x, this.y }) or { -1, -1 }
+	return this.x and this.y and { this.x, this.y } or { -1, -1 }
 end
 
 
 [nodiscard]
 e2function vector egpobject:getPosAng()
 	if not isValid(this) then return self:throw("Invalid EGP Object", Vector(-1, -1, -1)) end
-	return (this.x and this.y and this.angle and Vector(this.x, this.y, this.angle)) or Vector(-1, -1, -1)
+	return this.x and this.y and this.angle and Vector(this.x, this.y, this.angle) or Vector(-1, -1, -1)
 end
 
 [nodiscard]
 e2function vector2 egpobject:getSize()
 	if not isValid(this) then return self:throw("Invalid EGP Object", { -1, -1 }) end
-	return (this.w and this.h and { this.w, this.h }) or { -1, -1 }
+	return this.w and this.h and { this.w, this.h } or { -1, -1 }
 end
 
 [nodiscard]
@@ -642,13 +642,13 @@ end
 [nodiscard]
 e2function vector4 egpobject:getColor4()
 	if not isValid(this) then return self:throw("Invalid EGP Object", { -1, -1, -1, -1 }) end
-	return (this.r and this.g and this.b and this.a and { this.r, this.g, this.b, this.a }) or { -1, -1, -1, -1 }
+	return this.r and this.g and this.b and this.a and { this.r, this.g, this.b, this.a } or { -1, -1, -1, -1 }
 end
 
 [nodiscard]
 e2function vector egpobject:getColor()
 	if not isValid(this) then return self:throw("Invalid EGP Object", Vector(-1, -1, -1)) end
-	return (this.r and this.g and this.b and Vector(this.r, this.g, this.b)) or Vector(-1, -1, -1)
+	return this.r and this.g and this.b and Vector(this.r, this.g, this.b) or Vector(-1, -1, -1)
 end
 
 [nodiscard]

@@ -1,7 +1,7 @@
 WireToolSetup.setCategory("Input, Output/Data Transfer")
 WireToolSetup.open("twoway_radio", "Two-way Radio", "gmod_wire_twoway_radio", nil, "Two-way Radios")
 
-if (CLIENT) then
+if CLIENT then
 	language.Add("Tool.wire_twoway_radio.name", "Two-Way Radio Tool (Wire)")
 	language.Add("Tool.wire_twoway_radio.desc", "Exchanges four signals in each direction between two paired radios")
 

@@ -57,7 +57,7 @@ local WriteStreamQueue = {
 		Clean = function(self)
 			local t = CurTime()
 			for k, stream in pairs(self.queue) do
-				if (next(stream.clients) ~= nil and t >= stream.timeout) or t >= self.activitytimeout then
+				if next(stream.clients) ~= nil and t >= stream.timeout or t >= self.activitytimeout then
 					stream:Remove()
 					self.queue[k] = nil
 				end
@@ -200,7 +200,7 @@ local WritingDataItem = {
 
 		GetProgress = function(self, ply)
 			local client = self.clients[ply]
-			return client and (client.progress / #self.chunks) or 0
+			return client and client.progress / #self.chunks or 0
 		end,
 
 		Remove = function(self)

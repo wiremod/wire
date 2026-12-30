@@ -28,7 +28,7 @@ function TOOL:LeftClick(trace)
 	local Phys = trace.Entity:GetPhysicsObjectNum(trace.PhysicsBone)
 	self:SetObject(iNum + 1, trace.Entity, trace.HitPos, Phys, trace.PhysicsBone, trace.HitNormal)
 
-	if (iNum > 1) then
+	if iNum > 1 then
 		if CLIENT then
 			self:ClearObjects()
 			return true
@@ -60,7 +60,7 @@ function TOOL:LeftClick(trace)
 		self:ClearObjects()
 		self:SetStage(0)
 
-	elseif (iNum == 1) then
+	elseif iNum == 1 then
 		if CLIENT then
 			return true
 		end

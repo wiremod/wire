@@ -36,7 +36,7 @@ function table.Compact(tbl, cb, n) -- luacheck: ignore
 		end
 	end
 
-	while (cpos <= n) do
+	while cpos <= n do
 		tbl[cpos] = nil
 		cpos = cpos + 1
 	end
@@ -1087,7 +1087,7 @@ function WireLib.ParseEscapes(str)
 			local num = string_match(arg, "^(%d?%d?)")
 			if not num then return false end
 			local tonum = tonumber(i .. num)
-			return tonum < 256 and (string_char(tonum) .. string_sub(arg, #num + 1))
+			return tonum < 256 and string_char(tonum) .. string_sub(arg, #num + 1)
 		elseif i == "u" then
 			local num = string_match(arg, "^{(%x%x?%x?%x?%x?%x?)}")
 			if not num then return false end
@@ -1268,8 +1268,8 @@ do
 			end
 
 			-- update net integer precisions if interestingBinds exceeds 32
-			if (BUTTON_CODE_COUNT >= 65536) then ErrorNoHalt("ERROR! BUTTON_CODE_COUNT exceeds 65536!") end
-			if (#interestingBinds >= 32) then ErrorNoHalt("ERROR! Interesting binds exceeds 32!") end
+			if BUTTON_CODE_COUNT >= 65536 then ErrorNoHalt("ERROR! BUTTON_CODE_COUNT exceeds 65536!") end
+			if #interestingBinds >= 32 then ErrorNoHalt("ERROR! Interesting binds exceeds 32!") end
 
 			net.Start(MESSAGE_NAME)
 			net.WriteUInt(#data, 8)

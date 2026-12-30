@@ -41,8 +41,8 @@ end
 
 function ENT:ClutchExists(Ent1, Ent2)
 	for k, _ in pairs(self.clutch_ballsockets) do
-		if (Ent1 == k.Ent1 and Ent2 == k.Ent2) or
-			(Ent1 == k.Ent2 and Ent2 == k.Ent1) then
+		if Ent1 == k.Ent1 and Ent2 == k.Ent2 or
+			Ent1 == k.Ent2 and Ent2 == k.Ent1 then
 			return true
 		end
 	end

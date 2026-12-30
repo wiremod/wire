@@ -30,7 +30,7 @@ end
 
 e2function void selfDestructAll()
 	for k, v in pairs(constraint.GetAllConstrainedEntities(self.entity)) do
-		if (getOwner(self, v) == self.player) then
+		if getOwner(self, v) == self.player then
 			v:Remove()
 		end
 	end
@@ -47,9 +47,9 @@ __e2setcost(10)
 [nodiscard]
 e2function array ioOutputEntities(string output)
 	local ret = {}
-	if (self.entity.Outputs[output]) then
+	if self.entity.Outputs[output] then
 		local tbl = self.entity.Outputs[output].Connected
-		for i = 1, #tbl do if (IsValid(tbl[i].Entity)) then ret[#ret + 1] = tbl[i].Entity end end
+		for i = 1, #tbl do if IsValid(tbl[i].Entity) then ret[#ret + 1] = tbl[i].Entity end end
 		self.prf = self.prf + #ret
 	end
 	return ret

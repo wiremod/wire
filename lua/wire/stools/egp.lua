@@ -14,13 +14,13 @@ TOOL.ClientConVar["translucent"] = 0
 WireToolSetup.BaseLang()
 WireToolSetup.SetupMax(5)
 
-if (SERVER) then
+if SERVER then
 	local function SpawnEnt(ply, Pos, Ang, model, class)
-		if IsValid(ply) and (not ply:CheckLimit("wire_egps")) then return false end
+		if IsValid(ply) and not ply:CheckLimit("wire_egps") then return false end
 		if not ply then ply = game.GetWorld() end -- For Garry's Map Saver
 		if model and not WireLib.CanModel(ply, model) then return false end
 		local ent = ents.Create(class)
-		if (model) then ent:SetModel(model) end
+		if model then ent:SetModel(model) end
 		ent:SetAngles(Ang)
 		ent:SetPos(Pos)
 		ent:Spawn()
@@ -35,12 +35,12 @@ if (SERVER) then
 	end
 
 	local function SpawnEGP(ply, Pos, Ang, model)
-		if (EGP.ConVars.AllowScreen:GetInt() == 0) then
+		if EGP.ConVars.AllowScreen:GetInt() == 0 then
 			ply:ChatPrint("[EGP] The server has blocked EGP screens.")
 			return
 		end
 		local ent = SpawnEnt(ply, Pos, Ang, model, "gmod_wire_egp")
-		if (ent and ent:IsValid()) then
+		if ent and ent:IsValid() then
 			ent.EGP_Duplicated = true
 			timer.Simple(0.5, function() ent.EGP_Duplicated = nil end)
 		end
@@ -48,12 +48,12 @@ if (SERVER) then
 	end
 	duplicator.RegisterEntityClass("gmod_wire_egp", SpawnEGP, "Pos", "Ang", "model")
 	local function SpawnHUD(ply, Pos, Ang)
-		if (EGP.ConVars.AllowHUD:GetInt() == 0) then
+		if EGP.ConVars.AllowHUD:GetInt() == 0 then
 			ply:ChatPrint("[EGP] The server has blocked EGP HUDs.")
 			return
 		end
 		local ent = SpawnEnt(ply, Pos, Ang, "models/bull/dynamicbutton.mdl", "gmod_wire_egp_hud")
-		if (ent and ent:IsValid()) then
+		if ent and ent:IsValid() then
 			ent.EGP_Duplicated = true
 			timer.Simple(0.5, function() ent.EGP_Duplicated = nil end)
 		end
@@ -61,12 +61,12 @@ if (SERVER) then
 	end
 	duplicator.RegisterEntityClass("gmod_wire_egp_hud", SpawnHUD, "Pos", "Ang")
 	local function SpawnEmitter(ply, Pos, Ang)
-		if (EGP.ConVars.AllowEmitter:GetInt() == 0) then
+		if EGP.ConVars.AllowEmitter:GetInt() == 0 then
 			ply:ChatPrint("[EGP] The server has blocked EGP emitters.")
 			return
 		end
 		local ent = SpawnEnt(ply, Pos, Ang, "models/bull/dynamicbutton.mdl", "gmod_wire_egp_emitter")
-		if (ent and ent:IsValid()) then
+		if ent and ent:IsValid() then
 			ent.EGP_Duplicated = true
 			timer.Simple(0.5, function() ent.EGP_Duplicated = nil end)
 		end
@@ -90,23 +90,23 @@ if (SERVER) then
 		end
 
 		local ply = self:GetOwner()
-		if (not ply:CheckLimit("wire_egps")) then return false end
+		if not ply:CheckLimit("wire_egps") then return false end
 
 		local ent
 		local Type = self:GetClientNumber("type")
-		if (Type == 1) then -- Screen
+		if Type == 1 then -- Screen
 			local model = self:GetClientInfo("model")
-			if (not util.IsValidModel(model)) then return false end
+			if not util.IsValidModel(model) then return false end
 
 			ent = SpawnEGP(ply, trace.HitPos, self:GetAngle(trace), model)
 			if not IsValid(ent) then return end
 
 			self:SetPos(ent, trace) -- Use WireToolObj's pos code
 			ent:SetTranslucent(self:GetClientNumber("translucent") ~= 0)
-		elseif (Type == 2) then -- HUD
+		elseif Type == 2 then -- HUD
 			ent = SpawnHUD(ply, trace.HitPos + trace.HitNormal * 0.25, trace.HitNormal:Angle() + Angle(90, 0, 0))
 			if not IsValid(ent) then return end
-		elseif (Type == 3) then -- Emitter
+		elseif Type == 3 then -- Emitter
 			ent = SpawnEmitter(ply, trace.HitPos + trace.HitNormal * 0.25, trace.HitNormal:Angle() + Angle(90, 0, 0))
 			if not IsValid(ent) then return end
 
@@ -116,15 +116,15 @@ if (SERVER) then
 		local weld = self:GetClientNumber("weld") ~= 0 and true or false
 		local weldworld = self:GetClientNumber("weldworld") ~= 0 and true or false
 		local const
-		if (trace.Entity) then
-			if (trace.Entity:IsValid() and weld) then
+		if trace.Entity then
+			if trace.Entity:IsValid() and weld then
 				const = WireLib.Weld(ent, trace.Entity, trace.PhysicsBone, true, false, weldworld)
-			elseif (trace.Entity:IsWorld() and weldworld) then
+			elseif trace.Entity:IsWorld() and weldworld then
 				const = WireLib.Weld(ent, trace.Entity, trace.PhysicsBone, true, false, true)
 			end
 		end
 
-		if (self:GetClientNumber("freeze") ~= 0) then
+		if self:GetClientNumber("freeze") ~= 0 then
 			local phys = ent:GetPhysicsObject()
 			if IsValid(phys) then
 				phys:EnableMotion(false)
@@ -132,9 +132,9 @@ if (SERVER) then
 			end
 		end
 
-		if (not ent or not ent:IsValid()) then return end
+		if not ent or not ent:IsValid() then return end
 		undo.Create("wire_egp")
-			if (const) then undo.AddEntity(const) end
+			if const then undo.AddEntity(const) end
 			undo.AddEntity(ent)
 			undo.SetPlayer(ply)
 		undo.Finish()
@@ -240,7 +240,7 @@ if CLIENT then
 		btn3:SetSize(w, h)
 		function btn3:DoClick()
 			pnl:SetVisible(false)
-			if (CurEnt:GetClass() == "gmod_wire_egp_hud" and CurEnt:GetClass() == "gmod_wire_egp_emitter") then
+			if CurEnt:GetClass() == "gmod_wire_egp_hud" and CurEnt:GetClass() == "gmod_wire_egp_emitter" then
 				LocalPlayer():ChatPrint("[EGP] Entity does not have a RenderTarget")
 			else
 				refreshRT(CurEnt)
@@ -294,19 +294,19 @@ if CLIENT then
 		Menu = { Panel = pnl, SingleRender = btn, SingleObjects = btn2, SingleBoth = btn3, AllRender = btn4, AllObjects = btn5, AllBoth = btn6 }
 	end
 
-	function TOOL:LeftClick(trace) return (not trace.Entity or (trace.Entity and not trace.Entity:IsPlayer())) end
+	function TOOL:LeftClick(trace) return not trace.Entity or trace.Entity and not trace.Entity:IsPlayer() end
 	function TOOL:Reload(trace)
 
-		if (not Menu.Panel) then CreateToolReloadMenu() end
+		if not Menu.Panel then CreateToolReloadMenu() end
 
 		Menu.Panel:SetVisible(true)
-		if (not EGP:ValidEGP(trace.Entity)) then
+		if not EGP:ValidEGP(trace.Entity) then
 			Menu.SingleRender:SetEnabled(false)
 			Menu.SingleObjects:SetEnabled(false)
 			Menu.SingleBoth:SetEnabled(false)
 		else
 			CurEnt = trace.Entity
-			if (CurEnt:GetClass() == "gmod_wire_egp_hud" or CurEnt:GetClass() == "gmod_wire_egp_emitter") then
+			if CurEnt:GetClass() == "gmod_wire_egp_hud" or CurEnt:GetClass() == "gmod_wire_egp_emitter" then
 				Menu.SingleRender:SetEnabled(false)
 				Menu.SingleBoth:SetEnabled(false)
 			else
@@ -361,10 +361,10 @@ function TOOL:UpdateGhost(ent, ply)
 	end
 
 	local Type = self:GetClientNumber("type")
-	if (Type == 1) then
+	if Type == 1 then
 		ent:SetAngles(self:GetAngle(trace))
 		self:SetPos(ent, trace)
-	elseif (Type == 2 or Type == 3) then
+	elseif Type == 2 or Type == 3 then
 		ent:SetPos(trace.HitPos + trace.HitNormal * 0.25)
 		ent:SetAngles(trace.HitNormal:Angle() + Angle(90, 0, 0))
 	end
@@ -379,13 +379,13 @@ function TOOL:Think()
 	end
 
 	local Type = self:GetClientNumber("type")
-	if (not self.GhostEntity or not self.GhostEntity:IsValid()) then
+	if not self.GhostEntity or not self.GhostEntity:IsValid() then
 		local trace = self:GetOwner():GetEyeTrace()
 		self:MakeGhostEntity(Model("models/bull/dynamicbutton.mdl"), trace.HitPos, trace.HitNormal:Angle() + Angle(90, 0, 0))
-	elseif (not self.GhostEntity.Type or self.GhostEntity.Type ~= Type or (self.GhostEntity.Type == 1 and self.GhostEntity:GetModel() ~= self:GetClientInfo("model"))) then
-		if (Type == 1) then
+	elseif not self.GhostEntity.Type or self.GhostEntity.Type ~= Type or self.GhostEntity.Type == 1 and self.GhostEntity:GetModel() ~= self:GetClientInfo("model") then
+		if Type == 1 then
 			self.GhostEntity:SetModel(self:GetClientInfo("model"))
-		elseif (Type == 2 or Type == 3) then
+		elseif Type == 2 or Type == 3 then
 			self.GhostEntity:SetModel("models/bull/dynamicbutton.mdl")
 		end
 		self.GhostEntity.Type = Type

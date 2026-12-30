@@ -15,7 +15,7 @@ GateActions["min"] = {
 	label = function(Out, ...)
 		local txt = "min("
 		for k, v in ipairs({ ... }) do
-			if (v) then txt = txt .. v .. ", " end
+			if v then txt = txt .. v .. ", " end
 		end
 		return string.sub(txt, 1, -3) .. ") = " .. Out
 	end
@@ -32,7 +32,7 @@ GateActions["max"] = {
 	label = function(Out, ...)
 		local txt = "max("
 		for k, v in ipairs({ ... }) do
-			if (v) then txt = txt .. v .. ", " end
+			if v then txt = txt .. v .. ", " end
 		end
 		return string.sub(txt, 1, -3) .. ") = " .. Out
 	end
@@ -66,7 +66,7 @@ GateActions["if"] = {
 	name = "If Then Else",
 	inputs = { "A", "B", "C" },
 	output = function(gate, A, B, C)
-		if (A) and (A > 0) then return B end
+		if A and A > 0 then return B end
 		return C
 	end,
 	label = function(Out, A, B, C)
@@ -79,7 +79,7 @@ GateActions["select"] = {
 	inputs = { "Choice", "A", "B", "C", "D", "E", "F", "G", "H" },
 	output = function(gate, Choice, ...)
 		local idx = math.floor(Choice)
-		if (idx > 0) and (idx <= 8) then
+		if idx > 0 and idx <= 8 then
 			return ({ ... })[idx]
 		end
 
@@ -99,7 +99,7 @@ GateActions["router"] = {
 		local result = { 0, 0, 0, 0, 0, 0, 0, 0 }
 
 		local idx = math.floor(Path)
-		if (idx > 0) and (idx <= 8) then
+		if idx > 0 and idx <= 8 then
 			result[idx] = Data
 		end
 
@@ -130,7 +130,7 @@ GateActions["7seg"] = {
 	inputs = { "A", "Clear" },
 	outputs = { "A", "B", "C", "D", "E", "F", "G" },
 	output = function(gate, A, Clear)
-		if (Clear > 0) then return unpack(SegmentInfo.None) end
+		if Clear > 0 then return unpack(SegmentInfo.None) end
 
 		local idx = math.fmod(math.abs(math.floor(A)), 10)
 		if idx > #SegmentInfo then return unpack(SegmentInfo.None) end

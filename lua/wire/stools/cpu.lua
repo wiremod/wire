@@ -47,16 +47,16 @@ if SERVER then
 		local player = self:GetOwner()
 
 		if player:KeyDown(IN_SPEED) then
-			if (trace.Entity:IsValid()) and
-				(trace.Entity:GetClass() == "gmod_wire_cpu") then
+			if trace.Entity:IsValid() and
+				trace.Entity:GetClass() == "gmod_wire_cpu" then
 				trace.Entity:SetMemoryModel(self:GetClientInfo("memorymodel"), self:GetClientInfo("customram"), self:GetClientInfo("customrom"))
 				trace.Entity:FlashData({})
 				net.Start("CPULib.InvalidateDebugger") net.WriteUInt(0, 2) net.Send(player)
 			end
 		else
-			if (not trace.Entity:IsPlayer()) and
-				(trace.Entity:IsValid()) and
-				(trace.Entity:GetClass() == "gmod_wire_cpu") then
+			if not trace.Entity:IsPlayer() and
+				trace.Entity:IsValid() and
+				trace.Entity:GetClass() == "gmod_wire_cpu" then
 				CPULib.AttachDebugger(trace.Entity, player)
 				CPULib.SendDebugData(trace.Entity.VM, nil, player)
 				net.Start("CPULib.InvalidateDebugger") net.WriteUInt(2, 2) net.Send(player)
@@ -388,12 +388,12 @@ if CLIENT then
 			outc(string.format(" RAM %5d KB", collectgarbage("count") or 0), 1, Color(255, 255, 255, 255))
 
 			surface.SetDrawColor(240, 120, 0, 255)
-			surface.DrawRect(16 * (5), 32 * 2 + 14, 256, 4)
+			surface.DrawRect(16 * 5, 32 * 2 + 14, 256, 4)
 			outc("TASK", 2, Color(240, 120, 0, 255))
 			outc("       STATUS", 3, Color(255, 255, 255, 255))
 
 			surface.SetDrawColor(240, 120, 0, 255)
-			surface.DrawRect(16 * (4), 32 * 6 + 14, 256, 4)
+			surface.DrawRect(16 * 4, 32 * 6 + 14, 256, 4)
 			outc("NET", 6, Color(240, 120, 0, 255))
 			if CPULib.Uploading then
 				outc(string.format("UP %.3f KB", CPULib.RemainingUploadData / 1024), 7, Color(255, 255, 255, 255))
@@ -412,7 +412,7 @@ if CLIENT then
 			surface.SetDrawColor(0, 0, 0, 255)
 			surface.DrawRect(0, 0, 256, 256)
 
-			outc("TL-UNIX " .. (VERSION / 100), 0, Color(200, 200, 200, 255))
+			outc("TL-UNIX " .. VERSION / 100, 0, Color(200, 200, 200, 255))
 
 			outc(consoleHistory[1], 2, Color(200, 200, 200, 255))
 			outc(consoleHistory[2], 3, Color(200, 200, 200, 255))

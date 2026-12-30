@@ -79,7 +79,7 @@ local function Wire_Render_Enabled(ent)
 	for net_name, wiretbl in pairs(wires) do
 		width = wiretbl.Width
 
-		if width > 0 and (blink ~= net_name or (CurTime() % WIRE_SECONDS_PER_BLINK) / WIRE_SECONDS_PER_BLINK < 0.5) then
+		if width > 0 and (blink ~= net_name or CurTime() % WIRE_SECONDS_PER_BLINK / WIRE_SECONDS_PER_BLINK < 0.5) then
 			nodes = wiretbl.Path
 			len = #nodes
 
@@ -186,7 +186,7 @@ function Wire_DrawTracerBeam(ent, beam_num, hilight, beam_length)
 	if target and (target.X ~= 0 or target.Y ~= 0 or target.Z ~= 0) then
 		trace.endpos = pos + (target - pos):GetNormalized() * beam_length
 		if trace.endpos[1] ~= trace.endpos[1] then trace.endpos = pos + Vector(entsTbl.GetBeamLength(ent), 0, 0) end
-	elseif (entsTbl.GetSkewX and entsTbl.GetSkewY) then
+	elseif entsTbl.GetSkewX and entsTbl.GetSkewY then
 		local x, y = entsTbl.GetSkewX(ent, beam_num), entsTbl.GetSkewY(ent, beam_num)
 		if x ~= 0 or y ~= 0 then
 			local skew = Vector(x, y, 1)

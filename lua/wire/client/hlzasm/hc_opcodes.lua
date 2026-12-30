@@ -22,7 +22,7 @@ HCOMP.OpcodeWritesOperand = {}
 
 local function buildWritesFirstLookup(instructions)
 for _, instruction in pairs(instructions) do
-		if instruction.WritesFirstOperand and (instruction.Mnemonic ~= "RESERVED") then
+		if instruction.WritesFirstOperand and instruction.Mnemonic ~= "RESERVED" then
 			HCOMP.OpcodeWritesOperand[string.lower(instruction.Mnemonic)] = true
 		end
 	end
@@ -45,10 +45,10 @@ HCOMP.OpcodeOld = {}
 
 local function buildDeprecatedLookupTable(instructions)
 	for _, instruction in pairs(instructions) do
-		if instruction.Obsolete and (instruction.Mnemonic ~= "RESERVED") then
+		if instruction.Obsolete and instruction.Mnemonic ~= "RESERVED" then
 			HCOMP.OpcodeObsolete[string.lower(instruction.Mnemonic)] = true
 		end
-		if instruction.Old and (instruction.Mnemonic ~= "RESERVED") then
+		if instruction.Old and instruction.Mnemonic ~= "RESERVED" then
 			HCOMP.OpcodeOld[string.lower(instruction.Mnemonic)] = string.lower(instruction.Reference)
 		end
 	end

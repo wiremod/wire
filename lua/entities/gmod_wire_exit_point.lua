@@ -27,12 +27,12 @@ function ENT:Initialize()
 end
 
 function ENT:TriggerInput(name, value)
-	if (name == "Entity") then
+	if name == "Entity" then
 		self.Entities = {}
 		if self:CheckPP(value) then
 			self:LinkEnt(value)
 		end
-	elseif (name == "Entities") then
+	elseif name == "Entities" then
 		if self.ToLink then return end
 		self:ClearEntities()
 		if next(value) ~= nil then
@@ -40,16 +40,16 @@ function ENT:TriggerInput(name, value)
 			self.ToLink = table.Copy(value)
 			self.ToLinkCounter = nil
 		end
-	elseif (name == "Position") then
+	elseif name == "Position" then
 		self.Position = value
 		self.Global = true
-	elseif (name == "Local Position") then
+	elseif name == "Local Position" then
 		self.Position = value
 		self.Global = false
-	elseif (name == "Angle") then
+	elseif name == "Angle" then
 		self.Angle = value
 		self.GlobalAngle = true
-	elseif (name == "Local Angle") then
+	elseif name == "Local Angle" then
 		self.Angle = value
 		self.GlobalAngle = false
 	end
@@ -62,7 +62,7 @@ function ENT:ShowOutput()
 		table.Count(self.Entities),
 		self.Global and "" or "Local ",
 		self.Position.x, self.Position.y, self.Position.z,
-		(self.ToLink and self.ToLinkCounter) and "\nLinking " .. (#self.ToLink - self.ToLinkCounter) .. " entities..." or ""
+		self.ToLink and self.ToLinkCounter and "\nLinking " .. #self.ToLink - self.ToLinkCounter .. " entities..." or ""
 	))
 end
 
@@ -145,7 +145,7 @@ function ENT:SendMarks()
 end
 
 function ENT:LinkEnt(ent, dontNotify)
-	ent = WireLib.GetClosestRealVehicle(ent, nil, (not dontNotify) and self:GetPlayer())
+	ent = WireLib.GetClosestRealVehicle(ent, nil, not dontNotify and self:GetPlayer())
 
 	if not IsValid(ent) or not ent:IsVehicle() then return false, "Must link to a vehicle" end
 	if self.Entities[ent] then return end

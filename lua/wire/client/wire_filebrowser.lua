@@ -596,7 +596,7 @@ function PANEL:SetPage(page)
 
 	local Fraction = 0
 	local FileCount = #filepage
-	local ShowProgress = (FileCount > self.m_nListSpeed * 5)
+	local ShowProgress = FileCount > self.m_nListSpeed * 5
 
 	self.PageLoadingProgress:SetVisible(ShowProgress)
 	if FileCount <= 0 then

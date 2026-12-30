@@ -226,7 +226,7 @@ function EDITOR.ScanLine(text, state)
 	while quote and (not comment or quote < comment) do
 		local closing = string.find(text, "\"", quote + 1, true)
 
-		if not closing or (comment and closing > comment) then
+		if not closing or comment and closing > comment then
 			return false
 		end
 

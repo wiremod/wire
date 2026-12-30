@@ -20,7 +20,7 @@ GateActions["angle_add"] = {
 		if not F then F = Angle(0, 0, 0) end
 		if not G then G = Angle(0, 0, 0) end
 		if not H then H = Angle(0, 0, 0) end
-		return (A + B + C + D + E + F + G + H)
+		return A + B + C + D + E + F + G + H
 	end,
 	label = function(Out)
 		return string.format("Addition = (%d,%d,%d)",
@@ -37,7 +37,7 @@ GateActions["angle_sub"] = {
 	output = function(gate, A, B)
 		if not A then A = Angle(0, 0, 0) end
 		if not B then B = Angle(0, 0, 0) end
-		return (A - B)
+		return A - B
 	end,
 	label = function(Out, A, B)
 		return string.format("%s - %s = (%d,%d,%d)", A, B, Out.p, Out.y, Out.r)
@@ -245,7 +245,7 @@ GateActions["angle_compeq"] = {
 	inputtypes = { "ANGLE", "ANGLE" },
 	outputtypes = { "NORMAL" },
 	output = function(gate, A, B)
-		if (A == B) then return 1 end
+		if A == B then return 1 end
 		return 0
 	end,
 	label = function(Out, A, B)
@@ -260,7 +260,7 @@ GateActions["angle_compineq"] = {
 	inputtypes = { "ANGLE", "ANGLE" },
 	outputtypes = { "NORMAL" },
 	output = function(gate, A, B)
-		if (A == B) then return 0 end
+		if A == B then return 0 end
 		return 1
 	end,
 	label = function(Out, A, B)
@@ -319,7 +319,7 @@ GateActions["angle_clampn"] = {
 	inputtypes = { "ANGLE", "NORMAL", "NORMAL" },
 	outputtypes = { "ANGLE" },
 	output = function(gate, A, Min, Max)
-		if (Min > Max) then Min, Max = Max, Min end
+		if Min > Max then Min, Max = Max, Min end
 		return Angle(math.Clamp(A.p, Min, Max), math.Clamp(A.y, Min, Max), math.Clamp(A.r, Min, Max))
 	end,
 	label = function(Out, A, Min, Max)
@@ -333,9 +333,9 @@ GateActions["angle_clampa"] = {
 	inputtypes = { "ANGLE", "ANGLE", "ANGLE" },
 	outputtypes = { "ANGLE" },
 	output = function(gate, A, Min, Max)
-		if (Min.p > Max.p) then Min.p, Max.p = Max.p, Min.p end
-		if (Min.y > Max.y) then Min.y, Max.y = Max.y, Min.y end
-		if (Min.r > Max.r) then Min.r, Max.r = Max.r, Min.r end
+		if Min.p > Max.p then Min.p, Max.p = Max.p, Min.p end
+		if Min.y > Max.y then Min.y, Max.y = Max.y, Min.y end
+		if Min.r > Max.r then Min.r, Max.r = Max.r, Min.r end
 		return Angle(math.Clamp(A.p, Min.p, Max.p), math.Clamp(A.y, Min.y, Max.y), math.Clamp(A.r, Min.r, Max.r))
 	end,
 	label = function(Out, A, Min, Max)

@@ -32,7 +32,7 @@ function HUDIndicator_GetCurrentRegistered()
 	for eindex, _ in pairs(hudindicators) do
 		local ent = ents.GetByIndex(eindex)
 		if IsValid(ent) then
-			if (ent:ClientCheckRegister()) then
+			if ent:ClientCheckRegister() then
 				local entry = {}
 				entry.EIndex = eindex
 				entry.Description = hudindicators[eindex].Description
@@ -57,11 +57,11 @@ local function DrawHUDIndicators()
 			if not indinfo.HideHUD and indinfo.Ready then
 				local txt = indinfo.FullText or ""
 
-				if (indinfo.Style == 0) then -- Basic
+				if indinfo.Style == 0 then -- Basic
 					draw.WordBox(8, hudx, currenty, txt, "Default", Color(50, 50, 75, 192), Color(255, 255, 255, 255))
-				elseif (indinfo.Style == 1) then -- Gradient
+				elseif indinfo.Style == 1 then -- Gradient
 					draw.WordBox(8, hudx, currenty, txt, "Default", indinfo.DisplayColor, indinfo.TextColor)
-				elseif (indinfo.Style == 2) then -- Percent Bar
+				elseif indinfo.Style == 2 then -- Percent Bar
 					--surface.SetFont("Default")
 					--local pbarwidth, h = surface.GetTextSize(txt)
 					--pbarwidth = math.max(pbarwidth + 16, 100) -- The extra 16 pixels is a "buffer" to make it look better
@@ -71,22 +71,22 @@ local function DrawHUDIndicators()
 					local pbarwidth = indinfo.BoxWidth
 					local w1 = indinfo.W1
 					local w2 = indinfo.W2
-					if (indinfo.Factor > 0) then -- Draw only if we have a factor
+					if indinfo.Factor > 0 then -- Draw only if we have a factor
 						local BColor = indinfo.BColor
 						surface.SetDrawColor(BColor.r, BColor.g, BColor.b, 160)
 						surface.DrawRect(startx, currenty, w1, pbarheight)
 						startx = w1 + hudx
 					end
 
-					if (indinfo.Factor < 1) then
+					if indinfo.Factor < 1 then
 						local AColor = indinfo.AColor
 						surface.SetDrawColor(AColor.r, AColor.g, AColor.b, 160)
 						surface.DrawRect(startx, currenty, w2, pbarheight)
 					end
 
 					-- Center the description (+ value if applicable) on the percent bar
-					draw.SimpleText(txt, "Default", hudx + (pbarwidth / 2), currenty + (pbarheight / 2), Color(255, 255, 255, 255), 1, 1)
-				elseif (indinfo.Style == 3) then -- Full Circle Gauge
+					draw.SimpleText(txt, "Default", hudx + pbarwidth / 2, currenty + pbarheight / 2, Color(255, 255, 255, 255), 1, 1)
+				elseif indinfo.Style == 3 then -- Full Circle Gauge
 					draw.RoundedBox(8, hudx, currenty, indinfo.BoxWidth, 88 + dtextheight, Color(50, 50, 75, 192))
 
 					surface.SetTexture(fullcircletexid)
@@ -98,8 +98,8 @@ local function DrawHUDIndicators()
 					surface.DrawLine(startx, starty, startx + indinfo.LineX, starty + indinfo.LineY)
 
 					-- Now the text
-					draw.SimpleText(txt, "Default", hudx + (indinfo.BoxWidth / 2), currenty + 72 + (pbarheight / 2), Color(255, 255, 255, 255), 1, 1)
-				elseif (indinfo.Style == 4) then -- Semi-Circle Gauge
+					draw.SimpleText(txt, "Default", hudx + indinfo.BoxWidth / 2, currenty + 72 + pbarheight / 2, Color(255, 255, 255, 255), 1, 1)
+				elseif indinfo.Style == 4 then -- Semi-Circle Gauge
 					draw.RoundedBox(8, hudx, currenty, indinfo.BoxWidth, 56 + dtextheight, Color(50, 50, 75, 192))
 
 					surface.SetTexture(semicircletexid)
@@ -111,7 +111,7 @@ local function DrawHUDIndicators()
 					surface.DrawLine(startx, starty, startx + indinfo.LineX, starty + indinfo.LineY)
 
 					-- Now the text
-					draw.SimpleText(txt, "Default", hudx + (indinfo.BoxWidth / 2), currenty + 40 + (pbarheight / 2), Color(255, 255, 255, 255), 1, 1)
+					draw.SimpleText(txt, "Default", hudx + indinfo.BoxWidth / 2, currenty + 40 + pbarheight / 2, Color(255, 255, 255, 255), 1, 1)
 				end
 
 				-- Go to next "line"
@@ -129,11 +129,11 @@ local function HUDFormatDescription(eindex)
 	-- This is placed here so we don't have to update
 	-- the description more often than is necessary
 	local indinfo = hudindicators[eindex]
-	if (indinfo.ShowValue == 0) then -- No Value
+	if indinfo.ShowValue == 0 then -- No Value
 		hudindicators[eindex].FullText = indinfo.Description
-	elseif (indinfo.ShowValue == 1) then -- Percent
-		hudindicators[eindex].FullText = indinfo.Description .. " (" .. string.format("%.1f", ((indinfo.Factor or 0) * 100)) .. "%)"
-	elseif (indinfo.ShowValue == 2) then -- Value
+	elseif indinfo.ShowValue == 1 then -- Percent
+		hudindicators[eindex].FullText = indinfo.Description .. " (" .. string.format("%.1f", (indinfo.Factor or 0) * 100) .. "%)"
+	elseif indinfo.ShowValue == 2 then -- Value
 		-- Round to up to 2 places
 		hudindicators[eindex].FullText = indinfo.Description .. " (" .. string.format("%g", math.Round((indinfo.Value or 0) * 100) / 100) .. ")"
 	end
@@ -143,7 +143,7 @@ local function HUDFormatDescription(eindex)
 	surface.SetFont("Default")
 	local textwidth, _ = surface.GetTextSize(hudindicators[eindex].FullText or "")
 
-	if (indinfo.Style == 1) then -- Gradient
+	if indinfo.Style == 1 then -- Gradient
 		local ent = ents.GetByIndex(eindex)
 		if IsValid(ent) then
 			local c = ent:GetColor()
@@ -151,24 +151,24 @@ local function HUDFormatDescription(eindex)
 			hudindicators[eindex].DisplayColor = c
 
 			local textcolor = Color(255, 255, 255, 255)
-			if (c.r >= 192 and c.g >= 192 and c.b >= 192) then
+			if c.r >= 192 and c.g >= 192 and c.b >= 192 then
 				-- Draw dark text for very bright Indicator colors
 				textcolor = Color(32, 32, 32, 255)
 			end
 
 			hudindicators[eindex].TextColor = textcolor
 		end
-	elseif (indinfo.Style == 2) then -- Percent Bar
+	elseif indinfo.Style == 2 then -- Percent Bar
 		local pbarwidth = math.max(textwidth + 16, 100) -- The extra 16 pixels is a "buffer" to make it look better
 		hudindicators[eindex].BoxWidth = pbarwidth
 		hudindicators[eindex].W1 = math.floor((indinfo.Factor or 0) * pbarwidth)
 		hudindicators[eindex].W2 = math.ceil(pbarwidth - hudindicators[eindex].W1)
-	elseif (indinfo.Style == 3) then -- Full Circle Gauge
+	elseif indinfo.Style == 3 then -- Full Circle Gauge
 		local ang = math.rad(math.fmod((indinfo.Factor or 0) * 360 + (indinfo.FullCircleAngle or 0), 360))
 		hudindicators[eindex].LineX = math.cos(ang) * 32
 		hudindicators[eindex].LineY = math.sin(ang) * 32
 		hudindicators[eindex].BoxWidth = math.max(textwidth + 16, 80)
-	elseif (indinfo.Style == 4) then -- Semi-Circle Gauge
+	elseif indinfo.Style == 4 then -- Semi-Circle Gauge
 		local ang = math.rad((indinfo.Factor or 0) * 180 + 180)
 		hudindicators[eindex].LineX = math.cos(ang) * 32
 		hudindicators[eindex].LineY = math.sin(ang) * 32
@@ -254,7 +254,7 @@ usermessage.Hook("HUDIndicatorStyleFullCircle", HUDIndicatorStyleFullCircle)
 
 -- Check for updates every 1/5 seconds
 local function HUDIndicatorCheck()
-	if (CurTime() < nextupdate) then return end
+	if CurTime() < nextupdate then return end
 
 	nextupdate = CurTime() + 0.20
 	-- Keep x/y within range (the 50 and 100 are arbitrary and may change)
@@ -264,16 +264,16 @@ local function HUDIndicatorCheck()
 	-- Now check readiness
 	for eindex, indinfo in pairs(hudindicators) do
 		if not indinfo.Ready then
-			if (indinfo.Style == 0) then -- Basic
+			if indinfo.Style == 0 then -- Basic
 				hudindicators[eindex].Ready = true -- Don't need to do any additional checks
-			elseif (indinfo.Style == 1) then -- Gradient
-				hudindicators[eindex].Ready = (indinfo.DisplayColor and indinfo.TextColor)
-			elseif (indinfo.Style == 2) then -- Percent Bar
-				hudindicators[eindex].Ready = (indinfo.BoxWidth and indinfo.W1 and indinfo.W2 and indinfo.AColor and indinfo.BColor)
-			elseif (indinfo.Style == 3) then -- Full Circle Gauge
-				hudindicators[eindex].Ready = (indinfo.BoxWidth and indinfo.LineX and indinfo.LineY and indinfo.FullCircleAngle)
-			elseif (indinfo.Style == 4) then -- Semi-Circle Gauge
-				hudindicators[eindex].Ready = (indinfo.BoxWidth and indinfo.LineX and indinfo.LineY)
+			elseif indinfo.Style == 1 then -- Gradient
+				hudindicators[eindex].Ready = indinfo.DisplayColor and indinfo.TextColor
+			elseif indinfo.Style == 2 then -- Percent Bar
+				hudindicators[eindex].Ready = indinfo.BoxWidth and indinfo.W1 and indinfo.W2 and indinfo.AColor and indinfo.BColor
+			elseif indinfo.Style == 3 then -- Full Circle Gauge
+				hudindicators[eindex].Ready = indinfo.BoxWidth and indinfo.LineX and indinfo.LineY and indinfo.FullCircleAngle
+			elseif indinfo.Style == 4 then -- Semi-Circle Gauge
+				hudindicators[eindex].Ready = indinfo.BoxWidth and indinfo.LineX and indinfo.LineY
 			end
 		end
 	end

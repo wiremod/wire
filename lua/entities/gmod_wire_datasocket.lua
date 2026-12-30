@@ -86,8 +86,8 @@ function ENT:ReadCell(Address, infloop)
 	if infloop > 50 then return end
 	Address = math.floor(Address)
 
-	if (self.Memory) then
-		if (self.Memory.ReadCell) then
+	if self.Memory then
+		if self.Memory.ReadCell then
 			return self.Memory:ReadCell(Address, infloop + 1)
 		else
 			return nil
@@ -102,8 +102,8 @@ function ENT:WriteCell(Address, value, infloop)
 	if infloop > 50 then return end
 	Address = math.floor(Address)
 
-	if (self.Memory) then
-		if (self.Memory.WriteCell) then
+	if self.Memory then
+		if self.Memory.WriteCell then
 			return self.Memory:WriteCell(Address, value, infloop + 1)
 		else
 			return false
@@ -114,7 +114,7 @@ function ENT:WriteCell(Address, value, infloop)
 end
 
 function ENT:TriggerInput(iname, value, iter)
-	if (iname == "Memory") then
+	if iname == "Memory" then
 		self.OwnMemory = self.Inputs.Memory.Src
 	end
 end

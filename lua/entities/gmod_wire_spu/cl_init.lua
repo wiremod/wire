@@ -168,7 +168,7 @@ function ENT:Run()
 	self.VM.TIMER = self.CurrentTime
 
 	-- Run until interrupt, or if async thread then until async thread stops existing
-	while (Cycles > 0) and (self.VM.INTR == 0) do
+	while Cycles > 0 and self.VM.INTR == 0 do
 		local previousTMR = self.VM.TMR
 		self.VM.QuotaSupported = 1
 		self.VM.Quota = self.VM.TMR + Cycles

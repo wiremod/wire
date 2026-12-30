@@ -8,7 +8,7 @@ EGP.HookPostInit(function()
 	hasObject = EGP.HasObject
 end)
 
-if (SERVER) then
+if SERVER then
 	util.AddNetworkString("EGP_Transmit_Data")
 
 	----------------------------
@@ -34,7 +34,7 @@ if (SERVER) then
 	util.AddNetworkString("ClearScreen")
 	local function ClearScreen(Ent, ply)
 		if not IsValid(ply) or not ply:IsPlayer() then return end
-		if (EGP:CheckInterval(ply) == false) then
+		if EGP:CheckInterval(ply) == false then
 			EGP:InsertQueue(Ent, ply, ClearScreen, "ClearScreen")
 			return
 		end
@@ -50,7 +50,7 @@ if (SERVER) then
 	util.AddNetworkString("SaveFrame")
 	local function SaveFrame(Ent, ply, FrameName)
 		if not IsValid(ply) or not ply:IsPlayer() then return end
-		if (EGP:CheckInterval(ply) == false) then
+		if EGP:CheckInterval(ply) == false then
 			EGP:InsertQueue(Ent, ply, SaveFrame, "SaveFrame", FrameName)
 			return
 		end
@@ -69,7 +69,7 @@ if (SERVER) then
 	util.AddNetworkString("LoadFrame")
 	local function LoadFrame(Ent, ply, FrameName)
 		if not IsValid(ply) or not ply:IsPlayer() then return end
-		if (EGP:CheckInterval(ply) == false) then
+		if EGP:CheckInterval(ply) == false then
 			EGP:InsertQueue(Ent, ply, LoadFrame, "LoadFrame", FrameName)
 			return
 		end
@@ -91,13 +91,13 @@ if (SERVER) then
 	util.AddNetworkString("AddVertex")
 	local function AddVertex(Ent, ply, index, vertices)
 		if not IsValid(ply) or not ply:IsPlayer() then return end
-		if (EGP:CheckInterval(ply) == false) then
+		if EGP:CheckInterval(ply) == false then
 			EGP:InsertQueue(Ent, ply, AddVertex, "AddVertex", index, vertices)
 			return
 		end
 
 		local bool, _, v = hasObject(Ent, index)
-		if (bool) then
+		if bool then
 			if not EGP.umsg.Start("EGP_Transmit_Data", ply) then return end
 				net.WriteEntity(Ent)
 				net.WriteString("AddVertex")
@@ -107,7 +107,7 @@ if (SERVER) then
 					local vert = vertices[i]
 					net.WriteInt(vert.x, 16)
 					net.WriteInt(vert.y, 16)
-					if (v.HasUV) then
+					if v.HasUV then
 						net.WriteFloat(vert.u or 0)
 						net.WriteFloat(vert.v or 0)
 					end
@@ -123,13 +123,13 @@ if (SERVER) then
 	function EGP._SetVertex(Ent, ply, index, vertices, skiptoadd)
 
 		if not IsValid(ply) or not ply:IsPlayer() then return end
-		if (EGP:CheckInterval(ply) == false) then
+		if EGP:CheckInterval(ply) == false then
 			EGP:InsertQueue(Ent, ply, EGP._SetVertex, "SetVertex", index, vertices, skiptoadd)
 			return
 		end
 
 		local bool, _, v = hasObject(Ent, index)
-		if (bool) then
+		if bool then
 			if not EGP.umsg.Start("EGP_Transmit_Data", ply) then return end
 				net.WriteEntity(Ent)
 				net.WriteString("SetVertex")
@@ -139,7 +139,7 @@ if (SERVER) then
 					local vert = vertices[i]
 					net.WriteInt(vert.x, 16)
 					net.WriteInt(vert.y, 16)
-					if (v.HasUV) then
+					if v.HasUV then
 						net.WriteFloat(vert.u or 0)
 						net.WriteFloat(vert.v or 0)
 					end
@@ -175,7 +175,7 @@ if (SERVER) then
 	util.AddNetworkString("SetText")
 	function EGP._SetText(Ent, ply, index, text)
 		if not IsValid(ply) or not ply:IsPlayer() then return end
-		if (EGP:CheckInterval(ply) == false) then
+		if EGP:CheckInterval(ply) == false then
 			EGP:InsertQueue(Ent, ply, EGP._SetText, "SetText", index, text)
 			return
 		end
@@ -205,7 +205,7 @@ if (SERVER) then
 	util.AddNetworkString("EditFiltering")
 	local function EditFiltering(Ent, ply, filtering)
 		if not IsValid(ply) or not ply:IsPlayer() then return end
-		if (EGP:CheckInterval(ply) == false) then
+		if EGP:CheckInterval(ply) == false then
 			EGP:InsertQueue(Ent, ply, EditFiltering, "EditFiltering", filtering)
 			return
 		end
@@ -223,14 +223,14 @@ if (SERVER) then
 		if not Ent or not Ent:IsValid() or not ply or not ply:IsValid() or not DataToSend then return end
 
 		-- Check duped
-		if (Ent.EGP_Duplicated) then
+		if Ent.EGP_Duplicated then
 			EGP:InsertQueueObjects(Ent, ply, SendObjects, DataToSend)
 			return
 		end
 
 		-- Check interval
 		if not IsValid(ply) or not ply:IsPlayer() then return end
-		if (EGP:CheckInterval(ply) == false) then
+		if EGP:CheckInterval(ply) == false then
 			EGP:InsertQueueObjects(Ent, ply, SendObjects, DataToSend)
 			return
 		end
@@ -246,11 +246,11 @@ if (SERVER) then
 
 				net.WriteInt(v.index, 16) -- Send index of object
 
-				if (v.remove == true) then
+				if v.remove == true then
 					net.WriteUInt(0, 8) -- Object is to be removed, send a 0
 				else
 					net.WriteUInt(v.ID, 8) -- Else send the ID of the object
-					if (Ent.Scaling or Ent.TopLeft) then
+					if Ent.Scaling or Ent.TopLeft then
 						local original = v
 						v = table.Copy(v) -- Make a copy of the table so it doesn't overwrite the serverside object
 						-- Todo: Make transmit only used for server join/leave/"newframes"/etc, not every time it updates
@@ -258,12 +258,12 @@ if (SERVER) then
 					end
 
 					-- Scale the positions and size
-					if (Ent.Scaling) then
+					if Ent.Scaling then
 						EGP:ScaleObject(Ent, v)
 					end
 
 					-- Move the object to draw from the top left
-					if (Ent.TopLeft) then
+					if Ent.TopLeft then
 						EGP.MoveTopLeft(Ent, v)
 					end
 
@@ -293,17 +293,17 @@ if (SERVER) then
 	----------------------------
 
 	function EGP:DoAction(Ent, E2, Action, ...)
-		if (Action == "SendObject") then
+		if Action == "SendObject" then
 			local Data = { ... }
 			local obj = Data[1]
 			if not obj or obj._nodraw then return end
 
-			if (E2 and E2.entity and E2.entity:IsValid()) then
+			if E2 and E2.entity and E2.entity:IsValid() then
 				E2.prf = E2.prf + 30
 			end
 
 			self:AddQueueObject(Ent, E2.player, SendObjects, obj)
-		elseif (Action == "RemoveObject") then
+		elseif Action == "RemoveObject" then
 			local Data = { ... }
 			local obj = Data[1]
 
@@ -322,8 +322,8 @@ if (SERVER) then
 			end
 
 			self:AddQueueObject(Ent, E2.player, SendObjects, { index = Data[1], remove = true })
-		elseif (Action == "ClearScreen") then
-			if (E2 and E2.entity and E2.entity:IsValid()) then
+		elseif Action == "ClearScreen" then
+			if E2 and E2.entity and E2.entity:IsValid() then
 				E2.prf = E2.prf + 20
 			end
 
@@ -342,38 +342,38 @@ if (SERVER) then
 			Ent.RenderTable = {}
 
 			self:AddQueue(Ent, E2.player, ClearScreen, "ClearScreen")
-		elseif (Action == "SaveFrame") then
+		elseif Action == "SaveFrame" then
 			local Data = { ... }
 			if not Data[1] then return end
 
-			if (E2 and E2.entity and E2.entity:IsValid()) then
+			if E2 and E2.entity and E2.entity:IsValid() then
 				E2.prf = E2.prf + 10
 			end
 
 			if EGP:SaveFrame(E2.player, Ent, Data[1]) then
 				self:AddQueue(Ent, E2.player, SaveFrame, "SaveFrame", Data[1])
 			end
-		elseif (Action == "LoadFrame") then
+		elseif Action == "LoadFrame" then
 			local Data = { ... }
 			if not Data[1] then return end
 
-			if (E2 and E2.entity and E2.entity:IsValid()) then
+			if E2 and E2.entity and E2.entity:IsValid() then
 				E2.prf = E2.prf + 10
 			end
 
 			local bool, frame = EGP:LoadFrame(E2.player, Ent, Data[1])
-			if (bool) then
+			if bool then
 				Ent.RenderTable = frame
 			end
 
 			self:AddQueue(Ent, E2.player, LoadFrame, "LoadFrame", Data[1])
-		elseif (Action == "SetScale") then
+		elseif Action == "SetScale" then
 			local Data = { ... }
 			self:AddQueue(Ent, E2.player, SetScale, "SetScale", Data[1], Data[2])
-		elseif (Action == "MoveTopLeft") then
+		elseif Action == "MoveTopLeft" then
 			local Data = { ... }
 			self:AddQueue(Ent, E2.player, MoveTopLeft, "MoveTopLeft", Data[1])
-		elseif (Action == "EditFiltering") then
+		elseif Action == "EditFiltering" then
 			local Data = { ... }
 			self:AddQueue(Ent, E2.player, EditFiltering, "EditFiltering", Data[1])
 		end
@@ -384,39 +384,39 @@ else -- SERVER/CLIENT
 		if not self:ValidEGP(Ent) or not Ent.RenderTable then return end
 
 		local Action = net.ReadString()
-		if (Action == "ClearScreen") then
+		if Action == "ClearScreen" then
 			Ent.RenderTable = {}
 			Ent:EGP_Update()
-		elseif (Action == "SaveFrame") then
+		elseif Action == "SaveFrame" then
 			local ply = net.ReadEntity()
 			local FrameName = net.ReadString()
 			EGP:SaveFrame(ply, Ent, FrameName)
-		elseif (Action == "LoadFrame") then
+		elseif Action == "LoadFrame" then
 			local ply = net.ReadEntity()
 			local FrameName = net.ReadString()
 			EGP:LoadFrame(ply, Ent, FrameName)
 			Ent:EGP_Update()
-		elseif (Action == "SetText") then
+		elseif Action == "SetText" then
 			local index = net.ReadInt(16)
 			local text = net.ReadString()
 			local bool, _, v = hasObject(Ent, index)
-			if (bool) then
+			if bool then
 				if v:Set("text", text) then Ent:EGP_Update() end
 			end
-		elseif (Action == "AddText") then
+		elseif Action == "AddText" then
 			local index = net.ReadInt(16)
 			local text = net.ReadString()
 			local bool, _, v = hasObject(Ent, index)
-			if (bool) then
+			if bool then
 				if v:Set("text", v.text .. text) then Ent:EGP_Update() end
 			end
-		elseif (Action == "SetVertex") then
+		elseif Action == "SetVertex" then
 			local index = net.ReadInt(16)
 			local bool, _, v = hasObject(Ent, index)
-			if (bool) then
+			if bool then
 				local vertices = {}
 
-				if (v.HasUV) then
+				if v.HasUV then
 					for i = 1, net.ReadUInt(8) do
 						local x, y, u, _v = net.ReadInt(16), net.ReadInt(16), net.ReadFloat(), net.ReadFloat()
 						vertices[i] = { x = x, y = y, u = u, v = _v }
@@ -430,13 +430,13 @@ else -- SERVER/CLIENT
 
 				if v:EditObject({ vertices = vertices }) then Ent:EGP_Update() end
 			end
-		elseif (Action == "AddVertex") then
+		elseif Action == "AddVertex" then
 			local index = net.ReadInt(16)
 			local bool, _, v = hasObject(Ent, index)
-			if (bool) then
+			if bool then
 				local vertices = table.Copy(v.vertices)
 
-				if (v.HasUV) then
+				if v.HasUV then
 					for i = 1, net.ReadUInt(8) do
 						local x, y, u, _v = net.ReadInt(16), net.ReadInt(16), net.ReadFloat(), net.ReadFloat()
 						vertices[#vertices + 1] = { x = x, y = y, u = u, v = _v }
@@ -450,27 +450,27 @@ else -- SERVER/CLIENT
 
 				if v:Set("vertices", vertices) then Ent:EGP_Update() end
 			end
-		elseif (Action == "EditFiltering") then
+		elseif Action == "EditFiltering" then
 			if Ent.GPU then -- Only Screens use GPULib
 				Ent.GPU.texture_filtering = net.ReadUInt(2) or TEXFILTER.ANISOTROPIC
 			end
-		elseif (Action == "ReceiveObjects") then
+		elseif Action == "ReceiveObjects" then
 			local order_was_changed = false
 
 			for i = 1, net.ReadUInt(16) do
 				local index = net.ReadInt(16)
-				if (index == 0) then break end -- In case the umsg had to abort early
+				if index == 0 then break end -- In case the umsg had to abort early
 
 				local ID = net.ReadUInt(8)
 
-				if (ID == 0) then -- Remove object
+				if ID == 0 then -- Remove object
 					local bool, k, v = hasObject(Ent, index)
-					if (bool) then
-						if (v.OnRemove) then v:OnRemove() end
+					if bool then
+						if v.OnRemove then v:OnRemove() end
 
 						-- Unparent all objects parented to this object
 						for k2, v2 in pairs(Ent.RenderTable) do
-							if (v2.parent and v.index and v2.parent == v.index) then
+							if v2.parent and v.index and v2.parent == v.index then
 								EGP:UnParent(Ent, v2)
 							end
 						end
@@ -488,22 +488,22 @@ else -- SERVER/CLIENT
 
 					local current_obj
 					local bool, k, v = hasObject(Ent, index)
-					if (bool) then -- Object already exists
-						if (v.ID ~= ID) then -- Not the same kind of object, create new
-							if (v.OnRemove) then v:OnRemove() end
+					if bool then -- Object already exists
+						if v.ID ~= ID then -- Not the same kind of object, create new
+							if v.OnRemove then v:OnRemove() end
 							local Obj = table.Copy(EGP.Objects[ID])
 							local data = Obj:Receive()
 							Obj:Initialize(data)
 							Obj.index = index
 							Ent.RenderTable[k] = Obj
-							if (Obj.OnCreate) then Obj:OnCreate() end
+							if Obj.OnCreate then Obj:OnCreate() end
 
 							current_obj = Obj
 						else -- Edit
 							v:EditObject(v:Receive())
 
 							-- If parented, reset the parent indexes
-							if (v.parent and v.parent ~= 0) then
+							if v.parent and v.parent ~= 0 then
 								EGP:AddParentIndexes(v)
 							end
 
@@ -515,7 +515,7 @@ else -- SERVER/CLIENT
 						local Obj = table.Copy(EGP.Objects[ID])
 						Obj:Initialize(Obj:Receive())
 						Obj.index = index
-						if (Obj.OnCreate) then Obj:OnCreate() end
+						if Obj.OnCreate then Obj:OnCreate() end
 						Ent.RenderTable[#Ent.RenderTable + 1] = Obj--table.insert( Ent.RenderTable, Obj )
 
 						current_obj = Obj
@@ -542,7 +542,7 @@ else -- SERVER/CLIENT
 
 end
 
-if (SERVER) then
+if SERVER then
 	util.AddNetworkString("EGP_Request_Transmit")
 
 	EGP.DataStream = {}
@@ -552,8 +552,8 @@ if (SERVER) then
 		local tbl = EGP.DataStream[ply]
 		if not tbl.SingleTime then tbl.SingleTime = 0 end
 		if not tbl.AllTime then tbl.AllTime = 0 end
-		if (args[1]) then
-			if (tbl.SingleTime > CurTime()) then
+		if args[1] then
+			if tbl.SingleTime > CurTime() then
 				ply:ChatPrint("[EGP] This command has anti-spam protection. Try again after 10 seconds.")
 			else
 				tbl.SingleTime = CurTime() + 10
@@ -561,13 +561,13 @@ if (SERVER) then
 				EGP:SendDataStream(ply, args[1])
 			end
 		else
-			if (tbl.AllTime > CurTime()) then
+			if tbl.AllTime > CurTime() then
 				ply:ChatPrint("[EGP] This command has anti-spam protection. Try again after 30 seconds.")
 			else
 				tbl.AllTime = CurTime() + 30
 				ply:ChatPrint("[EGP] Request accepted for all screens. Sending...")
 				local bool, msg = EGP:SendDataStream(ply, args[1])
-				if (bool == false) then
+				if bool == false then
 					ply:ChatPrint("[EGP] " .. msg)
 				end
 			end
@@ -577,9 +577,9 @@ if (SERVER) then
 	function EGP:SendDataStream(ply, entid, silent)
 		if not ply or not ply:IsValid() then return false, "ERROR: Invalid ply." end
 		local targets
-		if (entid) then
+		if entid then
 			local tempent = Entity(entid)
-			if (self:ValidEGP(tempent)) then
+			if self:ValidEGP(tempent) then
 				targets = { tempent }
 			else
 				return false, "ERROR: Invalid screen."
@@ -589,29 +589,29 @@ if (SERVER) then
 			targets = ents.FindByClass("gmod_wire_egp")
 			table.Add(targets, ents.FindByClass("gmod_wire_egp_emitter"))
 
-			if (#targets == 0) then return false, "There are no EGP screens on the map." end
+			if #targets == 0 then return false, "There are no EGP screens on the map." end
 		end
 
 		local sent
 		for k, v in ipairs(targets) do
-			if (v.RenderTable and #v.RenderTable > 0) then
+			if v.RenderTable and #v.RenderTable > 0 then
 				local DataToSend = {}
 				for k2, v2 in pairs(v.RenderTable) do
 					local obj = v2
 
-					if (v.Scaling or v.TopLeft) then
+					if v.Scaling or v.TopLeft then
 						obj = table.Copy(v2) -- Make a copy of the table so it doesn't overwrite the serverside object
 					else
 						obj = v2
 					end
 
 					-- Scale the positions and size
-					if (v.Scaling) then
+					if v.Scaling then
 						EGP:ScaleObject(v, obj)
 					end
 
 					-- Move the object to draw from the top left
-					if (v.TopLeft) then
+					if v.TopLeft then
 						EGP.MoveTopLeft(v, obj)
 					end
 
@@ -619,7 +619,7 @@ if (SERVER) then
 				end
 
 				timer.Simple(k - 1, function() -- send 1 second apart, send the first one instantly
-					local isLastScreen = ((k == #targets) and #targets or nil)
+					local isLastScreen = k == #targets and #targets or nil
 					if silent then
 						isLastScreen = nil
 					end
@@ -662,9 +662,9 @@ if (SERVER) then
 
 	local function initspawn(ply)
 		timer.Simple(10, function()
-			if (ply and ply:IsValid()) then
+			if ply and ply:IsValid() then
 				local bool, msg = EGP:SendDataStream(ply)
-				if (bool == true) then
+				if bool == true then
 					ply:ChatPrint("[EGP] " .. tostring(msg) .. " EGP Screens found on the server. Sending objects now...")
 				end
 			end
@@ -677,7 +677,7 @@ else
 		local Ent = decoded.Ent
 		local Objects = decoded.Objects
 
-		if (self:ValidEGP(Ent)) then
+		if self:ValidEGP(Ent) then
 			Ent.RenderTable = {}
 			if Ent.GPU then -- Only Screens use GPULib
 				Ent.GPU.texture_filtering = decoded.Filtering or TEXFILTER.ANISOTROPIC
@@ -686,7 +686,7 @@ else
 				local Obj = table.Copy(EGP.Objects[v.ID])
 				Obj:Initialize(v.Settings)
 				-- If parented, reset the parent indexes
-				if (Obj.parent and Obj.parent ~= 0) then
+				if Obj.parent and Obj.parent ~= 0 then
 					self:AddParentIndexes(Obj)
 				end
 				Obj.index = v.index

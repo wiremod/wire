@@ -89,13 +89,13 @@ end)
 
 -- Helper function
 local function def(ent, redrawkey)
-	if (ent.GPU or ent.GPU.RT) then
+	if ent.GPU or ent.GPU.RT then
 		ent.GPU:FreeRT()
 	end
 
 	ent.GPU:Initialize()
 
-	if (redrawkey) then
+	if redrawkey then
 		ent[redrawkey] = true
 	end
 end

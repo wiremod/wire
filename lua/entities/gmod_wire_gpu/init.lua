@@ -50,11 +50,11 @@ end
 function ENT:SetMemoryModel(model, initial)
 	if model then
 		for i = 6, 11 do
-			if model == (2 ^ i) .. "k" then
-				self.RAMSize = (2 ^ i) * 1024
+			if model == 2 ^ i .. "k" then
+				self.RAMSize = 2 ^ i * 1024
 				self.ChipType = 0
-			elseif model == (2 ^ i) .. "kc" then
-				self.RAMSize = (2 ^ i) * 1024
+			elseif model == 2 ^ i .. "kc" then
+				self.RAMSize = 2 ^ i * 1024
 				self.ChipType = 1
 			end
 		end
@@ -120,7 +120,7 @@ hook.Add("PlayerInitialSpawn", "GPUPlayerRespawn", GPU_PlayerRespawn)
 -- Checks if address is valid
 --------------------------------------------------------------------------------
 local function isValidAddress(n)
-	return n and (math.floor(n) == n) and (n >= -140737488355327) and (n <= 140737488355328)
+	return n and math.floor(n) == n and n >= -140737488355327 and n <= 140737488355328
 end
 
 
@@ -136,7 +136,7 @@ function ENT:ReadCell(Address)
 		return
 	end
 
-	if (Address < 0) or (Address >= self.RAMSize) then
+	if Address < 0 or Address >= self.RAMSize then
 		return nil
 	else
 		if self.Memory[Address] then
@@ -153,10 +153,10 @@ end
 --------------------------------------------------------------------------------
 function ENT:WriteCell(Address, Value, Player)
 	Address = math.floor(Address)
-	if (Address < 0) or (Address >= self.RAMSize) then
+	if Address < 0 or Address >= self.RAMSize then
 		return false
 	else
-		if (Address ~= 65535) and (Address ~= 65534) and (Address ~= 65502) then
+		if Address ~= 65535 and Address ~= 65534 and Address ~= 65502 then
 			-- Write to internal memory
 			self.Memory[Address] = Value
 
@@ -194,7 +194,7 @@ function ENT:BuildDupeInfo()
 	info.ZVMExtensions = self.ZVMExtensions
 
 	for address = 0, self.RAMSize - 1 do
-		if self.Memory[address] and (self.Memory[address] ~= 0) then info.Memory[address] = self.Memory[address] end
+		if self.Memory[address] and self.Memory[address] ~= 0 then info.Memory[address] = self.Memory[address] end
 	end
 
 	return info
@@ -227,7 +227,7 @@ end
 --------------------------------------------------------------------------------
 function ENT:TriggerInput(iname, value)
 	if iname == "Clk" then
-		self.Clk = (value >= 1 and 1 or 0)
+		self.Clk = value >= 1 and 1 or 0
 		self:WriteCell(65535, self.Clk)
 	elseif iname == "Reset" then
 		if value >= 1.0 then self:WriteCell(65534, 1) end
@@ -241,7 +241,7 @@ end
 function ENT:QueryMonitors(entity)
 	self.QueryRecurseCounter = self.QueryRecurseCounter + 1
 	if self.QueryRecurseCounter > 128 then return end
-	if (not entity) or (not entity:IsValid()) then return end
+	if not entity or not entity:IsValid() then return end
 
 	if entity:GetClass() == "gmod_wire_gpu" then -- VideoOut connected to a GPU
 		table.insert(self.QueryResult, entity:EntIndex())
@@ -360,7 +360,7 @@ function ENT:Think()
 		local trace = player:GetEyeTraceNoCursor()
 		local ent = trace.Entity
 		if ent:IsValid() then
-			local dist = trace.Normal:Dot(trace.HitNormal) * trace.Fraction * (-32768)
+			local dist = trace.Normal:Dot(trace.HitNormal) * trace.Fraction * -32768
 			dist = math.max(dist, trace.Fraction * 32768 - ent:BoundingRadius())
 
 			if dist < 64 and ent == self then
@@ -369,7 +369,7 @@ function ENT:Think()
 				end
 				local cpos = WorldToLocal(trace.HitPos, Angle(), pos, ang)
 				local cx = 0.5 + cpos.x / (monitor.RS * (512 / monitor.RatioX))
-				local cy = 0.5 - cpos.y / (monitor.RS * (512))
+				local cy = 0.5 - cpos.y / (monitor.RS * 512)
 
 				self.Memory[65505] = cx
 				self.Memory[65504] = cy

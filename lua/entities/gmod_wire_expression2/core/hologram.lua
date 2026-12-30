@@ -429,7 +429,7 @@ end
 
 local function set_visible(Holo, players, visible)
 	if not Holo.visible then Holo.visible = {} end
-	visible = (visible == 1) or (visible == true)
+	visible = visible == 1 or visible == true
 	for _, ply in pairs(players) do
 		if IsValid(ply) and ply:IsPlayer() and Holo.visible[ply] ~= visible then
 			Holo.visible[ply] = visible
@@ -799,7 +799,7 @@ end
 __e2setcost(2)
 
 e2function number holoCanCreate()
-	if (not checkOwner(self)) then return 0 end
+	if not checkOwner(self) then return 0 end
 
 	if CheckSpawnTimer(self, true) == false or PlayerAmount[self.uid] >= wire_holograms_max:GetInt() then
 		return 0
@@ -1338,7 +1338,7 @@ e2function number holoIndex(entity ent)
 
 	-- check local holos
 	for k, Holo in pairs(self.data.holos) do
-		if (ent == Holo.ent) then return k end
+		if ent == Holo.ent then return k end
 	end
 
 	-- check global holos
@@ -1351,7 +1351,7 @@ end
 -- -----------------------------------------------------------------------------
 
 local function SetHoloAnim(Holo, Animation, Frame, Rate)
-	if (Holo and Animation and Frame and Rate) then
+	if Holo and Animation and Frame and Rate then
 		if not Holo.ent.Animated then
 			-- This must be run once on entities that will be animated
 			Holo.ent.Animated = true
@@ -1631,7 +1631,7 @@ concommand.Add("wire_holograms_block_id", function(ply, com, args)
 		for _, v in player.Iterator() do
 			if v:SteamID() == steamID then
 				uid = v:UniqueID()
-				if (E2HoloRepo[uid]) then
+				if E2HoloRepo[uid] then
 					clearholos_all(uid)
 					return
 				end

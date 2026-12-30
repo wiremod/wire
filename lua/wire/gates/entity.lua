@@ -142,7 +142,7 @@ GateActions["entity_applytorq"] = {
 		end
 		off = off:GetNormal() * torqueamount * 0.5
 
-		local dir = (tq:Cross(off)):GetNormal()
+		local dir = tq:Cross(off):GetNormal()
 
 		dir = clamp(dir)
 		off = clamp(off)
@@ -174,7 +174,7 @@ GateActions["entity_entid"] = {
 	inputs = { "A" },
 	inputtypes = { "ENTITY" },
 	output = function(gate, A)
-		if (A and A:IsValid()) then return A:EntIndex() end
+		if A and A:IsValid() then return A:EntIndex() end
 		return 0
 	end,
 	label = function(Out, A)
@@ -258,7 +258,7 @@ GateActions["entity_isvalid"] = {
 	inputtypes = { "ENTITY" },
 	timed = true,
 	output = function(gate, A)
-		if (A and IsEntity(A) and A:IsValid()) then
+		if A and IsEntity(A) and A:IsValid() then
 			return 1
 		end
 		return 0
@@ -795,7 +795,7 @@ GateActions["entity_aimenormal"] = {
 	timed = true,
 	output = function(gate, Ent)
 		if not Ent:IsValid() then return Vector(0, 0, 0) end
-		if (Ent:IsPlayer()) then
+		if Ent:IsPlayer() then
 			return Ent:GetAimVector()
 		else
 			return Ent:GetForward()
@@ -980,7 +980,7 @@ GateActions["entity_bearing"] = {
 	outputtypes = { "NORMAL" },
 	timed = true,
 	output = function(gate, Entity, Position)
-		if (not Entity:IsValid()) then return 0 end
+		if not Entity:IsValid() then return 0 end
 		Position = Entity:WorldToLocal(Position)
 		return 180 / math.pi * math.atan2(Position.y, Position.x)
 	end,
@@ -997,7 +997,7 @@ GateActions["entity_elevation"] = {
 	outputtypes = { "NORMAL" },
 	timed = true,
 	output = function(gate, Entity, Position)
-		if (not Entity:IsValid()) then return 0 end
+		if not Entity:IsValid() then return 0 end
 		Position = Entity:WorldToLocal(Position)
 		local len = Position:Length()
 		return 180 / math.pi * math.asin(Position.z / len)
@@ -1016,7 +1016,7 @@ GateActions["entity_heading"] = {
 	outputtypes = { "NORMAL", "NORMAL", "ANGLE" },
 	timed = true,
 	output = function(gate, Entity, Position)
-		if (not Entity:IsValid()) then return 0, 0, Angle(0, 0, 0) end
+		if not Entity:IsValid() then return 0, 0, Angle(0, 0, 0) end
 		Position = Entity:WorldToLocal(Position)
 
 		-- Bearing

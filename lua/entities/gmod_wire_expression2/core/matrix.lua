@@ -33,7 +33,7 @@ registerType("matrix2", "xm2", { 0, 0,
 -- Common functions - explicit matrix solvers
 
 local function det2(a)
-	return (a[1] * a[4] - a[3] * a[2])
+	return a[1] * a[4] - a[3] * a[2]
 end
 
 local function inverse2(a)
@@ -90,10 +90,10 @@ end
 
 
 e2function number operator==(matrix2 rv1, matrix2 rv2)
-	return (rv1[1] == rv2[1]
+	return rv1[1] == rv2[1]
 		and rv1[2] == rv2[2]
 		and rv1[3] == rv2[3]
-		and rv1[4] == rv2[4])
+		and rv1[4] == rv2[4]
 		and 1 or 0
 end
 
@@ -319,7 +319,7 @@ e2function vector2 diagonal(matrix2 rv1)
 end
 
 e2function number trace(matrix2 rv1)
-	return (rv1[1] + rv[4])
+	return rv1[1] + rv[4]
 end
 
 e2function number det(matrix2 rv1)
@@ -376,9 +376,9 @@ end
 ]]
 
 local function det3(a)
-	return (a[1] * (a[5] * a[9] - a[8] * a[6]) -
+	return a[1] * (a[5] * a[9] - a[8] * a[6]) -
 		a[2] * (a[4] * a[9] - a[7] * a[6]) +
-		a[3] * (a[4] * a[8] - a[7] * a[5]))
+		a[3] * (a[4] * a[8] - a[7] * a[5])
 end
 
 local function inverse3(a)
@@ -453,7 +453,7 @@ e2function number operator_is(matrix this)
 end
 
 e2function number operator==(matrix rv1, matrix rv2)
-	return (rv1[1] == rv2[1]
+	return rv1[1] == rv2[1]
 		and rv1[2] == rv2[2]
 		and rv1[3] == rv2[3]
 		and rv1[4] == rv2[4]
@@ -461,7 +461,7 @@ e2function number operator==(matrix rv1, matrix rv2)
 		and rv1[6] == rv2[6]
 		and rv1[7] == rv2[7]
 		and rv1[8] == rv2[8]
-		and rv1[9] == rv2[9])
+		and rv1[9] == rv2[9]
 		and 1 or 0
 end
 
@@ -645,15 +645,15 @@ e2function matrix matrix:swapRows(rv2, rv3)
 	else r2 = rv3 - rv3 % 1 end
 
 	if r1 == r2 then return this
-	elseif (r1 == 1 and r2 == 2) or (r1 == 2 and r2 == 1) then
+	elseif r1 == 1 and r2 == 2 or r1 == 2 and r2 == 1 then
 		this = { this[4], this[5], this[6],
 				this[1], this[2], this[3],
 				this[7], this[8], this[9] }
-	elseif (r1 == 2 and r2 == 3) or (r1 == 3 and r2 == 2) then
+	elseif r1 == 2 and r2 == 3 or r1 == 3 and r2 == 2 then
 		this = { this[1], this[2], this[3],
 				this[7], this[8], this[9],
 				this[4], this[5], this[6] }
-	elseif (r1 == 1 and r2 == 3) or (r1 == 3 and r2 == 1) then
+	elseif r1 == 1 and r2 == 3 or r1 == 3 and r2 == 1 then
 		this = { this[7], this[8], this[9],
 				this[4], this[5], this[6],
 				this[1], this[2], this[3] }
@@ -672,15 +672,15 @@ e2function matrix matrix:swapColumns(rv2, rv3)
 	else r2 = rv3 - rv3 % 1 end
 
 	if r1 == r2 then return this
-	elseif (r1 == 1 and r2 == 2) or (r1 == 2 and r2 == 1) then
+	elseif r1 == 1 and r2 == 2 or r1 == 2 and r2 == 1 then
 		this = { this[2], this[1], this[3],
 				this[5], this[4], this[6],
 				this[8], this[7], this[9] }
-	elseif (r1 == 2 and r2 == 3) or (r1 == 3 and r2 == 2) then
+	elseif r1 == 2 and r2 == 3 or r1 == 3 and r2 == 2 then
 		this = { this[1], this[3], this[2],
 				this[4], this[6], this[5],
 				this[7], this[9], this[8] }
-	elseif (r1 == 1 and r2 == 3) or (r1 == 3 and r2 == 1) then
+	elseif r1 == 1 and r2 == 3 or r1 == 3 and r2 == 1 then
 		this = { this[3], this[2], this[1],
 				this[6], this[5], this[4],
 				this[9], this[8], this[7] }
@@ -763,7 +763,7 @@ e2function vector diagonal(matrix rv1)
 end
 
 e2function number trace(matrix rv1)
-	return (rv1[1] + rv1[5] + rv1[9])
+	return rv1[1] + rv1[5] + rv1[9]
 end
 
 e2function number det(matrix rv1)
@@ -786,7 +786,7 @@ end
 -- Extra functions
 
 e2function matrix matrix(entity rv1)
-	if (not IsValid(rv1)) then
+	if not IsValid(rv1) then
 		return { 0, 0, 0,
 			0, 0, 0,
 			0, 0, 0 }
@@ -950,7 +950,7 @@ e2function number operator_is(matrix4 this)
 end
 
 e2function number operator==(matrix4 rv1, matrix4 rv2)
-	return (rv1[1] == rv2[1]
+	return rv1[1] == rv2[1]
 		and rv1[2] == rv2[2]
 		and rv1[3] == rv2[3]
 		and rv1[4] == rv2[4]
@@ -965,7 +965,7 @@ e2function number operator==(matrix4 rv1, matrix4 rv2)
 		and rv1[13] == rv2[13]
 		and rv1[14] == rv2[14]
 		and rv1[15] == rv2[15]
-		and rv1[16] == rv2[16])
+		and rv1[16] == rv2[16]
 		and 1 or 0
 end
 
@@ -1182,32 +1182,32 @@ e2function matrix matrix:swapRows(rv2, rv3)
 	else r2 = rv3 - rv3 % 1 end
 
 	if r1 == r2 then return this
-	elseif (r1 == 1 and r2 == 2) or (r1 == 2 and r2 == 1) then
+	elseif r1 == 1 and r2 == 2 or r1 == 2 and r2 == 1 then
 		this = { this[5], this[6], this[7], this[8],
 				this[1], this[2], this[3], this[4],
 				this[9], this[10], this[11], this[12],
 				this[13], this[14], this[15], this[16] }
-	elseif (r1 == 2 and r2 == 3) or (r1 == 3 and r2 == 2) then
+	elseif r1 == 2 and r2 == 3 or r1 == 3 and r2 == 2 then
 		this = { this[1], this[2], this[3], this[4],
 				this[9], this[10], this[11], this[12],
 				this[5], this[6], this[7], this[8],
 				this[13], this[14], this[15], this[16] }
-	elseif (r1 == 3 and r2 == 4) or (r1 == 4 and r2 == 3) then
+	elseif r1 == 3 and r2 == 4 or r1 == 4 and r2 == 3 then
 		this = { this[1], this[2], this[3], this[4],
 				this[5], this[6], this[7], this[8],
 				this[13], this[14], this[15], this[16],
 				this[9], this[10], this[11], this[12] }
-	elseif (r1 == 1 and r2 == 3) or (r1 == 3 and r2 == 1) then
+	elseif r1 == 1 and r2 == 3 or r1 == 3 and r2 == 1 then
 		this = { this[9], this[10], this[11], this[12],
 				this[5], this[6], this[7], this[8],
 				this[1], this[2], this[3], this[4],
 				this[13], this[14], this[15], this[16] }
-	elseif (r1 == 2 and r2 == 4) or (r1 == 4 and r2 == 2) then
+	elseif r1 == 2 and r2 == 4 or r1 == 4 and r2 == 2 then
 		this = { this[1], this[2], this[3], this[4],
 				this[13], this[14], this[15], this[16],
 				this[9], this[10], this[11], this[12],
 				this[5], this[6], this[7], this[8] }
-	elseif (r1 == 1 and r2 == 4) or (r1 == 4 and r2 == 1) then
+	elseif r1 == 1 and r2 == 4 or r1 == 4 and r2 == 1 then
 		this = { this[13], this[14], this[15], this[16],
 				this[5], this[6], this[7], this[8],
 				this[9], this[10], this[11], this[12],
@@ -1227,32 +1227,32 @@ e2function matrix4 matrix4:swapColumns(rv2, rv3)
 	else r2 = rv3 - rv3 % 1 end
 
 	if r1 == r2 then return this
-	elseif (r1 == 1 and r2 == 2) or (r1 == 2 and r2 == 1) then
+	elseif r1 == 1 and r2 == 2 or r1 == 2 and r2 == 1 then
 		this = { this[2], this[1], this[3], this[4],
 				this[6], this[5], this[7], this[8],
 				this[10], this[9], this[11], this[12],
 				this[14], this[13], this[15], this[16] }
-	elseif (r1 == 2 and r2 == 3) or (r1 == 3 and r2 == 2) then
+	elseif r1 == 2 and r2 == 3 or r1 == 3 and r2 == 2 then
 		this = { this[1], this[3], this[2], this[4],
 				this[5], this[7], this[6], this[8],
 				this[9], this[11], this[10], this[12],
 				this[13], this[15], this[14], this[16] }
-	elseif (r1 == 3 and r2 == 4) or (r1 == 4 and r2 == 3) then
+	elseif r1 == 3 and r2 == 4 or r1 == 4 and r2 == 3 then
 		this = { this[1], this[2], this[4], this[3],
 				this[5], this[6], this[8], this[7],
 				this[9], this[10], this[12], this[11],
 				this[13], this[14], this[16], this[15] }
-	elseif (r1 == 1 and r2 == 3) or (r1 == 3 and r2 == 1) then
+	elseif r1 == 1 and r2 == 3 or r1 == 3 and r2 == 1 then
 		this = { this[3], this[2], this[1], this[4],
 				this[7], this[6], this[5], this[8],
 				this[11], this[10], this[9], this[12],
 				this[15], this[14], this[13], this[16] }
-	elseif (r1 == 2 and r2 == 4) or (r1 == 4 and r2 == 2) then
+	elseif r1 == 2 and r2 == 4 or r1 == 4 and r2 == 2 then
 		this = { this[1], this[4], this[3], this[2],
 				this[5], this[8], this[7], this[6],
 				this[9], this[12], this[11], this[10],
 				this[13], this[16], this[15], this[14] }
-	elseif (r1 == 1 and r2 == 4) or (r1 == 4 and r2 == 1) then
+	elseif r1 == 1 and r2 == 4 or r1 == 4 and r2 == 1 then
 		this = { this[4], this[2], this[3], this[1],
 				this[8], this[6], this[7], this[5],
 				this[12], this[10], this[11], this[9],
@@ -1338,7 +1338,7 @@ e2function vector4 diagonal(matrix4 rv1)
 end
 
 e2function number trace(matrix4 rv1)
-	return (rv1[1] + rv1[6] + rv1[11] + rv1[16])
+	return rv1[1] + rv1[6] + rv1[11] + rv1[16]
 end
 
 e2function matrix4 transpose(matrix4 rv1)
@@ -1363,7 +1363,7 @@ end
 -- Extra functions
 
 e2function matrix4 matrix4(entity rv1)
-	if (not IsValid(rv1)) then
+	if not IsValid(rv1) then
 		return { 0, 0, 0, 0,
 			0, 0, 0, 0,
 			0, 0, 0, 0,

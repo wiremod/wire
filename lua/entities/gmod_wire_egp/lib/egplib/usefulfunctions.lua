@@ -56,7 +56,7 @@ function EGP:ScaleObject(ent, v)
 	local xMul = 512 / (xMax - xMin)
 	local yMul = 512 / (yMax - yMin)
 
-	if (v.verticesindex) then -- Object has vertices
+	if v.verticesindex then -- Object has vertices
 		local r = makeArray(v, true)
 		for i = 1, #r, 2 do
 			r[i] = (r[i] - xMin) * xMul
@@ -66,16 +66,16 @@ function EGP:ScaleObject(ent, v)
 		addUV(v, settings)
 		if isstring(v.verticesindex) then v.vertices = settings else v:EditObject(settings) end
 	else
-		if (v.x) then
+		if v.x then
 			v.x = (v.x - xMin) * xMul
 		end
-		if (v.y) then
+		if v.y then
 			v.y = (v.y - yMin) * yMul
 		end
-		if (v.w) then
+		if v.w then
 			v.w = math.abs(v.w * xMul)
 		end
-		if (v.h) then
+		if v.h then
 			v.h = math.abs(v.h * yMul)
 		end
 	end
@@ -145,7 +145,7 @@ end
 ----------------------------
 function EGP:IsAllowed(E2, Ent)
 	if not EGP:ValidEGP(Ent) then return false end
-	if (E2 and E2.entity and E2.entity:IsValid()) then
+	if E2 and E2.entity and E2.entity:IsValid() then
 		local owner = Ent:GetEGPOwner()
 		if E2.player ~= owner then
 			return E2Lib.isFriend(E2.player, Ent:GetEGPOwner())
@@ -209,7 +209,7 @@ function EGP:SendColor(obj)
 	net.WriteUInt(obj.r, 8)
 	net.WriteUInt(obj.g, 8)
 	net.WriteUInt(obj.b, 8)
-	if (obj.a) then net.WriteUInt(math.Clamp(obj.a, 0, 255), 8) end
+	if obj.a then net.WriteUInt(math.Clamp(obj.a, 0, 255), 8) end
 end
 
 function EGP.ReceivePosAng(tbl)
@@ -227,7 +227,7 @@ function EGP:ReceiveColor(tbl, obj) -- Used with SendColor
 	tbl.r = net.ReadUInt(8)
 	tbl.g = net.ReadUInt(8)
 	tbl.b = net.ReadUInt(8)
-	if (obj.a) then tbl.a = net.ReadUInt(8) end
+	if obj.a then tbl.a = net.ReadUInt(8) end
 end
 
 --------------------------------------------------------
@@ -279,8 +279,8 @@ end
 
 -- Line drawing helper function
 function EGP:DrawLine(x, y, x2, y2, size)
-	if (size < 1) then size = 1 end
-	if (size == 1) then
+	if size < 1 then size = 1 end
+	if size == 1 then
 		surface.DrawLine(x, y, x2, y2)
 	else
 		-- Calculate position
@@ -329,7 +329,7 @@ function EGP:DrawPath(vertices, size, closed)
 				local len = math.sqrt((x2 - x1) ^ 2 + (y2 - y1) ^ 2)
 				lastdir = { x = (x2 - x1) / len, y = (y2 - y1) / len } -- initialize lastdir so first segment can be drawn normally
 			end
-			for i = 1, (closed and num + 1 or num) do
+			for i = 1, closed and num + 1 or num do
 				local v1 = i == num + 1 and vertices[1] or vertices[i]
 				local x1 = v1.x
 				local y1 = v1.y
@@ -398,21 +398,21 @@ function EGP:DrawPath(vertices, size, closed)
 end
 
 local function ScaleCursor(this, x, y)
-	if (this.Scaling) then
+	if this.Scaling then
 		local xMin = this.xScale[1]
 		local xMax = this.xScale[2]
 		local yMin = this.yScale[1]
 		local yMax = this.yScale[2]
 
-		x = (x * (xMax - xMin)) / 512 + xMin
-		y = (y * (yMax - yMin)) / 512 + yMin
+		x = x * (xMax - xMin) / 512 + xMin
+		y = y * (yMax - yMin) / 512 + yMin
 	end
 
 	return x, y
 end
 
 local function ReturnFailure(this)
-	if (this.Scaling) then
+	if this.Scaling then
 		return { this.xScale[1] - 1, this.yScale[1] - 1 }
 	end
 	return { -1, -1 }
@@ -424,7 +424,7 @@ function EGP:EGPCursor(this, ply)
 
 	local Normal, Pos, monitor, Ang
 	-- If it's an emitter, set custom normal and pos
-	if (this:GetClass() == "gmod_wire_egp_emitter") then
+	if this:GetClass() == "gmod_wire_egp_emitter" then
 		Normal = this:GetRight()
 		Pos = this:LocalToWorld(Vector(-64, 0, 135))
 
@@ -448,12 +448,12 @@ function EGP:EGPCursor(this, ply)
 	local A = Normal:Dot(Dir)
 
 	-- If ray is parallel or behind the screen
-	if (A == 0 or A > 0) then return ReturnFailure(this) end
+	if A == 0 or A > 0 then return ReturnFailure(this) end
 
 	local B = Normal:Dot(Pos - Start) / A
 
-	if (B >= 0) then
-		if (monitor.Emitter) then
+	if B >= 0 then
+		if monitor.Emitter then
 			local HitPos = Start + Dir * B
 			HitPos = this:WorldToLocal(HitPos) - Vector(-64, 0, 135)
 			local x = HitPos.x * (512 / 128)
@@ -464,7 +464,7 @@ function EGP:EGPCursor(this, ply)
 			local HitPos = WorldToLocal(Start + Dir * B, Angle(), Pos, Ang)
 			local x = (0.5 + HitPos.x / (monitor.RS * 1024 / monitor.RatioX)) * 512
 			local y = (0.5 - HitPos.y / (monitor.RS * 1024)) * 512
-			if (x < 0 or x > 512 or y < 0 or y > 512) then return ReturnFailure(this) end -- Aiming off the screen
+			if x < 0 or x > 512 or y < 0 or y > 512 then return ReturnFailure(this) end -- Aiming off the screen
 			x, y = ScaleCursor(this, x, y)
 			return { x, y }
 		end

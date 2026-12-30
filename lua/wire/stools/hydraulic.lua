@@ -70,8 +70,8 @@ function TOOL:LeftClick_Update(trace)
 end
 
 function TOOL:LeftClick(trace)
-	if not trace.Hit or (trace.Entity:IsValid() and trace.Entity:IsPlayer()) then return end
-	if (SERVER and not util.IsValidPhysicsObject(trace.Entity, trace.PhysicsBone)) then return false end
+	if not trace.Hit or trace.Entity:IsValid() and trace.Entity:IsPlayer() then return end
+	if SERVER and not util.IsValidPhysicsObject(trace.Entity, trace.PhysicsBone) then return false end
 
 	local iNum = self:NumObjects()
 
@@ -86,9 +86,9 @@ function TOOL:LeftClick(trace)
 	local Phys = trace.Entity:GetPhysicsObjectNum(trace.PhysicsBone)
 	self:SetObject(iNum + 1, trace.Entity, trace.HitPos, Phys, trace.PhysicsBone, trace.HitNormal)
 
-	if (iNum > 1) then
+	if iNum > 1 then
 
-		if (CLIENT) then
+		if CLIENT then
 			self:ClearObjects()
 			return true
 		end
@@ -115,7 +115,7 @@ function TOOL:LeftClick(trace)
 		self:ClearObjects()
 		self:SetStage(0)
 
-	elseif (iNum == 1) then
+	elseif iNum == 1 then
 
 		if CLIENT then return true end
 
@@ -165,14 +165,14 @@ function TOOL:RightClick(trace)
 
 	local tr = {}
 	tr.start = trace.HitPos
-	tr.endpos = tr.start + (trace.HitNormal * 32768)
+	tr.endpos = tr.start + trace.HitNormal * 32768
 	tr.filter = { self:GetOwner() }
 	if IsValid(trace.Entity) then
 		tr.filter[2] = trace.Entity
 	end
 	local trace2 = util.TraceLine(tr)
 
-	if CLIENT or (not trace.Entity:IsValid() and not trace2.Entity:IsValid()) or not WireLib.CanTool(self:GetOwner(), trace2.Entity, "wire_hydraulic") then return false end
+	if CLIENT or not trace.Entity:IsValid() and not trace2.Entity:IsValid() or not WireLib.CanTool(self:GetOwner(), trace2.Entity, "wire_hydraulic") then return false end
 
 	return self:LeftClick(trace) and self:LeftClick(trace2)
 end

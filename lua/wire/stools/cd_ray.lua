@@ -1,7 +1,7 @@
 WireToolSetup.setCategory("Memory")
 WireToolSetup.open("cd_ray", "CD Ray", "gmod_wire_cd_ray", nil, "CD Rays")
 
-if (CLIENT) then
+if CLIENT then
 	language.Add("Tool.wire_cd_ray.name", "CD Ray Tool (Wire)")
 	language.Add("Tool.wire_cd_ray.desc", "Reads or writes data where the beam hits a CD Disk")
 	language.Add("sboxlimit_wire_cd_rays", "You've hit CD Rays limit!")
@@ -15,7 +15,7 @@ end
 
 WireToolSetup.BaseLang()
 
-if (SERVER) then
+if SERVER then
 	CreateConVar('sbox_maxwire_cd_rays', 20)
 	CreateConVar('sbox_maxwire_cd_locks', 20)
 end
@@ -35,23 +35,23 @@ end
 
 
 function TOOL:RightClick(trace)
-	if (not trace.HitPos) then return false end
-	if (trace.Entity:IsPlayer()) then return false end
-	if (CLIENT) then return true end
+	if not trace.HitPos then return false end
+	if trace.Entity:IsPlayer() then return false end
+	if CLIENT then return true end
 
 	local ply = self:GetOwner()
 
-	if (trace.Entity:IsValid() and trace.Entity:GetClass() == "gmod_wire_cd_lock") then
+	if trace.Entity:IsValid() and trace.Entity:GetClass() == "gmod_wire_cd_lock" then
 		return true
 	end
 
-	if (not self:GetSWEP():CheckLimit("wire_cd_locks")) then return false end
+	if not self:GetSWEP():CheckLimit("wire_cd_locks") then return false end
 
 	local Ang = trace.HitNormal:Angle()
 	Ang.pitch = Ang.pitch + 90
 
 	local range = self:GetClientNumber("Range")
-	local defZero = (self:GetClientNumber("DefaultZero") ~= 0)
+	local defZero = self:GetClientNumber("DefaultZero") ~= 0
 	local model = self:GetClientInfo("lockmodel")
 
 	if not util.IsValidModel(model) or not util.IsValidProp(model) then return end

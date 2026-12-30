@@ -471,14 +471,14 @@ function ENT:TriggerInput(name, value)
 	elseif name == "Show Cursor" then
 		self:SetShowCursor(value)
 	elseif name == "Vehicle" then
-		if (TypeID(value) ~= TYPE_ENTITY) then return end
-		if (not IsValid(value)) then return end
+		if TypeID(value) ~= TYPE_ENTITY then return end
+		if not IsValid(value) then return end
 
 		self:LinkEnt(value)
 	elseif name == "Vehicles" then
 		for k, v in ipairs(value) do
-			if (TypeID(v) ~= TYPE_ENTITY) then continue end
-			if (not IsValid(v)) then continue end
+			if TypeID(v) ~= TYPE_ENTITY then continue end
+			if not IsValid(v) then continue end
 			self:LinkEnt(v)
 		end
 	end
@@ -559,7 +559,7 @@ function ENT:Think()
 			local inAttack = ply:KeyDown(IN_ATTACK)
 			local mouseDown = selfTbl.MouseDown
 
-			if IsValid(button) and (inAttack and not mouseDown) and not button:IsVehicle() and button.Use then
+			if IsValid(button) and inAttack and not mouseDown and not button:IsVehicle() and button.Use then
 				-- Generic support (Buttons, Dynamic Buttons, Levers, EGP screens, etc)
 				selfTbl.MouseDown = true
 				if hook.Run("PlayerUse", ply, button) ~= false then

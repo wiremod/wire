@@ -24,8 +24,8 @@ function TOOL:RightClick(trace)
 	if CLIENT then return true end
 
 	local ent = trace.Entity
-	if (self:GetStage() == 0) then
-		if (ent:GetClass() == "gmod_wire_holoemitter") then
+	if self:GetStage() == 0 then
+		if ent:GetClass() == "gmod_wire_holoemitter" then
 			self.Target = ent
 			self:SetStage(1)
 		else

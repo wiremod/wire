@@ -65,27 +65,27 @@ function ENT:Setup(keygroup1, keygroup2, keygroup3, keygroup4, keygroup5, keygro
 
 	if not nokey then
 		local pl = self:GetPlayer()
-		if (keygroupoff) then
+		if keygroupoff then
 			numpad.OnDown(pl, keygroupoff, "WireRelay_On", self, 0)
 			numpad.OnUp(pl, keygroupoff, "WireRelay_Off", self, 0)
 		end
-		if (keygroup1) then
+		if keygroup1 then
 			numpad.OnDown(pl, keygroup1, "WireRelay_On", self, 1)
 			numpad.OnUp(pl, keygroup1, "WireRelay_Off", self, 1)
 		end
-		if (keygroup2) then
+		if keygroup2 then
 			numpad.OnDown(pl, keygroup2, "WireRelay_On", self, 2)
 			numpad.OnUp(pl, keygroup2, "WireRelay_Off", self, 2)
 		end
-		if (keygroup3) then
+		if keygroup3 then
 			numpad.OnDown(pl, keygroup3, "WireRelay_On", self, 3)
 			numpad.OnUp(pl, keygroup3, "WireRelay_Off", self, 3)
 		end
-		if (keygroup4) then
+		if keygroup4 then
 			numpad.OnDown(pl, keygroup4, "WireRelay_On", self, 4)
 			numpad.OnUp(pl, keygroup4, "WireRelay_Off", self, 4)
 		end
-		if (keygroup5) then
+		if keygroup5 then
 			numpad.OnDown(pl, keygroup5, "WireRelay_On", self, 5)
 			numpad.OnUp(pl, keygroup5, "WireRelay_Off", self, 5)
 		end
@@ -94,11 +94,11 @@ end
 
 
 function ENT:TriggerInput(iname, value)
-	if (iname == "Switch") then
-		if (math.abs(value) >= 0 and math.abs(value) <= self.throws) then
+	if iname == "Switch" then
+		if math.abs(value) >= 0 and math.abs(value) <= self.throws then
 			self:Switch(math.abs(value))
 		end
-	elseif (iname) then
+	elseif iname then
 		self.Last[iname] = value or 0
 		self:Switch(self.selinput)
 	end
@@ -106,7 +106,7 @@ end
 
 
 function ENT:Switch(mul)
-	if (not self:IsValid()) then return false end
+	if not self:IsValid() then return false end
 	self.selinput = mul
 	for p, v in ipairs(self.outputs) do
 		self.Value[p] = self.Last[mul .. v] or 0
@@ -119,7 +119,7 @@ end
 
 function ENT:ShowOutput()
 	local txt = self.poles .. "P" .. self.throws .. "T "
-	if (self.selinput == 0) then
+	if self.selinput == 0 then
 		txt = txt .. "Sel: off"
 	else
 		txt = txt .. "Sel: " .. self.selinput
@@ -134,7 +134,7 @@ end
 
 
 function ENT:InputActivate(mul)
-	if (self.toggle and self.selinput == mul) then --only toggle for the same key
+	if self.toggle and self.selinput == mul then --only toggle for the same key
 		return self:Switch(self.normclose)
 	else
 		return self:Switch(mul)
@@ -142,18 +142,18 @@ function ENT:InputActivate(mul)
 end
 
 function ENT:InputDeactivate(mul)
-	if (self.toggle) then return true end
+	if self.toggle then return true end
 	return self:Switch(self.normclose)
 end
 
 
 local function On(pl, ent, mul)
-	if (not ent:IsValid()) then return false end
+	if not ent:IsValid() then return false end
 	return ent:InputActivate(mul)
 end
 
 local function Off(pl, ent, mul)
-	if (not ent:IsValid()) then return false end
+	if not ent:IsValid() then return false end
 	return ent:InputDeactivate(mul)
 end
 

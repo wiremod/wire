@@ -64,7 +64,7 @@ function ZVMTestSuite.StartTesting()
 	ZVMTestSuite.BenchmarksByTest = {}
 	ZVMTestSuite.StartTime = os.clock()
 	for ind, i in ipairs(ZVMTestSuite.TestFiles) do -- copy with reversed indexes so we can use cheap popping
-		ZVMTestSuite.TestQueue[(#ZVMTestSuite.TestFiles) + 1 - ind] = i
+		ZVMTestSuite.TestQueue[#ZVMTestSuite.TestFiles + 1 - ind] = i
 	end
 	print(#ZVMTestSuite.TestFiles .. " tests loaded")
 	ZVMTestSuite.RunNextTest()
@@ -241,7 +241,7 @@ function ZVMTestSuite.StartCompileInternal()
 		noError, returnedValue = pcall(HCOMP.Compile, HCOMP)
 	end
 	if not noError then
-		return ErrorCallback(HCOMP.ErrorMessage or ("Internal error: " .. returnedValue), HCOMP.ErrorPosition)
+		return ErrorCallback(HCOMP.ErrorMessage or "Internal error: " .. returnedValue, HCOMP.ErrorPosition)
 	end
 	if not returnedValue then
 		return SuccessCallback()
@@ -323,7 +323,7 @@ function ZVMTestSuite.FlashData(VM, data)
 	for k, v in pairs(data) do
 		VM:WriteCell(k, tonumber(v) or 0)
 		if VM.ROMSize then
-			if (k >= 0) and (k < VM.ROMSize) then
+			if k >= 0 and k < VM.ROMSize then
 				VM.ROM[k] = tonumber(v) or 0
 			end
 		end
@@ -347,9 +347,9 @@ function ZVMTestSuite.Run(VM)
 		-- raise the cycle count a bit.
 		Cycles = Cycles * 2
 	end
-	VM.TimerDT = (DeltaTime / Cycles)
+	VM.TimerDT = DeltaTime / Cycles
 
-	while (Cycles > 0) and (VM.Clk) and (not VM.VMStopped) and (VM.Idle == 0) do
+	while Cycles > 0 and VM.Clk and not VM.VMStopped and VM.Idle == 0 do
 		-- Run VM step
 		local previousTMR = VM.TMR
 		VM:Step()
@@ -365,7 +365,7 @@ end
 
 function ZVMTestSuite.TriggerInput(VM, iname, value)
 	if iname == "Clk" then
-		VM.Clk = (value >= 1)
+		VM.Clk = value >= 1
 		if VM.Clk then
 			VM.VMStopped = false
 		end
@@ -374,8 +374,8 @@ function ZVMTestSuite.TriggerInput(VM, iname, value)
 	elseif iname == "Reset" then --VM may be nil
 			if value >= 1.0 then VM:Reset() end
 	elseif iname == "Interrupt" then
-		if (value >= 32) and (value < 256) then
-			if (VM.Clk and not VM.VMStopped) then VM:ExternalInterrupt(math.floor(value)) end
+		if value >= 32 and value < 256 then
+			if VM.Clk and not VM.VMStopped then VM:ExternalInterrupt(math.floor(value)) end
 		end
 	end
 end

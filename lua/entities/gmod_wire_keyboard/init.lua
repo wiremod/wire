@@ -89,7 +89,7 @@ function ENT:TriggerInput(name, value)
 		-- It was kicking at the same time as giving output - added tiny delay fixing that race condition
 		timer.Simple(0.1, function()
 			if IsValid(self) then
-				self.Locked = (value ~= 0)
+				self.Locked = value ~= 0
 				self:PlayerDetach()
 			end
 		end)

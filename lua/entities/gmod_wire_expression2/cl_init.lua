@@ -131,7 +131,7 @@ function ENT:GetWorldTipBodySize()
 	local e2_softquota = GetConVar("wire_expression2_quotasoft"):GetInt()
 
 	-- ops text
-	local hardtext = (prfcount / e2_hardquota > 0.33) and "(+" .. tostring(math.Round(prfcount / e2_hardquota * 100)) .. "%)" or ""
+	local hardtext = prfcount / e2_hardquota > 0.33 and "(+" .. tostring(math.Round(prfcount / e2_hardquota * 100)) .. "%)" or ""
 	local str = string.format("%i ops, %i%% %s", prfbench, prfbench / e2_softquota * 100, hardtext)
 
 	h_of_lower = 0
@@ -190,7 +190,7 @@ function ENT:DrawWorldTipBody(pos)
 	local w = pos.size.w - pos.edgesize * 2
 
 	-- ops text
-	local hardtext = (prfcount / e2_hardquota > 0.33) and "(+" .. tostring(math.Round(prfcount / e2_hardquota * 100)) .. "%)" or ""
+	local hardtext = prfcount / e2_hardquota > 0.33 and "(+" .. tostring(math.Round(prfcount / e2_hardquota * 100)) .. "%)" or ""
 	local str = string.format("%i ops, %i%% %s", prfbench, prfbench / e2_softquota * 100, hardtext)
 	draw.DrawText(str, "GModWorldtip", pos.min.x + pos.size.w / 2, yoffset + 9, color_white, TEXT_ALIGN_CENTER)
 

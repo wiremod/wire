@@ -8,8 +8,8 @@ CPUGateActions["memory-program-counter-edge-trigger"] = {
 	inputs = { "Increment", "Load", "LoadAddress", "Reset", "Clock" },
 	outputs = { "Address" },
 	output = function(gate, Increment, Load, LoadAddress, Reset, Clock)
-		local clock = (Clock ~= 0)
-		if (gate.PrevClock ~= clock and clock) then
+		local clock = Clock ~= 0
+		if gate.PrevClock ~= clock and clock then
 			if Increment ~= 0 then
 				gate.Address = gate.Address + 1
 			end
@@ -37,7 +37,7 @@ CPUGateActions["memory-register"] = {
 	description = "Updates its value from Data when Clock isnt 0",
 	inputs = { "Data", "Clock" },
 	output = function(gate, Data, Clock)
-		if (Clock ~= 0) then
+		if Clock ~= 0 then
 			gate.Value = Data
 		end
 		return gate.Value
@@ -54,10 +54,10 @@ CPUGateActions["memory-register-edge-trigger"] = {
 	description = "Updates its value from Data when Clock changes and isnt 0",
 	inputs = { "Data", "Clock" },
 	output = function(gate, Data, Clock)
-		local clock = (Clock ~= 0)
-		if (gate.PrevClock ~= clock) then
+		local clock = Clock ~= 0
+		if gate.PrevClock ~= clock then
 			gate.PrevClock = clock
-			if (clock) then
+			if clock then
 				gate.Value = Data
 			end
 		end

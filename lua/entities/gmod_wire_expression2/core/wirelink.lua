@@ -295,7 +295,7 @@ __e2setcost(15) -- temporary
 --- Returns an array of all the inputs that <this> has without their types. Returns an empty array if it has none
 e2function array wirelink:inputs()
 	if not validWirelink(self, this) then return {} end
-	if (not this.Inputs) then return {} end
+	if not this.Inputs then return {} end
 
 	local InputNames = {}
 	for k, v in pairs_sortvalues(this.Inputs, WireLib.PortComparator) do
@@ -307,7 +307,7 @@ end
 --- Returns an array of all the outputs that <this> has without their types. Returns an empty array if it has none
 e2function array wirelink:outputs()
 	if not validWirelink(self, this) then return {} end
-	if (not this.Outputs) then return {} end
+	if not this.Outputs then return {} end
 
 	local OutputNames = {}
 	for k, v in pairs_sortvalues(this.Outputs, WireLib.PortComparator) do
@@ -319,7 +319,7 @@ end
 --- Returns the type of input that <Input> is in lowercase. ( "NORMAL"  is changed to "number" )
 e2function string wirelink:inputType(string Input)
 	if not validWirelink(self, this) then return "" end
-	if (not this.Inputs or not this.Inputs[Input]) then return "" end
+	if not this.Inputs or not this.Inputs[Input] then return "" end
 
 	local Type = this.Inputs[Input].Type or ""
 	if Type == "NORMAL" then Type = "number" end
@@ -329,7 +329,7 @@ end
 --- Returns the type of output that <Output> is in lowercase. ( "NORMAL"  is changed to "number" )
 e2function string wirelink:outputType(string Output)
 	if not validWirelink(self, this) then return "" end
-	if (not this.Outputs or not this.Outputs[Output]) then return "" end
+	if not this.Outputs or not this.Outputs[Output] then return "" end
 
 	local Type = this.Outputs[Output].Type or ""
 	if Type == "NORMAL" then Type = "number" end
@@ -458,7 +458,7 @@ local function WriteString(self, entity, string, X, Y, textcolor, bgcolor, Flash
 				X = 0
 				Y = Y + 1
 			end
-			local Address = 2 * (Y * 30 + (X))
+			local Address = 2 * (Y * 30 + X)
 			X = X + 1
 			if Address >= 1080 or Address < 0 then return end
 			entity:WriteCell(Address, Byte)
@@ -521,10 +521,10 @@ local function WriteUnicodeString(self, entity, string, X, Y, textcolor, bgcolor
 					if i + 3 > #string then
 						Byte = 0
 					else
-						Byte = (Byte % 8) * 262144
-						Byte = Byte + (string.byte(string, i + 1) % 64) * 4096
-						Byte = Byte + (string.byte(string, i + 2) % 64) * 64
-						Byte = Byte + (string.byte(string, i + 3) % 64)
+						Byte = Byte % 8 * 262144
+						Byte = Byte + string.byte(string, i + 1) % 64 * 4096
+						Byte = Byte + string.byte(string, i + 2) % 64 * 64
+						Byte = Byte + string.byte(string, i + 3) % 64
 					end
 					i = i + 3
 				elseif Byte >= 224 then
@@ -532,9 +532,9 @@ local function WriteUnicodeString(self, entity, string, X, Y, textcolor, bgcolor
 					if i + 2 > #string then
 						Byte = 0
 					else
-						Byte = (Byte % 16) * 4096
-						Byte = Byte + (string.byte(string, i + 1) % 64) * 64
-						Byte = Byte + (string.byte(string, i + 2) % 64)
+						Byte = Byte % 16 * 4096
+						Byte = Byte + string.byte(string, i + 1) % 64 * 64
+						Byte = Byte + string.byte(string, i + 2) % 64
 					end
 					i = i + 2
 				elseif Byte >= 192 then
@@ -542,8 +542,8 @@ local function WriteUnicodeString(self, entity, string, X, Y, textcolor, bgcolor
 					if i + 1 > #string then
 						Byte = 0
 					else
-						Byte = (Byte % 32) * 64
-						Byte = Byte + (string.byte(string, i + 1) % 64)
+						Byte = Byte % 32 * 64
+						Byte = Byte + string.byte(string, i + 1) % 64
 					end
 					i = i + 1
 				else
@@ -555,7 +555,7 @@ local function WriteUnicodeString(self, entity, string, X, Y, textcolor, bgcolor
 				X = 0
 				Y = Y + 1
 			end
-			local Address = 2 * (Y * 30 + (X))
+			local Address = 2 * (Y * 30 + X)
 			X = X + 1
 			if Address >= 1080 or Address < 0 then return end
 			entity:WriteCell(Address, Byte)

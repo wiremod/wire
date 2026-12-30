@@ -48,11 +48,11 @@ e2function vector2 vec2(vector4 v4)
 end
 
 e2function number operator_is(vector2 this)
-	return (this[1] ~= 0 and this[2] ~= 0) and 1 or 0
+	return this[1] ~= 0 and this[2] ~= 0 and 1 or 0
 end
 
 e2function number operator==(vector2 lhs, vector2 rhs)
-	return (lhs[1] == rhs[1] and lhs[2] == rhs[2]) and 1 or 0
+	return lhs[1] == rhs[1] and lhs[2] == rhs[2] and 1 or 0
 end
 
 e2function vector2 operator_neg(vector2 v2)
@@ -190,9 +190,9 @@ e2function vector2 clamp(vector2 Input, Min, Max)
 	local x, y = Input[1], Input[2]
 	local length = x * x + y * y
 	if length < Min * Min then
-		length = Min * (length ^ -0.5) -- Min*(length ^ -0.5) <=> Min/sqrt(length)
+		length = Min * length ^ -0.5 -- Min*(length ^ -0.5) <=> Min/sqrt(length)
 	elseif length > Max * Max then
-		length = Max * (length ^ -0.5) -- Max*(length ^ -0.5) <=> Max/sqrt(length)
+		length = Max * length ^ -0.5 -- Max*(length ^ -0.5) <=> Max/sqrt(length)
 	else
 		return Input
 	end
@@ -356,8 +356,8 @@ e2function vector2 bezier(vector2 startVec, vector2 control, vector2 endVec, rat
 	local ratio2 = ratio ^ 2
 
 	return {
-		dif2 * startVec[1] + (2 * dif * ratio * control[1]) + ratio2 * endVec[1],
-		dif2 * startVec[2] + (2 * dif * ratio * control[2]) + ratio2 * endVec[2]
+		dif2 * startVec[1] + 2 * dif * ratio * control[1] + ratio2 * endVec[1],
+		dif2 * startVec[2] + 2 * dif * ratio * control[2] + ratio2 * endVec[2]
 	}
 end
 
@@ -493,10 +493,10 @@ registerOperator("is", "xv4", "n", function(self, this)
 end, 2, nil, { legacy = false })
 
 registerOperator("eq", "xv4xv4", "n", function(self, lhs, rhs)
-	return (lhs[1] == rhs[1]
+	return lhs[1] == rhs[1]
 		and lhs[2] == rhs[2]
 		and lhs[3] == rhs[3]
-		and lhs[4] == rhs[4])
+		and lhs[4] == rhs[4]
 		and 1 or 0
 end, 2, nil, { legacy = false })
 
@@ -889,9 +889,9 @@ e2function vector4 clamp(vector4 Input, Min, Max)
 	local x, y, z, w = Input[1], Input[2], Input[3], Input[4]
 	local length = x * x + y * y + z * z + w * w
 	if length < Min * Min then
-		length = Min * (length ^ -0.5) -- Min*(length ^ -0.5) <=> Min/sqrt(length)
+		length = Min * length ^ -0.5 -- Min*(length ^ -0.5) <=> Min/sqrt(length)
 	elseif length > Max * Max then
-		length = Max * (length ^ -0.5) -- Max*(length ^ -0.5) <=> Max/sqrt(length)
+		length = Max * length ^ -0.5 -- Max*(length ^ -0.5) <=> Max/sqrt(length)
 	else
 		return Input
 	end

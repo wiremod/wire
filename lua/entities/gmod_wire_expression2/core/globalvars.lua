@@ -42,16 +42,16 @@ end
 __e2setcost(1)
 
 e2function gtable gTable(string groupname)
-	if (not gvars[self.uid][groupname]) then gvars[self.uid][groupname] = {} end
+	if not gvars[self.uid][groupname] then gvars[self.uid][groupname] = {} end
 	return gvars[self.uid][groupname]
 end
 
 e2function gtable gTable(string groupname, number shared)
 	if shared == 0 then
-		if (not gvars[self.uid][groupname]) then gvars[self.uid][groupname] = {} end
+		if not gvars[self.uid][groupname] then gvars[self.uid][groupname] = {} end
 		return gvars[self.uid][groupname]
 	else
-		if (not gvars.shared[groupname]) then gvars.shared[groupname] = {} end
+		if not gvars.shared[groupname] then gvars.shared[groupname] = {} end
 		return gvars.shared[groupname]
 	end
 end
@@ -136,8 +136,8 @@ local fixDefault = E2Lib.fixDefault
 
 registerCallback("postinit", function()
 	for k, v in pairs(wire_expression_types) do
-		if (not non_allowed_types[v[1]]) then
-			if (k == "NORMAL") then k = "NUMBER" end
+		if not non_allowed_types[v[1]] then
+			if k == "NORMAL" then k = "NUMBER" end
 			k = upperfirst(k)
 
 			__e2setcost(5)
@@ -170,7 +170,7 @@ registerCallback("postinit", function()
 				local op1, op2 = args[2], args[3]
 				local rv1, rv2 = op1[1](self, op1), op2[1](self, op2)
 				local val = rv1[v[1] .. rv2]
-				if (val) then
+				if val then
 					rv1[v[1] .. rv2] = nil
 					return val
 				end
@@ -182,7 +182,7 @@ registerCallback("postinit", function()
 				for k2, v2 in pairs(gvars[self.uid]) do
 					for k3, v3 in pairs(v2) do
 						self.prf = self.prf + 0.3
-						if (string.Left(k3, #v[1]) == v[1]) then
+						if string.Left(k3, #v[1]) == v[1] then
 							gvars[self.uid][k2][k3] = nil
 							--v3 = nil
 						end
@@ -194,10 +194,10 @@ registerCallback("postinit", function()
 			registerFunction("gRemoveAll" .. k .. "s", "s", "", function(self, args)
 				local op1 = args[2]
 				local rv1 = op1[1](self, op1)
-				if (gvars[self.uid][rv1]) then
+				if gvars[self.uid][rv1] then
 					for k2, v2 in pairs(gvars[self.uid][rv1]) do
 						self.prf = self.prf + 0.3
-						if (string.Left(k2, #v[1]) == v[1]) then
+						if string.Left(k2, #v[1]) == v[1] then
 							gvars[self.uid][rv1][k2] = nil
 							--v2 = nil
 						end
@@ -276,9 +276,9 @@ registerCallback("postinit", function()
 	types.Ang = { "a", wire_expression_types.ANGLE }
 
 	local function GetVar(Group, Tbl, Index, Type)
-		if (Tbl[Group]) then
+		if Tbl[Group] then
 			local val = Tbl[Group][Type .. Index]
-			if (val) then -- If the var exists
+			if val then -- If the var exists
 				return val -- return it
 			end
 		end
@@ -289,11 +289,11 @@ registerCallback("postinit", function()
 		registerFunction("gSet" .. k, "s" .. v[1], "", function(self, args)
 			local op1, op2 = args[2], args[3]
 			local rv1, rv2 = op1[1](self, op1), op2[1](self, op2)
-			if (self.data.gvars.shared == 1) then
-				if (not gvars.shared[self.data.gvars.group]) then gvars.shared[self.data.gvars.group] = {} end
+			if self.data.gvars.shared == 1 then
+				if not gvars.shared[self.data.gvars.group] then gvars.shared[self.data.gvars.group] = {} end
 				gvars.shared[self.data.gvars.group][v[1] .. rv1] = rv2
 			else
-				if (not gvars[self.uid][self.data.gvars.group]) then gvars[self.uid][self.data.gvars.group] = {} end
+				if not gvars[self.uid][self.data.gvars.group] then gvars[self.uid][self.data.gvars.group] = {} end
 				gvars[self.uid][self.data.gvars.group][v[1] .. rv1] = rv2
 			end
 		end, 8, nil, { deprecated = true })
@@ -302,13 +302,13 @@ registerCallback("postinit", function()
 		registerFunction("gGet" .. k, "s", v[1], function(self, args)
 			local op1 = args[2]
 			local rv1 = op1[1](self, op1)
-			if (self.data.gvars.shared == 1) then
+			if self.data.gvars.shared == 1 then
 				local ret = GetVar(self.data.gvars.group, gvars.shared, rv1, v[1])
-				if (ret) then return ret end
+				if ret then return ret end
 				return E2Lib.fixDefault(v[2][2])
 			else
 				local ret = GetVar(self.data.gvars.group, gvars[self.uid], rv1, v[1])
-				if (ret) then return ret end
+				if ret then return ret end
 				return E2Lib.fixDefault(v[2][2])
 			end
 		end, 8, nil, { deprecated = true })
@@ -317,11 +317,11 @@ registerCallback("postinit", function()
 		registerFunction("gSet" .. k, "n" .. v[1], "", function(self, args)
 			local op1, op2 = args[2], args[3]
 			local rv1, rv2 = op1[1](self, op1), op2[1](self, op2)
-			if (self.data.gvars.shared == 1) then
-				if (not gvars.shared[self.data.gvars.group]) then gvars.shared[self.data.gvars.group] = {} end
+			if self.data.gvars.shared == 1 then
+				if not gvars.shared[self.data.gvars.group] then gvars.shared[self.data.gvars.group] = {} end
 				gvars.shared[self.data.gvars.group][v[1] .. tostring(rv1)] = rv2
 			else
-				if (not gvars[self.uid][self.data.gvars.group]) then gvars[self.uid][self.data.gvars.group] = {} end
+				if not gvars[self.uid][self.data.gvars.group] then gvars[self.uid][self.data.gvars.group] = {} end
 				gvars[self.uid][self.data.gvars.group][v[1] .. tostring(rv1)] = rv2
 			end
 		end, 8, nil, { deprecated = true })
@@ -330,13 +330,13 @@ registerCallback("postinit", function()
 		registerFunction("gGet" .. k, "n", v[1], function(self, args)
 			local op1 = args[2]
 			local rv1 = tostring(op1[1](self, op1))
-			if (self.data.gvars.shared == 1) then
+			if self.data.gvars.shared == 1 then
 				local ret = GetVar(self.data.gvars.group, gvars.shared, rv1, v[1])
-				if (ret) then return ret end
+				if ret then return ret end
 				return E2Lib.fixDefault(v[2][2])
 			else
 				local ret = GetVar(self.data.gvars.group, gvars[self.uid], rv1, v[1])
-				if (ret) then return ret end
+				if ret then return ret end
 				return E2Lib.fixDefault(v[2][2])
 			end
 		end, 8, nil, { deprecated = true })
@@ -345,17 +345,17 @@ registerCallback("postinit", function()
 		registerFunction("gDelete" .. k, "s", v[1], function(self, args)
 			local op1 = args[2]
 			local rv1 = op1[1](self, op1)
-			if (self.data.gvars.shared == 1) then
-				if (gvars.shared[self.data.gvars.group]) then
-					if (gvars.shared[self.data.gvars.group][v[1] .. rv1]) then
+			if self.data.gvars.shared == 1 then
+				if gvars.shared[self.data.gvars.group] then
+					if gvars.shared[self.data.gvars.group][v[1] .. rv1] then
 						local val = gvars.shared[self.data.gvars.group][v[1] .. rv1]
 						gvars.shared[self.data.gvars.group][v[1] .. rv1] = nil
 						return val
 					end
 				end
 			else
-				if (gvars[self.uid][self.data.gvars.group]) then
-					if (gvars[self.uid][self.data.gvars.group][v[1] .. rv1]) then
+				if gvars[self.uid][self.data.gvars.group] then
+					if gvars[self.uid][self.data.gvars.group][v[1] .. rv1] then
 						local val = gvars[self.uid][self.data.gvars.group][v[1] .. rv1]
 						gvars[self.uid][self.data.gvars.group][v[1] .. rv1] = nil
 						return val
@@ -369,17 +369,17 @@ registerCallback("postinit", function()
 		registerFunction("gDelete" .. k, "n", v[1], function(self, args)
 			local op1 = args[2]
 			local rv1 = tostring(op1[1](self, op1))
-			if (self.data.gvars.shared == 1) then
-				if (gvars.shared[self.data.gvars.group]) then
-					if (gvars.shared[self.data.gvars.group][v[1] .. rv1]) then
+			if self.data.gvars.shared == 1 then
+				if gvars.shared[self.data.gvars.group] then
+					if gvars.shared[self.data.gvars.group][v[1] .. rv1] then
 						local val = gvars.shared[self.data.gvars.group][v[1] .. rv1]
 						gvars.shared[self.data.gvars.group][v[1] .. rv1] = nil
 						return val
 					end
 				end
 			else
-				if (gvars[self.uid][self.data.gvars.group]) then
-					if (gvars[self.uid][self.data.gvars.group][v[1] .. rv1]) then
+				if gvars[self.uid][self.data.gvars.group] then
+					if gvars[self.uid][self.data.gvars.group][v[1] .. rv1] then
 						local val = gvars[self.uid][self.data.gvars.group][v[1] .. rv1]
 						gvars[self.uid][self.data.gvars.group][v[1] .. rv1] = nil
 						return val
@@ -393,7 +393,7 @@ registerCallback("postinit", function()
 		registerFunction("gDeleteAll" .. k, "", "", function(self, args)
 			for k, v in pairs(gvars[self.uid][self.data.gvars.group]) do
 				self.prf = self.prf + 0.3
-				if (string.Left(k, #v[1]) == v[1]) then
+				if string.Left(k, #v[1]) == v[1] then
 					v = nil
 				end
 			end
@@ -411,5 +411,5 @@ registerCallback("construct", function(self)
 	self.data.gvars = {}
 	self.data.gvars.group = "default"
 	self.data.gvars.shared = 0
-	if (not gvars[self.uid]) then gvars[self.uid] = {} end
+	if not gvars[self.uid] then gvars[self.uid] = {} end
 end)

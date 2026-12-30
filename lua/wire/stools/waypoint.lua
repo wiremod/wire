@@ -1,7 +1,7 @@
 WireToolSetup.setCategory("Detection/Beacon")
 WireToolSetup.open("waypoint", "Waypoint", "gmod_wire_waypoint", nil, "Waypoints")
 
-if (CLIENT) then
+if CLIENT then
 	language.Add("Tool.wire_waypoint.name", "Waypoint Beacon Tool (Wire)")
 	language.Add("Tool.wire_waypoint.desc", "Directs a Beacon Sensor to the next waypoint when it comes within range")
 	TOOL.Information = {
@@ -30,17 +30,17 @@ if SERVER then
 end
 
 function TOOL:LeftClick(trace)
-	if (not trace.HitPos) then return false end
-	if (trace.Entity:IsPlayer()) then return false end
-	if (CLIENT) then return true end
+	if not trace.HitPos then return false end
+	if trace.Entity:IsPlayer() then return false end
+	if CLIENT then return true end
 	if not util.IsValidPhysicsObject(trace.Entity, trace.PhysicsBone) then return false end
 
 	local ply = self:GetOwner()
 
-	if (self:GetStage() == 1) then
+	if self:GetStage() == 1 then
 		self:SetStage(0)
 
-		if (trace.Entity:IsValid()) and (trace.Entity:GetClass() == "gmod_wire_waypoint") and (self.SrcWaypoint) and (self.SrcWaypoint:IsValid()) then
+		if trace.Entity:IsValid() and trace.Entity:GetClass() == "gmod_wire_waypoint" and self.SrcWaypoint and self.SrcWaypoint:IsValid() then
 			self.SrcWaypoint:SetNextWaypoint(trace.Entity)
 			self.SrcWaypoint = nil
 
@@ -57,7 +57,7 @@ function TOOL:LeftClick(trace)
 	local ret = self:LeftClick_PostMake(ent, ply, trace)
 
 	-- Auto-link (itsbth)
-	if (self.OldWaypoint and self.OldWaypoint:IsValid() and self:GetClientNumber("alink") == 1) then
+	if self.OldWaypoint and self.OldWaypoint:IsValid() and self:GetClientNumber("alink") == 1 then
 		self.OldWaypoint:SetNextWaypoint(ent)
 	end
 	self.OldWaypoint = ent
@@ -66,7 +66,7 @@ function TOOL:LeftClick(trace)
 end
 
 function TOOL:RightClick(trace)
-	if (self:GetStage() == 0) and (trace.Entity:IsValid()) and (trace.Entity:GetClass() == "gmod_wire_waypoint") then
+	if self:GetStage() == 0 and trace.Entity:IsValid() and trace.Entity:GetClass() == "gmod_wire_waypoint" then
 		self.SrcWaypoint = trace.Entity
 		self:SetStage(1)
 
@@ -79,7 +79,7 @@ end
 function TOOL:Reload(trace)
 	if self:GetStage() ~= 0 then return false end
 
-	if (trace.Entity:IsValid()) and (trace.Entity:GetClass() == "gmod_wire_waypoint") then
+	if trace.Entity:IsValid() and trace.Entity:GetClass() == "gmod_wire_waypoint" then
 		if SERVER then
 			trace.Entity:SetNextWaypoint(NULL)
 		end

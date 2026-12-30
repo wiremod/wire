@@ -42,11 +42,11 @@ local OptimizationPattern = {
 -- Compare if two operands match
 local function CompareOperands(op1, op2)
 	return op1 and op2 and
-	(op1.Constant == op2.Constant) and
-	(op1.Register == op2.Register) and
-	(op1.Segment == op2.Segment) and
-	(op1.Memory == op2.Memory) and
-	(op1.MemoryPointer == op2.MemoryPointer)
+	op1.Constant == op2.Constant and
+	op1.Register == op2.Register and
+	op1.Segment == op2.Segment and
+	op1.Memory == op2.Memory and
+	op1.MemoryPointer == op2.MemoryPointer
 end
 
 
@@ -76,22 +76,22 @@ function HCOMP:OptimizeCode()
 						matchOpcode = temporaryOpcodes[matchPattern[1]]
 					end
 
-					if (matchOpcode) and (self.GeneratedCode[index + i - 1].Opcode == matchOpcode) then
+					if matchOpcode and self.GeneratedCode[index + i - 1].Opcode == matchOpcode then
 						local operand1 = self.GeneratedCode[index + i - 1].Operands[1]
 						local operand2 = self.GeneratedCode[index + i - 1].Operands[2]
 
-						if matchPattern[2] and (not temporaryOperands[matchPattern[2]]) then
+						if matchPattern[2] and not temporaryOperands[matchPattern[2]] then
 							temporaryOperands[matchPattern[2]] = operand1
 						end
-						if matchPattern[3] and (not temporaryOperands[matchPattern[3]]) then
+						if matchPattern[3] and not temporaryOperands[matchPattern[3]] then
 							temporaryOperands[matchPattern[3]] = operand2
 						end
 
 						-- Compare so operand "A" equals operand "A", etc
-						if matchPattern[2] and (not CompareOperands(operand1, temporaryOperands[matchPattern[2]])) then
+						if matchPattern[2] and not CompareOperands(operand1, temporaryOperands[matchPattern[2]]) then
 							patternMatches = false
 						end
-						if matchPattern[3] and (not CompareOperands(operand2, temporaryOperands[matchPattern[3]])) then
+						if matchPattern[3] and not CompareOperands(operand2, temporaryOperands[matchPattern[3]]) then
 							patternMatches = false
 						end
 					else

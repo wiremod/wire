@@ -280,10 +280,10 @@ end
 -- Tokenize the code
 function HCOMP:Tokenize() local TOKEN = self.TOKEN
 	-- Skip whitespaces
-	while (self:getChar() == " ") or
-	(self:getChar() == "\t") or
-	(self:getChar() == "\n") or
-		(self:getChar() == "\r") do self:nextChar() end
+	while self:getChar() == " " or
+	self:getChar() == "\t" or
+	self:getChar() == "\n" or
+		self:getChar() == "\r" do self:nextChar() end
 
 	-- Read token position
 	local tokenPosition = { Line = self.Code[1].Line,
@@ -302,9 +302,9 @@ function HCOMP:Tokenize() local TOKEN = self.TOKEN
 	end
 
 	-- Is it a preprocessor macro
-	if (self.Code[1].Col == 1) and (self:getChar() == "#") then
+	if self.Code[1].Col == 1 and self:getChar() == "#" then
 		local macroLine = ""
-		while (self:getChar() ~= "") and (self:getChar() ~= "\n") do
+		while self:getChar() ~= "" and self:getChar() ~= "\n" do
 			macroLine = macroLine .. self:getChar()
 			self:nextChar()
 		end
@@ -321,7 +321,7 @@ function HCOMP:Tokenize() local TOKEN = self.TOKEN
 	end
 
 	-- Is it a string
-	if (self:getChar() == "'") or (self:getChar() == "\"") then
+	if self:getChar() == "'" or self:getChar() == "\"" then
 		local stringType = self:getChar()
 		self:nextChar() -- Skip leading character
 
@@ -353,7 +353,7 @@ function HCOMP:Tokenize() local TOKEN = self.TOKEN
 		end
 		self:nextChar() -- Skip trailing character
 
-		if (stringType == "'") and (#fetchString == 1) then
+		if stringType == "'" and #fetchString == 1 then
 			table.insert(self.Tokens, {
 				Type = TOKEN.CHAR,
 				Data = string.byte(fetchString),
@@ -380,7 +380,7 @@ function HCOMP:Tokenize() local TOKEN = self.TOKEN
 	end
 
 	-- Check if token was redefined
-	if (token ~= "") and (self.Defines[token]) then
+	if token ~= "" and self.Defines[token] then
 		if token == "__FILE__" then
 			table.insert(self.Tokens, {
 				Type = TOKEN.STRING,
@@ -412,13 +412,13 @@ function HCOMP:Tokenize() local TOKEN = self.TOKEN
 			token = token .. curChar
 			self:nextChar()
 			if token == "//" then -- Line comment
-				while (self:getChar() ~= "") and (self:getChar() ~= "\n") do self:nextChar() end
+				while self:getChar() ~= "" and self:getChar() ~= "\n" do self:nextChar() end
 				return true
 			elseif token == "/*" then -- Block comment open
 				while self:getChar() ~= "" do
 					local curChar = self:getChar()
 					self:nextChar()
-					if (curChar == "*") and (self:getChar() == "/") then
+					if curChar == "*" and self:getChar() == "/" then
 						self:nextChar()
 						return true
 					end
@@ -500,8 +500,8 @@ function HCOMP:PrintTokens(tokenList)
 	if not istable(tokenList) then error("[global 1:1] Internal error 516 (" .. tokenList .. ")") end
 
 	for _, token in ipairs(tokenList) do
-		if (token.Type == self.TOKEN.NUMBER) or
-			(token.Type == self.TOKEN.OPCODE) then
+		if token.Type == self.TOKEN.NUMBER or
+			token.Type == self.TOKEN.OPCODE then
 				text = text .. token.Data
 		elseif token.Type == self.TOKEN.IDENT then
 			if self.Settings.GenerateLibrary then

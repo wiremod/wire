@@ -54,7 +54,7 @@ function ENT:Think()
 	self.last_time = CurTime()
 
 	if self.direction ~= 0 then
-		self:SetLength(math.max(self.TargetLength + (self.constraint:GetTable().speed * self.direction * deltaTime), 1))
+		self:SetLength(math.max(self.TargetLength + self.constraint:GetTable().speed * self.direction * deltaTime, 1))
 	end
 
 	self:UpdateOutputs(true)
@@ -72,7 +72,7 @@ function ENT:UpdateOutputs(OnlyLength)
 		WireLib.TriggerOutput(self, "Damping", self.current_damping)
 	end
 
-	self:SetOverlayText(string.format("%s length: %.2f\nConstant: %i\nDamping: %i", (self.constraint.stretchonly and "Winch" or "Hydraulic"), curLength, self.current_constant, self.current_damping))
+	self:SetOverlayText(string.format("%s length: %.2f\nConstant: %i\nDamping: %i", self.constraint.stretchonly and "Winch" or "Hydraulic", curLength, self.current_constant, self.current_damping))
 end
 
 function ENT:SetConstraint(c, rope)
@@ -107,13 +107,13 @@ function ENT:SetLength(value)
 end
 
 function ENT:TriggerInput(iname, value)
-	if (iname == "Length") then
+	if iname == "Length" then
 		self:SetLength(math.max(value, 1))
-	elseif (iname == "In") then
+	elseif iname == "In" then
 		self.direction = -value
-	elseif (iname == "Out") then
+	elseif iname == "Out" then
 		self.direction = value
-	elseif (iname == "Constant") then
+	elseif iname == "Constant" then
 		if value ~= 0 then
 			self.current_constant = value
 		elseif IsValid(self.constraint) then
@@ -121,7 +121,7 @@ function ENT:TriggerInput(iname, value)
 		end
 		if IsValid(self.constraint) then self.constraint:Fire("SetSpringConstant", self.current_constant) end
 		timer.Simple(0.1, function() if IsValid(self) then self:UpdateOutputs() end end) -- Needs to be delayed because ent:Fire doesn't update that fast.
-	elseif (iname == "Damping") then
+	elseif iname == "Damping" then
 		if value ~= 0 then
 			self.current_damping = value
 		elseif IsValid(self.constraint) then
@@ -170,7 +170,7 @@ function MakeWireHydraulic(pl, Ent1, Ent2, Bone1, Bone2, LPos1, LPos2, width, ma
 	local WPos1 = Phys1:LocalToWorld(LPos1)
 	local WPos2 = Phys2:LocalToWorld(LPos2)
 
-	if (Phys1 == Phys2) then return false end
+	if Phys1 == Phys2 then return false end
 
 	local constant, dampen = WireLib.CalcElasticConsts(Ent1, Ent2)
 

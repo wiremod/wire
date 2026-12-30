@@ -1,7 +1,7 @@
 WireToolSetup.setCategory("Input, Output/Data Transfer")
 WireToolSetup.open("radio", "Radio", "gmod_wire_radio", nil, "Radios")
 
-if (CLIENT) then
+if CLIENT then
 	language.Add("Tool.wire_radio.name", "Radio Tool (Wire)")
 	language.Add("Tool.wire_radio.desc", "Shares signals wirelessly with other radios on the same channel")
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
@@ -11,7 +11,7 @@ end
 WireToolSetup.BaseLang()
 WireToolSetup.SetupMax(20)
 
-if (SERVER) then
+if SERVER then
 	function TOOL:GetConVars()
 		return self:GetClientInfo("channel"), self:GetClientNumber("values"), self:GetClientNumber("secure") ~= 0
 	end

@@ -48,7 +48,7 @@ end
 local function addDefaultEntityToFilter(self, ent)
 	local data = self.data
 	local rangerfilter = data.rangerfilter
-	if (#rangerfilter < 1) and (not data.rangerwhitelistmode) and (not data.rangerfilter_lookup[ent]) then
+	if #rangerfilter < 1 and not data.rangerwhitelistmode and not data.rangerfilter_lookup[ent] then
 		rangerfilter[#rangerfilter + 1] = ent
 		data.rangerfilter_lookup[ent] = true
 	end
@@ -155,12 +155,12 @@ local function ranger(self, rangertype, range, p1, p2, hulltype, mins, maxs, tra
 		else
 			trace = util.TraceEntity(tracedata, traceEntity)
 		end
-	elseif (hulltype) then
-		if (hulltype == 1) then
+	elseif hulltype then
+		if hulltype == 1 then
 			local s = Vector(mins[1], mins[2], mins[3])
 			tracedata.mins = s / 2 * -1
 			tracedata.maxs = s / 2
-		elseif (hulltype == 2) then
+		elseif hulltype == 2 then
 			local s1 = Vector(mins[1], mins[2], mins[3])
 			local s2 = Vector(maxs[1], maxs[2], maxs[3])
 			tracedata.mins = s1
@@ -363,7 +363,7 @@ e2function number ranger:distance()
 	if not this then return self:throw("Invalid ranger!", 0) end
 
 	local startpos
-	if (this.StartSolid) then
+	if this.StartSolid then
 		startpos = this.RealStartPos
 	else
 		startpos = this.StartPos
@@ -458,9 +458,9 @@ end
 local mat_enums = {}
 local hitgroup_enums = {}
 for k, v in pairs(_G) do
-	if (k:sub(1, 4) == "MAT_") then
+	if k:sub(1, 4) == "MAT_" then
 		mat_enums[v] = k:sub(5):lower()
-	elseif (k:sub(1, 9) == "HITGROUP_") then
+	elseif k:sub(1, 9) == "HITGROUP_" then
 		hitgroup_enums[v] = k:sub(10):lower()
 	end
 end
@@ -520,7 +520,7 @@ e2function table ranger:toTable()
 
 	local size = 0
 	for k, v in pairs(this) do
-		if (ids[k]) then
+		if ids[k] then
 			if isbool(v) then v = v and 1 or 0 end
 			ret.s[k] = v
 			ret.stypes[k] = ids[k]

@@ -1,7 +1,7 @@
 WireToolSetup.setCategory("Vehicle Control")
 WireToolSetup.open("eyepod", "Eye Pod", "gmod_wire_eyepod", nil, "Eye Pods")
 
-if (CLIENT) then
+if CLIENT then
 	--tool hud lang
 	language.Add("Tool.wire_eyepod.name", "Eye Pod Tool (Wire)")
 	language.Add("Tool.wire_eyepod.desc", "Converts the driver's mouse movement into X and Y outputs")
@@ -23,9 +23,9 @@ if SERVER then
 	function TOOL:GetConVars()
 		local DefaultToZero = self:GetClientNumber("DefaultToZero")
 		local CumulativeOutput = self:GetClientNumber("CumulativeOutput")
-		local ShowRateOfChange = (CumulativeOutput ~= 0) and 0 or 1
+		local ShowRateOfChange = CumulativeOutput ~= 0 and 0 or 1
 		--set the default to zero to one if you are showing the mouse position instead
-		if (ShowRateOfChange == 1) then DefaultToZero = 1 end
+		if ShowRateOfChange == 1 then DefaultToZero = 1 end
 
 		local ClampXMin = self:GetClientNumber("XMin")
 		local ClampXMax = self:GetClientNumber("XMax")
@@ -34,16 +34,16 @@ if SERVER then
 		local ClampX = 0
 		local ClampY = 0
 		--test clamp
-		if ((ClampXMin ~= 0 or ClampXMax ~= 0) and (ClampYMin ~= 0 or ClampYMax ~= 0) and
+		if (ClampXMin ~= 0 or ClampXMax ~= 0) and (ClampYMin ~= 0 or ClampYMax ~= 0) and
 			ClampXMin ~= ClampXMax and ClampYMin ~= ClampYMax and
-			ClampXMin < ClampXMax and ClampYMin < ClampYMax) then
+			ClampXMin < ClampXMax and ClampYMin < ClampYMax then
 			ClampX = 1
 			ClampY = 1
-		elseif ((ClampXMin == 0 and ClampXMax == 0) or (ClampYMin == 0 or ClampYMax == 0)) then
-			if (ClampXMin == 0 and ClampXMax == 0 and (ClampYMin ~= 0 or ClampYMax ~= 0)) then
+		elseif ClampXMin == 0 and ClampXMax == 0 or ClampYMin == 0 or ClampYMax == 0 then
+			if ClampXMin == 0 and ClampXMax == 0 and (ClampYMin ~= 0 or ClampYMax ~= 0) then
 				ClampX = 0
 				ClampY = 1
-			elseif (ClampYMin == 0 and ClampYMax == 0 and (ClampXMin ~= 0 or ClampXMax ~= 0)) then
+			elseif ClampYMin == 0 and ClampYMax == 0 and (ClampXMin ~= 0 or ClampXMax ~= 0) then
 				ClampX = 1
 				ClampY = 0
 			else
@@ -63,7 +63,7 @@ WireToolSetup.SetupLinking(true, "eyepod")
 -------------------------------------- TOOL Menu ---------------------------------------------------
 --TODO:  Figure out a way for dynamic panels to work with check boxes (check boxes that use concommands instead of convars default to 1 allways)
 --check for client
-if (CLIENT) then
+if CLIENT then
 
 	local function Wire_EyePod_Menu(panel)
 		panel:ClearControls()

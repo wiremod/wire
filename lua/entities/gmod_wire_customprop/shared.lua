@@ -51,7 +51,7 @@ end
 local dequantizeFloat16 = function(i, min, max)
 	local range = max - min
 	if range <= 0 then return min end
-	return min + (i / 65535) * range
+	return min + i / 65535 * range
 end
 
 return {

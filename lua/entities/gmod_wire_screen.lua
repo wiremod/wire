@@ -140,9 +140,9 @@ function ENT:Initialize()
 end
 
 function ENT:TriggerInput(iname, value)
-	if (iname == "A") then
+	if iname == "A" then
 		self:SetDisplayA(tostring(value))
-	elseif (iname == "B") then
+	elseif iname == "B" then
 		self:SetDisplayB(tostring(value))
 	end
 end

@@ -12,9 +12,9 @@ GateActions["accumulator"] = {
 	output = function(gate, A, Hold, Reset)
 		local DeltaTime = CurTime() - (gate.PrevTime or CurTime())
 		gate.PrevTime = (gate.PrevTime or CurTime()) + DeltaTime
-		if (Reset > 0) then
+		if Reset > 0 then
 			gate.Accum = 0
-		elseif (Hold <= 0) then
+		elseif Hold <= 0 then
 			gate.Accum = gate.Accum + A * DeltaTime
 		end
 		return gate.Accum or 0
@@ -37,9 +37,9 @@ GateActions["smoother"] = {
 		local DeltaTime = CurTime() - (gate.PrevTime or CurTime())
 		gate.PrevTime = (gate.PrevTime or CurTime()) + DeltaTime
 		local Delta = A - gate.Accum
-		if (Delta > 0) then
+		if Delta > 0 then
 			gate.Accum = gate.Accum + math.min(Delta, Rate * DeltaTime)
-		elseif (Delta < 0) then
+		elseif Delta < 0 then
 			gate.Accum = gate.Accum + math.max(Delta, -Rate * DeltaTime)
 		end
 		return gate.Accum or 0
@@ -61,9 +61,9 @@ GateActions["timer"] = {
 	output = function(gate, Run, Reset)
 		local DeltaTime = CurTime() - (gate.PrevTime or CurTime())
 		gate.PrevTime = (gate.PrevTime or CurTime()) + DeltaTime
-		if (Reset > 0) then
+		if Reset > 0 then
 			gate.Accum = 0
-		elseif (Run > 0) then
+		elseif Run > 0 then
 			gate.Accum = gate.Accum + DeltaTime
 		end
 		return gate.Accum or 0
@@ -111,11 +111,11 @@ GateActions["pulser"] = {
 	output = function(gate, Run, Reset, TickTime)
 		local DeltaTime = CurTime() - (gate.PrevTime or CurTime())
 		gate.PrevTime = (gate.PrevTime or CurTime()) + DeltaTime
-		if (Reset > 0) then
+		if Reset > 0 then
 			gate.Accum = 0
-		elseif (Run > 0) then
+		elseif Run > 0 then
 			gate.Accum = gate.Accum + DeltaTime
-			if (gate.Accum >= TickTime) then
+			if gate.Accum >= TickTime then
 				gate.Accum = gate.Accum - TickTime
 				return 1
 			end
@@ -140,14 +140,14 @@ GateActions["squarepulse"] = {
 		local DeltaTime = CurTime() - (gate.PrevTime or CurTime())
 		gate.PrevTime = (gate.PrevTime or CurTime()) + DeltaTime
 
-		if (Reset > 0) then
+		if Reset > 0 then
 			gate.Accum = 0
-		elseif (Run > 0) then
+		elseif Run > 0 then
 			gate.Accum = gate.Accum + DeltaTime
-			if (gate.Accum <= PulseTime) then
+			if gate.Accum <= PulseTime then
 				return Max
 			end
-			if (gate.Accum >= PulseTime + GapTime) then
+			if gate.Accum >= PulseTime + GapTime then
 				gate.Accum = 0
 			end
 		end
@@ -242,21 +242,21 @@ GateActions["delay"] = {
 		gate.PrevTime = (gate.PrevTime or CurTime()) + DeltaTime
 		local out = 0
 
-		if (Reset > 0) then
+		if Reset > 0 then
 			gate.Stage = 0
 			gate.Accum = 0
 		end
 
-		if (gate.Stage == 1) then
-			if (gate.Accum >= Delay) then
+		if gate.Stage == 1 then
+			if gate.Accum >= Delay then
 				gate.Stage = 2
 				gate.Accum = 0
 				out = 1
 			else
 				gate.Accum = gate.Accum + DeltaTime
 			end
-		elseif (gate.Stage == 2) then
-			if (gate.Accum >= Hold) then
+		elseif gate.Stage == 2 then
+			if gate.Accum >= Hold then
 				gate.Stage = 0
 				gate.Accum = 0
 				out = 0
@@ -265,7 +265,7 @@ GateActions["delay"] = {
 				gate.Accum = gate.Accum + DeltaTime
 			end
 		else
-			if (Clk > 0) then
+			if Clk > 0 then
 				gate.Stage = 1
 				gate.Accum = 0
 			end
@@ -294,15 +294,15 @@ GateActions["monostable"] = {
 	output = function(gate, Run, Time, Reset)
 		local DeltaTime = CurTime() - (gate.PrevTime or CurTime())
 		gate.PrevTime = (gate.PrevTime or CurTime()) + DeltaTime
-		if (Reset > 0) then
+		if Reset > 0 then
 			gate.Accum = 0
 		elseif gate.Accum > 0 or Run > 0 then
 			gate.Accum = gate.Accum + DeltaTime
-			if (gate.Accum > Time) then
+			if gate.Accum > Time then
 				gate.Accum = 0
 			end
 		end
-		if (gate.Accum > 0) then
+		if gate.Accum > 0 then
 			return 1
 		else
 			return 0

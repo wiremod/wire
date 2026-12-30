@@ -26,7 +26,7 @@ function ENT:StartTouch(touch_ent)
 	local filter = trigger.filter
 	local is_player = touch_ent:IsPlayer()
 
-	if (filter == 1 and not is_player) or (filter == 2 and is_player) then
+	if filter == 1 and not is_player or filter == 2 and is_player then
 		return
 	end
 
@@ -47,7 +47,7 @@ function ENT:EndTouch(touch_ent)
 	local filter = trigger.filter
 	local is_player = touch_ent:IsPlayer()
 
-	if (filter == 1 and not is_player) or (filter == 2 and is_player) then
+	if filter == 1 and not is_player or filter == 2 and is_player then
 		return
 	end
 

@@ -9,7 +9,7 @@ CPUGateActions["selection-2-mux"] = {
 	output = function(gate, S, ...)
 		local s = math.floor(S)
 
-		if (s >= 0) and (s < 2) then
+		if s >= 0 and s < 2 then
 			return ({ ... })[s + 1]
 		end
 
@@ -26,7 +26,7 @@ CPUGateActions["selection-4-mux"] = {
 	output = function(gate, S, ...)
 		local s = math.floor(S)
 
-		if (s >= 0) and (s < 4) then
+		if s >= 0 and s < 4 then
 			return ({ ... })[s + 1]
 		end
 
@@ -43,7 +43,7 @@ CPUGateActions["selection-8-mux"] = {
 	output = function(gate, S, ...)
 		local s = math.floor(S)
 
-		if (s >= 0) and (s < 8) then
+		if s >= 0 and s < 8 then
 			return ({ ... })[s + 1]
 		end
 
@@ -60,7 +60,7 @@ CPUGateActions["selection-16-mux"] = {
 	output = function(gate, S, ...)
 		local s = math.floor(S)
 
-		if (s >= 0) and (s < 16) then
+		if s >= 0 and s < 16 then
 			return ({ ... })[s + 1]
 		end
 
@@ -80,7 +80,7 @@ CPUGateActions["selection-2-demux"] = {
 
 		local result = { 0, 0 }
 
-		if (s >= 0) and (s < 2) then
+		if s >= 0 and s < 2 then
 			result[s + 1] = I
 		end
 
@@ -100,7 +100,7 @@ CPUGateActions["selection-4-demux"] = {
 
 		local result = { 0, 0, 0, 0 }
 
-		if (s >= 0) and (s < 4) then
+		if s >= 0 and s < 4 then
 			result[s + 1] = I
 		end
 
@@ -120,7 +120,7 @@ CPUGateActions["selection-8-demux"] = {
 
 		local result = { 0, 0, 0, 0, 0, 0, 0, 0 }
 
-		if (s >= 0) and (s < 8) then
+		if s >= 0 and s < 8 then
 			result[s + 1] = I
 		end
 
@@ -140,7 +140,7 @@ CPUGateActions["selection-16-demux"] = {
 
 		local result = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
 
-		if (s >= 0) and (s < 16) then
+		if s >= 0 and s < 16 then
 			result[s + 1] = I
 		end
 

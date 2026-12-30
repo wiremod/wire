@@ -13,7 +13,7 @@ if CLIENT then
 		BaseClass.Draw(self)
 
 		local nextWP = self:GetNextWaypoint()
-		if IsValid(nextWP) and (LocalPlayer():GetEyeTrace().Entity == self) and (EyePos():Distance(self:GetPos()) < 4096) then
+		if IsValid(nextWP) and LocalPlayer():GetEyeTrace().Entity == self and EyePos():Distance(self:GetPos()) < 4096 then
 			local start = self:GetPos()
 			local endpos = nextWP:GetPos()
 			local scroll = -3 * CurTime()
@@ -42,7 +42,7 @@ function ENT:Setup(range)
 end
 
 function ENT:GetBeaconPos(sensor)
-	if ((sensor:GetPos() - self:GetPos()):Length() < self.range) then
+	if (sensor:GetPos() - self:GetPos()):Length() < self.range then
 		sensor:LinkEnt(self:GetNextWaypoint())
 	end
 

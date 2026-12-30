@@ -4,7 +4,7 @@ TOOL.Command = nil
 TOOL.ConfigName = ""
 TOOL.Tab = "Wire"
 
-if (CLIENT) then
+if CLIENT then
 	language.Add("Tool.wire_debugger.name", "Debugging Tool")
 	language.Add("Tool.wire_debugger.desc", "Shows the input and output values of selected components on the HUD")
 	language.Add("Tool.wire_debugger.left", "Add component to HUD")
@@ -27,7 +27,7 @@ local UpdateLineCount
 local dbg_line_cache
 
 local function IsWire(entity) --try to find out if the entity is wire
-	if (WireLib.HasPorts(entity)) then return true end
+	if WireLib.HasPorts(entity) then return true end
 	--if entity.IsWire == true then return true end --this shold always be true if the ent is wire compatible, but only is if the base of the entity is "base_wire_entity" THIS NEEDS TO BE FIXED <-- CHALLENGE ACCEPTED! -Grocel
 	--if entity.Inputs or entity.Outputs then return true end --this is how the wire STool gun does it
 	return false
@@ -35,7 +35,7 @@ end
 
 local function stopDebuggingEntity(ply, ent)
 	for k, cmp in ipairs(Components[ply]) do
-		if (cmp == ent) then
+		if cmp == ent then
 			table.remove(Components[ply], k)
 			if SERVER then
 				dbg_line_cache[ply] = nil
@@ -61,7 +61,7 @@ properties.Add("wire_debugger_start", {
 		if not IsWire(ent) then return false end
 		if Components[ply] then
 			for _, cmp in ipairs(Components[ply]) do
-				if (cmp == ent) then return false end
+				if cmp == ent then return false end
 			end
 		end
 		return true
@@ -94,7 +94,7 @@ properties.Add("wire_debugger_stop", {
 		if not IsWire(ent) then return false end
 		if Components[ply] then
 			for _, cmp in ipairs(Components[ply]) do
-				if (cmp == ent) then return true end
+				if cmp == ent then return true end
 			end
 		end
 		return false
@@ -124,7 +124,7 @@ function TOOL:LeftClick(trace)
 	Components[ply] = Components[ply] or {}
 
 	for _, cmp in ipairs(Components[ply]) do
-		if (cmp == trace.Entity) then return end
+		if cmp == trace.Entity then return end
 	end
 
 	table.insert(Components[ply], trace.Entity)
@@ -227,13 +227,13 @@ end
 
 function TOOL:Reload(trace)
 	Components[self:GetOwner()] = nil
-	if (CLIENT) then return end
+	if CLIENT then return end
 	UpdateLineCount(self:GetOwner(), 0)
 	dbg_line_cache[self:GetOwner()] = nil
 end
 
 
-if (SERVER) then
+if SERVER then
 	WireToolHelpers.SetupSingleplayerClickHacks(TOOL)
 
 	dbg_line_cache = {}
@@ -262,7 +262,7 @@ if (SERVER) then
 			end
 			dbginfo = dbginfo .. " (" .. cmp:EntIndex() .. ") - "
 
-			if (cmp.Inputs and not table.IsEmpty(cmp.Inputs)) then
+			if cmp.Inputs and not table.IsEmpty(cmp.Inputs) then
 				if OrientVertical then
 					dbginfo = dbginfo .. "\n"
 				end
@@ -282,8 +282,8 @@ if (SERVER) then
 				end
 			end
 
-			if (cmp.Outputs and not table.IsEmpty(cmp.Outputs)) then
-				if (cmp.Inputs and not table.IsEmpty(cmp.Inputs)) then
+			if cmp.Outputs and not table.IsEmpty(cmp.Outputs) then
+				if cmp.Inputs and not table.IsEmpty(cmp.Inputs) then
 					dbginfo = dbginfo .. "\n "
 				end
 				if not cmp.Inputs and OrientVertical then
@@ -305,12 +305,12 @@ if (SERVER) then
 				end
 			end
 
-			if (not cmp.Inputs) and (not cmp.Outputs) then
+			if not cmp.Inputs and not cmp.Outputs then
 				dbginfo = dbginfo .. "No info"
 			end
 
 			dbg_line_cache[ply] = dbg_line_cache[ply] or {}
-			if (dbg_line_cache[ply][l] ~= dbginfo) then
+			if dbg_line_cache[ply][l] ~= dbginfo then
 				--split the message up into managable chuncks and send them
 				net.Start("WireDbg")
 					net.WriteBit(OrientVertical)
@@ -335,7 +335,7 @@ if (SERVER) then
 end
 
 
-if (CLIENT) then
+if CLIENT then
 
 	local dbg_lines = {}
 	local dgb_orient_vert = false
@@ -362,15 +362,15 @@ if (CLIENT) then
 				if WireLib.Trim(ExplodeLine) ~= "" then
 
 					local XPos = 0
-					if (Index > 1) then
+					if Index > 1 then
 						if dgb_orient_vert then --if the string is not the first and it is vertical, line it up acordingly
-							if (WireLib.Trim(ExplodeLine) == "OUT:" or WireLib.Trim(ExplodeLine) == "IN:") then
+							if WireLib.Trim(ExplodeLine) == "OUT:" or WireLib.Trim(ExplodeLine) == "IN:" then
 								XPos = 17
 							else
 								XPos = 42
 							end
 						else --if the string is not the first and it is not vertical, line it up with the IN on the first line
-							if (CurEntry.Lines[1].LineText and string.find(CurEntry.Lines[1].LineText, "IN:")) then
+							if CurEntry.Lines[1].LineText and string.find(CurEntry.Lines[1].LineText, "IN:") then
 								local TextPos = string.find(CurEntry.Lines[1].LineText, "IN:") - 1
 								XPos = surface.GetTextSize(string.Left(CurEntry.Lines[1].LineText, TextPos))
 							end
@@ -389,7 +389,7 @@ if (CLIENT) then
 			end
 
 			--set the color
-			if (ColorType == 0) then
+			if ColorType == 0 then
 				CurEntry.TextColor = Color(255, 255, 255)
 			else
 				CurEntry.TextColor = Color(130, 255, 158)
@@ -405,7 +405,7 @@ if (CLIENT) then
 
 
 		--determine the box width every second
-		if (LastBoxUpdate < CurTime()) then
+		if LastBoxUpdate < CurTime() then
 			local LongestWidth = 0
 			local TextWidth
 			for _, Entry in ipairs(Entries) do
@@ -413,7 +413,7 @@ if (CLIENT) then
 					TextWidth = surface.GetTextSize(WireLib.Trim(Line.LineText))
 					TextWidth = TextWidth + Line.OffsetPos[1] --offset it with the text's offset
 
-					if (TextWidth > LongestWidth) then
+					if TextWidth > LongestWidth then
 						LongestWidth = TextWidth
 					end
 				end
@@ -425,7 +425,7 @@ if (CLIENT) then
 
 		--move the box down if the active weapon is the tool gun
 		local MoveBox = 0
-		if (LocalPlayer():IsValid() and LocalPlayer():IsPlayer()) then
+		if LocalPlayer():IsValid() and LocalPlayer():IsPlayer() then
 			if IsValid(LocalPlayer():GetActiveWeapon()) and LocalPlayer():GetActiveWeapon():GetClass() == "gmod_tool" then
 				MoveBox = 1
 			end

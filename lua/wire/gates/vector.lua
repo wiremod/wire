@@ -14,7 +14,7 @@ GateActions["vector_add"] = {
 	output = function(gate, ...)
 		local sum = Vector(0, 0, 0)
 		for _, v in pairs({ ... }) do
-			if (v and isvector(v)) then
+			if v and isvector(v) then
 				sum = sum + v
 			end
 		end
@@ -23,7 +23,7 @@ GateActions["vector_add"] = {
 	label = function(Out, ...)
 		local tip = ""
 		for _, v in ipairs({ ... }) do
-			if (v) then tip = tip .. " + " .. v end
+			if v then tip = tip .. " + " .. v end
 		end
 		return string.format("%s = (%d,%d,%d)", string.sub(tip, 3),
 			Out.x, Out.y, Out.z)
@@ -39,7 +39,7 @@ GateActions["vector_sub"] = {
 	output = function(gate, A, B)
 		if not isvector(A) then A = Vector(0, 0, 0) end
 		if not isvector(B) then B = Vector(0, 0, 0) end
-		return (A - B)
+		return A - B
 	end,
 	label = function(Out, A, B)
 		return string.format("%s - %s = (%d,%d,%d)", A, B, Out.x, Out.y, Out.z)
@@ -84,8 +84,8 @@ GateActions["vector_divide"] = {
 	outputtypes = { "VECTOR" },
 	output = function(gate, A, B)
 		if not isvector(A) then A = Vector(0, 0, 0) end
-		if (B) then
-			return (A / B)
+		if B then
+			return A / B
 		end
 		return Vector(0, 0, 0)
 	end,
@@ -152,7 +152,7 @@ GateActions["vector_angrad"] = {
 	output = function(gate, A)
 		if not isvector(A) then A = Vector(0, 0, 0) end
 		local ang = A:Angle()
-		return (ang.y * math.pi / 180), (ang.p * math.pi / 180)
+		return ang.y * math.pi / 180, ang.p * math.pi / 180
 	end,
 	label = function(Out, A)
 		return string.format("angr(%s) = %d, %d", A, Out.Yaw, Out.Pitch)
@@ -197,7 +197,7 @@ GateActions["vector_convfrom"] = {
 	outputs = { "X", "Y", "Z" },
 	outputtypes = { "NORMAL", "NORMAL", "NORMAL" },
 	output = function(gate, A)
-		if (A and isvector(A)) then
+		if A and isvector(A) then
 			return A.x, A.y, A.z
 		end
 		return 0, 0, 0
@@ -298,10 +298,10 @@ GateActions["vector_cint"] = {
 		gate.LastT, gate.Integral = t, (gate.Integral or Vector(0, 0, 0)) + A * dT
 		-- Lifted (kinda) from wiregates.lua to prevent massive values
 		local TempInt = gate.Integral:Length()
-		if (TempInt > 100000) then
+		if TempInt > 100000 then
 			gate.Integral = gate.Integral:GetNormalized() * 100000
 		end
-		if (TempInt < -100000) then
+		if TempInt < -100000 then
 			gate.Integral = gate.Integral:GetNormalized() * -100000
 		end
 		return gate.Integral
@@ -349,7 +349,7 @@ GateActions["vector_dmx"] = {
 		local Out = { Vector(0, 0, 0), Vector(0, 0, 0), Vector(0, 0, 0), Vector(0, 0, 0),
 			Vector(0, 0, 0), Vector(0, 0, 0), Vector(0, 0, 0), Vector(0, 0, 0) }
 		Sel = math.floor(Sel)
-		if (Sel > 0 and Sel <= 8) then
+		if Sel > 0 and Sel <= 8 then
 			Out[Sel] = In
 		end
 		return unpack(Out)
@@ -370,10 +370,10 @@ GateActions["vector_latch"] = {
 	inputtypes = { "VECTOR", "NORMAL" },
 	outputtypes = { "VECTOR" },
 	output = function(gate, In, Clk)
-		Clk = (Clk > 0)
-		if (gate.PrevClk ~= Clk) then
+		Clk = Clk > 0
+		if gate.PrevClk ~= Clk then
 			gate.PrevClk = Clk
-			if (Clk) then
+			if Clk then
 				if not isvector(In) then In = Vector(0, 0, 0) end
 				gate.LatchStore = In
 			end
@@ -398,7 +398,7 @@ GateActions["vector_dlatch"] = {
 	inputtypes = { "VECTOR", "NORMAL" },
 	outputtypes = { "VECTOR" },
 	output = function(gate, In, Clk)
-		if (Clk > 0) then
+		if Clk > 0 then
 			if not isvector(In) then In = Vector(0, 0, 0) end
 			gate.LatchStore = In
 		end
@@ -420,7 +420,7 @@ GateActions["vector_compeq"] = {
 	inputtypes = { "VECTOR", "VECTOR" },
 	outputtypes = { "NORMAL" },
 	output = function(gate, A, B)
-		if (A == B) then return 1 end
+		if A == B then return 1 end
 		return 0
 	end,
 	label = function(Out, A, B)
@@ -435,7 +435,7 @@ GateActions["vector_compineq"] = {
 	inputtypes = { "VECTOR", "VECTOR" },
 	outputtypes = { "NORMAL" },
 	output = function(gate, A, B)
-		if (A == B) then return 0 end
+		if A == B then return 0 end
 		return 1
 	end,
 	label = function(Out, A, B)
@@ -452,7 +452,7 @@ GateActions["vector_complt"] = {
 	output = function(gate, A, B)
 		if not isvector(A) then A = Vector(0, 0, 0) end
 		if not isvector(B) then B = Vector(0, 0, 0) end
-		if (A:Length() < B:Length()) then return 1 end
+		if A:Length() < B:Length() then return 1 end
 	end,
 	label = function(Out, A, B)
 		return string.format("(|%s| < |%s|) = %d", A, B, Out)
@@ -468,7 +468,7 @@ GateActions["vector_complteq"] = {
 	output = function(gate, A, B)
 		if not isvector(A) then A = Vector(0, 0, 0) end
 		if not isvector(B) then B = Vector(0, 0, 0) end
-		if (A:Length() <= B:Length()) then return 1 end
+		if A:Length() <= B:Length() then return 1 end
 		return 0
 	end,
 	label = function(Out, A, B)
@@ -484,7 +484,7 @@ GateActions["vector_compgt"] = {
 	output = function(gate, A, B)
 		if not isvector(A) then A = Vector(0, 0, 0) end
 		if not isvector(B) then B = Vector(0, 0, 0) end
-		if (A:Length() > B:Length()) then return 1 end
+		if A:Length() > B:Length() then return 1 end
 		return 0
 	end,
 	label = function(Out, A, B)
@@ -500,7 +500,7 @@ GateActions["vector_compgteq"] = {
 	output = function(gate, A, B)
 		if not isvector(A) then A = Vector(0, 0, 0) end
 		if not isvector(B) then B = Vector(0, 0, 0) end
-		if (A:Length() >= B:Length()) then return 1 end
+		if A:Length() >= B:Length() then return 1 end
 		return 0
 	end,
 	label = function(Out, A, B)
@@ -688,7 +688,7 @@ GateActions["vector_clampn"] = {
 	inputtypes = { "VECTOR", "NORMAL", "NORMAL" },
 	outputtypes = { "VECTOR" },
 	output = function(gate, A, Min, Max)
-		if (Min > Max) then Min, Max = Max, Min end
+		if Min > Max then Min, Max = Max, Min end
 		return Vector(math.Clamp(A.x, Min, Max), math.Clamp(A.y, Min, Max), math.Clamp(A.z, Min, Max))
 	end,
 	label = function(Out, A, Min, Max)
@@ -704,7 +704,7 @@ GateActions["vector_clampv"] = {
 	outputtypes = { "VECTOR" },
 	output = function(gate, A, Min, Max)
 		for i = 1, 3 do
-			if (Min[i] > Max[i]) then
+			if Min[i] > Max[i] then
 				Min[i], Max[i] = Max[i], Min[i]
 			end
 		end

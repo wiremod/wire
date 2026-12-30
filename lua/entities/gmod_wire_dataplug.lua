@@ -52,7 +52,7 @@ function ENT:WriteCell(Address, value, infloop)
 end
 
 function ENT:TriggerInput(iname, value, iter)
-	if (iname == "Memory") then
+	if iname == "Memory" then
 		self.Memory = self.Inputs.Memory.Src
 		if IsValid(self.Socket) then
 			self.Socket:SetMemory(self.Memory)

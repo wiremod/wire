@@ -1,7 +1,7 @@
 WireToolSetup.setCategory("Input, Output/Data Transfer")
 WireToolSetup.open("plug", "Plug", "gmod_wire_socket", nil, "Plugs")
 
-if (SERVER) then
+if SERVER then
 
 	CreateConVar("sbox_maxwire_plugs", 20)
 	CreateConVar("sbox_maxwire_sockets", 20)
@@ -41,7 +41,7 @@ end)
 
 function TOOL:GetModel()
 	local model = self:GetClientInfo("model")
-	if (not util.IsValidModel(model) or not util.IsValidProp(model) or not SocketData[model]) then return "models/props_lab/tpplugholder_single.mdl" end
+	if not util.IsValidModel(model) or not util.IsValidProp(model) or not SocketData[model] then return "models/props_lab/tpplugholder_single.mdl" end
 	return model
 end
 
@@ -66,16 +66,16 @@ end
 
 -- Create Plug
 function TOOL:RightClick(trace)
-	if (not trace) then return false end
-	if (trace.Entity) then
-		if (trace.Entity:IsPlayer()) then return false end
-		if (trace.Entity:GetClass() == "gmod_wire_plug") then
-			if (CLIENT) then return true end
+	if not trace then return false end
+	if trace.Entity then
+		if trace.Entity:IsPlayer() then return false end
+		if trace.Entity:GetClass() == "gmod_wire_plug" then
+			if CLIENT then return true end
 			trace.Entity:Setup(self:GetClientNumber("array") ~= 0)
 			return true
 		end
 	end
-	if (CLIENT) then return true end
+	if CLIENT then return true end
 	if not util.IsValidPhysicsObject(trace.Entity, trace.PhysicsBone) then return false end
 
 	local ply = self:GetOwner()

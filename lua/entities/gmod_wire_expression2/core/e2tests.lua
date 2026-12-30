@@ -95,7 +95,7 @@ concommand.Add("e2test", function(ply)
 	WireLib.GenerateDefaultData()
 
 	local failed, passed = runE2Tests("expression2/tests")
-	local msg = #passed .. "/" .. (#passed + #failed) .. " tests passed"
+	local msg = #passed .. "/" .. #passed + #failed .. " tests passed"
 
 	if IsValid(ply) then
 		ply:PrintMessage(2, msg)

@@ -57,15 +57,15 @@ end
 
 function ENT:ReadCell(Address)
 	Address = math.floor(Address)
-	if (Address >= 0) and (Address < 512) then
-		if (self.Command[Address]) then
+	if Address >= 0 and Address < 512 then
+		if self.Command[Address] then
 			return self.Command[Address]
 		else
 			return 0
 		end
 	end
-	if (Address >= 512) and (Address < 1024) then
-		if (self.WriteBuffer[Address - 512]) then
+	if Address >= 512 and Address < 1024 then
+		if self.WriteBuffer[Address - 512] then
 			return self.WriteBuffer[Address - 512]
 		else
 			return 0
@@ -76,15 +76,15 @@ end
 
 function ENT:WriteCell(Address, value)
 	Address = math.floor(Address)
-	if (Address >= 0) and (Address < 512) then
+	if Address >= 0 and Address < 512 then
 		self.Command[Address] = value
-		if (Address == 8) then
+		if Address == 8 then
 			self:DoJob()
 		end
 		return true
 	end
-	if (Address >= 512) and (Address < 1024) then
-		if (value ~= 0) then
+	if Address >= 512 and Address < 1024 then
+		if value ~= 0 then
 			self.WriteBuffer[Address - 512] = value
 		else
 			self.WriteBuffer[Address - 512] = nil
@@ -100,41 +100,41 @@ function ENT:Setup(Range, DefaultZero)
 end
 
 function ENT:TriggerInput(iname, value)
-	if (iname == "Write") then
+	if iname == "Write" then
 		self.Command[0] = value
 		self.Command[8] = 1
 		self.Command[9] = 1
-	elseif (iname == "Read") then
+	elseif iname == "Read" then
 		self.Command[1] = value
 		self.Command[8] = 1
 		self.Command[9] = 1
-	elseif (iname == "Value") then
+	elseif iname == "Value" then
 		self.Command[8] = 1
 		self.Command[9] = 1
 		self.WriteBuffer[0] = value
-	elseif (iname == "Range") then
+	elseif iname == "Range" then
 		self:SetBeamLength(math.Clamp(value, 0, 32000))
 	end
 end
 
 function ENT:DoJob()
-	if (not self.Disk) then return end
+	if not self.Disk then return end
 	local disk = self.Disk
-	if (self.Command[8] ~= 0) then
+	if self.Command[8] ~= 0 then
 		local dojob = true
-		if (self.Command[10] ~= 0) then
-			if (self.Command[11] ~= self.Command[7]) then dojob = false end
+		if self.Command[10] ~= 0 then
+			if self.Command[11] ~= self.Command[7] then dojob = false end
 		end
-		if (self.Command[12] ~= 0) then
-			if (self.Command[13] ~= self.Command[3]) or (self.Command[14] ~= self.Command[4]) then
+		if self.Command[12] ~= 0 then
+			if self.Command[13] ~= self.Command[3] or self.Command[14] ~= self.Command[4] then
 				dojob = false
 			end
 		end
 
 		if dojob then
-			if (self.Command[9] == 0) then self.Command[8] = 0 end
+			if self.Command[9] == 0 then self.Command[8] = 0 end
 			local sector_addr = self.Sector .. "." .. self.Track .. "." .. self.Stack-- {s=sector,t=track,st=stack}
-			if (self.Command[0] ~= 0) then -- write ray
+			if self.Command[0] ~= 0 then -- write ray
 				disk.DiskMemory[sector_addr] = table.Copy(self.WriteBuffer)
 			else -- read ray
 				self.WriteBuffer = table.Copy(disk.DiskMemory[sector_addr]) or { [0] = 0 }
@@ -149,12 +149,12 @@ function ENT:Think()
 
 		local trace = {}
 		trace.start = vStart
-		trace.endpos = vStart + (vForward * self:GetBeamLength())
+		trace.endpos = vStart + vForward * self:GetBeamLength()
 		trace.filter = { self }
 	local trace = util.TraceLine(trace)
 
-	if ((self.Command[0] ~= 0) or (self.Command[1] ~= 0)) then
-		if (self.Command[0] == 1) then --write ray (blue)
+	if self.Command[0] ~= 0 or self.Command[1] ~= 0 then
+		if self.Command[0] == 1 then --write ray (blue)
 			self:SetColor(Color(0, 0, 255, 255))
 		else --read ray (red)
 			self:SetColor(Color(255, 0, 0, 255))
@@ -163,9 +163,9 @@ function ENT:Think()
 		self:SetColor(Color(255, 255, 255, 255))
 	end
 
-	if ((trace.Entity) and
-		(trace.Entity:IsValid()) and
-		(trace.Entity:GetClass() == "gmod_wire_cd_disk")) then
+	if trace.Entity and
+		trace.Entity:IsValid() and
+		trace.Entity:GetClass() == "gmod_wire_cd_disk" then
 		local pos = trace.HitPos
 		local disk = trace.Entity
 		local lpos = disk:WorldToLocal(pos)
@@ -179,9 +179,9 @@ function ENT:Think()
 		local track = math.floor(r / disk.Precision)
 		local sector = math.floor(a * track)-- *disk.Precision)
 		local stack = math.floor(h / disk.Precision)
-		if (disk.DiskStacks == 1) then stack = 0 end
+		if disk.DiskStacks == 1 then stack = 0 end
 
-		if (self.PrevDiskEnt ~= disk) then
+		if self.PrevDiskEnt ~= disk then
 			self.PrevDiskEnt = disk
 
 			self.Command[25] = disk.Precision
@@ -194,15 +194,15 @@ function ENT:Think()
 			self.Command[32] = disk.Entity:EntIndex()
 		end
 
-		if ((track >= disk.FirstTrack) and (stack >= 0) and (sector >= 0) and
+		if track >= disk.FirstTrack and stack >= 0 and sector >= 0 and
 			-- (track < disk.DiskTracks) and
-			(stack < disk.DiskStacks)) then
+			stack < disk.DiskStacks then
 			self.Command[21] = vel -- [R] Raw disk spin velocity
 			self.Command[22] = a -- [R] Raw disk spin angle
 			self.Command[23] = r -- [R] Raw distance from disk center
 			self.Command[24] = h -- [R] Raw stack index
 
-			if (not disk.TrackSectors[track]) then disk.TrackSectors[track] = 0 end
+			if not disk.TrackSectors[track] then disk.TrackSectors[track] = 0 end
 
 			self.Command[2] = disk.DiskSectors * stack + disk.TrackSectors[track] + sector -- [R] Current sector (global)
 			self.Command[3] = sector -- [R] Current sector (on track)
@@ -211,7 +211,7 @@ function ENT:Think()
 			self.Command[6] = self.Command[2] * disk.BytesPerBlock -- [R] Current address (global)
 			self.Command[7] = (disk.TrackSectors[track] + sector) * disk.BytesPerBlock -- [R] Current address (in current stack)
 
-			if ((self.Command[0] ~= 0) or (self.Command[1] ~= 0)) then
+			if self.Command[0] ~= 0 or self.Command[1] ~= 0 then
 				self.Sector = sector
 				self.Track = track
 				self.Stack = stack
@@ -257,7 +257,7 @@ function ENT:Think()
 	end
 
 	-- Update output
-	if (self.WriteBuffer[0]) then
+	if self.WriteBuffer[0] then
 		Wire_TriggerOutput(self, "Data", self.WriteBuffer[0])
 	else
 		Wire_TriggerOutput(self, "Data", 0)

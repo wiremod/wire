@@ -327,25 +327,25 @@ function ENT:Think()
 				-- Ignore array of entities if provided
 				(not ignored or not ignored[contact]) and
 				-- Ignore owned stuff if checked
-				((not no_target_owner or (class == "player") or (WireLib.GetOwner(contact) ~= tab.GetPlayer(self))) and
+				(not no_target_owner or class == "player" or WireLib.GetOwner(contact) ~= tab.GetPlayer(self)) and
 				-- NPCs
-				((target_npc and (contact:IsNPC()) and (isOneOf(class, npc_name))) or
+				(target_npc and contact:IsNPC() and isOneOf(class, npc_name) or
 				-- Players
-				(target_player and (class == "player") and CheckPlayers(self, contact, tab) or
+				target_player and class == "player" and CheckPlayers(self, contact, tab) or
 				-- Locators
-				(target_beacon and (class == "gmod_wire_locator")) or
+				target_beacon and class == "gmod_wire_locator" or
 				-- RPGs
-				(target_rpgs and (class == "rpg_missile")) or
+				target_rpgs and class == "rpg_missile" or
 				-- Hoverballs
-				(target_hoverballs and (class == "gmod_hoverball" or class == "gmod_wire_hoverball")) or
+				target_hoverballs and (class == "gmod_hoverball" or class == "gmod_wire_hoverball") or
 				-- Thruster
-				(target_thrusters and (class == "gmod_thruster" or class == "gmod_wire_thruster" or class == "gmod_wire_vectorthruster")) or
+				target_thrusters and (class == "gmod_thruster" or class == "gmod_wire_thruster" or class == "gmod_wire_vectorthruster") or
 				-- Props
-				(target_props and (class == "prop_physics") and (isOneOf(contact:GetModel(), prop_model))) or
+				target_props and class == "prop_physics" and isOneOf(contact:GetModel(), prop_model) or
 				-- Vehicles
-				(target_vehicles and contact:IsVehicle()) or
+				target_vehicles and contact:IsVehicle() or
 				-- Entity classnames
-				(ent_filter ~= "" and isOneOf(class, ent_filter)))))
+				ent_filter ~= "" and isOneOf(class, ent_filter))
 			then
 				local dist = contact:GetPos():Distance(pos)
 

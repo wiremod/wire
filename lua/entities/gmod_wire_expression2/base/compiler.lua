@@ -67,7 +67,7 @@ end
 
 --- Lexical depth
 function Scope:Depth()
-	return self.parent and (1 + self.parent:Depth()) or 0
+	return self.parent and 1 + self.parent:Depth() or 0
 end
 
 ---@param name string
@@ -608,7 +608,7 @@ end
 ---@param block Node
 local function declares_locals(block)
 	for _, node in ipairs(block.data) do
-		if node.variant == NodeVariant.Const or (node.variant == NodeVariant.Assignment and node.data[1]) then
+		if node.variant == NodeVariant.Const or node.variant == NodeVariant.Assignment and node.data[1] then
 			return true
 		end
 	end
@@ -660,7 +660,7 @@ end
 local function compile_string_call(expr, args, types, ret_type, nodes)
 	local count, signature = #types, concat(types)
 	local suffix = "(" .. signature .. ")"
-	local method_suffix = count > 0 and ("(" .. types[1] .. ":" .. concat(types, "", 2) .. ")")
+	local method_suffix = count > 0 and "(" .. types[1] .. ":" .. concat(types, "", 2) .. ")"
 	local pack = compile_pack(args)
 
 	local readers
@@ -677,7 +677,7 @@ local function compile_string_call(expr, args, types, ret_type, nodes)
 
 	if literal then
 		last_name, last_sig = literal, literal .. suffix
-		last_method = method_suffix and (literal .. method_suffix)
+		last_method = method_suffix and literal .. method_suffix
 	end
 
 	return function(state)
@@ -688,7 +688,7 @@ local function compile_string_call(expr, args, types, ret_type, nodes)
 
 		if name ~= last_name or not sig then
 			sig = name .. suffix
-			method_sig = method_suffix and (name .. method_suffix)
+			method_sig = method_suffix and name .. method_suffix
 
 			if #name <= 128 then
 				last_name, last_sig, last_method, variants = name, sig, method_sig, nil
@@ -708,7 +708,7 @@ local function compile_string_call(expr, args, types, ret_type, nodes)
 		end
 
 		local builtins = wire_expression2_funcs
-		local builtin = builtins[sig] or (method_sig and builtins[method_sig])
+		local builtin = builtins[sig] or method_sig and builtins[method_sig]
 
 		if builtin then
 			return call_string_builtin(state, builtin, values, types, ret_type, readers)
@@ -868,7 +868,7 @@ end
 
 -- Track aliases for reference types
 local function global_setter(name, ty, delta)
-	local previous = delta and ("$" .. name)
+	local previous = delta and "$" .. name
 
 	if E2Lib.IOTableTypes[ty] then
 		return function(state, value)
@@ -1053,7 +1053,7 @@ local function compile_named_call(self, trace, name, nodes, receiver, used_as_st
 	local fn, variadic, user = self:GetFunction(name.value, types, meta_type, trace)
 
 	if not fn then
-		local prefix = receiver and ("No such method: " .. type_name(meta_type) .. ":") or "No such function: "
+		local prefix = receiver and "No such method: " .. type_name(meta_type) .. ":" or "No such function: "
 		self:Error(prefix .. name.value .. "(" .. type_names(types) .. ")", name.trace)
 	end
 
@@ -1150,7 +1150,7 @@ local function compile_short_block(stmts, traces, cost, guarded, loop)
 			state.trace = t1
 			first(state)
 
-			if not second or (guarded and state.__return__) then
+			if not second or guarded and state.__return__ then
 				return
 			end
 
@@ -1161,7 +1161,7 @@ local function compile_short_block(stmts, traces, cost, guarded, loop)
 			state.trace = t2
 			second(state)
 
-			if not third or (guarded and state.__return__) then
+			if not third or guarded and state.__return__ then
 				return
 			end
 
@@ -1172,7 +1172,7 @@ local function compile_short_block(stmts, traces, cost, guarded, loop)
 			state.trace = t3
 			third(state)
 
-			if not rest or (guarded and state.__return__) then
+			if not rest or guarded and state.__return__ then
 				return
 			end
 
@@ -1807,18 +1807,18 @@ local compile_visitors = {
 			end
 		end
 
-		if self.strict and not (self.scope:IsGlobalScope() or (self.include and self.scope:Depth() == 1)) then
+		if self.strict and not (self.scope:IsGlobalScope() or self.include and self.scope:Depth() == 1) then
 			self:Warning("Functions should be in the top scope, nesting them does nothing", trace)
 		end
 
-		local sig = variadic_ty and (concat(param_types, "", 1, #param_types - 1) .. ".." .. variadic_ty) or concat(param_types)
+		local sig = variadic_ty and concat(param_types, "", 1, #param_types - 1) .. ".." .. variadic_ty or concat(param_types)
 
 		local fn_data, lookup_variadic, userfunction = self:GetFunction(name.value, param_types, meta_type, trace, sig)
 
 		if fn_data then
 			if not userfunction then
 				if not lookup_variadic or variadic_ind == 1 then -- Allow more specific overloads
-					self:Error("Cannot overwrite existing function: " .. (meta_type and (type_name(meta_type) .. ":") or "") .. name.value .. "(" .. type_names(fn_data.args) .. ")", name.trace)
+					self:Error("Cannot overwrite existing function: " .. (meta_type and type_name(meta_type) .. ":" or "") .. name.value .. "(" .. type_names(fn_data.args) .. ")", name.trace)
 				end
 			else
 				if return_type then
@@ -1853,10 +1853,10 @@ local compile_visitors = {
 			end
 		end
 
-		local full_sig = name.value .. "(" .. (meta_type and (meta_type .. ":") or "") .. sig .. ")"
+		local full_sig = name.value .. "(" .. (meta_type and meta_type .. ":" or "") .. sig .. ")"
 		local fn = {
 			args = param_types, ret = return_type, meta = meta_type, attrs = {},
-			cost = variadic_ty and 10 or (self.strict and 5 or 8), signature = full_sig
+			cost = variadic_ty and 10 or self.strict and 5 or 8, signature = full_sig
 		}
 
 		overloads[sig] = fn -- Register before compiling recursive calls
@@ -2544,18 +2544,18 @@ local compile_visitors = {
 				end, "n"
 			else -- AND
 				return function(state)
-					return (lhs(state) ~= 0 and rhs(state) ~= 0) and 1 or 0
+					return lhs(state) ~= 0 and rhs(state) ~= 0 and 1 or 0
 				end, "n"
 			end
 		end
 
 		if data[2] == Operator.Or then
 			return function(state)
-				return ((op_lhs(state, lhs(state)) ~= 0) or (op_rhs(state, rhs(state)) ~= 0)) and 1 or 0
+				return (op_lhs(state, lhs(state)) ~= 0 or op_rhs(state, rhs(state)) ~= 0) and 1 or 0
 			end, "n"
 		else -- AND
 			return function(state)
-				return (op_lhs(state, lhs(state)) ~= 0 and op_rhs(state, rhs(state)) ~= 0) and 1 or 0
+				return op_lhs(state, lhs(state)) ~= 0 and op_rhs(state, rhs(state)) ~= 0 and 1 or 0
 			end, "n"
 		end
 	end,
@@ -2775,7 +2775,7 @@ local compile_visitors = {
 	---@param data { [1]: Token<string>, [2]: Parameter[], [3]: Node }
 	[NodeVariant.Event] = function(self, trace, data)
 		self:AssertW(
-			self.scope:IsGlobalScope() or (self.include and self.scope:Depth() == 1),
+			self.scope:IsGlobalScope() or self.include and self.scope:Depth() == 1,
 			"Events cannot be nested inside of statements, they are compile time constructs. This will become a hard error in the future!",
 			trace
 		)
@@ -2961,7 +2961,7 @@ end
 ---@return boolean? userfunction
 function Compiler:GetFunction(name, types, method, trace, declaration)
 	local sig = concat(types)
-	local prefix = name .. "(" .. (method and (method .. ":") or "")
+	local prefix = name .. "(" .. (method and method .. ":" or "")
 
 	local fn = wire_expression2_funcs[prefix .. sig .. ")"]
 

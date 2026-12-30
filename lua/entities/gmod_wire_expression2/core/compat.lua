@@ -96,7 +96,7 @@ e2function void applyTorque(vector torque)
 	end
 	off = off:GetNormal() * torqueamount * 0.5
 
-	local dir = (tq:Cross(off)):GetNormal()
+	local dir = tq:Cross(off):GetNormal()
 
 	dir = clamp(dir)
 	off = clamp(off)

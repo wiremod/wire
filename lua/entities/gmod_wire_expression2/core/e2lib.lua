@@ -229,7 +229,7 @@ local Function = {}
 Function.__index = Function
 
 function Function:__tostring()
-	return "function(" .. self.arg_sig .. ")" .. ((self.ret and (": " .. self.ret)) or "")
+	return "function(" .. self.arg_sig .. ")" .. (self.ret and ": " .. self.ret or "")
 end
 
 function Function.new(args, ret, fn)
@@ -408,7 +408,7 @@ function E2Lib.generate_signature(signature, rets, argnames)
 	local new_signature = string.format("%s(%s)", funcname, table.concat(args, ", "))
 	if thistype then new_signature = thistype .. ":" .. new_signature end
 
-	return (not rets or rets == "") and new_signature or (E2Lib.typeName(rets) .. "=" .. new_signature)
+	return (not rets or rets == "") and new_signature or E2Lib.typeName(rets) .. "=" .. new_signature
 end
 
 -- ------------------------ various entity checkers ----------------------------
@@ -1191,7 +1191,7 @@ function E2Lib.raiseException(message, level, trace, can_catch)
 	error(E2Lib.Debug.Error.new(
 		message,
 		trace,
-		{ catchable = (can_catch == nil) and true or can_catch }
+		{ catchable = can_catch == nil and true or can_catch }
 	), level)
 end
 
@@ -1279,7 +1279,7 @@ end
 ---@param ply userdata
 function RuntimeContextBuilder:withOwner(ply)
 	self.player = assert(ply)
-	self.uid = (ply:IsValid() and ply.UniqueID and ply:UniqueID()) or "World"
+	self.uid = ply:IsValid() and ply.UniqueID and ply:UniqueID() or "World"
 	return self
 end
 

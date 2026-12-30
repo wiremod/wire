@@ -323,25 +323,25 @@ end)
 --[[************************************************************************]]--
 
 local function query_blocked(self, update)
-	if (update) then
-		if (self.data.findcount > 0) then
+	if update then
+		if self.data.findcount > 0 then
 			self.data.findcount = self.data.findcount - 1
 			return false
 		else
 			return self:throw("You cannot send a new find request yet!", true)
 		end
 	end
-	return (self.data.findcount < 1)
+	return self.data.findcount < 1
 end
 
 -- Adds to the available find calls
 local delay = 0
 local function addcount()
-	if (delay > CurTime()) then return end
+	if delay > CurTime() then return end
 	delay = CurTime() + findrate()
 
 	for v, _ in pairs(chiplist) do
-		if (v and v.findcount and v.findcount < maxfinds()) then
+		if v and v.findcount and v.findcount < maxfinds() then
 			v.findcount = v.findcount + 1
 		end
 	end
@@ -962,13 +962,13 @@ end
 
 -- inrange used in findClip*Box (below)
 local function inrange(vec1, vecmin, vecmax)
-	if (vec1.x < vecmin.x) then return false end
-	if (vec1.y < vecmin.y) then return false end
-	if (vec1.z < vecmin.z) then return false end
+	if vec1.x < vecmin.x then return false end
+	if vec1.y < vecmin.y then return false end
+	if vec1.z < vecmin.z then return false end
 
-	if (vec1.x > vecmax.x) then return false end
-	if (vec1.y > vecmax.y) then return false end
-	if (vec1.z > vecmax.z) then return false end
+	if vec1.x > vecmax.x then return false end
+	if vec1.y > vecmax.y then return false end
+	if vec1.z > vecmax.z then return false end
 
 	return true
 end
@@ -976,7 +976,7 @@ end
 -- If vecmin is greater than vecmax, flip it
 local function sanitize(vecmin, vecmax)
 	for I = 1, 3 do
-		if (vecmin[I] > vecmax[I]) then
+		if vecmin[I] > vecmax[I] then
 			local temp = vecmin[I]
 			vecmin[I] = vecmax[I]
 			vecmax[I] = temp

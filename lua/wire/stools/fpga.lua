@@ -49,7 +49,7 @@ if SERVER then
 
 	-- Spawn or upload
 	function TOOL:CheckHitOwnClass(trace)
-		return trace.Entity:IsValid() and (trace.Entity:GetClass() == "gmod_wire_fpga")
+		return trace.Entity:IsValid() and trace.Entity:GetClass() == "gmod_wire_fpga"
 	end
 	function TOOL:LeftClick_Update(trace)
 		self:Upload(trace.Entity)
@@ -114,7 +114,7 @@ if CLIENT then
 		if type(targetEnt) == "number" then targetEnt = Entity(targetEnt) end
 		targetEnt = targetEnt or LocalPlayer():GetEyeTrace().Entity
 
-		if (not IsValid(targetEnt) or targetEnt:GetClass() ~= "gmod_wire_fpga") then
+		if not IsValid(targetEnt) or targetEnt:GetClass() ~= "gmod_wire_fpga" then
 			WireLib.AddNotify("FPGA: Invalid FPGA entity specified!", NOTIFY_ERROR, 7, NOTIFYSOUND_ERROR1)
 			return
 		end

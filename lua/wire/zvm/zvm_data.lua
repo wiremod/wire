@@ -205,7 +205,7 @@ ZVM.OperandReadFunctions[49] = "(VM.EBP+$BYTE)"
 -- Constant plus segment
 ZVM.OperandReadFunctions[50] = "($BYTE+$SEG)"
 -- Ports
-for i = 1000, 2023 do ZVM.OperandReadFunctions[i] = "(VM:ReadPort(" .. (i - 1000) .. ") or 0)" end
+for i = 1000, 2023 do ZVM.OperandReadFunctions[i] = "(VM:ReadPort(" .. i - 1000 .. ") or 0)" end
 -- Extended registers
 for reg = 0, 31 do ZVM.OperandReadFunctions[2048 + reg] = "VM.R" .. reg end
 for reg = 0, 31 do ZVM.OperandReadFunctions[2080 + reg] = "(VM:ReadCell(VM.R" .. reg .. "+$SEG) or 0)" end
@@ -277,7 +277,7 @@ ZVM.OperandWriteFunctions[39] = "VM:WriteCell(VM.EDI+$BYTE,$EXPR)"
 ZVM.OperandWriteFunctions[40] = "VM:WriteCell(VM.ESP+$BYTE,$EXPR)"
 ZVM.OperandWriteFunctions[41] = "VM:WriteCell(VM.EBP+$BYTE,$EXPR)"
 -- Ports
-for i = 1000, 2023 do ZVM.OperandWriteFunctions[i] = "VM:WritePort(" .. (i - 1000) .. ",$EXPR)" end
+for i = 1000, 2023 do ZVM.OperandWriteFunctions[i] = "VM:WritePort(" .. i - 1000 .. ",$EXPR)" end
 -- Extended registers
 for reg = 0, 31 do ZVM.OperandWriteFunctions[2048 + reg] = "VM.R" .. reg .. " = $EXPR" end
 for reg = 0, 31 do ZVM.OperandWriteFunctions[2080 + reg] = "VM:WriteCell(VM.R" .. reg .. "+$SEG,$EXPR)" end

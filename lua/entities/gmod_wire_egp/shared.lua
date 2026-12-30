@@ -11,7 +11,7 @@ ENT.Spawnable = false
 ENT.IsEGP = true
 
 include("lib/init.lua")
-if (SERVER) then AddCSLuaFile("lib/init.lua") end
+if SERVER then AddCSLuaFile("lib/init.lua") end
 
 
 function ENT:SetupDataTables()

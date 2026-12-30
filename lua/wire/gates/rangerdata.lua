@@ -156,7 +156,7 @@ GateActions["rd_hull_pos"] = {
 			endpos = EndPos,
 			mins = -half,
 			maxs = half,
-			filter = (#filter > 0) and filter or nil,
+			filter = #filter > 0 and filter or nil,
 		}
 		return util.TraceHull(tracedata)
 	end,
@@ -203,7 +203,7 @@ GateActions["rd_hull_ang"] = {
 			endpos = endpos,
 			mins = -half,
 			maxs = half,
-			filter = (#filter > 0) and filter or nil,
+			filter = #filter > 0 and filter or nil,
 		}
 		return util.TraceHull(tracedata)
 	end,

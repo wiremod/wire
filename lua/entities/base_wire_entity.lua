@@ -288,7 +288,7 @@ if CLIENT then
 		if not EntityMeta.IsDormant(self) then
 			local tab = EntityMeta.GetTable(self)
 
-			if (CurTime() >= (tab.NextRBUpdate or 0)) then
+			if CurTime() >= (tab.NextRBUpdate or 0) then
 				-- Periodically update renderbounds to make connected wires visible when we're not looking at the entity
 				tab.NextRBUpdate = CurTime() + 10
 				Wire_UpdateRenderBounds(self)
@@ -452,7 +452,7 @@ if SERVER then
 		self:PhysicsInit(SOLID_VPHYSICS)
 		self:SetMoveType(MOVETYPE_VPHYSICS)
 		self:SetSolid(SOLID_VPHYSICS)
-		self.WireDebugName = self.WireDebugName or (self.PrintName and self.PrintName:sub(6)) or self:GetClass():gsub("gmod_wire", "")
+		self.WireDebugName = self.WireDebugName or self.PrintName and self.PrintName:sub(6) or self:GetClass():gsub("gmod_wire", "")
 	end
 end
 

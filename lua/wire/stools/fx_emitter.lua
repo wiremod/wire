@@ -1,7 +1,7 @@
 WireToolSetup.setCategory("Visuals")
 WireToolSetup.open("fx_emitter", "FX Emitter", "gmod_wire_fx_emitter", nil, "FX Emitters")
 
-if (CLIENT) then
+if CLIENT then
 	language.Add("Tool.wire_fx_emitter.name", "Wire FX Emitter")
 	language.Add("Tool.wire_fx_emitter.desc", "Repeats a visual effect at a configurable interval")
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }

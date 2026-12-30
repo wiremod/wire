@@ -248,7 +248,7 @@ end
 
 function ENT:PrepareOverlayData()
 	local num = #self.linked_entities
-	self:SetOverlayText(string.format("(%s)\nLinked to %s entities%s", (self.includeconstrained == 1) and "Constrained Props" or "Individual Props", num, (num == 1 and self.linked_entities[1] == self) and "\nLinked only to self" or ""))
+	self:SetOverlayText(string.format("(%s)\nLinked to %s entities%s", self.includeconstrained == 1 and "Constrained Props" or "Individual Props", num, num == 1 and self.linked_entities[1] == self and "\nLinked only to self" or ""))
 end
 
 function ENT:BuildDupeInfo()

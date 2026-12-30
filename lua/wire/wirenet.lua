@@ -98,7 +98,7 @@ if SERVER then
 		local handler_idx = registered_handlers[name]
 		if not handler_idx then
 			local num_handlers = #registered_handlers
-			if num_handlers > (2 ^ SIZE) - 1 then
+			if num_handlers > 2 ^ SIZE - 1 then
 				ErrorNoHalt("WireLib.Net is at maximum number of handlers")
 			else
 				num_handlers = num_handlers + 1

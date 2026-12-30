@@ -653,7 +653,7 @@ e2function void entity:constraintBreak(entity ent2)
 	for _, v in ipairs(consts) do
 		if v:IsValid() then
 			local case1 = v.Ent1 == this and v.Ent2 == ent2
-			local case2 = case1 or (v.Ent1 == ent2 and v.Ent2 == this)
+			local case2 = case1 or v.Ent1 == ent2 and v.Ent2 == this
 
 			if case1 or case2 then v:Remove() end
 		end
@@ -679,8 +679,8 @@ e2function void entity:constraintBreak(string consType, entity ent2)
 	for _, v in ipairs(consts) do
 		if v:IsValid() then
 			local correctType = v.Type == consType
-			local case1 = correctType and (v.Ent1 == this and v.Ent2 == ent2)
-			local case2 = correctType and (case1 or (v.Ent1 == ent2 and v.Ent2 == this))
+			local case1 = correctType and v.Ent1 == this and v.Ent2 == ent2
+			local case2 = correctType and (case1 or v.Ent1 == ent2 and v.Ent2 == this)
 
 			if case1 or case2 then
 				v:Remove()

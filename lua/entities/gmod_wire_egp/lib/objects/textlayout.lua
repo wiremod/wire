@@ -20,7 +20,7 @@ if CLIENT then
 end
 
 function Obj:Draw(ent, drawMat)
-	if (self.text and #self.text > 0) then
+	if self.text and #self.text > 0 then
 		surface.SetTextColor(self.r, self.g, self.b, self.a)
 
 		local font = EGP.CreateFont(self.font, self.size)
@@ -31,7 +31,7 @@ function Obj:Draw(ent, drawMat)
 		--self.layouter:DrawText()
 		--self.oldfontid = self.fontid
 
-		if (not self.layouter) then self.layouter = MakeTextScreenLayouter() end
+		if not self.layouter then self.layouter = MakeTextScreenLayouter() end
 
 		local w, h = self.w, self.h
 		local x, y = self.x - w / 2, self.y - h / 2

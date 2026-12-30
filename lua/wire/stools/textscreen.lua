@@ -21,7 +21,7 @@ if SERVER then
 	function TOOL:GetConVars()
 		return
 			self:GetClientInfo("text"),
-			(16 - tonumber(self:GetClientInfo("tsize"))),
+			16 - tonumber(self:GetClientInfo("tsize")),
 			self:GetClientNumber("tjust"),
 			self:GetClientNumber("valign"),
 			self:GetClientInfo("tfont"),

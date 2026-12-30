@@ -146,7 +146,7 @@ __e2setcost(2) -- approximation
 --- Returns true (1) if given value is a finite number; otherwise false (0).
 [nodiscard]
 e2function number isfinite(number value)
-	return (value > -inf and value < inf) and 1 or 0
+	return value > -inf and value < inf and 1 or 0
 end
 
 --- Returns 1 if given value is a positive infinity or -1 if given value is a negative infinity; otherwise 0.
@@ -160,7 +160,7 @@ end
 --- Returns true (1) if given value is not a number (NaN); otherwise false (0).
 [nodiscard]
 e2function number isnan(number value)
-	return (value ~= value) and 1 or 0
+	return value ~= value and 1 or 0
 end
 
 --[[************************************************************************]]--
@@ -255,7 +255,7 @@ end
 
 [nodiscard]
 e2function number inrange(number value, number min, number max)
-	return (min <= value and value <= max) and 1 or 0
+	return min <= value and value <= max and 1 or 0
 end
 
 [nodiscard]
@@ -265,7 +265,7 @@ end
 
 [nodiscard]
 e2function number sign(number n)
-	return n > 0 and 1 or (n < 0 and -1 or 0)
+	return n > 0 and 1 or n < 0 and -1 or 0
 end
 
 --[[************************************************************************]]--

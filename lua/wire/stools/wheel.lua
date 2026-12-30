@@ -77,7 +77,7 @@ function TOOL:GetAngle(trace)
 	return trace.HitNormal:Angle() + Angle(self:GetOwner():GetInfoNum("wheel_rx", 0), self:GetOwner():GetInfoNum("wheel_ry", 0), self:GetOwner():GetInfoNum("wheel_rz", 0))
 end
 function TOOL:SetPos(ent, trace)
-	local wheelOffset = ent:GetPos() - ent:NearestPoint(ent:GetPos() - (trace.HitNormal * 512))
+	local wheelOffset = ent:GetPos() - ent:NearestPoint(ent:GetPos() - trace.HitNormal * 512)
 	ent:SetPos(trace.HitPos + wheelOffset + trace.HitNormal)
 end
 

@@ -202,7 +202,7 @@ function VM:ReadString(address)
 	while currentChar ~= 0 do
 		currentChar = self:ReadCell(address + charCount)
 
-		if (currentChar > 0) and (currentChar < 255) then
+		if currentChar > 0 and currentChar < 255 then
 			charString = charString .. string.char(currentChar)
 		else
 			if currentChar ~= 0 then
@@ -270,23 +270,23 @@ function VM:CalculateADSR(deltaTime)
 					chan.ADSRTime = curTime
 				else
 					local mag = curTime / decayTime
-					local vol = (maxVolume - (maxVolume * mag)) + ((maxVolume * sustainVol) * mag)
+					local vol = maxVolume - maxVolume * mag + maxVolume * sustainVol * mag
 					chan.Sound:ChangeVolume(vol)
 					chan.ADSRVolume = vol
 				end
 			end
 			-- Sustain
 			if chan.ADSRStage == 3 then
-				if curVolume ~= (maxVolume * sustainVol) then
+				if curVolume ~= maxVolume * sustainVol then
 					chan.Sound:ChangeVolume(maxVolume * sustainVol)
 					chan.ADSRVolume = maxVolume * sustainVol
 				end
 			end
 			-- Release
 			if chan.ADSRStage == 4 then
-				if (releaseTime ~= 0) and (curTime < releaseTime) then -- The only place we COULD get a divide by zero error!
+				if releaseTime ~= 0 and curTime < releaseTime then -- The only place we COULD get a divide by zero error!
 					local mag = curTime / releaseTime
-					local vol = (maxVolume * relVolume) - ((maxVolume * relVolume) * mag)
+					local vol = maxVolume * relVolume - maxVolume * relVolume * mag
 					chan.Sound:ChangeVolume(vol)
 					--We don't set ADSRVolume here as ADSRVolume is used to calculate the release curve
 				elseif curVolume ~= 0 then

@@ -32,7 +32,7 @@ function HCOMP:ParsePreprocessMacro(lineText, macroPosition)
 	local macroLine = trimString(lineText)
 
 	-- Find out macro name and parameters
-	local macroNameEnd = (string.find(macroLine, " ") or 0)
+	local macroNameEnd = string.find(macroLine, " ") or 0
 	local macroName = trimString(string.sub(macroLine, 2, macroNameEnd - 1))
 	local macroParameters = trimString(string.sub(macroLine, macroNameEnd + 1))
 
@@ -72,7 +72,7 @@ function HCOMP:ParsePreprocessMacro(lineText, macroPosition)
 				end
 			end
 			end
-			if (self.Code[1].Col == 1) and (self:getChar() == "#") and not InComment then
+			if self.Code[1].Col == 1 and self:getChar() == "#" and not InComment then
 				self.Code[1].NextCharPos = self.Code[1].NextCharPos - 1 -- Exit to let tokenizer handle from here
 				break
 			end
@@ -223,8 +223,8 @@ function HCOMP:ParsePreprocessMacro(lineText, macroPosition)
 		end
 
 		self.IFDEFLevel[#self.IFDEFLevel] = nil
-	elseif (macroName == "include") or
-		(macroName == "#include##") then -- #include or ZASM2 compatible ##include##
+	elseif macroName == "include" or
+		macroName == "#include##" then -- #include or ZASM2 compatible ##include##
 		local symL, symR
 		local fileName
 
@@ -239,9 +239,9 @@ function HCOMP:ParsePreprocessMacro(lineText, macroPosition)
 
 		-- Full file name including the path to file
 		local fullFileName
-		if (symL == "\"") and (symR == "\"") then -- File relative to current one
+		if symL == "\"" and symR == "\"" then -- File relative to current one
 			fullFileName = self.WorkingDir .. fileName
-		elseif (symL == "<") and (symR == ">") then -- File relative to root directory
+		elseif symL == "<" and symR == ">" then -- File relative to root directory
 			fullFileName = fileName
 		else
 			self:Error("Invalid syntax for #include macro (wrong brackets)",
@@ -250,7 +250,7 @@ function HCOMP:ParsePreprocessMacro(lineText, macroPosition)
 
 		-- Search for file on search paths
 		local fileText = self:LoadFile(fullFileName)
-		if (symL == "<") and (symR == ">") and (not fileText) then
+		if symL == "<" and symR == ">" and not fileText then
 			for _, searchPath in pairs(self.SearchPaths) do
 				if not fileText then
 					fileText = self:LoadFile(searchPath .. "\\" .. fullFileName)

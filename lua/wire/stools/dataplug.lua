@@ -1,7 +1,7 @@
 WireToolSetup.setCategory("Advanced")
 WireToolSetup.open("dataplug", "Data - Plug/Socket", "gmod_wire_datasocket", nil, "Plugs and Sockets")
 
-if (CLIENT) then
+if CLIENT then
 	language.Add("Tool.wire_dataplug.name", "Data Plug Tool (Wire)")
 	language.Add("Tool.wire_dataplug.desc", "Connects high-speed memory devices through a detachable plug and socket")
 	language.Add("sboxlimit_wire_dataplugs", "You've hit plugs limit!")
@@ -19,7 +19,7 @@ end
 
 WireToolSetup.BaseLang()
 
-if (SERVER) then
+if SERVER then
 	CreateConVar("sbox_maxwire_dataplugs", 20)
 	CreateConVar("sbox_maxwire_datasockets", 20)
 end
@@ -36,7 +36,7 @@ local SocketData = list.Get("Wire_Socket_Models")
 
 function TOOL:GetModel()
 	local model = self:GetClientInfo("model")
-	if (not util.IsValidModel(model) or not util.IsValidProp(model) or not SocketData[model]) then return "models/props_lab/tpplugholder_single.mdl", "models/props_lab/tpplug.mdl" end
+	if not util.IsValidModel(model) or not util.IsValidProp(model) or not SocketData[model] then return "models/props_lab/tpplugholder_single.mdl", "models/props_lab/tpplug.mdl" end
 	return model, SocketData[model].plug
 end
 
@@ -45,16 +45,16 @@ end
 
 -- Create plug
 function TOOL:RightClick(trace)
-	if (not trace) then return false end
-	if (trace.Entity) then
-		if (trace.Entity:IsPlayer()) then return false end
-		if (trace.Entity:GetClass() == "gmod_wire_dataplug") then
-			if (CLIENT) then return true end
+	if not trace then return false end
+	if trace.Entity then
+		if trace.Entity:IsPlayer() then return false end
+		if trace.Entity:GetClass() == "gmod_wire_dataplug" then
+			if CLIENT then return true end
 			trace.Entity:Setup()
 			return true
 		end
 	end
-	if (CLIENT) then return true end
+	if CLIENT then return true end
 	if not util.IsValidPhysicsObject(trace.Entity, trace.PhysicsBone) then return false end
 
 	local ply = self:GetOwner()

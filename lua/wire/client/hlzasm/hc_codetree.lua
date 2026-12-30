@@ -305,8 +305,8 @@ function HCOMP:GenerateLeaf(leaf, needResult)
 --  end
 
 	-- Check if this opcode writes to its first argument
-	local opcodeWritesFirstOperand = (#leaf.Operands == 2) or
-	((#leaf.Operands == 1) and (self.OpcodeWritesOperand[leaf.Opcode]))
+	local opcodeWritesFirstOperand = #leaf.Operands == 2 or
+	#leaf.Operands == 1 and self.OpcodeWritesOperand[leaf.Opcode]
 
 	-- Generate explict operands for this leaf
 	local genOperands = {}
@@ -373,8 +373,8 @@ function HCOMP:GenerateLeaf(leaf, needResult)
 			-- Do not gen explict value if our opcode is MOV though (we can turn it into sstack later)
 			-- Also do not generate explict value if its an explict assign
 			if genOperands[i].Stack then
-				if ((i == 1) and (leaf.Opcode ~= "mov")) or -- Force value out of stack if we are about to perform an instruction on it
-						(i == 2) then -- Or if we are about to read from it
+				if i == 1 and leaf.Opcode ~= "mov" or -- Force value out of stack if we are about to perform an instruction on it
+						i == 2 then -- Or if we are about to read from it
 					self:ReadOperandFromStack(genOperands, i)
 				end
 			end
@@ -388,7 +388,7 @@ function HCOMP:GenerateLeaf(leaf, needResult)
 			-- was "(i > 1) and genOperands[i].PointerToLabel"
 			if genOperands[i].PointerToLabel then
 				local label = genOperands[i].PointerToLabel
-				if (label.Type == "Variable") or (label.Type == "Unknown") then -- Read from a variable
+				if label.Type == "Variable" or label.Type == "Unknown" then -- Read from a variable
 
 					genOperands[i] =
 						{ Constant =
@@ -453,21 +453,21 @@ function HCOMP:GenerateLeaf(leaf, needResult)
 
 	if opcodeWritesFirstOperand then
 		-- Apply hack for trigonometric operations which look like "FSIN EAX,EAX" instead of "FSIN EAX"
-		if (#leaf.Operands > 1) and (genOperands[2].TrigonometryHack) then
+		if #leaf.Operands > 1 and genOperands[2].TrigonometryHack then
 			genOperands[2] = genOperands[1]
 		end
 
 		-- Are we trying to operate on a value which is busy or must not be changed? (MOV busyReg,<...>)
 		-- But if register is temporary, lets just re-assign it
-		if (not leaf.ExplictAssign) and
-			(genOperands[1].Register) and (not genOperands[1].Temporary) and
-			((self.RegisterBusy[genOperands[1].Register] == true) or
-				(self.RegisterBusy[genOperands[1].Register] == nil)) then
+		if not leaf.ExplictAssign and
+			genOperands[1].Register and not genOperands[1].Temporary and
+			(self.RegisterBusy[genOperands[1].Register] == true or
+				self.RegisterBusy[genOperands[1].Register] == nil) then
 			self:MakeFirstOperandTemporary(genOperands)
 		end
 
 		-- Check if we are trying to do "MOV VAR,<...>" when VAR is a stack one (change to SSTACK instead)
-		if (genOperands[1].Stack) and (leaf.Opcode == "mov") then
+		if genOperands[1].Stack and leaf.Opcode == "mov" then
 			-- MOV STK(10),123 -> SSTACK EBP:10,123
 			leaf.Opcode = "sstack"
 			if tonumber(genOperands[1].Stack) then
@@ -483,7 +483,7 @@ function HCOMP:GenerateLeaf(leaf, needResult)
 		end
 
 		-- Check if we are trying to do "INC VAR" when VAR is a stack, explict one
-		if leaf.ExplictAssign and (genOperands[1].Stack) then
+		if leaf.ExplictAssign and genOperands[1].Stack then
 			-- INC STK(10) -> INC STK(10); SSTACK EBP:10,VAR
 			local sstackLeaf = self:NewLeaf(leaf)
 			sstackLeaf.Opcode = "sstack"
@@ -504,7 +504,7 @@ function HCOMP:GenerateLeaf(leaf, needResult)
 		-- Are we trying to do "ADD VAR,<...>" when VAR is a stack one?
 		-- At this point "VAR" is already read into a register, so generate this leaf, and then
 		-- change it to sstack
-		if (genOperands[1].Stack) and (genOperands[1].Register) then
+		if genOperands[1].Stack and genOperands[1].Register then
 			local tempReg = genOperands[1].Register
 			local stackOffset = genOperands[1].Stack
 
@@ -539,7 +539,7 @@ function HCOMP:GenerateLeaf(leaf, needResult)
 
 		-- If we really need result, then make sure it lies in some register
 		if needResult then
-			if genOperands[1].Register and (not leaf.ExplictAssign) then
+			if genOperands[1].Register and not leaf.ExplictAssign then
 				-- If operand is already a register, just return it
 				-- (that is, unless we want an explict assign operation on it)
 				destRegister = genOperands[1].Register
@@ -598,8 +598,8 @@ function HCOMP:GenerateLeaf(leaf, needResult)
 	end
 
 	-- Generate the opcode, unless it's a "MOV REG,REG" (happens with RETURN token)
-	if (not ((leaf.Opcode == "mov") and genOperands[1].Register and (genOperands[1].Register == genOperands[2].Register))) and
-		(leaf.Opcode) then
+	if not (leaf.Opcode == "mov" and genOperands[1].Register and genOperands[1].Register == genOperands[2].Register) and
+		leaf.Opcode then
 		self:GenerateOpcode(leaf, genOperands)
 	end
 
@@ -674,15 +674,15 @@ function HCOMP:StageGenerateLeaf(leaf)
 	if self.Settings.OutputCodeTree then self:PrintLeaf(leaf) end
 
 	if self.Settings.NoUnreferencedLeaves == true then
-		if leaf.ParentLabel and (leaf.ParentLabel.Referenced == false) then
+		if leaf.ParentLabel and leaf.ParentLabel.Referenced == false then
 			-- Do not generate leafs that are parented to unreferenced labels
 			return false
 		end
 	end
 
-	if (leaf.Opcode == "DATA") or
-		(leaf.Opcode == "LABEL") or
-		(leaf.Opcode == "MARKER") then
+	if leaf.Opcode == "DATA" or
+		leaf.Opcode == "LABEL" or
+		leaf.Opcode == "MARKER" then
 		self:GenerateMarker(leaf)
 		return false
 	else

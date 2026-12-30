@@ -34,7 +34,7 @@ end
 local function buildFilter(filters)
 	local filter_lookup = {}
 
-	if #filters == 0 or (#filters == 1 and filters[1] == "") then -- No filters given, same as "All"
+	if #filters == 0 or #filters == 1 and filters[1] == "" then -- No filters given, same as "All"
 		filter_lookup.Constraints = true
 		filter_lookup.Parented = true
 		filter_lookup.Wires = true

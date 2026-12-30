@@ -49,7 +49,7 @@ if CLIENT then
 	end
 
 	function ENT:Think()
-		if (CurTime() >= (self.NextRBUpdate or 0)) then
+		if CurTime() >= (self.NextRBUpdate or 0) then
 			self.NextRBUpdate = CurTime() + 10
 			self:SetRenderBounds(self.RBMin, self.RBMax)
 		end
@@ -104,9 +104,9 @@ else
 	function ENT:TriggerInput(iname, value)
 		if iname == "SetValue" then
 			self.Ang = (math.Clamp(value, self.Min, self.Max) - self.Min) / (self.Max - self.Min) * 90 - 45
-		elseif (iname == "Min") then
+		elseif iname == "Min" then
 			self.Min = value
-		elseif (iname == "Max") then
+		elseif iname == "Max" then
 			self.Max = value
 		end
 	end

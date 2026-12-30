@@ -58,9 +58,9 @@ end
 local function getTypeId(ty)
 	local upper = ty:upper()
 
-	return (wire_expression_types[upper] and wire_expression_types[upper][1]) -- Already registered.
+	return wire_expression_types[upper] and wire_expression_types[upper][1] -- Already registered.
 		or preparsed_types[upper] -- Preparsed from registerType
-		or (isValidTypeId(ty) and ty) -- It is a type id. Weird.
+		or isValidTypeId(ty) and ty -- It is a type id. Weird.
 end
 
 -- Parses list of parameters
@@ -134,7 +134,7 @@ end
 function E2Lib.ExtPP.Pass2(contents, filename)
 	-- We add some stuff to both ends of the string so we can look for %W (non-word characters) at the ends of the patterns.
 	local prelude = "local tempcosts, registeredfunctions = {}, {};"
-	contents = ("\n" .. prelude .. contents .. "\n     ")
+	contents = "\n" .. prelude .. contents .. "\n     "
 
 	-- this is a list of pieces that make up the final code
 	local output = {}
@@ -150,7 +150,7 @@ function E2Lib.ExtPP.Pass2(contents, filename)
 	for a_begin, attributes, h_begin, ret, thistype, colon, name, args, whitespace, equals, h_end in contents:gmatch("()(%[?[%w,_ =\"]*%]?)[\r\n\t ]*()e2function%s+(" .. p_typename .. ")%s+([a-z0-9]-)%s*(:?)%s*(" .. p_func_operator .. ")%(([^)]*)%)(%s*)(=?)%s*()") do
 		local _, line = contents:sub(1, h_begin):gsub("\n", "")
 
-		local trace = "(at line " .. line .. ")" .. (E2Lib.currentextension and (" @" .. filename) or "")
+		local trace = "(at line " .. line .. ")" .. (E2Lib.currentextension and " @" .. filename or "")
 
 		if contents:sub(h_begin - 1, h_begin - 1):match("%w") then
 			error("PP syntax error: Must not have characters before 'e2function' " .. trace)
@@ -230,7 +230,7 @@ function E2Lib.ExtPP.Pass2(contents, filename)
 			local param_sig = table.concat(sig)
 			local ret_typeid = getTypeId(ret) or ""
 
-			local mangled = "e2_" .. (is_operator and ("operator_" .. name) or name) .. "_" .. param_sig:gsub("[:=]", "_")
+			local mangled = "e2_" .. (is_operator and "operator_" .. name or name) .. "_" .. param_sig:gsub("[:=]", "_")
 
 			local param_names, param_names_quot = {}, {}
 			for i, param in ipairs(params) do
@@ -267,9 +267,9 @@ function E2Lib.ExtPP.Pass2(contents, filename)
 				if #param_names == 0 then -- No parameters, simple case.
 					if has_vararg then
 						table.insert(output, compact([[
-							function registeredfunctions.]] .. mangled .. [[(self, args, typeids]] .. ((has_vararg and not vartbl_name) and ", ..." or "") .. [[)
-								]] .. (vartbl_name and ("local " .. vartbl_name .. " = args") or "") .. [[
-								]] .. ((has_vararg and not vartbl_name) and ("if not ... then return registeredfunctions." .. mangled .. "(self, args, typeids, unpack(args)) end") or "") .. [[
+							function registeredfunctions.]] .. mangled .. [[(self, args, typeids]] .. (has_vararg and not vartbl_name and ", ..." or "") .. [[)
+								]] .. (vartbl_name and "local " .. vartbl_name .. " = args" or "") .. [[
+								]] .. (has_vararg and not vartbl_name and "if not ... then return registeredfunctions." .. mangled .. "(self, args, typeids, unpack(args)) end" or "") .. [[
 						]]))
 					else -- No varargs either, simplest case
 						table.insert(output, [[function registeredfunctions.]] .. mangled .. [[(self, args, typeids)]])
@@ -287,11 +287,11 @@ function E2Lib.ExtPP.Pass2(contents, filename)
 					local pivot = #param_names + 1
 
 					table.insert(output, compact([[
-						function registeredfunctions.]] .. mangled .. [[(self, args, typeids]] .. ((has_vararg and not vartbl_name) and ", ..." or "") .. [[)
-							]] .. (#param_names ~= 0 and ("local " .. table.concat(param_names, ", ") .. "=" .. table.concat(param_get, ",")) or "") .. [[
-							]] .. (vartbl_name and ("local " .. vartbl_name .. " = { unpack(args, " .. pivot .. ") }") or "") .. [[
-							]] .. (has_vararg and ("local typeids = { unpack(typeids, " .. pivot - (thistype == "" and 0 or 1) .. ") }") or "") .. [[
-							]] .. ((has_vararg and not vartbl_name) and ("if not ... then return registeredfunctions." .. mangled .. "(self, args, typeids, unpack(args, " .. pivot .. ")) end") or "") .. [[
+						function registeredfunctions.]] .. mangled .. [[(self, args, typeids]] .. (has_vararg and not vartbl_name and ", ..." or "") .. [[)
+							]] .. (#param_names ~= 0 and "local " .. table.concat(param_names, ", ") .. "=" .. table.concat(param_get, ",") or "") .. [[
+							]] .. (vartbl_name and "local " .. vartbl_name .. " = { unpack(args, " .. pivot .. ") }" or "") .. [[
+							]] .. (has_vararg and "local typeids = { unpack(typeids, " .. pivot - (thistype == "" and 0 or 1) .. ") }" or "") .. [[
+							]] .. (has_vararg and not vartbl_name and "if not ... then return registeredfunctions." .. mangled .. "(self, args, typeids, unpack(args, " .. pivot .. ")) end" or "") .. [[
 					]]))
 				end
 

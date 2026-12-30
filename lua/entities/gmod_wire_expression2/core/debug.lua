@@ -59,14 +59,14 @@ local function canPrint(ply)
 	local currentTime = CurTime()
 	if printDelay.numCharges < maxCharges then
 		-- check if the player "deserves" new charges
-		local timePassed = (currentTime - printDelay.lastTime)
+		local timePassed = currentTime - printDelay.lastTime
 		if timePassed > chargesDelay then
 			if chargesDelay == 0 then
 				printDelay.lastTime = currentTime
 				printDelay.numCharges = maxCharges
 			else
 				local chargesToAdd = math.floor(timePassed / chargesDelay)
-				printDelay.lastTime = (currentTime - (timePassed % chargesDelay))
+				printDelay.lastTime = currentTime - timePassed % chargesDelay
 				-- add "semi" charges the player might already have
 				printDelay.numCharges = printDelay.numCharges + chargesToAdd
 			end
@@ -252,7 +252,7 @@ do
 		local keys = table.GetKeys(t)
 
 		table.sort(keys, function(a, b)
-			if (isnumber(a) and isnumber(b)) then return a < b end
+			if isnumber(a) and isnumber(b) then return a < b end
 			return tostring(a) < tostring(b)
 		end)
 
@@ -261,7 +261,7 @@ do
 			local value = t[key]
 			Msg(string.rep("\t", indent))
 
-			if (istable(value) and not done[value]) then
+			if istable(value) and not done[value] then
 
 				done[value] = true
 				Msg(tostring(key) .. ":" .. "\n")

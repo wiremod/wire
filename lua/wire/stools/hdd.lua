@@ -1,7 +1,7 @@
 WireToolSetup.setCategory("Advanced")
 WireToolSetup.open("hdd", "Memory - Flash EEPROM", "gmod_wire_hdd", nil, "Flash EEPROMs")
 
-if (CLIENT) then
+if CLIENT then
 	language.Add("Tool.wire_hdd.name", "Flash (EEPROM) tool (Wire)")
 	language.Add("Tool.wire_hdd.desc", "Stores data on a numbered drive across game sessions")
 	TOOL.Information = { { name = "left", text = "Create/Update flash memory" } }
@@ -11,7 +11,7 @@ end
 WireToolSetup.BaseLang()
 WireToolSetup.SetupMax(20)
 
-if (SERVER) then
+if SERVER then
 	function TOOL:GetConVars()
 		return self:GetClientNumber("driveid"), self:GetClientNumber("drivecap")
 	end
@@ -50,7 +50,7 @@ local function GetFloatTable(Text)
 	local text = Text
 	local tbl = {}
 	local ptr = 0
-	while (string.len(text) > 0) do
+	while string.len(text) > 0 do
 		local value = string.sub(text, 1, 24)
 		text = string.sub(text, 24, string.len(text))
 		tbl[ptr] = tonumber(value)

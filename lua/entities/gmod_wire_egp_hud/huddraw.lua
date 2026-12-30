@@ -13,7 +13,7 @@ if CLIENT then
 
 	local function scaleObject(bool, v)
 		local xMin, xMax, yMin, yMax, _xMul, _yMul
-		if (bool) then -- 512 -> screen
+		if bool then -- 512 -> screen
 			xMin = 0
 			xMax = 512
 			yMin = 0

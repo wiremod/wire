@@ -116,7 +116,7 @@ if CLIENT then
 		local tr = {
 			start = start,
 			endpos = endpos,
-			mask = (AutoUnclip_IgnoreWater and CONTENTS_SOLID or bit.bor(MASK_WATER, CONTENTS_SOLID)),
+			mask = AutoUnclip_IgnoreWater and CONTENTS_SOLID or bit.bor(MASK_WATER, CONTENTS_SOLID),
 			mins = Vector(-8, -8, -8),
 			maxs = Vector(8, 8, 8)
 		}
@@ -207,10 +207,10 @@ if CLIENT then
 
 	hook.Add("PlayerBindPress", "wire_camera_controller_zoom", function(ply, bind, pressed)
 		if enabled and AllowZoom then
-			if (bind == "invprev") then
+			if bind == "invprev" then
 				zoombind = -1
 				return true
-			elseif (bind == "invnext") then
+			elseif bind == "invnext" then
 				zoombind = 1
 				return true
 			end
@@ -452,8 +452,8 @@ function ENT:Setup(ParentLocal, AutoMove, FreeMove, LocalMove, AllowZoom, AutoUn
 
 	if Vehicles then
 		for k, v in ipairs(Vehicles) do
-			if (TypeID(v) ~= TYPE_ENTITY) then continue end
-			if (not IsValid(v)) then continue end
+			if TypeID(v) ~= TYPE_ENTITY then continue end
+			if not IsValid(v) then continue end
 			self:LinkEnt(v)
 		end
 	end
@@ -588,7 +588,7 @@ function ENT:UpdateOutputs()
 			local tr = {
 				start = start,
 				endpos = endpos,
-				mask = (self.AutoUnclip_IgnoreWater and CONTENTS_SOLID or bit.bor(MASK_WATER, CONTENTS_SOLID)),
+				mask = self.AutoUnclip_IgnoreWater and CONTENTS_SOLID or bit.bor(MASK_WATER, CONTENTS_SOLID),
 				mins = Vector(-8, -8, -8),
 				maxs = Vector(8, 8, 8)
 			}
@@ -861,8 +861,8 @@ function ENT:TriggerInput(name, value)
 	elseif name == "Vehicles" then
 		self:ClearEntities()
 		for k, v in ipairs(value) do
-			if (TypeID(v) ~= TYPE_ENTITY) then continue end
-			if (not IsValid(v)) then continue end
+			if TypeID(v) ~= TYPE_ENTITY then continue end
+			if not IsValid(v) then continue end
 			self:LinkEnt(v)
 		end
 	else

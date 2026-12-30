@@ -23,7 +23,7 @@ function LoadFPGAGates()
 	local entries = file.Find("wire/fpga_gates/*.lua", "LUA")
 	for _, v in pairs(entries) do
 		include("fpga_gates/" .. v)
-		if (SERVER) then AddCSLuaFile("fpga_gates/" .. v) end
+		if SERVER then AddCSLuaFile("fpga_gates/" .. v) end
 	end
 	FPGAGateActions = gates
 

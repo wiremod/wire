@@ -100,8 +100,8 @@ if CLIENT then
 				local nx2 = nodes[i_next].X * 512 + 512
 				local ny2 = -nodes[i_next].Y * 512 + 512
 
-				if ((nx1 - nx2) * (nx1 - nx2) + (ny1 - ny2) * (ny1 - ny2) < 512 * 512) then
-					local a = math.max(1, 3.75 - (3 * i) / length) ^ 1.33
+				if (nx1 - nx2) * (nx1 - nx2) + (ny1 - ny2) * (ny1 - ny2) < 512 * 512 then
+					local a = math.max(1, 3.75 - 3 * i / length) ^ 1.33
 					local a2 = math.max(1, a / 2)
 
 					for i = -3, 3 do
@@ -148,7 +148,7 @@ function ENT:SetNextNode(x, y)
 end
 
 function ENT:Setup(IsInteractive)
-	self.IsInteractive = WireLib.IsValidInteractiveModel(self:GetModel()) and (IsInteractive == 1)
+	self.IsInteractive = WireLib.IsValidInteractiveModel(self:GetModel()) and IsInteractive == 1
 end
 
 function ENT:InitInteractive()
@@ -236,7 +236,7 @@ function ENT:Initialize()
 end
 
 function ENT:Think()
-	if (self.Inputs.Pause.Value == 0) then
+	if self.Inputs.Pause.Value == 0 then
 		BaseClass.Think(self)
 
 		local x = math.max(-1, math.min(self.Inputs.X.Value or 0, 1))
