@@ -97,7 +97,7 @@ if SERVER then
 			if bufferBlock then
 				file.Write(GetStructName(STEAMID,HDDID,bufferBlock),MakeFloatTable(buffer))
 				file.Write(GetStructName(STEAMID,HDDID,"drive"),
-				  "FLASH1\n"..GetConVarNumber("wire_hdd_drivecap").."\n"..(address+31))
+				"FLASH1\n"..GetConVarNumber("wire_hdd_drivecap").."\n"..(address+31))
 			end
 
 			bufferBlock = block
@@ -119,7 +119,7 @@ if SERVER then
 		if bufferBlock then
 			file.Write(GetStructName(STEAMID,HDDID,block),MakeFloatTable(buffer))
 			file.Write(GetStructName(STEAMID,HDDID,"drive"),
-			  "FLASH1\n"..GetConVarNumber("wire_hdd_drivecap").."\n"..(address))
+				"FLASH1\n"..GetConVarNumber("wire_hdd_drivecap").."\n"..(address))
 		end
 
 		bufferBlock = nil
@@ -199,7 +199,7 @@ else
 		end
 		file.Write(GetStructName("SINGLEPLAYER",HDDID,math.floor(offset/size)),MakeFloatTable(dataTable))
 		file.Write(GetStructName("SINGLEPLAYER",HDDID,"drive"),
-		  "FLASH1\n"..GetConVarNumber("wire_hdd_drivecap").."\n"..(offset+size-1))
+		"FLASH1\n"..GetConVarNumber("wire_hdd_drivecap").."\n"..(offset+size-1))
 	end
 	usermessage.Hook("flash_downloaddata", CPULib.OnDownloadData)
 

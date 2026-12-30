@@ -101,7 +101,7 @@ end
 -- To cleanup and get the in-/outputs information.
 local function copyAndSanitizeToPortRegister(register, registerTmp)
 	if not register or not register.empty then
-	 	register = newPortRegister()
+		register = newPortRegister()
 	end
 
 	register:empty()
@@ -633,11 +633,11 @@ function ENT:TriggerHammerOutputFromWire(inputData, wireValue, wireEnt)
 
 	-- wireEnt gets the ownership of connected device
 	local wireDevice = wireEnt:_WMI_GetInputDevice() or NULL
-    local owner = IsValid(wireDevice) and WireLib.GetOwner(wireDevice) or NULL
+	local owner = IsValid(wireDevice) and WireLib.GetOwner(wireDevice) or NULL
 
-   	self._lastWireInputEnt = wireEnt
-   	self._lastWireDeviceEnt = wireDevice
-   	self._lastWireDeviceEntOwner = owner
+	self._lastWireInputEnt = wireEnt
+	self._lastWireDeviceEnt = wireDevice
+	self._lastWireDeviceEntOwner = owner
 
 	local convertFunc, isToggle = self:GetWireToMapConverter(inputData.type)
 	if not convertFunc then
@@ -722,10 +722,10 @@ function ENT:StoreHammerOutputs(key, value)
 
 	if key == "onwireentsstartchanging" then
 		self:StoreOutput(key, value)
-        return true
-    end
+		return true
+	end
 
-    return false
+	return false
 end
 
 local g_blacklistedPortNames = {

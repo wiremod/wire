@@ -36,7 +36,7 @@ if CLIENT then
 
 	local edgesize = 18
 
-	 -- makes sure the overlay doesn't go out of the screen & provides several useful sizes and positions for the DrawBody function
+	-- makes sure the overlay doesn't go out of the screen & provides several useful sizes and positions for the DrawBody function
 	function ENT:GetWorldTipPositions( w, h, w_body, h_body, w_footer, h_footer )
 		local localPly = LocalPlayer()
 		local pos = localPly:GetEyeTrace().HitPos

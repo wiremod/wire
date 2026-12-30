@@ -69,7 +69,7 @@ local sub, gsub, find, insert, concat, error, tonumber, tostring, type, next = s
 
 
 --[[    This section contains localized functions which (de)serialize
-        variables according to the types found.                          ]]
+		variables according to the types found.                          ]]
 
 
 
@@ -215,7 +215,7 @@ end
 
 
 --[[    This section contains the tables with the functions necessary
-        for decoding basic Lua data types.                               ]]
+		for decoding basic Lua data types.                               ]]
 
 
 

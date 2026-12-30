@@ -5,485 +5,485 @@ local INVALID_BREAKPOINT_IP = 2e7
 
 CPULib = CPULib or {}
 if CLIENT or TESTING then
-  -- Sourcecode available as compiled binary
-  CPULib.Source = ""
-  -- Compiled binary
-  CPULib.Buffer = {}
+	-- Sourcecode available as compiled binary
+	CPULib.Source = ""
+	-- Compiled binary
+	CPULib.Buffer = {}
 
-  -- Sourcecode currently being compiled
-  CPULib.CurrentSource = ""
-  -- Buffer currently being written
-  CPULib.CurrentBuffer = {}
+	-- Sourcecode currently being compiled
+	CPULib.CurrentSource = ""
+	-- Buffer currently being written
+	CPULib.CurrentBuffer = {}
 
-  -- State variables
-  CPULib.Compiling = false
-  CPULib.Uploading = false
-  CPULib.ServerUploading = false
+	-- State variables
+	CPULib.Compiling = false
+	CPULib.Uploading = false
+	CPULib.ServerUploading = false
 
-  -- Debugger
-  CPULib.DebuggerAttached = false
-  CPULib.Debugger = {}
-  CPULib.Debugger.Variables = {}
-  CPULib.Debugger.SourceTab = nil
+	-- Debugger
+	CPULib.DebuggerAttached = false
+	CPULib.Debugger = {}
+	CPULib.Debugger.Variables = {}
+	CPULib.Debugger.SourceTab = nil
 
-  -- Reset on recompile
-  CPULib.Debugger.MemoryVariableByIndex = {}
-  CPULib.Debugger.MemoryVariableByName = {}
-  CPULib.Debugger.Labels = {}
-  CPULib.Debugger.PositionByPointer = {}
-  CPULib.Debugger.PointersByLine = {}
-  CPULib.Debugger.PreferredTracker = "IP"
-  CPULib.Debugger.PreferredTrackerFriendlyName = "IP"
-  CPULib.Debugger.FollowTracker = true
+	-- Reset on recompile
+	CPULib.Debugger.MemoryVariableByIndex = {}
+	CPULib.Debugger.MemoryVariableByName = {}
+	CPULib.Debugger.Labels = {}
+	CPULib.Debugger.PositionByPointer = {}
+	CPULib.Debugger.PointersByLine = {}
+	CPULib.Debugger.PreferredTracker = "IP"
+	CPULib.Debugger.PreferredTrackerFriendlyName = "IP"
+	CPULib.Debugger.FollowTracker = true
 
-  CPULib.Debugger.Breakpoint = {}
+	CPULib.Debugger.Breakpoint = {}
 
-  -- Convars to control CPULib
-  local wire_cpu_upload_speed = CreateClientConVar("wire_cpu_upload_speed",1000,false,false)
-  local wire_cpu_compile_speed = CreateClientConVar("wire_cpu_compile_speed",256,false,false)
-  local wire_cpu_show_all_registers = CreateClientConVar("wire_cpu_show_all_registers",0,false,false)
+	-- Convars to control CPULib
+	local wire_cpu_upload_speed = CreateClientConVar("wire_cpu_upload_speed",1000,false,false)
+	local wire_cpu_compile_speed = CreateClientConVar("wire_cpu_compile_speed",256,false,false)
+	local wire_cpu_show_all_registers = CreateClientConVar("wire_cpu_show_all_registers",0,false,false)
 
-  ------------------------------------------------------------------------------
-  -- Request compiling specific sourcecode
-  function CPULib.Compile(source,fileName,successCallback,errorCallback,targetPlatform,sourceDirectory)
-    -- Stop any compile/upload process that is running right now
-    timer.Remove("cpulib_compile")
-    timer.Remove("cpulib_upload")
-    CPULib.Uploading = false
+	------------------------------------------------------------------------------
+	-- Request compiling specific sourcecode
+	function CPULib.Compile(source,fileName,successCallback,errorCallback,targetPlatform,sourceDirectory)
+		-- Stop any compile/upload process that is running right now
+		timer.Remove("cpulib_compile")
+		timer.Remove("cpulib_upload")
+		CPULib.Uploading = false
 
-    -- See if compiled source is available
-    --if CPULib.Source == source then
-    --  successCallback()
-    --  return
-    --end
+		-- See if compiled source is available
+		--if CPULib.Source == source then
+		--  successCallback()
+		--  return
+		--end
 
-    -- Remember the sourcecode being compiled
-    CPULib.CurrentSource = source
-    CPULib.CurrentBuffer = {}
+		-- Remember the sourcecode being compiled
+		CPULib.CurrentSource = source
+		CPULib.CurrentBuffer = {}
 
-    -- Clear debugging info
-    CPULib.Debugger.MemoryVariableByIndex = {}
-    CPULib.Debugger.MemoryVariableByName = {}
-    CPULib.Debugger.Labels = {}
-    CPULib.Debugger.PositionByPointer = {}
-    CPULib.Debugger.PointersByLine = {}
-    CPULib.CPUName = nil
-    CPULib.Warnings = HCOMP:StartCompile(source,fileName or "source",CPULib.OnWriteByte,nil)
+		-- Clear debugging info
+		CPULib.Debugger.MemoryVariableByIndex = {}
+		CPULib.Debugger.MemoryVariableByName = {}
+		CPULib.Debugger.Labels = {}
+		CPULib.Debugger.PositionByPointer = {}
+		CPULib.Debugger.PointersByLine = {}
+		CPULib.CPUName = nil
+		CPULib.Warnings = HCOMP:StartCompile(source,fileName or "source",CPULib.OnWriteByte,nil)
 
-    -- Start compiling the sourcecode
-    HCOMP.Settings.CurrentPlatform = targetPlatform or "CPU"
-    HCOMP.Location = sourceDirectory or HCOMP.Settings.CurrentPlatform .. "chip"
-    print("=== HL-ZASM High Level Assembly Compiler Output ==")
+		-- Start compiling the sourcecode
+		HCOMP.Settings.CurrentPlatform = targetPlatform or "CPU"
+		HCOMP.Location = sourceDirectory or HCOMP.Settings.CurrentPlatform .. "chip"
+		print("=== HL-ZASM High Level Assembly Compiler Output ==")
 
-    -- Initialize callbacks
-    CPULib.SuccessCallback = successCallback
-    CPULib.ErrorCallback = errorCallback
+		-- Initialize callbacks
+		CPULib.SuccessCallback = successCallback
+		CPULib.ErrorCallback = errorCallback
 
-    -- Run the timer
-    timer.Create("cpulib_compile",1/60,0,CPULib.OnCompileTimer)
-    CPULib.Compiling = true
-  end
+		-- Run the timer
+		timer.Create("cpulib_compile",1/60,0,CPULib.OnCompileTimer)
+		CPULib.Compiling = true
+	end
 
-  ------------------------------------------------------------------------------
-  -- Make sure the file is opened in the tab
-  function CPULib.SelectTab(editor,fileName,dontForceChange)
-    if not editor then return end
-    local editorType = string.lower(editor.EditorType)
-    local fullFileName
-    if string.match(fileName,"^"..editor.Location) then
-      fullFileName = fileName
-    else
-      fullFileName = editor.Location.."/"..fileName
-    end
+	------------------------------------------------------------------------------
+	-- Make sure the file is opened in the tab
+	function CPULib.SelectTab(editor,fileName,dontForceChange)
+		if not editor then return end
+		local editorType = string.lower(editor.EditorType)
+		local fullFileName
+		if string.match(fileName,"^"..editor.Location) then
+			fullFileName = fileName
+		else
+			fullFileName = editor.Location.."/"..fileName
+		end
 
-    local currentTab = editor:GetActiveTabIndex()
-    local sourceTab
-    for tab=1,editor:GetNumTabs() do
-      if editor:GetEditor(tab).chosenfile == fullFileName then
-        sourceTab = tab
-      end
-    end
+		local currentTab = editor:GetActiveTabIndex()
+		local sourceTab
+		for tab=1,editor:GetNumTabs() do
+			if editor:GetEditor(tab).chosenfile == fullFileName then
+				sourceTab = tab
+			end
+		end
 
-    if not sourceTab then
-      editor:LoadFile(fullFileName,true)
-      sourceTab = editor:GetActiveTabIndex()
-      if dontForceChange then
-        editor:SetActiveTab(currentTab)
-      end
-    else
-      if not dontForceChange then
-        editor:SetActiveTab(sourceTab)
-      end
-    end
+		if not sourceTab then
+			editor:LoadFile(fullFileName,true)
+			sourceTab = editor:GetActiveTabIndex()
+			if dontForceChange then
+				editor:SetActiveTab(currentTab)
+			end
+		else
+			if not dontForceChange then
+				editor:SetActiveTab(sourceTab)
+			end
+		end
 
-    return editor:GetEditor(sourceTab),sourceTab
-  end
+		return editor:GetEditor(sourceTab),sourceTab
+	end
 
-  ------------------------------------------------------------------------------
-  -- Request validating the code
-  function CPULib.Validate(editor,source,fileName)
-    CPULib.Compile(source,fileName,
-      function(warnings)
-        if #warnings > 0 then
-        editor.C.Val:Update(nil,warnings,"   "..#warnings.." Warnings, with "..(HCOMP.WritePointer or "?").." bytes compiled.", Color(163, 130, 64, 255))
-        else
-        editor.C.Val:Update(nil, nil, "   Success, "..(HCOMP.WritePointer or "?").." bytes compiled.", Color(50, 128, 20))
-        end
-      end,
-      function(error,errorPos)
-        local issue = (error or "unknown error")
+	------------------------------------------------------------------------------
+	-- Request validating the code
+	function CPULib.Validate(editor,source,fileName)
+		CPULib.Compile(source,fileName,
+			function(warnings)
+				if #warnings > 0 then
+				editor.C.Val:Update(nil,warnings,"   "..#warnings.." Warnings, with "..(HCOMP.WritePointer or "?").." bytes compiled.", Color(163, 130, 64, 255))
+				else
+				editor.C.Val:Update(nil, nil, "   Success, "..(HCOMP.WritePointer or "?").." bytes compiled.", Color(50, 128, 20))
+				end
+			end,
+			function(error,errorPos)
+				local issue = (error or "unknown error")
 
-        local line, char = 0, 0
+				local line, char = 0, 0
 
-        if errorPos then 
-          line = errorPos.Line
-          char = errorPos.Col
+				if errorPos then
+					line = errorPos.Line
+					char = errorPos.Col
 
-          local textEditor = CPULib.SelectTab(editor,errorPos.File)
-          if not textEditor then return end
-          textEditor:SetCaret({errorPos.Line,errorPos.Col})
-        end
+					local textEditor = CPULib.SelectTab(editor,errorPos.File)
+					if not textEditor then return end
+					textEditor:SetCaret({errorPos.Line,errorPos.Col})
+				end
 
-        editor.C.Val:Update({{message = issue, line = line, char = char}}, nil, issue, Color(128, 20, 50))
-      end,editor.EditorType,editor.Location)
-  end
+				editor.C.Val:Update({{message = issue, line = line, char = char}}, nil, issue, Color(128, 20, 50))
+			end,editor.EditorType,editor.Location)
+	end
 
-  ------------------------------------------------------------------------------
-  -- Compiler callback
-  function CPULib.OnWriteByte(caller,address,byte)
-    CPULib.CurrentBuffer[address] = byte
-  end
+	------------------------------------------------------------------------------
+	-- Compiler callback
+	function CPULib.OnWriteByte(caller,address,byte)
+		CPULib.CurrentBuffer[address] = byte
+	end
 
-  ------------------------------------------------------------------------------
-  -- Compiler timer
-  function CPULib.OnCompileTimer()
-    local compile_speed = wire_cpu_compile_speed:GetFloat()
+	------------------------------------------------------------------------------
+	-- Compiler timer
+	function CPULib.OnCompileTimer()
+		local compile_speed = wire_cpu_compile_speed:GetFloat()
 
-    for _ = 1, compile_speed do
-      local status,result = pcall(HCOMP.Compile,HCOMP)
-      if not status then
-        print("==================================================")
-        if CPULib.ErrorCallback then CPULib.ErrorCallback(HCOMP.ErrorMessage or ("Internal error: "..result),HCOMP.ErrorPosition) end
-        timer.Remove("cpulib_compile")
-        CPULib.Compiling = false
+		for _ = 1, compile_speed do
+			local status,result = pcall(HCOMP.Compile,HCOMP)
+			if not status then
+				print("==================================================")
+				if CPULib.ErrorCallback then CPULib.ErrorCallback(HCOMP.ErrorMessage or ("Internal error: "..result),HCOMP.ErrorPosition) end
+				timer.Remove("cpulib_compile")
+				CPULib.Compiling = false
 
-        return
-      elseif not result then
-        print("==================================================")
-        CPULib.Source = CPULib.CurrentSource
-        CPULib.Buffer = CPULib.CurrentBuffer
+				return
+			elseif not result then
+				print("==================================================")
+				CPULib.Source = CPULib.CurrentSource
+				CPULib.Buffer = CPULib.CurrentBuffer
 
-        if CPULib.SuccessCallback then
-          CPULib.Debugger.Labels = HCOMP.DebugInfo.Labels
-          CPULib.Debugger.PositionByPointer = HCOMP.DebugInfo.PositionByPointer
-          CPULib.Debugger.PointersByLine = HCOMP.DebugInfo.PointersByLine
+				if CPULib.SuccessCallback then
+					CPULib.Debugger.Labels = HCOMP.DebugInfo.Labels
+					CPULib.Debugger.PositionByPointer = HCOMP.DebugInfo.PositionByPointer
+					CPULib.Debugger.PointersByLine = HCOMP.DebugInfo.PointersByLine
 
-          CPULib.SuccessCallback(CPULib.Warnings)
-        end
-        timer.Remove("cpulib_compile")
-        CPULib.Compiling = false
+					CPULib.SuccessCallback(CPULib.Warnings)
+				end
+				timer.Remove("cpulib_compile")
+				CPULib.Compiling = false
 
-        return
-      end
-    end
-  end
-
-
-  ------------------------------------------------------------------------------
-  -- Uploader timer
-  function CPULib.OnUploadTimer()
-    if not CPULib.RemainingData then return end
-
-    local upload_speed = wire_cpu_upload_speed:GetFloat() -- Number of index/value pairs to send (11 bytes each)
-    if game.SinglePlayer() then upload_speed = 5000 end
-
-    local iters = math.min(upload_speed, CPULib.RemainingUploadData)
-    net.Start("wire_cpulib_buffer")
-    net.WriteUInt(iters, 16)
-    for _ = 1, iters do
-      local index,value = next(CPULib.RemainingData)
-      CPULib.RemainingUploadData = CPULib.RemainingUploadData - 1
-      net.WriteUInt(index, 24)
-      net.WriteDouble(value or 0) -- 64bits, in case theres any float literals. Int21 is sufficient for all function calls/memory addresses
-      CPULib.RemainingData[index] = nil
-    end
-    if CPULib.RemainingUploadData <= 0 then
-      timer.Remove("cpulib_upload")
-      net.WriteBit(true) -- End
-      CPULib.Uploading = false
-    else
-      net.WriteBit(false) -- Keep going
-    end
-    net.SendToServer()
-  end
-
-  ------------------------------------------------------------------------------
-  -- Start upload
-  function CPULib.Upload(customBuffer)
-    -- Stop any upload in the progress
-    timer.Remove("cpulib_upload")
-
-    -- Send the buffer over to server
-    net.Start("wire_cpulib_bufferstart") net.WriteString(CPULib.CPUName or "") net.SendToServer()
-
-    CPULib.TotalUploadData = 0
-    CPULib.RemainingData = {}
-    if customBuffer then
-      for k,v in pairs(customBuffer) do
-        CPULib.RemainingData[k] = v
-        CPULib.TotalUploadData = CPULib.TotalUploadData + 1
-      end
-    else
-      for k,v in pairs(CPULib.Buffer) do
-        CPULib.RemainingData[k] = v
-        CPULib.TotalUploadData = CPULib.TotalUploadData + 1
-      end
-    end
-
-    CPULib.RemainingUploadData = CPULib.TotalUploadData
-    timer.Create("cpulib_upload",0.5,0,CPULib.OnUploadTimer)
-    CPULib.Uploading = true
-  end
-
-  ------------------------------------------------------------------------------
-  -- Get debug text for specific variable/function name
-  function CPULib.GetDebugPopupText(var)
-    if not var then return "" end
-    local csvar = string.upper(var)
-
-    if CPULib.Debugger.Variables[csvar] then
-      return var.." = "..CPULib.Debugger.Variables[csvar]
-    else
-      if CPULib.Debugger.Labels[csvar] then
-        if CPULib.Debugger.Labels[csvar].Offset then
-          if not CPULib.Debugger.MemoryVariableByName[csvar] then
-            CPULib.Debugger.MemoryVariableByName[csvar] = CPULib.Debugger.Labels[csvar].Offset
-            table.insert(CPULib.Debugger.MemoryVariableByIndex,csvar)
-            RunConsoleCommand("wire_cpulib_debugvar",#CPULib.Debugger.MemoryVariableByIndex,CPULib.Debugger.Labels[csvar].Offset)
-          end
-          return var.." = ..."
-        elseif CPULib.Debugger.Labels[csvar].Pointer then
-          return var.." = ptr "..CPULib.Debugger.Labels[csvar].Pointer
-        else
-          return var.." = cannot resolve"
-        end
-      end
-    end
-  end
-
-  ------------------------------------------------------------------------------
-  -- Get debug text for specific variable/function name
-  CPULib.InterruptText = nil
-  function CPULib.GetDebugWindowText()
-    local result = {
-      "EAX = "..(CPULib.Debugger.Variables.EAX or "#####"),
-      "EBX = "..(CPULib.Debugger.Variables.EBX or "#####"),
-      "ECX = "..(CPULib.Debugger.Variables.ECX or "#####"),
-      "EDX = "..(CPULib.Debugger.Variables.EDX or "#####"),
-      "ESI = "..(CPULib.Debugger.Variables.ESI or "#####"),
-      "EDI = "..(CPULib.Debugger.Variables.EDI or "#####"),
-      "EBP = "..(CPULib.Debugger.Variables.EBP or "#####"),
-      "ESP = "..(CPULib.Debugger.Variables.ESP or "#####"),
-    }
-
-    table.insert(result,"")
-    local maxReg = 7
-    if wire_cpu_show_all_registers:GetFloat() == 1 then maxReg = 31 end
-
-    for reg=0,maxReg do
-      table.insert(result,"R"..reg.." = "..(CPULib.Debugger.Variables["R"..reg] or "#####"))
-    end
+				return
+			end
+		end
+	end
 
 
-    table.insert(result,"")
-    if CPULib.Debugger.Variables.IP == INVALID_BREAKPOINT_IP then
-      table.insert(result,"IP = #####")
-    else
-      table.insert(result,"IP = "..(CPULib.Debugger.Variables.IP or "#####"))
-    end
-    if CPULib.Debugger.Variables.IP == INVALID_BREAKPOINT_IP then
-      table.insert(result,"CS:IP = #####")
-    else
-      table.insert(result,"CS:IP = "..((CPULib.Debugger.Variables.CSIP) or "#####"))
-    end
-    if CPULib.Debugger.Variables.IP == INVALID_BREAKPOINT_IP then
-      table.insert(result,"PHYS IP = #####")
-    else
-      table.insert(result,"PHYS IP = "..(CPULib.Debugger.Variables.PHYSIP or "#####"))
-    end
-    table.insert(result,"Following "..CPULib.Debugger.PreferredTrackerFriendlyName)
-    if CPULib.InterruptText then
-      table.insert(result,"")
-      table.insert(result,CPULib.InterruptText)
-    end
+	------------------------------------------------------------------------------
+	-- Uploader timer
+	function CPULib.OnUploadTimer()
+		if not CPULib.RemainingData then return end
 
-    return result
-  end
+		local upload_speed = wire_cpu_upload_speed:GetFloat() -- Number of index/value pairs to send (11 bytes each)
+		if game.SinglePlayer() then upload_speed = 5000 end
 
-  ------------------------------------------------------------------------------
-  -- Invalidate debugger data
-  function CPULib.InvalidateDebugger()
-    CPULib.InterruptText = nil
-    CPULib.Debugger.MemoryVariableByIndex = {}
-    CPULib.Debugger.MemoryVariableByName = {}
-    CPULib.Debugger.Breakpoint = {}
-    CPULib.Debugger.Variables = {}
-    CPULib.Debugger.FirstFile = nil
-    CPULib.DebugUpdateHighlights(not CPULib.Debugger.FollowTracker)
-  end
+		local iters = math.min(upload_speed, CPULib.RemainingUploadData)
+		net.Start("wire_cpulib_buffer")
+		net.WriteUInt(iters, 16)
+		for _ = 1, iters do
+			local index,value = next(CPULib.RemainingData)
+			CPULib.RemainingUploadData = CPULib.RemainingUploadData - 1
+			net.WriteUInt(index, 24)
+			net.WriteDouble(value or 0) -- 64bits, in case theres any float literals. Int21 is sufficient for all function calls/memory addresses
+			CPULib.RemainingData[index] = nil
+		end
+		if CPULib.RemainingUploadData <= 0 then
+			timer.Remove("cpulib_upload")
+			net.WriteBit(true) -- End
+			CPULib.Uploading = false
+		else
+			net.WriteBit(false) -- Keep going
+		end
+		net.SendToServer()
+	end
 
-  net.Receive("CPULib.InvalidateDebugger", function(netlen)
-    local state = net.ReadUInt(2) -- 0: No change just invalidate, 1: detach, 2: attach
-    if state == 1 then
-      CPULib.DebuggerAttached = false
-      GAMEMODE:AddNotify("CPU debugger detached!",NOTIFY_GENERIC,7)
-    elseif state == 2 then
-      CPULib.DebuggerAttached = true
-      GAMEMODE:AddNotify("CPU debugger has been attached!",NOTIFY_GENERIC,7)
-    end
-    CPULib.InvalidateDebugger()
-  end)
+	------------------------------------------------------------------------------
+	-- Start upload
+	function CPULib.Upload(customBuffer)
+		-- Stop any upload in the progress
+		timer.Remove("cpulib_upload")
 
-  -- Get breakpoint at line
-  function CPULib.GetDebugBreakpoint(fileName,caretPos)
-    if not fileName or not caretPos then return nil end
-    return CPULib.Debugger.Breakpoint[caretPos[1]..":"..fileName]
-  end
+		-- Send the buffer over to server
+		net.Start("wire_cpulib_bufferstart") net.WriteString(CPULib.CPUName or "") net.SendToServer()
 
-  -- Set breakpoint at line
-  -- FIXME: bug: can only set breakpoints in one file
-  function CPULib.SetDebugBreakpoint(fileName,caretPos,condition)
-    if not fileName or not caretPos then return nil end
-    if not condition then
-      CPULib.Debugger.Breakpoint[caretPos[1]..":"..fileName] = nil
-      if CPULib.Debugger.PointersByLine[caretPos[1]..":"..fileName] then
-        RunConsoleCommand("wire_cpulib_debugbreakpoint",CPULib.Debugger.PointersByLine[caretPos[1]..":"..fileName][1],0)
-      end
-    else
-      if CPULib.Debugger.PointersByLine[caretPos[1]..":"..fileName] then
-        CPULib.Debugger.Breakpoint[caretPos[1]..":"..fileName] = condition
-        RunConsoleCommand("wire_cpulib_debugbreakpoint",CPULib.Debugger.PointersByLine[caretPos[1]..":"..fileName][1],condition)
-      end
-    end
+		CPULib.TotalUploadData = 0
+		CPULib.RemainingData = {}
+		if customBuffer then
+			for k,v in pairs(customBuffer) do
+				CPULib.RemainingData[k] = v
+				CPULib.TotalUploadData = CPULib.TotalUploadData + 1
+			end
+		else
+			for k,v in pairs(CPULib.Buffer) do
+				CPULib.RemainingData[k] = v
+				CPULib.TotalUploadData = CPULib.TotalUploadData + 1
+			end
+		end
 
-    CPULib.DebugUpdateHighlights(true)
-  end
+		CPULib.RemainingUploadData = CPULib.TotalUploadData
+		timer.Create("cpulib_upload",0.5,0,CPULib.OnUploadTimer)
+		CPULib.Uploading = true
+	end
 
-  -- Update highlighted lines
-  function CPULib.DebugUpdateHighlights(dontForcePosition)
-    if ZCPU_Editor then
-      -- Clear all highlighted lines
-      for tab=1,ZCPU_Editor:GetNumTabs() do
-        ZCPU_Editor:GetEditor(tab):ClearHighlightedLines()
-      end
+	------------------------------------------------------------------------------
+	-- Get debug text for specific variable/function name
+	function CPULib.GetDebugPopupText(var)
+		if not var then return "" end
+		local csvar = string.upper(var)
 
-      -- Highlight current position
-      local currentPosition = CPULib.Debugger.PositionByPointer[CPULib.Debugger.Variables[CPULib.Debugger.PreferredTracker or "IP"]]
-      if currentPosition then
-        -- Check if currentposition is even in the correct editor first, when switching editors CPULib's debugging info switches
-        -- to the file in the new editor.
-        if not currentPosition.File:sub(1,9):match("cpuchip/") then
-          return
-        end
-        
-        local textEditor = CPULib.SelectTab(ZCPU_Editor,currentPosition.File,not CPULib.Debugger.FollowTracker)
-        if textEditor then
-          textEditor:HighlightLine(currentPosition.Line,130,0,0,255)
-          if not dontForcePosition then
-            textEditor:SetCaret({currentPosition.Line,1}) --currentPosition.Col
-          end
-        end
-      end
+		if CPULib.Debugger.Variables[csvar] then
+			return var.." = "..CPULib.Debugger.Variables[csvar]
+		else
+			if CPULib.Debugger.Labels[csvar] then
+				if CPULib.Debugger.Labels[csvar].Offset then
+					if not CPULib.Debugger.MemoryVariableByName[csvar] then
+						CPULib.Debugger.MemoryVariableByName[csvar] = CPULib.Debugger.Labels[csvar].Offset
+						table.insert(CPULib.Debugger.MemoryVariableByIndex,csvar)
+						RunConsoleCommand("wire_cpulib_debugvar",#CPULib.Debugger.MemoryVariableByIndex,CPULib.Debugger.Labels[csvar].Offset)
+					end
+					return var.." = ..."
+				elseif CPULib.Debugger.Labels[csvar].Pointer then
+					return var.." = ptr "..CPULib.Debugger.Labels[csvar].Pointer
+				else
+					return var.." = cannot resolve"
+				end
+			end
+		end
+	end
 
-      -- Highlight breakpoints
-      for key,breakpoint in pairs(CPULib.Debugger.Breakpoint) do
-        local line = tonumber(string.sub(key,1,(string.find(key,":") or 0) - 1)) or 0
-        local file = string.sub(key,  (string.find(key,":") or 0) + 1)
+	------------------------------------------------------------------------------
+	-- Get debug text for specific variable/function name
+	CPULib.InterruptText = nil
+	function CPULib.GetDebugWindowText()
+		local result = {
+			"EAX = "..(CPULib.Debugger.Variables.EAX or "#####"),
+			"EBX = "..(CPULib.Debugger.Variables.EBX or "#####"),
+			"ECX = "..(CPULib.Debugger.Variables.ECX or "#####"),
+			"EDX = "..(CPULib.Debugger.Variables.EDX or "#####"),
+			"ESI = "..(CPULib.Debugger.Variables.ESI or "#####"),
+			"EDI = "..(CPULib.Debugger.Variables.EDI or "#####"),
+			"EBP = "..(CPULib.Debugger.Variables.EBP or "#####"),
+			"ESP = "..(CPULib.Debugger.Variables.ESP or "#####"),
+		}
 
-        local textEditor = CPULib.SelectTab(ZCPU_Editor,file)
-        if textEditor then
-          if currentPosition and (currentPosition.Line == line) then
-            if breakpoint == true then
-              textEditor:HighlightLine(line,130,70,20,255)
-            else
-              textEditor:HighlightLine(line,130,20,70,255)
-            end
-          else
-            if breakpoint == true then
-              textEditor:HighlightLine(line,0,70,20,255)
-            else
-              textEditor:HighlightLine(line,0,20,70,255)
-            end
-          end
-        end
-      end
-    end
-  end
+		table.insert(result,"")
+		local maxReg = 7
+		if wire_cpu_show_all_registers:GetFloat() == 1 then maxReg = 31 end
 
-  ------------------------------------------------------------------------------
-  -- Debug data arrived from server
-  function CPULib.OnDebugData_Registers(um)
-    CPULib.Debugger.Variables.CS       = um:ReadFloat()
-    CPULib.Debugger.Variables.IP       = um:ReadFloat()
-    CPULib.Debugger.Variables.PHYSPAGE = um:ReadFloat()
-    CPULib.Debugger.Variables.EAX      = um:ReadFloat()
-    CPULib.Debugger.Variables.EBX      = um:ReadFloat()
-    CPULib.Debugger.Variables.ECX      = um:ReadFloat()
-    CPULib.Debugger.Variables.EDX      = um:ReadFloat()
-    CPULib.Debugger.Variables.ESI      = um:ReadFloat()
-    CPULib.Debugger.Variables.EDI      = um:ReadFloat()
-    CPULib.Debugger.Variables.EBP      = um:ReadFloat()
-    CPULib.Debugger.Variables.ESP      = um:ReadFloat()
-    CPULib.Debugger.Variables.CSIP     = CPULib.Debugger.Variables.CS + CPULib.Debugger.Variables.IP
-    CPULib.Debugger.Variables.PHYSIP   = CPULib.Debugger.Variables.PHYSPAGE*128 + CPULib.Debugger.Variables.CSIP%128
-    for reg=0,31 do
-      CPULib.Debugger.Variables["R"..reg]  = um:ReadFloat()
-    end
+		for reg=0,maxReg do
+			table.insert(result,"R"..reg.." = "..(CPULib.Debugger.Variables["R"..reg] or "#####"))
+		end
 
-    CPULib.DebugUpdateHighlights(not CPULib.Debugger.FollowTracker)
-  end
-  usermessage.Hook("cpulib_debugdata_registers", CPULib.OnDebugData_Registers)
 
-  function CPULib.OnDebugData_Variables(um)
-    local startIndex = um:ReadShort()
-    for varIdx = startIndex,startIndex+59 do
-      if CPULib.Debugger.MemoryVariableByIndex[varIdx] then
-        CPULib.Debugger.Variables[CPULib.Debugger.MemoryVariableByIndex[varIdx]] = um:ReadFloat()
-      end
-    end
-  end
-  usermessage.Hook("cpulib_debugdata_variables", CPULib.OnDebugData_Variables)
+		table.insert(result,"")
+		if CPULib.Debugger.Variables.IP == INVALID_BREAKPOINT_IP then
+			table.insert(result,"IP = #####")
+		else
+			table.insert(result,"IP = "..(CPULib.Debugger.Variables.IP or "#####"))
+		end
+		if CPULib.Debugger.Variables.IP == INVALID_BREAKPOINT_IP then
+			table.insert(result,"CS:IP = #####")
+		else
+			table.insert(result,"CS:IP = "..((CPULib.Debugger.Variables.CSIP) or "#####"))
+		end
+		if CPULib.Debugger.Variables.IP == INVALID_BREAKPOINT_IP then
+			table.insert(result,"PHYS IP = #####")
+		else
+			table.insert(result,"PHYS IP = "..(CPULib.Debugger.Variables.PHYSIP or "#####"))
+		end
+		table.insert(result,"Following "..CPULib.Debugger.PreferredTrackerFriendlyName)
+		if CPULib.InterruptText then
+			table.insert(result,"")
+			table.insert(result,CPULib.InterruptText)
+		end
 
-  function CPULib.OnDebugData_Interrupt(um)
-    local interruptNo,interruptParameter = um:ReadFloat(),um:ReadFloat()
-    CPULib.InterruptText = "Error #"..interruptNo.. " ["..interruptParameter.."]"
-  end
-  usermessage.Hook("cpulib_debugdata_interrupt", CPULib.OnDebugData_Interrupt)
+		return result
+	end
 
-  ------------------------------------------------------------------------------
-  -- Show ZCPU/ZGPU documentation
-  CPULib.HandbookWindow = nil
-  -- Platform bookmarks, it'll automatically jump to this section when opening.
-  local bookmarks = {
-    ZCPU="",
-    ZGPU="#zgpu",
-    ZSPU="#zspu"
-  }
-  function CPULib.ShowDocumentation(bookmark)
-    local w = ScrW() * 2/3
-    local h = ScrH() * 2/3
-    local browserWindow = vgui.Create("DFrame")
-    browserWindow:SetTitle("Documentation")
-    browserWindow:SetPos((ScrW() - w)/2, (ScrH() - h)/2)
-    browserWindow:SetSize(w,h)
-    browserWindow:MakePopup()
+	------------------------------------------------------------------------------
+	-- Invalidate debugger data
+	function CPULib.InvalidateDebugger()
+		CPULib.InterruptText = nil
+		CPULib.Debugger.MemoryVariableByIndex = {}
+		CPULib.Debugger.MemoryVariableByName = {}
+		CPULib.Debugger.Breakpoint = {}
+		CPULib.Debugger.Variables = {}
+		CPULib.Debugger.FirstFile = nil
+		CPULib.DebugUpdateHighlights(not CPULib.Debugger.FollowTracker)
+	end
 
-    local browser = vgui.Create("DHTML",browserWindow)
-    browser:SetPos(10, 25)
-    browser:SetSize(w - 20, h - 35)
+	net.Receive("CPULib.InvalidateDebugger", function(netlen)
+		local state = net.ReadUInt(2) -- 0: No change just invalidate, 1: detach, 2: attach
+		if state == 1 then
+			CPULib.DebuggerAttached = false
+			GAMEMODE:AddNotify("CPU debugger detached!",NOTIFY_GENERIC,7)
+		elseif state == 2 then
+			CPULib.DebuggerAttached = true
+			GAMEMODE:AddNotify("CPU debugger has been attached!",NOTIFY_GENERIC,7)
+		end
+		CPULib.InvalidateDebugger()
+	end)
 
-    browser:OpenURL("https://wiremod.github.io/Miscellaneous/zcpudoc.html"..(bookmarks[bookmark] or ""))
-  end
+	-- Get breakpoint at line
+	function CPULib.GetDebugBreakpoint(fileName,caretPos)
+		if not fileName or not caretPos then return nil end
+		return CPULib.Debugger.Breakpoint[caretPos[1]..":"..fileName]
+	end
+
+	-- Set breakpoint at line
+	-- FIXME: bug: can only set breakpoints in one file
+	function CPULib.SetDebugBreakpoint(fileName,caretPos,condition)
+		if not fileName or not caretPos then return nil end
+		if not condition then
+			CPULib.Debugger.Breakpoint[caretPos[1]..":"..fileName] = nil
+			if CPULib.Debugger.PointersByLine[caretPos[1]..":"..fileName] then
+				RunConsoleCommand("wire_cpulib_debugbreakpoint",CPULib.Debugger.PointersByLine[caretPos[1]..":"..fileName][1],0)
+			end
+		else
+			if CPULib.Debugger.PointersByLine[caretPos[1]..":"..fileName] then
+				CPULib.Debugger.Breakpoint[caretPos[1]..":"..fileName] = condition
+				RunConsoleCommand("wire_cpulib_debugbreakpoint",CPULib.Debugger.PointersByLine[caretPos[1]..":"..fileName][1],condition)
+			end
+		end
+
+		CPULib.DebugUpdateHighlights(true)
+	end
+
+	-- Update highlighted lines
+	function CPULib.DebugUpdateHighlights(dontForcePosition)
+		if ZCPU_Editor then
+			-- Clear all highlighted lines
+			for tab=1,ZCPU_Editor:GetNumTabs() do
+				ZCPU_Editor:GetEditor(tab):ClearHighlightedLines()
+			end
+
+			-- Highlight current position
+			local currentPosition = CPULib.Debugger.PositionByPointer[CPULib.Debugger.Variables[CPULib.Debugger.PreferredTracker or "IP"]]
+			if currentPosition then
+				-- Check if currentposition is even in the correct editor first, when switching editors CPULib's debugging info switches
+				-- to the file in the new editor.
+				if not currentPosition.File:sub(1,9):match("cpuchip/") then
+					return
+				end
+
+				local textEditor = CPULib.SelectTab(ZCPU_Editor,currentPosition.File,not CPULib.Debugger.FollowTracker)
+				if textEditor then
+					textEditor:HighlightLine(currentPosition.Line,130,0,0,255)
+					if not dontForcePosition then
+						textEditor:SetCaret({currentPosition.Line,1}) --currentPosition.Col
+					end
+				end
+			end
+
+			-- Highlight breakpoints
+			for key,breakpoint in pairs(CPULib.Debugger.Breakpoint) do
+				local line = tonumber(string.sub(key,1,(string.find(key,":") or 0) - 1)) or 0
+				local file = string.sub(key,  (string.find(key,":") or 0) + 1)
+
+				local textEditor = CPULib.SelectTab(ZCPU_Editor,file)
+				if textEditor then
+					if currentPosition and (currentPosition.Line == line) then
+						if breakpoint == true then
+							textEditor:HighlightLine(line,130,70,20,255)
+						else
+							textEditor:HighlightLine(line,130,20,70,255)
+						end
+					else
+						if breakpoint == true then
+							textEditor:HighlightLine(line,0,70,20,255)
+						else
+							textEditor:HighlightLine(line,0,20,70,255)
+						end
+					end
+				end
+			end
+		end
+	end
+
+	------------------------------------------------------------------------------
+	-- Debug data arrived from server
+	function CPULib.OnDebugData_Registers(um)
+		CPULib.Debugger.Variables.CS       = um:ReadFloat()
+		CPULib.Debugger.Variables.IP       = um:ReadFloat()
+		CPULib.Debugger.Variables.PHYSPAGE = um:ReadFloat()
+		CPULib.Debugger.Variables.EAX      = um:ReadFloat()
+		CPULib.Debugger.Variables.EBX      = um:ReadFloat()
+		CPULib.Debugger.Variables.ECX      = um:ReadFloat()
+		CPULib.Debugger.Variables.EDX      = um:ReadFloat()
+		CPULib.Debugger.Variables.ESI      = um:ReadFloat()
+		CPULib.Debugger.Variables.EDI      = um:ReadFloat()
+		CPULib.Debugger.Variables.EBP      = um:ReadFloat()
+		CPULib.Debugger.Variables.ESP      = um:ReadFloat()
+		CPULib.Debugger.Variables.CSIP     = CPULib.Debugger.Variables.CS + CPULib.Debugger.Variables.IP
+		CPULib.Debugger.Variables.PHYSIP   = CPULib.Debugger.Variables.PHYSPAGE*128 + CPULib.Debugger.Variables.CSIP%128
+		for reg=0,31 do
+			CPULib.Debugger.Variables["R"..reg]  = um:ReadFloat()
+		end
+
+		CPULib.DebugUpdateHighlights(not CPULib.Debugger.FollowTracker)
+	end
+	usermessage.Hook("cpulib_debugdata_registers", CPULib.OnDebugData_Registers)
+
+	function CPULib.OnDebugData_Variables(um)
+		local startIndex = um:ReadShort()
+		for varIdx = startIndex,startIndex+59 do
+			if CPULib.Debugger.MemoryVariableByIndex[varIdx] then
+				CPULib.Debugger.Variables[CPULib.Debugger.MemoryVariableByIndex[varIdx]] = um:ReadFloat()
+			end
+		end
+	end
+	usermessage.Hook("cpulib_debugdata_variables", CPULib.OnDebugData_Variables)
+
+	function CPULib.OnDebugData_Interrupt(um)
+		local interruptNo,interruptParameter = um:ReadFloat(),um:ReadFloat()
+		CPULib.InterruptText = "Error #"..interruptNo.. " ["..interruptParameter.."]"
+	end
+	usermessage.Hook("cpulib_debugdata_interrupt", CPULib.OnDebugData_Interrupt)
+
+	------------------------------------------------------------------------------
+	-- Show ZCPU/ZGPU documentation
+	CPULib.HandbookWindow = nil
+	-- Platform bookmarks, it'll automatically jump to this section when opening.
+	local bookmarks = {
+		ZCPU="",
+		ZGPU="#zgpu",
+		ZSPU="#zspu"
+	}
+	function CPULib.ShowDocumentation(bookmark)
+		local w = ScrW() * 2/3
+		local h = ScrH() * 2/3
+		local browserWindow = vgui.Create("DFrame")
+		browserWindow:SetTitle("Documentation")
+		browserWindow:SetPos((ScrW() - w)/2, (ScrH() - h)/2)
+		browserWindow:SetSize(w,h)
+		browserWindow:MakePopup()
+
+		local browser = vgui.Create("DHTML",browserWindow)
+		browser:SetPos(10, 25)
+		browser:SetSize(w - 20, h - 35)
+
+		browser:OpenURL("https://wiremod.github.io/Miscellaneous/zcpudoc.html"..(bookmarks[bookmark] or ""))
+	end
 end
 
 
@@ -493,345 +493,345 @@ end
 
 
 if SERVER then
-  util.AddNetworkString("CPULib.ServerUploading")
-  ------------------------------------------------------------------------------
-  -- Data received from server
-  CPULib.DataBuffer = {}
+	util.AddNetworkString("CPULib.ServerUploading")
+	------------------------------------------------------------------------------
+	-- Data received from server
+	CPULib.DataBuffer = {}
 
-  ------------------------------------------------------------------------------
-  -- Set this entity as a receiver for networked upload
-  function CPULib.SetUploadTarget(entity,player)
-    CPULib.DataBuffer[player:UserID()] = {
-      Entity = entity,
-      Player = player,
-      Data = {},
-    }
-  end
+	------------------------------------------------------------------------------
+	-- Set this entity as a receiver for networked upload
+	function CPULib.SetUploadTarget(entity,player)
+		CPULib.DataBuffer[player:UserID()] = {
+			Entity = entity,
+			Player = player,
+			Data = {},
+		}
+	end
 
-  util.AddNetworkString("wire_cpulib_bufferstart")
-  net.Receive("wire_cpulib_bufferstart", function(netlen, player)
-    local Buffer = CPULib.DataBuffer[player:UserID()]
-    if (not Buffer) or (Buffer.Player ~= player) then return end
-    if not IsValid(Buffer.Entity) then return end
+	util.AddNetworkString("wire_cpulib_bufferstart")
+	net.Receive("wire_cpulib_bufferstart", function(netlen, player)
+		local Buffer = CPULib.DataBuffer[player:UserID()]
+		if (not Buffer) or (Buffer.Player ~= player) then return end
+		if not IsValid(Buffer.Entity) then return end
 
-    net.Start("CPULib.ServerUploading") net.WriteBit(true) net.Send(player)
-    if Buffer.Entity:GetClass() == "gmod_wire_cpu" then
-      Buffer.Entity:SetCPUName(net.ReadString())
-    end
-  end)
+		net.Start("CPULib.ServerUploading") net.WriteBit(true) net.Send(player)
+		if Buffer.Entity:GetClass() == "gmod_wire_cpu" then
+			Buffer.Entity:SetCPUName(net.ReadString())
+		end
+	end)
 
-  -- Concommand to send a single stream of bytes
-  util.AddNetworkString("wire_cpulib_buffer")
-  net.Receive("wire_cpulib_buffer", function(netlen, player)
-    local Buffer = CPULib.DataBuffer[player:UserID()]
-    if (not Buffer) or (Buffer.Player ~= player) then return end
-    if not IsValid(Buffer.Entity) then return end
+	-- Concommand to send a single stream of bytes
+	util.AddNetworkString("wire_cpulib_buffer")
+	net.Receive("wire_cpulib_buffer", function(netlen, player)
+		local Buffer = CPULib.DataBuffer[player:UserID()]
+		if (not Buffer) or (Buffer.Player ~= player) then return end
+		if not IsValid(Buffer.Entity) then return end
 
-    for _ = 1, net.ReadUInt(16) do
-      Buffer.Data[net.ReadUInt(24)] = net.ReadDouble()
-    end
+		for _ = 1, net.ReadUInt(16) do
+			Buffer.Data[net.ReadUInt(24)] = net.ReadDouble()
+		end
 
-    if net.ReadBit() ~= 0 then -- We're done!
-      CPULib.DataBuffer[player:UserID()] = nil
-      net.Start("CPULib.ServerUploading") net.WriteBit(false) net.Send(player)
+		if net.ReadBit() ~= 0 then -- We're done!
+			CPULib.DataBuffer[player:UserID()] = nil
+			net.Start("CPULib.ServerUploading") net.WriteBit(false) net.Send(player)
 
-      if Buffer.Entity:GetClass() == "gmod_wire_cpu" then
-        Buffer.Entity:FlashData(Buffer.Data)
-      elseif Buffer.Entity:GetClass() == "gmod_wire_dhdd" then
-        for k,v in pairs(Buffer.Data) do
-          Buffer.Entity.Memory[k] = v
-        end
-        Buffer.Entity:ShowOutputs()
-      elseif (Buffer.Entity:GetClass() == "gmod_wire_gpu") or (Buffer.Entity:GetClass() == "gmod_wire_spu") then
-        Buffer.Entity:WriteCell(65535,0)
-        if Buffer.Entity.WriteCell then
-          for k,v in pairs(Buffer.Data) do
-            Buffer.Entity:WriteCell(k,v)
-          end
-        end
-        Buffer.Entity:WriteCell(65535,Buffer.Entity.Clk)
-        Buffer.Entity:WriteCell(65534,1)
-      else
-        if Buffer.Entity.WriteCell then
-          for k,v in pairs(Buffer.Data) do
-            Buffer.Entity:WriteCell(k,v)
-          end
-        end
-      end
-    end
-  end)
+			if Buffer.Entity:GetClass() == "gmod_wire_cpu" then
+				Buffer.Entity:FlashData(Buffer.Data)
+			elseif Buffer.Entity:GetClass() == "gmod_wire_dhdd" then
+				for k,v in pairs(Buffer.Data) do
+					Buffer.Entity.Memory[k] = v
+				end
+				Buffer.Entity:ShowOutputs()
+			elseif (Buffer.Entity:GetClass() == "gmod_wire_gpu") or (Buffer.Entity:GetClass() == "gmod_wire_spu") then
+				Buffer.Entity:WriteCell(65535,0)
+				if Buffer.Entity.WriteCell then
+					for k,v in pairs(Buffer.Data) do
+						Buffer.Entity:WriteCell(k,v)
+					end
+				end
+				Buffer.Entity:WriteCell(65535,Buffer.Entity.Clk)
+				Buffer.Entity:WriteCell(65534,1)
+			else
+				if Buffer.Entity.WriteCell then
+					for k,v in pairs(Buffer.Data) do
+						Buffer.Entity:WriteCell(k,v)
+					end
+				end
+			end
+		end
+	end)
 
-  ------------------------------------------------------------------------------
-  -- Players and corresponding entities (for the debugger)
-  CPULib.DebuggerData = {}
-
-
-  ----------------------------------------------------------------------
-  -- Detach debugger
-  function CPULib.DetachDebugger(player)
-    if not IsValid(player) then return end
-
-    local data = CPULib.DebuggerData[player:UserID()]
-    if not data then return end
-
-    local ent = data.Entity
-    if IsValid(ent) and ent.VM then
-      ent.BreakpointInstructions = nil
-      ent.OnBreakpointInstruction = nil
-      ent.OnVMStep = nil
+	------------------------------------------------------------------------------
+	-- Players and corresponding entities (for the debugger)
+	CPULib.DebuggerData = {}
 
 
-      if ent.VM.BaseJump then
-        ent.VM.Jump = ent.VM.BaseJump
-        ent.VM.BaseJump = nil
-      end
+	----------------------------------------------------------------------
+	-- Detach debugger
+	function CPULib.DetachDebugger(player)
+		if not IsValid(player) then return end
 
-      if ent.VM.BaseInterrupt then
-        ent.VM.Interrupt = ent.VM.BaseInterrupt
-        ent.VM.BaseInterrupt = nil
-      end
-      
-      if ent._CPULibDebuggerHooked then
-        ent._CPULibDebuggerHooked = nil
-        
-        if ent._CPULibOriginalOnRemove then
-          ent.OnRemove = ent._CPULibOriginalOnRemove
-          ent._CPULibOriginalOnRemove = nil
-        else
-          ent.OnRemove = nil
-        end
-      end
-    end
+		local data = CPULib.DebuggerData[player:UserID()]
+		if not data then return end
 
-    CPULib.DebuggerData[player:UserID()] = nil
-  end
+		local ent = data.Entity
+		if IsValid(ent) and ent.VM then
+			ent.BreakpointInstructions = nil
+			ent.OnBreakpointInstruction = nil
+			ent.OnVMStep = nil
 
 
-  ----------------------------------------------------------------------
-  -- Attach a debugger
-  function CPULib.AttachDebugger(entity, player)
-    if not IsValid(player) then return end
+			if ent.VM.BaseJump then
+				ent.VM.Jump = ent.VM.BaseJump
+				ent.VM.BaseJump = nil
+			end
 
-    -- DETACH PATH
-    if not entity then
-      CPULib.DetachDebugger(player)
-      return
-    end
+			if ent.VM.BaseInterrupt then
+				ent.VM.Interrupt = ent.VM.BaseInterrupt
+				ent.VM.BaseInterrupt = nil
+			end
 
-    if not IsValid(entity) or not entity.VM then return end
+			if ent._CPULibDebuggerHooked then
+				ent._CPULibDebuggerHooked = nil
 
-    
-    --// detach any existing debugger first
-    CPULib.DetachDebugger(player)
+				if ent._CPULibOriginalOnRemove then
+					ent.OnRemove = ent._CPULibOriginalOnRemove
+					ent._CPULibOriginalOnRemove = nil
+				else
+					ent.OnRemove = nil
+				end
+			end
+		end
 
-  
-    if not entity._CPULibDebuggerHooked then
-      entity._CPULibDebuggerHooked = true
-
-      entity._CPULibOriginalOnRemove = entity.OnRemove
-      
-      entity.OnRemove = function(ent)
-        if entity._CPULibOriginalOnRemove then
-          entity._CPULibOriginalOnRemove(ent)
-        end
-
-        if IsValid(player) then
-          if not CPULib.DebuggerData[player:UserID()] then return end 
-          
-          CPULib.DetachDebugger(player)
-
-          net.Start("CPULib.InvalidateDebugger")
-            net.WriteUInt(1, 2) --// 1 = detach
-          net.Send(player)
-        end
-      end
-    end
-
-    entity.BreakpointInstructions = {}
-
-    entity.OnBreakpointInstruction = function(IP)
-      local data = CPULib.DebuggerData[player:UserID()]
-      if not data then return end
-
-      CPULib.SendDebugData(entity.VM, data.MemPointers, player)
-    end
-
-    entity.OnVMStep = function()
-      local data = CPULib.DebuggerData[player:UserID()]
-      if not data then return end
-
-      if CurTime() - data.PreviousUpdateTime > 0.2 then
-        data.PreviousUpdateTime = CurTime()
-
-        -- Send a fake update that messes up line pointer, updates registers
-        local tempIP = entity.VM.IP
-        entity.VM.IP = INVALID_BREAKPOINT_IP
-        CPULib.SendDebugData(entity.VM, nil, player)
-        entity.VM.IP = tempIP
-      end
-    end
-
-    if not entity.VM.BaseJump then
-      entity.VM.BaseJump = entity.VM.Jump
-      entity.VM.Jump = function(VM, IP, CS)
-        VM:BaseJump(IP, CS)
-        entity.ForceLastInstruction = true
-      end
-
-      entity.VM.BaseInterrupt = entity.VM.Interrupt
-      entity.VM.Interrupt = function(VM, interruptNo, interruptParameter, isExternal, cascadeInterrupt)
-        VM:BaseInterrupt(interruptNo, interruptParameter, isExternal, cascadeInterrupt)
-
-        if interruptNo < 27 then
-          CPULib.DebugLogInterrupt(player, interruptNo, interruptParameter, isExternal, cascadeInterrupt)
-
-          local data = CPULib.DebuggerData[player:UserID()]
-          if data then
-            CPULib.SendDebugData(entity.VM, data.MemPointers, player)
-          end
-        end
-      end
-    end
-
-    CPULib.DebuggerData[player:UserID()] = {
-      Entity = entity,
-      Player = player,
-      MemPointers = {},
-      PreviousUpdateTime = CurTime(),
-    }
-  end
+		CPULib.DebuggerData[player:UserID()] = nil
+	end
 
 
-  -- Log debug interrupt
-  function CPULib.DebugLogInterrupt(player,interruptNo,interruptParameter,isExternal,cascadeInterrupt)
-    local umsgrp = RecipientFilter()
-    umsgrp:AddPlayer(player)
+	----------------------------------------------------------------------
+	-- Attach a debugger
+	function CPULib.AttachDebugger(entity, player)
+		if not IsValid(player) then return end
 
-    umsg.Start("cpulib_debugdata_interrupt", umsgrp)
-      umsg.Float(interruptNo)
-      umsg.Float(interruptParameter)
-    umsg.End()
-  end
+		-- DETACH PATH
+		if not entity then
+			CPULib.DetachDebugger(player)
+			return
+		end
 
-  -- Send debug log entry to client
-  function CPULib.SendDebugLogEntry(player,text)
+		if not IsValid(entity) or not entity.VM then return end
+
+
+		--// detach any existing debugger first
+		CPULib.DetachDebugger(player)
+
+
+		if not entity._CPULibDebuggerHooked then
+			entity._CPULibDebuggerHooked = true
+
+			entity._CPULibOriginalOnRemove = entity.OnRemove
+
+			entity.OnRemove = function(ent)
+				if entity._CPULibOriginalOnRemove then
+					entity._CPULibOriginalOnRemove(ent)
+				end
+
+				if IsValid(player) then
+					if not CPULib.DebuggerData[player:UserID()] then return end
+
+					CPULib.DetachDebugger(player)
+
+					net.Start("CPULib.InvalidateDebugger")
+						net.WriteUInt(1, 2) --// 1 = detach
+					net.Send(player)
+				end
+			end
+		end
+
+		entity.BreakpointInstructions = {}
+
+		entity.OnBreakpointInstruction = function(IP)
+			local data = CPULib.DebuggerData[player:UserID()]
+			if not data then return end
+
+			CPULib.SendDebugData(entity.VM, data.MemPointers, player)
+		end
+
+		entity.OnVMStep = function()
+			local data = CPULib.DebuggerData[player:UserID()]
+			if not data then return end
+
+			if CurTime() - data.PreviousUpdateTime > 0.2 then
+				data.PreviousUpdateTime = CurTime()
+
+				-- Send a fake update that messes up line pointer, updates registers
+				local tempIP = entity.VM.IP
+				entity.VM.IP = INVALID_BREAKPOINT_IP
+				CPULib.SendDebugData(entity.VM, nil, player)
+				entity.VM.IP = tempIP
+			end
+		end
+
+		if not entity.VM.BaseJump then
+			entity.VM.BaseJump = entity.VM.Jump
+			entity.VM.Jump = function(VM, IP, CS)
+				VM:BaseJump(IP, CS)
+				entity.ForceLastInstruction = true
+			end
+
+			entity.VM.BaseInterrupt = entity.VM.Interrupt
+			entity.VM.Interrupt = function(VM, interruptNo, interruptParameter, isExternal, cascadeInterrupt)
+				VM:BaseInterrupt(interruptNo, interruptParameter, isExternal, cascadeInterrupt)
+
+				if interruptNo < 27 then
+					CPULib.DebugLogInterrupt(player, interruptNo, interruptParameter, isExternal, cascadeInterrupt)
+
+					local data = CPULib.DebuggerData[player:UserID()]
+					if data then
+						CPULib.SendDebugData(entity.VM, data.MemPointers, player)
+					end
+				end
+			end
+		end
+
+		CPULib.DebuggerData[player:UserID()] = {
+			Entity = entity,
+			Player = player,
+			MemPointers = {},
+			PreviousUpdateTime = CurTime(),
+		}
+	end
+
+
+	-- Log debug interrupt
+	function CPULib.DebugLogInterrupt(player,interruptNo,interruptParameter,isExternal,cascadeInterrupt)
+		local umsgrp = RecipientFilter()
+		umsgrp:AddPlayer(player)
+
+		umsg.Start("cpulib_debugdata_interrupt", umsgrp)
+			umsg.Float(interruptNo)
+			umsg.Float(interruptParameter)
+		umsg.End()
+	end
+
+	-- Send debug log entry to client
+	function CPULib.SendDebugLogEntry(player,text)
 --
-  end
+	end
 
-  -- Send debugging data to client
-  function CPULib.SendDebugData(VM,MemPointers,Player,onlyMemPointers)
-    local umsgrp = RecipientFilter()
-    umsgrp:AddPlayer(Player)
+	-- Send debugging data to client
+	function CPULib.SendDebugData(VM,MemPointers,Player,onlyMemPointers)
+		local umsgrp = RecipientFilter()
+		umsgrp:AddPlayer(Player)
 
-    if not onlyMemPointers then
-      umsg.Start("cpulib_debugdata_registers", umsgrp)
-        umsg.Float(VM.CS)
-        umsg.Float(VM.IP)
-        if(VM.CurrentPage.Remapped == 1) then
-          umsg.Float(VM.CurrentPage.MappedIndex)
-        else
-          umsg.Float(math.floor((VM.CS+VM.IP)/128))
-        end
-        umsg.Float(VM.EAX)
-        umsg.Float(VM.EBX)
-        umsg.Float(VM.ECX)
-        umsg.Float(VM.EDX)
-        umsg.Float(VM.ESI)
-        umsg.Float(VM.EDI)
-        umsg.Float(VM.EBP)
-        umsg.Float(VM.ESP)
+		if not onlyMemPointers then
+			umsg.Start("cpulib_debugdata_registers", umsgrp)
+				umsg.Float(VM.CS)
+				umsg.Float(VM.IP)
+				if(VM.CurrentPage.Remapped == 1) then
+					umsg.Float(VM.CurrentPage.MappedIndex)
+				else
+					umsg.Float(math.floor((VM.CS+VM.IP)/128))
+				end
+				umsg.Float(VM.EAX)
+				umsg.Float(VM.EBX)
+				umsg.Float(VM.ECX)
+				umsg.Float(VM.EDX)
+				umsg.Float(VM.ESI)
+				umsg.Float(VM.EDI)
+				umsg.Float(VM.EBP)
+				umsg.Float(VM.ESP)
 
-        for reg = 0,31 do
-          umsg.Float(VM["R"..reg])
-        end
-      umsg.End()
-    end
+				for reg = 0,31 do
+					umsg.Float(VM["R"..reg])
+				end
+			umsg.End()
+		end
 
-    if MemPointers then
-      for msgIdx=0,math.floor(#MemPointers/60) do
-        umsg.Start("cpulib_debugdata_variables", umsgrp)
-          umsg.Short(msgIdx*60)
-          for varIdx=msgIdx*60,msgIdx*60+59 do
-            if MemPointers[varIdx] then
-              umsg.Float(VM:ReadCell(MemPointers[varIdx]))
-            end
-          end
-        umsg.End()
-      end
-    end
-  end
+		if MemPointers then
+			for msgIdx=0,math.floor(#MemPointers/60) do
+				umsg.Start("cpulib_debugdata_variables", umsgrp)
+					umsg.Short(msgIdx*60)
+					for varIdx=msgIdx*60,msgIdx*60+59 do
+						if MemPointers[varIdx] then
+							umsg.Float(VM:ReadCell(MemPointers[varIdx]))
+						end
+					end
+				umsg.End()
+			end
+		end
+	end
 
-  -- Concommand to step forward
-  concommand.Add("wire_cpulib_debugstep", function(player, command, args)
-    local Data = CPULib.DebuggerData[player:UserID()]
-    if (not Data) or (Data.Player ~= player) then return end
-    if not IsValid(Data.Entity) then return end
+	-- Concommand to step forward
+	concommand.Add("wire_cpulib_debugstep", function(player, command, args)
+		local Data = CPULib.DebuggerData[player:UserID()]
+		if (not Data) or (Data.Player ~= player) then return end
+		if not IsValid(Data.Entity) then return end
 
-    if not args[1] then -- Step forward
-      Data.Entity.VM:Step(1)
-      Data.Entity.VMStopped = true
-    else -- Run until instruction
-      Data.Entity.VMStopped = false
-      Data.Entity:NextThink(CurTime())
+		if not args[1] then -- Step forward
+			Data.Entity.VM:Step(1)
+			Data.Entity.VMStopped = true
+		else -- Run until instruction
+			Data.Entity.VMStopped = false
+			Data.Entity:NextThink(CurTime())
 
-      Data.Entity.LastInstruction = tonumber(args[1]) or 0
-      Data.Entity.OnLastInstruction = function()
-        Data.Entity.LastInstruction = nil
-        Data.Entity.OnLastInstruction = nil
-        CPULib.SendDebugData(Data.Entity.VM,Data.MemPointers,Data.Player)
-      end
-    end
-    CPULib.SendDebugData(Data.Entity.VM,Data.MemPointers,Data.Player)
-  end)
+			Data.Entity.LastInstruction = tonumber(args[1]) or 0
+			Data.Entity.OnLastInstruction = function()
+				Data.Entity.LastInstruction = nil
+				Data.Entity.OnLastInstruction = nil
+				CPULib.SendDebugData(Data.Entity.VM,Data.MemPointers,Data.Player)
+			end
+		end
+		CPULib.SendDebugData(Data.Entity.VM,Data.MemPointers,Data.Player)
+	end)
 
-  -- Concommand to run till breakpoint
-  concommand.Add("wire_cpulib_debugrun", function(player, command, args)
-    local Data = CPULib.DebuggerData[player:UserID()]
-    if (not Data) or (Data.Player ~= player) then return end
-    if not IsValid(Data.Entity) then return end
+	-- Concommand to run till breakpoint
+	concommand.Add("wire_cpulib_debugrun", function(player, command, args)
+		local Data = CPULib.DebuggerData[player:UserID()]
+		if (not Data) or (Data.Player ~= player) then return end
+		if not IsValid(Data.Entity) then return end
 
-    -- Send a fake update that messes up line pointer
-    local tempIP = Data.Entity.VM.IP
-    Data.Entity.VM.IP = INVALID_BREAKPOINT_IP
-    CPULib.SendDebugData(Data.Entity.VM,nil,Data.Player)
-    Data.Entity.VM.IP = tempIP
+		-- Send a fake update that messes up line pointer
+		local tempIP = Data.Entity.VM.IP
+		Data.Entity.VM.IP = INVALID_BREAKPOINT_IP
+		CPULib.SendDebugData(Data.Entity.VM,nil,Data.Player)
+		Data.Entity.VM.IP = tempIP
 
-    Data.Entity.Clk = true
-    Data.Entity:NextThink(CurTime())
-  end)
+		Data.Entity.Clk = true
+		Data.Entity:NextThink(CurTime())
+	end)
 
-  -- Concommand to reset
-  concommand.Add("wire_cpulib_debugreset", function(player, command, args)
-    local Data = CPULib.DebuggerData[player:UserID()]
-    if (not Data) or (Data.Player ~= player) then return end
-    if not IsValid(Data.Entity) then return end
+	-- Concommand to reset
+	concommand.Add("wire_cpulib_debugreset", function(player, command, args)
+		local Data = CPULib.DebuggerData[player:UserID()]
+		if (not Data) or (Data.Player ~= player) then return end
+		if not IsValid(Data.Entity) then return end
 
-    Data.Entity.VM:Reset()
-    CPULib.SendDebugData(Data.Entity.VM,Data.MemPointers,Data.Player)
-  end)
+		Data.Entity.VM:Reset()
+		CPULib.SendDebugData(Data.Entity.VM,Data.MemPointers,Data.Player)
+	end)
 
-  -- Concommand to add a variable
-  concommand.Add("wire_cpulib_debugvar", function(player, command, args)
-    local Data = CPULib.DebuggerData[player:UserID()]
-    if (not Data) or (Data.Player ~= player) then return end
-    if not IsValid(Data.Entity) then return end
+	-- Concommand to add a variable
+	concommand.Add("wire_cpulib_debugvar", function(player, command, args)
+		local Data = CPULib.DebuggerData[player:UserID()]
+		if (not Data) or (Data.Player ~= player) then return end
+		if not IsValid(Data.Entity) then return end
 
-    Data.MemPointers[tonumber(args[1]) or 0] = tonumber(args[2])
-    CPULib.SendDebugData(Data.Entity.VM,Data.MemPointers,Data.Player,true)
-  end)
+		Data.MemPointers[tonumber(args[1]) or 0] = tonumber(args[2])
+		CPULib.SendDebugData(Data.Entity.VM,Data.MemPointers,Data.Player,true)
+	end)
 
-  -- Concommand to set a debug breakpoint
-  concommand.Add("wire_cpulib_debugbreakpoint", function(player, command, args)
-    local Data = CPULib.DebuggerData[player:UserID()]
-    if (not Data) or (Data.Player ~= player) then return end
-    if not IsValid(Data.Entity) then return end
+	-- Concommand to set a debug breakpoint
+	concommand.Add("wire_cpulib_debugbreakpoint", function(player, command, args)
+		local Data = CPULib.DebuggerData[player:UserID()]
+		if (not Data) or (Data.Player ~= player) then return end
+		if not IsValid(Data.Entity) then return end
 
-    if tonumber(args[2]) == 0 then
-      Data.Entity.BreakpointInstructions[tonumber(args[1]) or 0] = nil
-    else
-      Data.Entity.BreakpointInstructions[tonumber(args[1]) or 0] = true
-    end
-  end)
+		if tonumber(args[2]) == 0 then
+			Data.Entity.BreakpointInstructions[tonumber(args[1]) or 0] = nil
+		else
+			Data.Entity.BreakpointInstructions[tonumber(args[1]) or 0] = true
+		end
+	end)
 end
 
 
@@ -839,13 +839,13 @@ end
 -- Create a new virtual machine
 --------------------------------------------------------------------------------
 function CPULib.VirtualMachine()
-  -- Create new instance of the VM
-  include("wire/zvm/zvm_core.lua")
+	-- Create new instance of the VM
+	include("wire/zvm/zvm_core.lua")
 
-  -- Remove from global scope
-  local newVM = ZVM
-  ZVM = nil
-  return newVM
+	-- Remove from global scope
+	local newVM = ZVM
+	ZVM = nil
+	return newVM
 end
 
 
@@ -854,25 +854,25 @@ end
 --------------------------------------------------------------------------------
 local sessionBase, sessionDate
 function CPULib.GenerateSN(entityType)
-  local currentDate = os.date("*t")
+	local currentDate = os.date("*t")
 
-  local SNDate = (currentDate.year-2007)*500+(currentDate.yday)
-  if (not sessionBase) or (SNDate ~= sessionDate) then
-    sessionBase = math.floor(math.random()*99999)
-    sessionDate = SNDate
-  else
-    sessionBase = sessionBase + 1
-  end
+	local SNDate = (currentDate.year-2007)*500+(currentDate.yday)
+	if (not sessionBase) or (SNDate ~= sessionDate) then
+		sessionBase = math.floor(math.random()*99999)
+		sessionDate = SNDate
+	else
+		sessionBase = sessionBase + 1
+	end
 
-  if entityType == "CPU" then
-    return sessionBase + 100000 + SNDate*1000000
-  elseif entityType == "SPU" then
-    return sessionBase + 200000 + SNDate*1000000
-  elseif entityType == "GPU" then
-    return sessionBase + 300000 + SNDate*1000000
-  elseif entityType == "UNK" then
-    return sessionBase + 700000 + SNDate*1000000
-  end
+	if entityType == "CPU" then
+		return sessionBase + 100000 + SNDate*1000000
+	elseif entityType == "SPU" then
+		return sessionBase + 200000 + SNDate*1000000
+	elseif entityType == "GPU" then
+		return sessionBase + 300000 + SNDate*1000000
+	elseif entityType == "UNK" then
+		return sessionBase + 700000 + SNDate*1000000
+	end
 end
 
 --------------------------------------------------------------------------------
@@ -911,125 +911,125 @@ end
 -- INT: 48-bit signed integer
 
 if CLIENT then
-  timer.Simple(1,function()
-    if E2Helper.Modes then
-      -- If the version of wiremod is too old for E2Helper modules we should be fine since it's probably
-      -- the one with the hardcoded ZCPU support, we just miss out on seeing extension stuff.
-      E2Helper.Modes.ZASM = nil -- Erase existing mode
-      CPULib.E2HelperMode = E2Helper:RegisterMode("ZASM")
-      local helperModule = CPULib.E2HelperMode
+	timer.Simple(1,function()
+		if E2Helper.Modes then
+			-- If the version of wiremod is too old for E2Helper modules we should be fine since it's probably
+			-- the one with the hardcoded ZCPU support, we just miss out on seeing extension stuff.
+			E2Helper.Modes.ZASM = nil -- Erase existing mode
+			CPULib.E2HelperMode = E2Helper:RegisterMode("ZASM")
+			local helperModule = CPULib.E2HelperMode
 
-      local helperDesc = helperModule.Descriptions
-      local helperInst = helperModule.Items
-      helperModule.ModeSetup = function(panel)
-        panel.FunctionColumn:SetName("Instruction")
-        panel.FunctionColumn:SetWidth(126)
-        panel.FromColumn:SetName("From") -- This can be the extension name now
-        panel.FromColumn:SetWidth(80)
-        panel.TakesColumn:SetName("Takes")
-        panel.TakesColumn:SetWidth(60)
-        panel.ReturnsColumn:SetName("Platform")
-        panel.ReturnsColumn:SetWidth(60)
-        panel.CostColumn:SetName("Opcode")
-        panel.CostColumn:SetWidth(40)
-      end
-      -- Divran's instruction generator from the original e2helper implementation.
-      local function AddCPUDesc(FuncName, Args, Desc, Platform, Type)
-        table.insert(helperInst, { [1] = FuncName, [2] = "ZASM", [3] = Args, [4] = Platform, [5] = Type })
-        helperDesc[FuncName] = Desc
-      end
-      
-      -- Add help on all opcodes
-      for _, instruction in ipairs(CPULib.InstructionTable) do
-        if (instruction.Mnemonic ~= "RESERVED") and
-          (not instruction.Obsolete) then
-          local instructionArgs = instruction.Operand1
-          if instruction.Operand2 ~= "" then
-            instructionArgs = instructionArgs .. ", " .. instruction.Operand2
-          end
-    
-          AddCPUDesc(instruction.Mnemonic,
-            instructionArgs,
-            instruction.Reference,
-            instruction.Set,
-            instruction.Opcode)
-        end
-      end
-    -- Create and destroy hooks for extended instruction support.
-    local function helperCreateInstructionHook(indexes)
-      for _,k in ipairs(indexes) do
-        local instr = CPULib.InstructionTable[k]
-        local instructionArgs = instr.Operand1
-        if instr.Operand2 ~= "" then
-          instructionArgs = instructionArgs .. ", " .. instr.Operand2
-        end
-        table.insert(helperInst,{
-          [1] = instr.Mnemonic,
-          [2] = instr.Extension,
-          [3] = instructionArgs,
-          [4] = instr.Set,
-          [5] = instr.Opcode
-        })
-        helperDesc[instr.Mnemonic] = instr.Reference
-      end
-    end
-    local function helperDestroyInstructionHook(indexes)
-      for _,k in ipairs(indexes) do
-        helperDesc[helperInst[k][1]] = nil
-        helperInst[k] = nil
-      end
-    end
-    table.insert(CPULib.CreateInstructionHooks,helperCreateInstructionHook)
-    table.insert(CPULib.RemoveInstructionHooks,helperDestroyInstructionHook)
-    end
-  end)
+			local helperDesc = helperModule.Descriptions
+			local helperInst = helperModule.Items
+			helperModule.ModeSetup = function(panel)
+				panel.FunctionColumn:SetName("Instruction")
+				panel.FunctionColumn:SetWidth(126)
+				panel.FromColumn:SetName("From") -- This can be the extension name now
+				panel.FromColumn:SetWidth(80)
+				panel.TakesColumn:SetName("Takes")
+				panel.TakesColumn:SetWidth(60)
+				panel.ReturnsColumn:SetName("Platform")
+				panel.ReturnsColumn:SetWidth(60)
+				panel.CostColumn:SetName("Opcode")
+				panel.CostColumn:SetWidth(40)
+			end
+			-- Divran's instruction generator from the original e2helper implementation.
+			local function AddCPUDesc(FuncName, Args, Desc, Platform, Type)
+				table.insert(helperInst, { [1] = FuncName, [2] = "ZASM", [3] = Args, [4] = Platform, [5] = Type })
+				helperDesc[FuncName] = Desc
+			end
+
+			-- Add help on all opcodes
+			for _, instruction in ipairs(CPULib.InstructionTable) do
+				if (instruction.Mnemonic ~= "RESERVED") and
+					(not instruction.Obsolete) then
+					local instructionArgs = instruction.Operand1
+					if instruction.Operand2 ~= "" then
+						instructionArgs = instructionArgs .. ", " .. instruction.Operand2
+					end
+
+					AddCPUDesc(instruction.Mnemonic,
+						instructionArgs,
+						instruction.Reference,
+						instruction.Set,
+						instruction.Opcode)
+				end
+			end
+		-- Create and destroy hooks for extended instruction support.
+		local function helperCreateInstructionHook(indexes)
+			for _,k in ipairs(indexes) do
+				local instr = CPULib.InstructionTable[k]
+				local instructionArgs = instr.Operand1
+				if instr.Operand2 ~= "" then
+					instructionArgs = instructionArgs .. ", " .. instr.Operand2
+				end
+				table.insert(helperInst,{
+					[1] = instr.Mnemonic,
+					[2] = instr.Extension,
+					[3] = instructionArgs,
+					[4] = instr.Set,
+					[5] = instr.Opcode
+						})
+				helperDesc[instr.Mnemonic] = instr.Reference
+			end
+		end
+		local function helperDestroyInstructionHook(indexes)
+			for _,k in ipairs(indexes) do
+				helperDesc[helperInst[k][1]] = nil
+				helperInst[k] = nil
+			end
+		end
+		table.insert(CPULib.CreateInstructionHooks,helperCreateInstructionHook)
+		table.insert(CPULib.RemoveInstructionHooks,helperDestroyInstructionHook)
+		end
+	end)
 end
 
 function CPULib.SetupEditor(editor,title,location,name)
-  -- Modes support removes the original handling for the debug buttons, which are added back here.
-  -- These were also moved a bit to make them not overlap the sound browser on the spu
-    if E2Helper.Modes then
-      -- Add "step forward" button
-      local DebugForward = editor:addComponent(vgui.Create("Button", editor), -366, 31, -286, 20)
-      DebugForward:SetText("Step Forward")
-      DebugForward.Font = "E2SmallFont"
-      DebugForward.DoClick = function()
-        local currentPosition = CPULib.Debugger.PositionByPointer[CPULib.Debugger.Variables.IP]
-        if currentPosition then
-          local linePointers = CPULib.Debugger.PointersByLine[currentPosition.Line .. ":" .. currentPosition.File]
-          if linePointers then -- Run till end of line
-            RunConsoleCommand("wire_cpulib_debugstep", linePointers[2])
-          else -- Run just once
-            RunConsoleCommand("wire_cpulib_debugstep")
-          end
-        else -- Run just once
-          RunConsoleCommand("wire_cpulib_debugstep")
-        end
-        -- Reset interrupt text
-        CPULib.InterruptText = nil
-      end
-      editor.C.DebugForward = DebugForward
+	-- Modes support removes the original handling for the debug buttons, which are added back here.
+	-- These were also moved a bit to make them not overlap the sound browser on the spu
+		if E2Helper.Modes then
+			-- Add "step forward" button
+			local DebugForward = editor:addComponent(vgui.Create("Button", editor), -366, 31, -286, 20)
+			DebugForward:SetText("Step Forward")
+			DebugForward.Font = "E2SmallFont"
+			DebugForward.DoClick = function()
+				local currentPosition = CPULib.Debugger.PositionByPointer[CPULib.Debugger.Variables.IP]
+				if currentPosition then
+					local linePointers = CPULib.Debugger.PointersByLine[currentPosition.Line .. ":" .. currentPosition.File]
+					if linePointers then -- Run till end of line
+						RunConsoleCommand("wire_cpulib_debugstep", linePointers[2])
+					else -- Run just once
+						RunConsoleCommand("wire_cpulib_debugstep")
+					end
+				else -- Run just once
+					RunConsoleCommand("wire_cpulib_debugstep")
+				end
+				-- Reset interrupt text
+				CPULib.InterruptText = nil
+			end
+			editor.C.DebugForward = DebugForward
 
-      -- Add "reset" button
-      local DebugReset = editor:addComponent(vgui.Create("Button", editor), -406, 31, -366, 20)
-      DebugReset:SetText("Reset")
-      DebugReset.DoClick = function()
-        RunConsoleCommand("wire_cpulib_debugreset")
-        -- Reset interrupt text
-        CPULib.InterruptText = nil
-      end
-      editor.C.DebugReset = DebugReset
+			-- Add "reset" button
+			local DebugReset = editor:addComponent(vgui.Create("Button", editor), -406, 31, -366, 20)
+			DebugReset:SetText("Reset")
+			DebugReset.DoClick = function()
+				RunConsoleCommand("wire_cpulib_debugreset")
+				-- Reset interrupt text
+				CPULib.InterruptText = nil
+			end
+			editor.C.DebugReset = DebugReset
 
-      -- Add "run" button
-      local DebugRun = editor:addComponent(vgui.Create("Button", editor), -441, 31, -406, 20)
-      DebugRun:SetText("Run")
-      DebugRun.DoClick = function() RunConsoleCommand("wire_cpulib_debugrun") end
-      editor.C.DebugRun = DebugRun
-      editor:Setup(title,location,"Z"..name)
-    else
-      editor:Setup(title,location,name)
-      -- ZCPU will be fine without the new version, because the old version is hardcoded to support us.
-    end
+			-- Add "run" button
+			local DebugRun = editor:addComponent(vgui.Create("Button", editor), -441, 31, -406, 20)
+			DebugRun:SetText("Run")
+			DebugRun.DoClick = function() RunConsoleCommand("wire_cpulib_debugrun") end
+			editor.C.DebugRun = DebugRun
+			editor:Setup(title,location,"Z"..name)
+		else
+			editor:Setup(title,location,name)
+			-- ZCPU will be fine without the new version, because the old version is hardcoded to support us.
+		end
 end
 
 CPULib.InstructionTable = {}
@@ -1037,26 +1037,26 @@ local W1,R0,OB,UB,CB,TR,OL,BL,PR = 1,2,4,8,16,32,64,128,256
 
 local function Bit(x,n) return (math.floor(x / n) % 2) == 1 end
 local function Entry(Set,Opc,Mnemonic,Ops,Version,Flags,Op1,Op2,Reference)
-  table.insert(CPULib.InstructionTable,
-    { Set = Set,
-      Opcode = Opc,
-      Mnemonic = Mnemonic,
-      OperandCount = Ops,
-      MinimumVersion = Version,
-      Operand1 = Op1,
-      Operand2 = Op2,
-      Reference = Reference,
+	table.insert(CPULib.InstructionTable,
+		{ Set = Set,
+			Opcode = Opc,
+			Mnemonic = Mnemonic,
+			OperandCount = Ops,
+			MinimumVersion = Version,
+			Operand1 = Op1,
+			Operand2 = Op2,
+			Reference = Reference,
 
-      WritesFirstOperand = Bit(Flags,W1),
-      Privileged = Bit(Flags,R0),
-      Obsolete = Bit(Flags,OB),
-      UnconditionalBranching = Bit(Flags,UB),
-      ConditionalBranching = Bit(Flags,CB),
-      Trigonometric = Bit(Flags,TR),
-      Old = Bit(Flags,OL),
-      BlockPrefix = Bit(Flags,BL),
-      PrivilegedRequester = Bit(Flags,PR)
-    })
+			WritesFirstOperand = Bit(Flags,W1),
+			Privileged = Bit(Flags,R0),
+			Obsolete = Bit(Flags,OB),
+			UnconditionalBranching = Bit(Flags,UB),
+			ConditionalBranching = Bit(Flags,CB),
+			Trigonometric = Bit(Flags,TR),
+			Old = Bit(Flags,OL),
+			BlockPrefix = Bit(Flags,BL),
+			PrivilegedRequester = Bit(Flags,PR)
+		})
 
 end
 local function CPU(...) Entry("CPU",...) end
@@ -1084,78 +1084,78 @@ CPULib.RemoveInstructionHooks = CPULib.RemoveInstructionHooks or {}
 CPULib.CreateInstructionHooks = CPULib.CreateInstructionHooks or {}
 
 CPULib.FlagLookup = {
-  ["W1"] = W1,
-  ["R0"] = R0,
-  ["OB"] = OB,
-  ["UB"] = UB,
-  ["CB"] = CB,
-  ["TR"] = TR,
-  ["OL"] = OL,
-  ["BL"] = BL,
-  ["PR"] = PR
+	["W1"] = W1,
+	["R0"] = R0,
+	["OB"] = OB,
+	["UB"] = UB,
+	["CB"] = CB,
+	["TR"] = TR,
+	["OL"] = OL,
+	["BL"] = BL,
+	["PR"] = PR
 }
 
 -- Parses an array of flags into a single number from a lookup table by name
 function CPULib:ParseFlagArray(flags)
-  if not flags then return 0 end
-  local n = 0
+	if not flags then return 0 end
+	local n = 0
 
-  for _,v in ipairs(flags) do
-    if self.FlagLookup[v] then
-      n = n + self.FlagLookup[v]
-    end
-  end
-  return n
+	for _,v in ipairs(flags) do
+		if self.FlagLookup[v] then
+			n = n + self.FlagLookup[v]
+		end
+	end
+	return n
 end
 
 function CPULib:CreateExtension(name, platform)
-  local extension = {Platform = string.upper(platform)}
-  return self:RegisterExtension(name, extension)
+	local extension = {Platform = string.upper(platform)}
+	return self:RegisterExtension(name, extension)
 end
 
 function CPULib:RegisterExtension(name, extension)
-  if not self.Extensions[extension.Platform] then
-    self.Extensions[extension.Platform] = {}
-  end
-  if self.Extensions[extension.Platform][name] then
-    return false
-  end
-  self.Extensions[extension.Platform][name] = extension
+	if not self.Extensions[extension.Platform] then
+		self.Extensions[extension.Platform] = {}
+	end
+	if self.Extensions[extension.Platform][name] then
+		return false
+	end
+	self.Extensions[extension.Platform][name] = extension
 
-  -- Create an instruction with the raw API using arguments
-  function extension:RegisterInstruction(name, opcount, opfunc, flags, docs)
-    local instruction = {
-      Name = name,
-      Operands = opcount,
-      OpFunc = opfunc,
-      Flags = flags,
-      Op1Name = "",
-      Op2Name = "",
-      Description = docs.Description
-    }
-    if not docs then
-      instruction.Description = "Instruction "..name.." created by extension "..self.Name
-      instruction.Version = 1
-      if opcount > 0 then
-        instruction.Op1Name = "X"
-      end
-      if opcount > 1 then
-        instruction.Op2Name = "Y"
-      end
-    end
-    table.insert(self.Instructions, instruction)
-    return instruction
-  end
+	-- Create an instruction with the raw API using arguments
+	function extension:RegisterInstruction(name, opcount, opfunc, flags, docs)
+		local instruction = {
+			Name = name,
+			Operands = opcount,
+			OpFunc = opfunc,
+			Flags = flags,
+			Op1Name = "",
+			Op2Name = "",
+			Description = docs.Description
+		}
+		if not docs then
+			instruction.Description = "Instruction "..name.." created by extension "..self.Name
+			instruction.Version = 1
+			if opcount > 0 then
+				instruction.Op1Name = "X"
+			end
+			if opcount > 1 then
+				instruction.Op2Name = "Y"
+			end
+		end
+		table.insert(self.Instructions, instruction)
+		return instruction
+	end
 
-  -- Takes a lua function expecting args (VM, operands) where operands is a number-indexed table containing the values
-  -- of the operands used by the function, setting them inside this table will change their values on
-  -- completion of the function (when possible).
-  --
-  -- Return one or two numbers to generate an interrupt.
-  function extension:InstructionFromLuaFunc(name, opcount, luafunc, flags, docs)
-    -- This will need to be compiled at extension load time with $interOpIndex replaced
-    -- by the actual index into the interop function table
-    local opfunc =  [[
+	-- Takes a lua function expecting args (VM, operands) where operands is a number-indexed table containing the values
+	-- of the operands used by the function, setting them inside this table will change their values on
+	-- completion of the function (when possible).
+	--
+	-- Return one or two numbers to generate an interrupt.
+	function extension:InstructionFromLuaFunc(name, opcount, luafunc, flags, docs)
+		-- This will need to be compiled at extension load time with $interOpIndex replaced
+		-- by the actual index into the interop function table
+		local opfunc =  [[
         local args = { ... }
         local self = args[1]
         self:Dyn_Emit("$L interOp = {$1 or 0, $2 or 0}")
@@ -1175,116 +1175,116 @@ function CPULib:RegisterExtension(name, extension)
           self:Dyn_EmitOperand(2,"interOp[2]")
         self:Dyn_Emit("end")
       ]]
-      local precompileBreakApplied = false
-      for _,i in ipairs(flags) do
-        -- force a break if this is a branching function
-        if (i == "CB" or i == "UB") and not precompileBreakApplied then
-          -- Without this, a CB(conditional branch) or UB(unconditional branch) flagged function will not have VM:Jump take effect.
-          opfunc = opfunc .. [[
+			local precompileBreakApplied = false
+			for _,i in ipairs(flags) do
+				-- force a break if this is a branching function
+				if (i == "CB" or i == "UB") and not precompileBreakApplied then
+					-- Without this, a CB(conditional branch) or UB(unconditional branch) flagged function will not have VM:Jump take effect.
+					opfunc = opfunc .. [[
             self:Dyn_EmitBreak()
             self.PrecompileBreak = true
           ]]
-          precompileBreakApplied = true
-        end
-      end
-    local instruction = self:RegisterInstruction(name, opcount, opfunc, flags, docs)
-    instruction.InterOpFunc = luafunc
-  end
-  if not extension.Instructions then
-    extension.Instructions = {}
-  end
-  return extension
+					precompileBreakApplied = true
+				end
+			end
+		local instruction = self:RegisterInstruction(name, opcount, opfunc, flags, docs)
+		instruction.InterOpFunc = luafunc
+	end
+	if not extension.Instructions then
+		extension.Instructions = {}
+	end
+	return extension
 end
 
 -- Rebuilds the instruction table according to the load order
 function CPULib:RebuildExtendedInstructions()
-  for _,hook in ipairs(self.RemoveInstructionHooks) do
-    hook(self.ExtendedInstructions)
-  end
-  for _,v in ipairs(self.ExtendedInstructions) do
-    self.InstructionTable[v] = nil
-  end
-  self.ExtendedInstructions = {}
+	for _,hook in ipairs(self.RemoveInstructionHooks) do
+		hook(self.ExtendedInstructions)
+	end
+	for _,v in ipairs(self.ExtendedInstructions) do
+		self.InstructionTable[v] = nil
+	end
+	self.ExtendedInstructions = {}
 
-  -- rebuild by extension name
-  for platname,platform in pairs(self.ExtensionOrder) do
-    local curOpcode = -1
-    for _,extension in ipairs(platform) do
-      for _,i in ipairs(self.Extensions[platname][extension].Instructions) do
-        Entry(platname,curOpcode,i.Name,i.Operands,i.Version,self:ParseFlagArray(i.Flags),i.Op1Name,i.Op2Name,i.Description)
-        -- Store extension name on the instruction
-        local lastIndex = #CPULib.InstructionTable
-        CPULib.InstructionTable[lastIndex].Extension = extension
-        table.insert(self.ExtendedInstructions,lastIndex)
-        curOpcode = curOpcode - 1
-      end
-    end
-  end
-  for _,hook in ipairs(self.CreateInstructionHooks) do
-    hook(self.ExtendedInstructions)
-  end
+	-- rebuild by extension name
+	for platname,platform in pairs(self.ExtensionOrder) do
+		local curOpcode = -1
+		for _,extension in ipairs(platform) do
+			for _,i in ipairs(self.Extensions[platname][extension].Instructions) do
+				Entry(platname,curOpcode,i.Name,i.Operands,i.Version,self:ParseFlagArray(i.Flags),i.Op1Name,i.Op2Name,i.Description)
+				-- Store extension name on the instruction
+				local lastIndex = #CPULib.InstructionTable
+				CPULib.InstructionTable[lastIndex].Extension = extension
+				table.insert(self.ExtendedInstructions,lastIndex)
+				curOpcode = curOpcode - 1
+			end
+		end
+	end
+	for _,hook in ipairs(self.CreateInstructionHooks) do
+		hook(self.ExtendedInstructions)
+	end
 end
 
 function CPULib:ToExtensionString(exttable)
-  local ext_str = ""
-  for _,ext in ipairs(exttable) do
-    ext_str = ext_str .. ext .. ';'
-  end
-  return ext_str
+	local ext_str = ""
+	for _,ext in ipairs(exttable) do
+		ext_str = ext_str .. ext .. ';'
+	end
+	return ext_str
 end
 
 function CPULib:FromExtensionString(extstr,platform)
-  local extensions = {}
-  -- only available extensions are loaded
-  if not extstr then return {} end
-  for ext in string.gmatch(extstr or "","([^;]*);") do
-    if CPULib.Extensions[platform] and CPULib.Extensions[platform][ext] then
-      table.insert(extensions,ext)
-    end
-  end
-  return extensions
+	local extensions = {}
+	-- only available extensions are loaded
+	if not extstr then return {} end
+	for ext in string.gmatch(extstr or "","([^;]*);") do
+		if CPULib.Extensions[platform] and CPULib.Extensions[platform][ext] then
+			table.insert(extensions,ext)
+		end
+	end
+	return extensions
 end
 
 function CPULib:LoadExtensionOrder(extensions, platform)
-  self.ExtensionOrder[platform] = extensions
-  self:RebuildExtendedInstructions()
+	self.ExtensionOrder[platform] = extensions
+	self:RebuildExtendedInstructions()
 end
 
 function CPULib:LoadExtensions(VM, platform)
-  -- Uses negative indexes to avoid collision with non-extension instructions
-  -- since there's currently a cap on only being able to have 1000(0 to 999) instructions
-  -- using negative indices would expand that to allow for 999(-1 to -999) more instructions
-  if not VM.Extensions then
-    return false
-  end
-  local curInstruction = -1
-  local curInterop = 1
-  for _, name in pairs(VM.Extensions) do
-    if self.Extensions[platform][name] then
-      -- The actual load order is the order that it's in for the VM.
-      for _,instr in ipairs(self.Extensions[platform][name].Instructions) do
-        VM.ExtOperandCount[curInstruction*-1] = instr.Operands
-        if instr.Privileged then
-          VM.ExtOperandRunLevel[curInstruction*-1] = 0
-        end
-        if instr.InterOpFunc then
-          if not VM.InterOpFuncs then
-            VM.InterOpFuncs = {}
-          end
-          VM.InterOpFuncs[curInterop] = instr.InterOpFunc
-          local finalOpFunc = string.gsub(instr.OpFunc, "$interOpIndex", curInterop)
-          VM.OpcodeTable[curInstruction] = CompileString(finalOpFunc)
-          curInterop = curInterop + 1
-        else
-          VM.OpcodeTable[curInstruction] = instr.OpFunc
-        end
-        curInstruction = curInstruction - 1
-      end
-    else
-      -- return name of missing extension on error
-      return name
-    end
-  end
+	-- Uses negative indexes to avoid collision with non-extension instructions
+	-- since there's currently a cap on only being able to have 1000(0 to 999) instructions
+	-- using negative indices would expand that to allow for 999(-1 to -999) more instructions
+	if not VM.Extensions then
+		return false
+	end
+	local curInstruction = -1
+	local curInterop = 1
+	for _, name in pairs(VM.Extensions) do
+		if self.Extensions[platform][name] then
+			-- The actual load order is the order that it's in for the VM.
+			for _,instr in ipairs(self.Extensions[platform][name].Instructions) do
+				VM.ExtOperandCount[curInstruction*-1] = instr.Operands
+				if instr.Privileged then
+					VM.ExtOperandRunLevel[curInstruction*-1] = 0
+				end
+				if instr.InterOpFunc then
+					if not VM.InterOpFuncs then
+						VM.InterOpFuncs = {}
+					end
+					VM.InterOpFuncs[curInterop] = instr.InterOpFunc
+					local finalOpFunc = string.gsub(instr.OpFunc, "$interOpIndex", curInterop)
+					VM.OpcodeTable[curInstruction] = CompileString(finalOpFunc)
+					curInterop = curInterop + 1
+				else
+					VM.OpcodeTable[curInstruction] = instr.OpFunc
+				end
+				curInstruction = curInstruction - 1
+			end
+		else
+			-- return name of missing extension on error
+			return name
+		end
+	end
 end
 
 

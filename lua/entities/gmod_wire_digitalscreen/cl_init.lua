@@ -87,7 +87,7 @@ local function stringToNumber(index, str, bytes)
 	local n = 0
 	for j=1,bytes do
 		n = n + str:byte(j)*(256^(j-1))
-    end
+	end
 	return n, newpos
 end
 
@@ -149,7 +149,7 @@ function ENT:Think()
 		while SysTime() < maxtime and self.buffer[1] do
 			if not self.co or coroutine.status(self.co) == "dead" then
 				self.co = coroutine.create( function()
-					 self:ProcessBuffer()
+					self:ProcessBuffer()
 				end )
 			end
 

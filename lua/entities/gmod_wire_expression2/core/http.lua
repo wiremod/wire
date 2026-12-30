@@ -1,6 +1,6 @@
 /*
 	Simple HTTP Extension
-	     (McLovin)
+		(McLovin)
 */
 
 E2Lib.RegisterExtension( "http", false, "Lets E2 chips make web requests to the real internet.", "Allows any E2 to make your server make arbitrary HTTP GET requests to any site. It can use this to make HTTP requests to any IP address inside your local network." )

@@ -26,17 +26,17 @@ function Obj:Calculate()
 			local u,v = 0.5 + (dirUV.x*ru) + (srx/2)*(1-(ru*2)),
 					0.5 + (dirUV.y*rv) + (sry/2)*(1-(rv*2))
 					polys[#polys+1] = {x=xs+scx+(dir.x*r),  y=ys+scy+(dir.y*r) , u=u,v=v}
-	    end
+			end
 	end
 	self.vert_cache.verts = polys
-    end
+	end
 end
 
 Obj.Draw = function( self )
-    self:Calculate()
+	self:Calculate()
 
-    surface.SetDrawColor(self.r,self.g,self.b,self.a)
-    surface.DrawPoly(self.vert_cache.verts)
+	surface.SetDrawColor(self.r,self.g,self.b,self.a)
+	surface.DrawPoly(self.vert_cache.verts)
 end
 Obj.Transmit = function( self )
 	net.WriteInt(self.radius, 16)

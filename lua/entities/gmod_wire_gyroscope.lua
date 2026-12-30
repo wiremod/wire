@@ -60,7 +60,7 @@ end
 function ENT:Think()
 	BaseClass.Think(self)
 
-    local ang = self:GetAngles()
+	local ang = self:GetAngles()
 	if (ang.p < 0 and not self:GetOut180()) then ang.p = ang.p + 360 end
 	if (ang.y < 0 and not self:GetOut180()) then ang.y = ang.y + 360 end
 	if (ang.r < 0 and not self:GetOut180()) then ang.r = ang.r + 360

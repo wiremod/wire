@@ -22,7 +22,7 @@ local hook = hook
 -- Returns a noniterable version of tbl. So indexing still works, but pairs(tbl) won't find anything
 -- Useful for hiding entity lookup tables, since Garrydupe uses util.TableToJSON, which crashes on tables with entity keys
 function table.MakeNonIterable(tbl) -- luacheck: ignore
-    return setmetatable({}, { __index = tbl, __setindex = tbl})
+	return setmetatable({}, { __index = tbl, __setindex = tbl})
 end
 
 -- Compacts an array by rejecting entries according to cb.
@@ -45,14 +45,14 @@ end
 -- Removes `value` from `tbl` by shifting last element of `tbl` to its place.
 -- Returns index of `value` if it was removed, nil otherwise.
 function table.RemoveFastByValue(tbl, value)
-    for i, v in ipairs(tbl) do
-        if v == value then
-            tbl[i] = tbl[#tbl]
-            tbl[#tbl] = nil
+	for i, v in ipairs(tbl) do
+		if v == value then
+			tbl[i] = tbl[#tbl]
+			tbl[#tbl] = nil
 
-            return i
-        end
-    end
+			return i
+		end
+	end
 end
 
 function string.GetNormalizedFilepath( path ) -- luacheck: ignore
@@ -1316,15 +1316,15 @@ end
 WireLib.PlayerTables = setmetatable({}, {__mode = "kv"})
 
 function WireLib.RegisterPlayerTable(tbl)
-    tbl = tbl or {}
-    WireLib.PlayerTables[tbl] = tbl
-    return tbl
+	tbl = tbl or {}
+	WireLib.PlayerTables[tbl] = tbl
+	return tbl
 end
 
 hook.Add("PlayerDisconnected", "WireLib_PlayerDisconnect", function(ply)
-  for _,tbl in pairs(WireLib.PlayerTables) do
-    tbl[ply] = nil
-  end
+	for _,tbl in pairs(WireLib.PlayerTables) do
+	tbl[ply] = nil
+	end
 end)
 
 local GetPos       = EntityMeta.GetPos

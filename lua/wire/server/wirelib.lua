@@ -228,67 +228,67 @@ WireLib.DT = {
 ---   lb  - pound
 ---@type table<string, table<string, number>>
 WireLib.UnitConv = {
-    --- Speed units (natural unit: in/s)
-    speed = {
-        ["u/s"]   = 1 / 0.75,
-        ["u/m"]   = 60 * (1 / 0.75),
-        ["u/h"]   = 3600 * (1 / 0.75),
-        ["mm/s"]  = 25.4,
-        ["cm/s"]  = 2.54,
-        ["dm/s"]  = 0.254,
-        ["m/s"]   = 0.0254,
-        ["km/s"]  = 0.0000254,
-        ["in/s"]  = 1,
-        ["ft/s"]  = 1 / 12,
-        ["yd/s"]  = 1 / 36,
-        ["mi/s"]  = 1 / 63360,
-        ["nmi/s"] = 127 / 9260000,
-        ["mm/m"]  = 60 * 25.4,
-        ["cm/m"]  = 60 * 2.54,
-        ["dm/m"]  = 60 * 0.254,
-        ["m/m"]   = 60 * 0.0254,
-        ["km/m"]  = 60 * 0.0000254,
-        ["in/m"]  = 60,
-        ["ft/m"]  = 60 / 12,
-        ["yd/m"]  = 60 / 36,
-        ["mi/m"]  = 60 / 63360,
-        ["nmi/m"] = 60 * 127 / 9260000,
-        ["mm/h"]  = 3600 * 25.4,
-        ["cm/h"]  = 3600 * 2.54,
-        ["dm/h"]  = 3600 * 0.254,
-        ["m/h"]   = 3600 * 0.0254,
-        ["km/h"]  = 3600 * 0.0000254,
-        ["in/h"]  = 3600,
-        ["ft/h"]  = 3600 / 12,
-        ["yd/h"]  = 3600 / 36,
-        ["mi/h"]  = 3600 / 63360,
-        ["nmi/h"] = 3600 * 127 / 9260000,
-        ["mph"]   = 3600 / 63360,
-        ["knots"] = 3600 * 127 / 9260000,
-        ["mach"]  = 0.0254 / 295,
-    },
-    --- Length units (natural unit: inches)
-    length = {
-        ["u"]   = 1 / 0.75,
-        ["mm"]  = 25.4,
-        ["cm"]  = 2.54,
-        ["dm"]  = 0.254,
-        ["m"]   = 0.0254,
-        ["km"]  = 0.0000254,
-        ["in"]  = 1,
-        ["ft"]  = 1 / 12,
-        ["yd"]  = 1 / 36,
-        ["mi"]  = 1 / 63360,
-        ["nmi"] = 127 / 9260000,
-    },
-    --- Weight units (natural unit: kilograms)
-    weight = {
-        ["g"]  = 1000,
-        ["kg"] = 1,
-        ["t"]  = 0.001,
-        ["oz"] = 1 / 0.028349523125,
-        ["lb"] = 1 / 0.45359237,
-    },
+	--- Speed units (natural unit: in/s)
+	speed = {
+		["u/s"]   = 1 / 0.75,
+		["u/m"]   = 60 * (1 / 0.75),
+		["u/h"]   = 3600 * (1 / 0.75),
+		["mm/s"]  = 25.4,
+		["cm/s"]  = 2.54,
+		["dm/s"]  = 0.254,
+		["m/s"]   = 0.0254,
+		["km/s"]  = 0.0000254,
+		["in/s"]  = 1,
+		["ft/s"]  = 1 / 12,
+		["yd/s"]  = 1 / 36,
+		["mi/s"]  = 1 / 63360,
+		["nmi/s"] = 127 / 9260000,
+		["mm/m"]  = 60 * 25.4,
+		["cm/m"]  = 60 * 2.54,
+		["dm/m"]  = 60 * 0.254,
+		["m/m"]   = 60 * 0.0254,
+		["km/m"]  = 60 * 0.0000254,
+		["in/m"]  = 60,
+		["ft/m"]  = 60 / 12,
+		["yd/m"]  = 60 / 36,
+		["mi/m"]  = 60 / 63360,
+		["nmi/m"] = 60 * 127 / 9260000,
+		["mm/h"]  = 3600 * 25.4,
+		["cm/h"]  = 3600 * 2.54,
+		["dm/h"]  = 3600 * 0.254,
+		["m/h"]   = 3600 * 0.0254,
+		["km/h"]  = 3600 * 0.0000254,
+		["in/h"]  = 3600,
+		["ft/h"]  = 3600 / 12,
+		["yd/h"]  = 3600 / 36,
+		["mi/h"]  = 3600 / 63360,
+		["nmi/h"] = 3600 * 127 / 9260000,
+		["mph"]   = 3600 / 63360,
+		["knots"] = 3600 * 127 / 9260000,
+		["mach"]  = 0.0254 / 295,
+	},
+	--- Length units (natural unit: inches)
+	length = {
+		["u"]   = 1 / 0.75,
+		["mm"]  = 25.4,
+		["cm"]  = 2.54,
+		["dm"]  = 0.254,
+		["m"]   = 0.0254,
+		["km"]  = 0.0000254,
+		["in"]  = 1,
+		["ft"]  = 1 / 12,
+		["yd"]  = 1 / 36,
+		["mi"]  = 1 / 63360,
+		["nmi"] = 127 / 9260000,
+	},
+	--- Weight units (natural unit: kilograms)
+	weight = {
+		["g"]  = 1000,
+		["kg"] = 1,
+		["t"]  = 0.001,
+		["oz"] = 1 / 0.028349523125,
+		["lb"] = 1 / 0.45359237,
+	},
 }
 
 --- Converts a value from Source units to the specified unit.
@@ -297,15 +297,15 @@ WireLib.UnitConv = {
 ---@param value number
 ---@return number|nil
 function WireLib.ToUnit(unit, value)
-    for category, factors in pairs(WireLib.UnitConv) do
-        if factors[unit] then
-            if category == "length" or category == "speed" then
-                value = value * 0.75
-            end
+	for category, factors in pairs(WireLib.UnitConv) do
+		if factors[unit] then
+			if category == "length" or category == "speed" then
+				value = value * 0.75
+			end
 
-            return value * factors[unit]
-        end
-    end
+			return value * factors[unit]
+		end
+	end
 end
 
 --- Converts a value from the specified unit to Source units.
@@ -314,15 +314,15 @@ end
 ---@param value number
 ---@return number|nil
 function WireLib.FromUnit(unit, value)
-    for category, factors in pairs(WireLib.UnitConv) do
-        if factors[unit] then
-            if category == "length" or category == "speed" then
-                value = value / 0.75
-            end
+	for category, factors in pairs(WireLib.UnitConv) do
+		if factors[unit] then
+			if category == "length" or category == "speed" then
+				value = value / 0.75
+			end
 
-            return value / factors[unit]
-        end
-    end
+			return value / factors[unit]
+		end
+	end
 end
 
 --- Returns the conversion factor between two units.
@@ -331,12 +331,12 @@ end
 ---@param to string
 ---@return number|nil
 function WireLib.ConvertUnit(from, to)
-    for _, tbl in pairs(WireLib.UnitConv) do
-        if tbl[from] and tbl[to] then
-            return tbl[to] / tbl[from]
-        end
-    end
-    return nil
+	for _, tbl in pairs(WireLib.UnitConv) do
+		if tbl[from] and tbl[to] then
+			return tbl[to] / tbl[from]
+		end
+	end
+	return nil
 end
 
 --- Gets default value of a WireLib type.

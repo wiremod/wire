@@ -36,7 +36,7 @@ end
 function ENT:WriteCell( Address, value )
 	-- 256 KiB limit
 	if Address < 0 or Address >= 262144 then return false end
-  Address = math.floor(Address)
+	Address = math.floor(Address)
 
 	if self.AllowWrite then
 		self.Memory[Address] = value ~= 0 and value or nil

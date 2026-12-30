@@ -475,9 +475,9 @@ end
 
 util.AddNetworkString("wire_interactiveprop_close")
 net.Receive("wire_interactiveprop_close",function(len,ply)
-    local ent = net.ReadEntity()
-    if not ent:IsValid() or ply ~= ent.User then return end
-    ent:Unprompt()
+	local ent = net.ReadEntity()
+	if not ent:IsValid() or ply ~= ent.User then return end
+	ent:Unprompt()
 end)
 
 util.AddNetworkString("wire_interactiveprop_kick")

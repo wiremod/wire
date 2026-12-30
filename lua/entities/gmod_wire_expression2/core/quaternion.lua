@@ -1,5 +1,5 @@
 /******************************************************************************\
-  Quaternion support
+	Quaternion support
 \******************************************************************************/
 
 // TODO: implement more!
@@ -343,9 +343,9 @@ e2function quaternion operator*(quaternion lhs, vector rhs)
 	local rhs2, rhs3, rhs4 = rhs[1], rhs[2], rhs[3]
 	return {
 		-lhs2 * rhs2 - lhs3 * rhs3 - lhs4 * rhs4,
-		 lhs1 * rhs2 + lhs3 * rhs4 - lhs4 * rhs3,
-		 lhs1 * rhs3 + lhs4 * rhs2 - lhs2 * rhs4,
-		 lhs1 * rhs4 + lhs2 * rhs3 - lhs3 * rhs2
+		lhs1 * rhs2 + lhs3 * rhs4 - lhs4 * rhs3,
+		lhs1 * rhs3 + lhs4 * rhs2 - lhs2 * rhs4,
+		lhs1 * rhs4 + lhs2 * rhs3 - lhs3 * rhs2
 	}
 end
 
@@ -354,9 +354,9 @@ e2function quaternion operator*(vector lhs, quaternion rhs)
 	local rhs1, rhs2, rhs3, rhs4 = rhs[1], rhs[2], rhs[3], rhs[4]
 	return {
 		-lhs2 * rhs2 - lhs3 * rhs3 - lhs4 * rhs4,
-		 lhs2 * rhs1 + lhs3 * rhs4 - lhs4 * rhs3,
-		 lhs3 * rhs1 + lhs4 * rhs2 - lhs2 * rhs4,
-		 lhs4 * rhs1 + lhs2 * rhs3 - lhs3 * rhs2
+		lhs2 * rhs1 + lhs3 * rhs4 - lhs4 * rhs3,
+		lhs3 * rhs1 + lhs4 * rhs2 - lhs2 * rhs4,
+		lhs4 * rhs1 + lhs2 * rhs3 - lhs3 * rhs2
 	}
 end
 

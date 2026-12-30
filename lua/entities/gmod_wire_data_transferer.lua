@@ -72,9 +72,9 @@ function ENT:Think()
 	local vForward = self:GetUp()
 
 	local trace = {}
-	   trace.start = vStart
-	   trace.endpos = vStart + (vForward * self:GetBeamLength())
-	   trace.filter = { self }
+	trace.start = vStart
+	trace.endpos = vStart + (vForward * self:GetBeamLength())
+	trace.filter = { self }
 	local trace = util.TraceLine( trace )
 
 	local ent = trace.Entity

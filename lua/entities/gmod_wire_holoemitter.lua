@@ -409,7 +409,7 @@ end
 duplicator.RegisterEntityClass("gmod_wire_holoemitter", WireLib.MakeWireEnt, "Data")
 
 function ENT:UpdateTransmitState()
-    return TRANSMIT_ALWAYS
+	return TRANSMIT_ALWAYS
 end
 
 function ENT:BuildDupeInfo()

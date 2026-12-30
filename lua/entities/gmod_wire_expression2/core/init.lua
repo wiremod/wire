@@ -1,8 +1,8 @@
 AddCSLuaFile()
 
 --[[
-  Expression 2 for Garry's Mod
-  Andreas "Syranide" Svensson, me@syranide.com
+	Expression 2 for Garry's Mod
+	Andreas "Syranide" Svensson, me@syranide.com
 ]]
 
 function wire_expression2_reset_extensions()

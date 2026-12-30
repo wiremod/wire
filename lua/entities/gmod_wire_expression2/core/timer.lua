@@ -1,5 +1,5 @@
 /******************************************************************************\
-  Timer support
+	Timer support
 \******************************************************************************/
 
 local wire_expression2_timers_limit = CreateConVar("wire_expression2_timers_limit", 100, FCVAR_ARCHIVE, "The maximum number of timers that can be created by an E2 chip")

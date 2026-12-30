@@ -233,7 +233,7 @@ function ENT:Explode()
 	end
 
 	local effectdata = EffectData()
-	 effectdata:SetOrigin( self:GetPos() )
+	effectdata:SetOrigin( self:GetPos() )
 	util.Effect( "Explosion", effectdata, true, true )
 
 	if ( self.Removeafter ) then

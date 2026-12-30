@@ -166,10 +166,10 @@ function ENT:WriteCell(Address,value)
 	-- 2041 - Hardware Clear Screen
 
 	if (Address == 2025) or
-		 (Address == 2026) or
-		 (Address == 2027) or
-		 (Address == 2028) or
-		 (Address == 2036) then
+		(Address == 2026) or
+		(Address == 2027) or
+		(Address == 2028) or
+		(Address == 2036) then
 		self.NeedRefresh = true
 	end
 
@@ -701,7 +701,7 @@ function ENT:Draw(flags)
 					)
 				end
 			end
-		 end)
+			end)
 	end
 
 	if self.FrameNeedsFlash == true then

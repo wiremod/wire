@@ -8,7 +8,7 @@ local function resetNetworking(ply)
 		local delay = 1 + i / 2
 
 		-- Trigger a networking call in a staggered + debounced matter.
- 		local nextNetworkTime = math.max(ent.NextNetworkTime, CurTime() + delay)
+		local nextNetworkTime = math.max(ent.NextNetworkTime, CurTime() + delay)
 		ent:RequestNetworkEntities(ply, nextNetworkTime)
 	end
 end
@@ -41,7 +41,7 @@ function ENT:HandleShouldNetworkEntities()
 		return
 	end
 
- 	self:NetworkWireEntities()
+	self:NetworkWireEntities()
 	self:AttachToSaveStateEntity()
 
 	self.ShouldNetworkEntities = false

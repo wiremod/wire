@@ -1,5 +1,5 @@
 /******************************************************************************\
-  Matrix support
+	Matrix support
 \******************************************************************************/
 
 local function clone(a)
@@ -12,11 +12,11 @@ end
 
 
 /******************************************************************************\
-  2x2 Matrices
+	2x2 Matrices
 \******************************************************************************/
 
 registerType("matrix2", "xm2", { 0, 0,
-								 0, 0 },
+	0, 0 },
 	function(self, input)
 		local ret = {}
 		for k,v in pairs(input) do ret[k] = v end
@@ -39,7 +39,7 @@ end
 local function inverse2(a)
 	local det = det2(a)
 	if det == 0 then return { 0, 0,
-							  0, 0 }
+		0, 0 }
 	end
 	return { a[4]/det,	-a[2]/det,
 			-a[3]/det,	 a[1]/det }
@@ -51,34 +51,34 @@ __e2setcost(1) -- approximated
 
 e2function matrix2 matrix2()
 	return { 0, 0,
-			 0, 0 }
+		0, 0 }
 end
 
 __e2setcost(5) -- temporary
 
 e2function matrix2 matrix2(vector2 rv1, vector2 rv2)
 	return { rv1[1], rv2[1],
-			 rv1[2], rv2[2] }
+		rv1[2], rv2[2] }
 end
 
 e2function matrix2 rowMatrix2(vector2 rv1, vector2 rv2)
 	return { rv1[1], rv1[2],
-			 rv2[1], rv2[2] }
+		rv2[1], rv2[2] }
 end
 
 e2function matrix2 matrix2(rv1, rv2, rv3, rv4)
 	return { rv1, rv2,
-			 rv3, rv4 }
+		rv3, rv4 }
 end
 
 e2function matrix2 matrix2(matrix rv1)
 	return { rv1[1], rv2[2],
-			 rv1[4], rv2[5] }
+		rv1[4], rv2[5] }
 end
 
 e2function matrix2 identity2()
 	return { 1, 0,
-			 0, 1 }
+		0, 1 }
 end
 
 e2function number operator_is(matrix2 this)
@@ -102,44 +102,44 @@ end
 
 e2function matrix2 operator_neg(matrix2 rv1)
 	return { -rv1[1], -rv1[2],
-			 -rv1[3], -rv1[4] }
+			-rv1[3], -rv1[4] }
 end
 
 e2function matrix2 operator+(matrix2 rv1, matrix2 rv2)
 	return { rv1[1] + rv2[1], rv1[2] + rv2[2],
-			 rv1[3] + rv2[3], rv1[4] + rv2[4] }
+		rv1[3] + rv2[3], rv1[4] + rv2[4] }
 end
 
 e2function matrix2 operator-(matrix2 rv1, matrix2 rv2)
 	return { rv1[1] - rv2[1], rv1[2] - rv2[2],
-			 rv1[3] - rv2[3], rv1[4] - rv2[4] }
+		rv1[3] - rv2[3], rv1[4] - rv2[4] }
 end
 
 e2function matrix2 operator*(rv1, matrix2 rv2)
 	return { rv1 * rv2[1], rv1 * rv2[2],
-			 rv1 * rv2[3], rv1 * rv2[4] }
+		rv1 * rv2[3], rv1 * rv2[4] }
 end
 
 e2function matrix2 operator*(matrix2 rv1, rv2)
 	return { rv1[1] * rv2, rv1[2] * rv2,
-			 rv1[3] * rv2, rv1[4] * rv2 }
+		rv1[3] * rv2, rv1[4] * rv2 }
 end
 
 e2function vector2 operator*(matrix2 rv1, vector2 rv2)
 	return { rv1[1] * rv2[1] + rv1[2] * rv2[2],
-			 rv1[3] * rv2[1] + rv1[4] * rv2[2] }
+		rv1[3] * rv2[1] + rv1[4] * rv2[2] }
 end
 
 e2function matrix2 operator*(matrix2 rv1, matrix2 rv2)
 	return { rv1[1] * rv2[1] + rv1[2] * rv2[3],
-			 rv1[1] * rv2[2] + rv1[2] * rv2[4],
-			 rv1[3] * rv2[1] + rv1[4] * rv2[3],
-			 rv1[3] * rv2[2] + rv1[4] * rv2[4] }
+		rv1[1] * rv2[2] + rv1[2] * rv2[4],
+		rv1[3] * rv2[1] + rv1[4] * rv2[3],
+		rv1[3] * rv2[2] + rv1[4] * rv2[4] }
 end
 
 e2function matrix2 operator/(matrix2 rv1, rv2)
 	return { rv1[1] / rv2, rv1[2] / rv2,
-			 rv1[3] / rv2, rv1[4] / rv2 }
+		rv1[3] / rv2, rv1[4] / rv2 }
 end
 
 e2function matrix2 operator^(matrix2 rv1, rv2)
@@ -147,18 +147,18 @@ e2function matrix2 operator^(matrix2 rv1, rv2)
 	if rv2 == -1 then return ( inverse2(rv1) )
 
 	elseif rv2 == 0 then return { 1, 0,
-								  0, 1 }
+			0, 1 }
 
 	elseif rv2 == 1 then return rv1
 
 	elseif rv2 == 2 then
 		return { rv1[1] * rv1[1] + rv1[2] * rv1[3],
-				 rv1[1] * rv1[2] + rv1[2] * rv1[4],
-				 rv1[3] * rv1[1] + rv1[4] * rv1[3],
-				 rv1[3] * rv1[2] + rv1[4] * rv1[4] }
+			rv1[1] * rv1[2] + rv1[2] * rv1[4],
+			rv1[3] * rv1[1] + rv1[4] * rv1[3],
+			rv1[3] * rv1[2] + rv1[4] * rv1[4] }
 
 	else return { 0, 0,
-				  0, 0 }
+			0, 0 }
 	end
 end
 
@@ -328,22 +328,22 @@ end
 
 e2function matrix2 transpose(matrix2 rv1)
 	return { rv1[1], rv1[3],
-			 rv1[2], rv1[4] }
+		rv1[2], rv1[4] }
 end
 
 e2function matrix2 adj(matrix2 rv1)
 	return {  rv1[4], -rv1[2],
-			 -rv1[3],  rv1[1] }
+			-rv1[3],  rv1[1] }
 end
 
 
 /******************************************************************************\
-  3x3 Matrices
+	3x3 Matrices
 \******************************************************************************/
 
 registerType("matrix", "m", { 0, 0, 0,
-							  0, 0, 0,
-							  0, 0, 0 },
+	0, 0, 0,
+	0, 0, 0 },
 	function(self, input)
 		local ret = {}
 		for k,v in pairs(input) do ret[k] = v end
@@ -364,8 +364,8 @@ registerType("matrix", "m", { 0, 0, 0,
 
 local function transpose3(a)
 	return { a[1], a[4], a[7],
-			 a[2], a[5], a[8],
-			 a[3], a[6], a[9] }
+				a[2], a[5], a[8],
+				a[3], a[6], a[9] }
 end
 
 local function adj3(a)
@@ -377,19 +377,19 @@ end
 
 local function det3(a)
 	return ( a[1] * (a[5] * a[9] - a[8] * a[6]) -
-			 a[2] * (a[4] * a[9] - a[7] * a[6]) +
-			 a[3] * (a[4] * a[8] - a[7] * a[5]) )
+		a[2] * (a[4] * a[9] - a[7] * a[6]) +
+		a[3] * (a[4] * a[8] - a[7] * a[5]) )
 end
 
 local function inverse3(a)
 	local det = det3(a)
 	if det == 0 then return { 0, 0, 0,
-							  0, 0, 0,
-							  0, 0, 0 }
+		0, 0, 0,
+		0, 0, 0 }
 	end
 	return { (a[5] * a[9] - a[8] * a[6])/det,	(a[8] * a[3] - a[2] * a[9])/det,	(a[2] * a[6] - a[5] * a[3])/det,
-			 (a[7] * a[6] - a[4] * a[9])/det,	(a[1] * a[9] - a[7] * a[3])/det,	(a[4] * a[3] - a[1] * a[6])/det,
-			 (a[4] * a[8] - a[7] * a[5])/det,	(a[7] * a[2] - a[1] * a[8])/det,	(a[1] * a[5] - a[4] * a[2])/det }
+		(a[7] * a[6] - a[4] * a[9])/det,	(a[1] * a[9] - a[7] * a[3])/det,	(a[4] * a[3] - a[1] * a[6])/det,
+		(a[4] * a[8] - a[7] * a[5])/det,	(a[7] * a[2] - a[1] * a[8])/det,	(a[1] * a[5] - a[4] * a[2])/det }
 end
 
 // Converts a rotation matrix to angle form (assumes matrix is orthogonal)
@@ -408,40 +408,40 @@ __e2setcost(1) -- approximated
 
 e2function matrix matrix()
 	return { 0, 0, 0,
-			 0, 0, 0,
-			 0, 0, 0 }
+		0, 0, 0,
+		0, 0, 0 }
 end
 
 __e2setcost(5) -- temporary
 
 e2function matrix matrix(vector rv1, vector rv2, vector rv3)
 	return { rv1[1], rv2[1], rv3[1],
-			 rv1[2], rv2[2], rv3[2],
-			 rv1[3], rv2[3], rv3[3] }
+		rv1[2], rv2[2], rv3[2],
+		rv1[3], rv2[3], rv3[3] }
 end
 
 e2function matrix rowMatrix(vector rv1, vector rv2, vector rv3)
 	return { rv1[1], rv1[2], rv1[3],
-			 rv2[1], rv2[2], rv2[3],
-			 rv3[1], rv3[2], rv3[3],}
+		rv2[1], rv2[2], rv2[3],
+		rv3[1], rv3[2], rv3[3],}
 end
 
 e2function matrix matrix(rv1, rv2, rv3, rv4, rv5, rv6, rv7, rv8, rv9)
 	return { rv1, rv2, rv3,
-			 rv4, rv5, rv6,
-			 rv7, rv8, rv9 }
+		rv4, rv5, rv6,
+		rv7, rv8, rv9 }
 end
 
 e2function matrix matrix(matrix2 rv1)
 	return { rv1[1], rv1[2], 0,
-			 rv1[3], rv1[4], 0,
-			 0,		 0,		 0 }
+		rv1[3], rv1[4], 0,
+		0,		 0,		 0 }
 end
 
 e2function matrix identity()
 	return { 1, 0, 0,
-			 0, 1, 0,
-			 0, 0, 1 }
+		0, 1, 0,
+		0, 0, 1 }
 end
 
 e2function number operator_is(matrix this)
@@ -470,56 +470,56 @@ end
 
 e2function matrix operator_neg(matrix rv1)
 	return { -rv1[1], -rv1[2], -rv1[3],
-			 -rv1[4], -rv1[5], -rv1[6],
-			 -rv1[7], -rv1[8], -rv1[9] }
+			-rv1[4], -rv1[5], -rv1[6],
+			-rv1[7], -rv1[8], -rv1[9] }
 end
 
 e2function matrix operator+(matrix rv1, matrix rv2)
 	return { rv1[1] + rv2[1], rv1[2] + rv2[2], rv1[3] + rv2[3],
-			 rv1[4] + rv2[4], rv1[5] + rv2[5], rv1[6] + rv2[6],
-			 rv1[7] + rv2[7], rv1[8] + rv2[8], rv1[9] + rv2[9] }
+		rv1[4] + rv2[4], rv1[5] + rv2[5], rv1[6] + rv2[6],
+		rv1[7] + rv2[7], rv1[8] + rv2[8], rv1[9] + rv2[9] }
 end
 
 e2function matrix operator-(matrix rv1, matrix rv2)
 	return { rv1[1] - rv2[1], rv1[2] - rv2[2], rv1[3] - rv2[3],
-			 rv1[4] - rv2[4], rv1[5] - rv2[5], rv1[6] - rv2[6],
-			 rv1[7] - rv2[7], rv1[8] - rv2[8], rv1[9] - rv2[9] }
+		rv1[4] - rv2[4], rv1[5] - rv2[5], rv1[6] - rv2[6],
+		rv1[7] - rv2[7], rv1[8] - rv2[8], rv1[9] - rv2[9] }
 end
 
 e2function matrix operator*(rv1, matrix rv2)
 	return { rv1 * rv2[1], rv1 * rv2[2], rv1 * rv2[3],
-			 rv1 * rv2[4], rv1 * rv2[5], rv1 * rv2[6],
-			 rv1 * rv2[7], rv1 * rv2[8], rv1 * rv2[9] }
+		rv1 * rv2[4], rv1 * rv2[5], rv1 * rv2[6],
+		rv1 * rv2[7], rv1 * rv2[8], rv1 * rv2[9] }
 end
 
 e2function matrix operator*(matrix rv1, rv2)
 	return { rv1[1] * rv2, rv1[2] * rv2, rv1[3] * rv2,
-			 rv1[4] * rv2, rv1[5] * rv2, rv1[6] * rv2,
-			 rv1[7] * rv2, rv1[8] * rv2, rv1[9] * rv2 }
+		rv1[4] * rv2, rv1[5] * rv2, rv1[6] * rv2,
+		rv1[7] * rv2, rv1[8] * rv2, rv1[9] * rv2 }
 end
 
 e2function vector operator*(matrix rv1, vector rv2)
 	return Vector( rv1[1] * rv2[1] + rv1[2] * rv2[2] + rv1[3] * rv2[3],
-			 rv1[4] * rv2[1] + rv1[5] * rv2[2] + rv1[6] * rv2[3],
-			 rv1[7] * rv2[1] + rv1[8] * rv2[2] + rv1[9] * rv2[3] )
+		rv1[4] * rv2[1] + rv1[5] * rv2[2] + rv1[6] * rv2[3],
+		rv1[7] * rv2[1] + rv1[8] * rv2[2] + rv1[9] * rv2[3] )
 end
 
 e2function matrix operator*(matrix rv1, matrix rv2)
 	return { rv1[1] * rv2[1] + rv1[2] * rv2[4] + rv1[3] * rv2[7],
-			 rv1[1] * rv2[2] + rv1[2] * rv2[5] + rv1[3] * rv2[8],
-			 rv1[1] * rv2[3] + rv1[2] * rv2[6] + rv1[3] * rv2[9],
-			 rv1[4] * rv2[1] + rv1[5] * rv2[4] + rv1[6] * rv2[7],
-			 rv1[4] * rv2[2] + rv1[5] * rv2[5] + rv1[6] * rv2[8],
-			 rv1[4] * rv2[3] + rv1[5] * rv2[6] + rv1[6] * rv2[9],
-			 rv1[7] * rv2[1] + rv1[8] * rv2[4] + rv1[9] * rv2[7],
-			 rv1[7] * rv2[2] + rv1[8] * rv2[5] + rv1[9] * rv2[8],
-			 rv1[7] * rv2[3] + rv1[8] * rv2[6] + rv1[9] * rv2[9] }
+		rv1[1] * rv2[2] + rv1[2] * rv2[5] + rv1[3] * rv2[8],
+		rv1[1] * rv2[3] + rv1[2] * rv2[6] + rv1[3] * rv2[9],
+		rv1[4] * rv2[1] + rv1[5] * rv2[4] + rv1[6] * rv2[7],
+		rv1[4] * rv2[2] + rv1[5] * rv2[5] + rv1[6] * rv2[8],
+		rv1[4] * rv2[3] + rv1[5] * rv2[6] + rv1[6] * rv2[9],
+		rv1[7] * rv2[1] + rv1[8] * rv2[4] + rv1[9] * rv2[7],
+		rv1[7] * rv2[2] + rv1[8] * rv2[5] + rv1[9] * rv2[8],
+		rv1[7] * rv2[3] + rv1[8] * rv2[6] + rv1[9] * rv2[9] }
 end
 
 e2function matrix operator/(matrix rv1, rv2)
 	return { rv1[1] / rv2, rv1[2] / rv2, rv1[3] / rv2,
-			 rv1[4] / rv2, rv1[5] / rv2, rv1[6] / rv2,
-			 rv1[7] / rv2, rv1[8] / rv2, rv1[9] / rv2 }
+		rv1[4] / rv2, rv1[5] / rv2, rv1[6] / rv2,
+		rv1[7] / rv2, rv1[8] / rv2, rv1[9] / rv2 }
 end
 
 e2function matrix operator^(matrix rv1, rv2)
@@ -527,25 +527,25 @@ e2function matrix operator^(matrix rv1, rv2)
 	if rv2 == -1 then return ( inverse3(rv1) )
 
 	elseif rv2 == 0 then return { 1, 0, 0,
-								  0, 1, 0,
-								  0, 0, 1 }
+			0, 1, 0,
+			0, 0, 1 }
 
 	elseif rv2 == 1 then return rv1
 
 	elseif rv2 == 2 then
 		return { rv1[1] * rv1[1] + rv1[2] * rv1[4] + rv1[3] * rv1[7],
-				 rv1[1] * rv1[2] + rv1[2] * rv1[5] + rv1[3] * rv1[8],
-				 rv1[1] * rv1[3] + rv1[2] * rv1[6] + rv1[3] * rv1[9],
-				 rv1[4] * rv1[1] + rv1[5] * rv1[4] + rv1[6] * rv1[7],
-				 rv1[4] * rv1[2] + rv1[5] * rv1[5] + rv1[6] * rv1[8],
-				 rv1[4] * rv1[3] + rv1[5] * rv1[6] + rv1[6] * rv1[9],
-				 rv1[7] * rv1[1] + rv1[8] * rv1[4] + rv1[9] * rv1[7],
-				 rv1[7] * rv1[2] + rv1[8] * rv1[5] + rv1[9] * rv1[8],
-				 rv1[7] * rv1[3] + rv1[8] * rv1[6] + rv1[9] * rv1[9] }
+			rv1[1] * rv1[2] + rv1[2] * rv1[5] + rv1[3] * rv1[8],
+			rv1[1] * rv1[3] + rv1[2] * rv1[6] + rv1[3] * rv1[9],
+			rv1[4] * rv1[1] + rv1[5] * rv1[4] + rv1[6] * rv1[7],
+			rv1[4] * rv1[2] + rv1[5] * rv1[5] + rv1[6] * rv1[8],
+			rv1[4] * rv1[3] + rv1[5] * rv1[6] + rv1[6] * rv1[9],
+			rv1[7] * rv1[1] + rv1[8] * rv1[4] + rv1[9] * rv1[7],
+			rv1[7] * rv1[2] + rv1[8] * rv1[5] + rv1[9] * rv1[8],
+			rv1[7] * rv1[3] + rv1[8] * rv1[6] + rv1[9] * rv1[9] }
 
 	else return { 0, 0, 0,
-				  0, 0, 0,
-				  0, 0, 0 }
+			0, 0, 0,
+			0, 0, 0 }
 	end
 end
 
@@ -745,14 +745,14 @@ end
 
 e2function matrix matrix:setDiagonal(vector rv2)
 	return { rv2[1], this[4], this[7],
-			 this[2], rv2[2], this[8],
-			 this[3], this[6], rv2[3] }
+		this[2], rv2[2], this[8],
+		this[3], this[6], rv2[3] }
 end
 
 e2function matrix matrix:setDiagonal(rv2, rv3, rv4)
 	return { rv2, this[4], this[7],
-			 this[2], rv3, this[8],
-			 this[3], this[6], rv4 }
+		this[2], rv3, this[8],
+		this[3], this[6], rv4 }
 end
 
 /******************************************************************************/
@@ -772,14 +772,14 @@ end
 
 e2function matrix transpose(matrix rv1)
 	return { rv1[1], rv1[4], rv1[7],
-			 rv1[2], rv1[5], rv1[8],
-			 rv1[3], rv1[6], rv1[9] }
+		rv1[2], rv1[5], rv1[8],
+		rv1[3], rv1[6], rv1[9] }
 end
 
 e2function matrix adj(matrix rv1)
 	return { rv1[5] * rv1[9] - rv1[8] * rv1[6],	rv1[8] * rv1[3] - rv1[2] * rv1[9],	rv1[2] * rv1[6] - rv1[5] * rv1[3],
-			 rv1[7] * rv1[6] - rv1[4] * rv1[9],	rv1[1] * rv1[9] - rv1[7] * rv1[3],	rv1[4] * rv1[3] - rv1[1] * rv1[6],
-			 rv1[4] * rv1[8] - rv1[7] * rv1[5],	rv1[7] * rv1[2] - rv1[1] * rv1[8],	rv1[1] * rv1[5] - rv1[4] * rv1[2] }
+		rv1[7] * rv1[6] - rv1[4] * rv1[9],	rv1[1] * rv1[9] - rv1[7] * rv1[3],	rv1[4] * rv1[3] - rv1[1] * rv1[6],
+		rv1[4] * rv1[8] - rv1[7] * rv1[5],	rv1[7] * rv1[2] - rv1[1] * rv1[8],	rv1[1] * rv1[5] - rv1[4] * rv1[2] }
 end
 
 /******************************************************************************/
@@ -788,8 +788,8 @@ end
 e2function matrix matrix(entity rv1)
 	if(!IsValid(rv1)) then
 		return { 0, 0, 0,
-				 0, 0, 0,
-				 0, 0, 0 }
+			0, 0, 0,
+			0, 0, 0 }
 	end
 	local factor = 10000
 	local pos = rv1:GetPos()
@@ -797,8 +797,8 @@ e2function matrix matrix(entity rv1)
 	local y = rv1:LocalToWorld(Vector(0,factor,0)) - pos
 	local z = rv1:LocalToWorld(Vector(0,0,factor)) - pos
 	return { x.x/factor, y.x/factor, z.x/factor,
-			 x.y/factor, y.y/factor, z.y/factor,
-			 x.z/factor, y.z/factor, z.z/factor }
+		x.y/factor, y.y/factor, z.y/factor,
+		x.z/factor, y.z/factor, z.z/factor }
 end
 
 e2function vector matrix:x()
@@ -827,7 +827,7 @@ e2function matrix matrix(angle ang)
 end
 
 e2function angle matrix:toAngle()
-  return toEulerZYX(this[1], this[4], this[7], this[8], this[9])
+	return toEulerZYX(this[1], this[4], this[7], this[8], this[9])
 end
 
 // Create a rotation matrix in the format (v,n) where v is the axis direction vector and n is degrees (right-handed rotation)
@@ -838,8 +838,8 @@ e2function matrix mRotation(vector rv1, rv2)
 	if len == 1 then vec = rv1
 	elseif len > 0 then vec = Vector(rv1[1] / len, rv1[2] / len, rv1[3] / len)
 	else return { 0, 0, 0,
-				  0, 0, 0,
-				  0, 0, 0 }
+			0, 0, 0,
+			0, 0, 0 }
 	end
 
 	local vec2 = Vector( vec[1] * vec[1], vec[2] * vec[2], vec[3] * vec[3] )
@@ -848,24 +848,24 @@ e2function matrix mRotation(vector rv1, rv2)
 	local sin = math.sin(a)
 	local cosmin = 1 - cos
 	return { vec2[1] + (1 - vec2[1]) * cos,
-			 vec[1] * vec[2] * cosmin - vec[3] * sin,
-			 vec[1] * vec[3] * cosmin + vec[2] * sin,
-			 vec[1] * vec[2] * cosmin + vec[3] * sin,
-			 vec2[2] + (1 - vec2[2]) * cos,
-			 vec[2] * vec[3] * cosmin - vec[1] * sin,
-			 vec[1] * vec[3] * cosmin - vec[2] * sin,
-			 vec[2] * vec[3] * cosmin + vec[1] * sin,
-			 vec2[3] + (1 - vec2[3]) * cos }
+		vec[1] * vec[2] * cosmin - vec[3] * sin,
+		vec[1] * vec[3] * cosmin + vec[2] * sin,
+		vec[1] * vec[2] * cosmin + vec[3] * sin,
+		vec2[2] + (1 - vec2[2]) * cos,
+		vec[2] * vec[3] * cosmin - vec[1] * sin,
+		vec[1] * vec[3] * cosmin - vec[2] * sin,
+		vec[2] * vec[3] * cosmin + vec[1] * sin,
+		vec2[3] + (1 - vec2[3]) * cos }
 end
 
 /******************************************************************************\
-  4x4 Matrices
+	4x4 Matrices
 \******************************************************************************/
 
 registerType("matrix4", "xm4", { 0, 0, 0, 0,
-								 0, 0, 0, 0,
-								 0, 0, 0, 0,
-								 0, 0, 0, 0 },
+	0, 0, 0, 0,
+	0, 0, 0, 0,
+	0, 0, 0, 0 },
 	function(self, input)
 		local ret = {}
 		for k,v in pairs(input) do ret[k] = v end
@@ -884,60 +884,60 @@ __e2setcost(1) -- approximated
 
 e2function matrix4 matrix4()
 	return { 0, 0, 0, 0,
-			 0, 0, 0, 0,
-			 0, 0, 0, 0,
-			 0, 0, 0, 0 }
+		0, 0, 0, 0,
+		0, 0, 0, 0,
+		0, 0, 0, 0 }
 end
 
 __e2setcost(5) -- temporary
 
 e2function matrix4 matrix4(vector4 rv1, vector4 rv2, vector4 rv3, vector4 rv4)
 	return { rv1[1], rv2[1], rv3[1], rv4[1],
-			 rv1[2], rv2[2], rv3[2], rv4[2],
-			 rv1[3], rv2[3], rv3[3], rv4[3],
-			 rv1[4], rv2[4], rv3[4], rv4[4] }
+		rv1[2], rv2[2], rv3[2], rv4[2],
+		rv1[3], rv2[3], rv3[3], rv4[3],
+		rv1[4], rv2[4], rv3[4], rv4[4] }
 end
 
 e2function matrix4 rowMatrix4(vector4 rv1, vector4 rv2, vector4 rv3, vector4 rv4)
 	return { rv1[1], rv1[2], rv1[3], rv1[4],
-			 rv2[1], rv2[2], rv2[3], rv2[4],
-			 rv3[1], rv3[2], rv3[3], rv3[4],
-			 rv4[1], rv4[2], rv4[3], rv4[4] }
+		rv2[1], rv2[2], rv2[3], rv2[4],
+		rv3[1], rv3[2], rv3[3], rv3[4],
+		rv4[1], rv4[2], rv4[3], rv4[4] }
 end
 
 e2function matrix4 matrix4(rv1, rv2, rv3, rv4, rv5, rv6, rv7, rv8, rv9, rv10, rv11, rv12, rv13, rv14, rv15, rv16)
 	return { rv1, rv2, rv3, rv4,
-			 rv5, rv6, rv7, rv8,
-			 rv9, rv10, rv11, rv12,
-			 rv13, rv14, rv15, rv16 }
+		rv5, rv6, rv7, rv8,
+		rv9, rv10, rv11, rv12,
+		rv13, rv14, rv15, rv16 }
 end
 
 e2function matrix4 matrix4(matrix2 rv1)
 	return { rv1[1], rv1[2], 0, 0,
-			 rv1[3], rv1[4], 0, 0,
-			 0,		 0,		 0, 0,
-			 0,		 0,		 0, 0 }
+		rv1[3], rv1[4], 0, 0,
+		0,		 0,		 0, 0,
+		0,		 0,		 0, 0 }
 end
 
 e2function matrix4 matrix4(matrix2 rv1, matrix2 rv2, matrix2 rv3, matrix2 rv4)
 	return { rv1[1], rv1[2], rv2[1], rv2[2],
-			 rv1[3], rv1[4], rv2[3], rv2[4],
-			 rv3[1], rv3[2], rv4[1], rv4[2],
-			 rv3[3], rv3[4], rv4[3], rv4[4] }
+		rv1[3], rv1[4], rv2[3], rv2[4],
+		rv3[1], rv3[2], rv4[1], rv4[2],
+		rv3[3], rv3[4], rv4[3], rv4[4] }
 end
 
 e2function matrix4 matrix4(matrix rv1)
 	return { rv1[1], rv1[2], rv1[3], 0,
-			 rv1[4], rv1[5], rv1[6], 0,
-			 rv1[7], rv1[8], rv1[9], 0,
-			 0,		 0,		 0,		 0 }
+		rv1[4], rv1[5], rv1[6], 0,
+		rv1[7], rv1[8], rv1[9], 0,
+		0,		 0,		 0,		 0 }
 end
 
 e2function matrix4 identity4()
 	return { 1, 0, 0, 0,
-			 0, 1, 0, 0,
-			 0, 0, 1, 0,
-			 0, 0, 0, 1 }
+		0, 1, 0, 0,
+		0, 0, 1, 0,
+		0, 0, 0, 1 }
 end
 
 e2function number operator_is(matrix4 this)
@@ -974,44 +974,44 @@ end
 
 e2function matrix4 operator_neg(matrix4 rv1)
 	return { -rv1[1],	-rv1[2],	-rv1[3],	-rv1[4],
-			 -rv1[5],	-rv1[6],	-rv1[7],	-rv1[8],
-			 -rv1[9],	-rv1[10],	-rv1[11],	-rv1[12],
-			 -rv1[13],	-rv1[14],	-rv1[15],	-rv1[16] }
+			-rv1[5],	-rv1[6],	-rv1[7],	-rv1[8],
+			-rv1[9],	-rv1[10],	-rv1[11],	-rv1[12],
+			-rv1[13],	-rv1[14],	-rv1[15],	-rv1[16] }
 end
 
 e2function matrix4 operator+(matrix4 rv1, matrix4 rv2)
 	return { rv1[1] + rv2[1],	rv1[2] + rv2[2],	rv1[3] + rv2[3],	rv1[4] + rv2[4],
-			 rv1[5] + rv2[5],	rv1[6] + rv2[6],	rv1[7] + rv2[7],	rv1[8] + rv2[8],
-			 rv1[9] + rv2[9],	rv1[10] + rv2[10],	rv1[11] + rv2[11],	rv1[12] + rv2[12],
-			 rv1[13] + rv2[13],	rv1[14] + rv2[14],	rv1[15] + rv2[15],	rv1[16] + rv2[16] }
+		rv1[5] + rv2[5],	rv1[6] + rv2[6],	rv1[7] + rv2[7],	rv1[8] + rv2[8],
+		rv1[9] + rv2[9],	rv1[10] + rv2[10],	rv1[11] + rv2[11],	rv1[12] + rv2[12],
+		rv1[13] + rv2[13],	rv1[14] + rv2[14],	rv1[15] + rv2[15],	rv1[16] + rv2[16] }
 end
 
 e2function matrix4 operator-(matrix4 rv1, matrix4 rv2)
 	return { rv1[1] - rv2[1],	rv1[2] - rv2[2],	rv1[3] - rv2[3],	rv1[4] - rv2[4],
-			 rv1[5] - rv2[5],	rv1[6] - rv2[6],	rv1[7] - rv2[7],	rv1[8] - rv2[8],
-			 rv1[9] - rv2[9],	rv1[10] - rv2[10],	rv1[11] - rv2[11],	rv1[12] - rv2[12],
-			 rv1[13] - rv2[13],	rv1[14] - rv2[14],	rv1[15] - rv2[15],	rv1[16] - rv2[16] }
+		rv1[5] - rv2[5],	rv1[6] - rv2[6],	rv1[7] - rv2[7],	rv1[8] - rv2[8],
+		rv1[9] - rv2[9],	rv1[10] - rv2[10],	rv1[11] - rv2[11],	rv1[12] - rv2[12],
+		rv1[13] - rv2[13],	rv1[14] - rv2[14],	rv1[15] - rv2[15],	rv1[16] - rv2[16] }
 end
 
 e2function matrix4 operator*(rv1, matrix4 rv2)
 	return { rv1 * rv2[1],	rv1 * rv2[2],	rv1 * rv2[3],	rv1 * rv2[4],
-			 rv1 * rv2[5],	rv1 * rv2[6],	rv1 * rv2[7],	rv1 * rv2[8],
-			 rv1 * rv2[9],	rv1 * rv2[10],	rv1 * rv2[11],	rv1 * rv2[12],
-			 rv1 * rv2[13],	rv1 * rv2[14],	rv1 * rv2[15],	rv1 * rv2[16] }
+		rv1 * rv2[5],	rv1 * rv2[6],	rv1 * rv2[7],	rv1 * rv2[8],
+		rv1 * rv2[9],	rv1 * rv2[10],	rv1 * rv2[11],	rv1 * rv2[12],
+		rv1 * rv2[13],	rv1 * rv2[14],	rv1 * rv2[15],	rv1 * rv2[16] }
 end
 
 e2function matrix4 operator*(matrix4 rv1, rv2)
 	return { rv1[1] * rv2,	rv1[2] * rv2,	rv1[3] * rv2,	rv1[4] * rv2,
-			 rv1[5] * rv2,	rv1[6] * rv2,	rv1[7] * rv2,	rv1[8] * rv2,
-			 rv1[9] * rv2,	rv1[10] * rv2,	rv1[11] * rv2,	rv1[12] * rv2,
-			 rv1[13] * rv2,	rv1[14] * rv2,	rv1[15] * rv2,	rv1[16] * rv2 }
+		rv1[5] * rv2,	rv1[6] * rv2,	rv1[7] * rv2,	rv1[8] * rv2,
+		rv1[9] * rv2,	rv1[10] * rv2,	rv1[11] * rv2,	rv1[12] * rv2,
+		rv1[13] * rv2,	rv1[14] * rv2,	rv1[15] * rv2,	rv1[16] * rv2 }
 end
 
 e2function vector4 operator*(matrix4 rv1, vector4 rv2)
 	return { rv1[1] * rv2[1] + rv1[2] * rv2[2] + rv1[3] * rv2[3] + rv1[4] * rv2[4],
-			 rv1[5] * rv2[1] + rv1[6] * rv2[2] + rv1[7] * rv2[3] + rv1[8] * rv2[4],
-			 rv1[9] * rv2[1] + rv1[10] * rv2[2] + rv1[11] * rv2[3] + rv1[12] * rv2[4],
-			 rv1[13] * rv2[1] + rv1[14] * rv2[2] + rv1[15] * rv2[3] + rv1[16] * rv2[4] }
+		rv1[5] * rv2[1] + rv1[6] * rv2[2] + rv1[7] * rv2[3] + rv1[8] * rv2[4],
+		rv1[9] * rv2[1] + rv1[10] * rv2[2] + rv1[11] * rv2[3] + rv1[12] * rv2[4],
+		rv1[13] * rv2[1] + rv1[14] * rv2[2] + rv1[15] * rv2[3] + rv1[16] * rv2[4] }
 end
 
 e2function matrix4 operator*(matrix4 lhs, matrix4 rhs)
@@ -1037,9 +1037,9 @@ end
 
 e2function matrix4 operator/(matrix4 rv1, rv2)
 	return { rv1[1] / rv2,	rv1[2] / rv2,	rv1[3] / rv2,	rv1[4] / rv2,
-			 rv1[5] / rv2,	rv1[6] / rv2,	rv1[7] / rv2,	rv1[8] / rv2,
-			 rv1[9] / rv2,	rv1[10] / rv2,	rv1[11] / rv2,	rv1[12] / rv2,
-			 rv1[13] / rv2,	rv1[14] / rv2,	rv1[15] / rv2,	rv1[16] / rv2 }
+		rv1[5] / rv2,	rv1[6] / rv2,	rv1[7] / rv2,	rv1[8] / rv2,
+		rv1[9] / rv2,	rv1[10] / rv2,	rv1[11] / rv2,	rv1[12] / rv2,
+		rv1[13] / rv2,	rv1[14] / rv2,	rv1[15] / rv2,	rv1[16] / rv2 }
 end
 
 e2function matrix4 operator^(matrix4 lhs, rhs)
@@ -1047,9 +1047,9 @@ e2function matrix4 operator^(matrix4 lhs, rhs)
 	//if rhs == -1 then return ( inverse4(lhs) )
 
 	if rhs == 0 then 	return { 1, 0, 0, 0,
-								 0, 1, 0, 0,
-								 0, 0, 1, 0,
-								 0, 0, 0, 1 }
+		0, 1, 0, 0,
+		0, 0, 1, 0,
+		0, 0, 0, 1 }
 
 	elseif rhs == 1 then return lhs
 
@@ -1074,9 +1074,9 @@ e2function matrix4 operator^(matrix4 lhs, rhs)
 		}
 
 	else return { 0, 0, 0, 0,
-				  0, 0, 0, 0,
-				  0, 0, 0, 0,
-				  0, 0, 0, 0 }
+			0, 0, 0, 0,
+			0, 0, 0, 0,
+			0, 0, 0, 0 }
 	end
 end
 
@@ -1318,16 +1318,16 @@ end
 
 e2function matrix4 matrix4:setDiagonal(vector4 rv2)
 	return { rv2[1], this[2], this[3], this[4],
-			 this[5], rv2[2], this[7], this[8],
-			 this[9], this[10], rv2[3], this[12],
-			 this[13], this[14], this[15], rv2[4] }
+		this[5], rv2[2], this[7], this[8],
+		this[9], this[10], rv2[3], this[12],
+		this[13], this[14], this[15], rv2[4] }
 end
 
 e2function matrix4 matrix4:setDiagonal(rv2, rv3, rv4, rv5)
 	return { rv2, this[2], this[3], this[4],
-			 this[5], rv3, this[7], this[8],
-			 this[9], this[10], rv4, this[12],
-			 this[13], this[14], this[15], rv5 }
+		this[5], rv3, this[7], this[8],
+		this[9], this[10], rv4, this[12],
+		this[13], this[14], this[15], rv5 }
 end
 
 /******************************************************************************/
@@ -1343,9 +1343,9 @@ end
 
 e2function matrix4 transpose(matrix4 rv1)
 	return { rv1[1], rv1[5], rv1[9], rv1[13],
-			 rv1[2], rv1[6], rv1[10], rv1[14],
-			 rv1[3], rv1[7], rv1[11], rv1[15],
-			 rv1[4], rv1[8], rv1[12], rv1[16] }
+		rv1[2], rv1[6], rv1[10], rv1[14],
+		rv1[3], rv1[7], rv1[11], rv1[15],
+		rv1[4], rv1[8], rv1[12], rv1[16] }
 end
 
 // find the inverse for a standard affine transformation matix
@@ -1354,9 +1354,9 @@ e2function matrix4 inverseA(matrix4 rv1)
 	local t2 = rv1[2] * rv1[4] + rv1[6] * rv1[8] + rv1[10] * rv1[12]
 	local t3 = rv1[3] * rv1[4] + rv1[7] * rv1[8] + rv1[11] * rv1[12]
 	return { rv1[1], rv1[5], rv1[9],  -t1,
-			 rv1[2], rv1[6], rv1[10], -t2,
-			 rv1[3], rv1[7], rv1[11], -t3,
-			 0, 0, 0, 1 }
+		rv1[2], rv1[6], rv1[10], -t2,
+		rv1[3], rv1[7], rv1[11], -t3,
+		0, 0, 0, 1 }
 end
 
 /******************************************************************************/
@@ -1365,9 +1365,9 @@ end
 e2function matrix4 matrix4(entity rv1)
 	if(!IsValid(rv1)) then
 		return { 0, 0, 0, 0,
-				 0, 0, 0, 0,
-				 0, 0, 0, 0,
-				 0, 0, 0, 0 }
+			0, 0, 0, 0,
+			0, 0, 0, 0,
+			0, 0, 0, 0 }
 	end
 	local factor = 10000
 	local pos = rv1:GetPos()
@@ -1375,9 +1375,9 @@ e2function matrix4 matrix4(entity rv1)
 	local y = rv1:LocalToWorld(Vector(0,factor,0)) - pos
 	local z = rv1:LocalToWorld(Vector(0,0,factor)) - pos
 	return { x.x/factor, y.x/factor, z.x/factor, pos.x,
-			 x.y/factor, y.y/factor, z.y/factor, pos.y,
-			 x.z/factor, y.z/factor, z.z/factor, pos.z,
-			 0, 0, 0, 1 }
+		x.y/factor, y.y/factor, z.y/factor, pos.y,
+		x.z/factor, y.z/factor, z.z/factor, pos.z,
+		0, 0, 0, 1 }
 end
 
 e2function vector matrix4:x()
@@ -1425,13 +1425,13 @@ e2function matrix4 matrix4(angle ang, vector pos)
 end
 
 e2function angle matrix4:toAngle()
-  return toEulerZYX(this[1], this[5], this[9], this[10], this[11])
+	return toEulerZYX(this[1], this[5], this[9], this[10], this[11])
 end
 
 e2function matrix matrix4:rotationMatrix()
-  return {
-    this[1], this[2], this[3],
-    this[5], this[6], this[7],
-    this[9], this[10], this[11],
-  }
+	return {
+		this[1], this[2], this[3],
+		this[5], this[6], this[7],
+		this[9], this[10], this[11],
+	}
 end

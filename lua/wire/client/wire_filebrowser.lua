@@ -211,7 +211,7 @@ local function ShowFolder(self, path)
 end
 
 --[[---------------------------------------------------------
-   Name: Init
+	Name: Init
 -----------------------------------------------------------]]
 function PANEL:Init()
 	self.TimedpairsName = "wire_filebrowser_items_" .. tostring({})

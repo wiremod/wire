@@ -105,7 +105,7 @@ function EGP:SendQueueItem( ply )
 					local context = v.context
 					if (context) then
 						local owner = context.player
-						 -- Check if friends, whether or not the E2 is already executing, and if the E2 wants to be triggered by the queue system regarding the screen in question.
+						-- Check if friends, whether or not the E2 is already executing, and if the E2 wants to be triggered by the queue system regarding the screen in question.
 						if (E2Lib.isFriend( ply, owner ) and context.data and context.data.EGP and context.data.EGP.RunOnEGP and context.data.EGP.RunOnEGP[Ent] == true) then
 							v:Execute()
 						end

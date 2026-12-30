@@ -246,13 +246,13 @@ end
 
 -- Saving Screen width and height
 if CLIENT then
-    hook.Add( "InitPostEntity", "EGP_ScrWH_Init", function()
-        RunConsoleCommand("EGP_ScrWH", ScrW(), ScrH())
-    end )
+	hook.Add( "InitPostEntity", "EGP_ScrWH_Init", function()
+		RunConsoleCommand("EGP_ScrWH", ScrW(), ScrH())
+		end )
 
-    hook.Add( "OnScreenSizeChanged", "EGP_ScrWH_Update", function( _, _, newW, newH )
-        RunConsoleCommand("EGP_ScrWH", newW, newH)
-    end )
+	hook.Add( "OnScreenSizeChanged", "EGP_ScrWH_Update", function( _, _, newW, newH )
+		RunConsoleCommand("EGP_ScrWH", newW, newH)
+		end )
 else
 	EGP.ScrHW = WireLib.RegisterPlayerTable()
 

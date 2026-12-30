@@ -649,16 +649,16 @@ function Editor:GetWaypointSelectionKey(connectionKey, waypointIndex)
 end
 
 function Editor:DrawBezierCurve(x1, y1, x2, y2, color, segments, flipStart, flipEnd)
-    segments = segments or 20
+	segments = segments or 20
 
 	-- Calculate control points for smooth curve
-    local distance = math.sqrt((x2 - x1)^2 + (y2 - y1)^2)
-    local offsetX = math.min(distance * 0.5, 100)
+	local distance = math.sqrt((x2 - x1)^2 + (y2 - y1)^2)
+	local offsetX = math.min(distance * 0.5, 100)
 
-    local cx1 = x1 + (flipStart and -offsetX or offsetX)
-    local cy1 = y1
-    local cx2 = x2 - (flipEnd and -offsetX or offsetX)
-    local cy2 = y2
+	local cx1 = x1 + (flipStart and -offsetX or offsetX)
+	local cy1 = y1
+	local cx2 = x2 - (flipEnd and -offsetX or offsetX)
+	local cy2 = y2
 
 	surface.SetDrawColor(color)
 
@@ -1004,168 +1004,168 @@ function Editor:GetWaypointAt(x, y)
 end
 
 function Editor:ClosestPointOnBezier(gx, gy, x1, y1, x2, y2, flipStart, flipEnd, samples)
-    samples = samples or 100
+	samples = samples or 100
 
-    local distance = math.sqrt((x2 - x1)^2 + (y2 - y1)^2)
-    local offsetX = math.min(distance * 0.5, 100 / self.Zoom)
+	local distance = math.sqrt((x2 - x1)^2 + (y2 - y1)^2)
+	local offsetX = math.min(distance * 0.5, 100 / self.Zoom)
 
-    local cx1 = x1 + (flipStart and -offsetX or offsetX)
-    local cy1 = y1
-    local cx2 = x2 - (flipEnd and -offsetX or offsetX)
-    local cy2 = y2
+	local cx1 = x1 + (flipStart and -offsetX or offsetX)
+	local cy1 = y1
+	local cx2 = x2 - (flipEnd and -offsetX or offsetX)
+	local cy2 = y2
 
-    local bestDist = math.huge
-    local bestX, bestY = x1, y1
+	local bestDist = math.huge
+	local bestX, bestY = x1, y1
 
-    for i = 0, samples do
-        local t = i / samples
-        local it = 1 - t
+	for i = 0, samples do
+		local t = i / samples
+		local it = 1 - t
 
-        local bx = it^3 * x1 + 3 * it^2 * t * cx1 + 3 * it * t^2 * cx2 + t^3 * x2
-        local by = it^3 * y1 + 3 * it^2 * t * cy1 + 3 * it * t^2 * cy2 + t^3 * y2
+		local bx = it^3 * x1 + 3 * it^2 * t * cx1 + 3 * it * t^2 * cx2 + t^3 * x2
+		local by = it^3 * y1 + 3 * it^2 * t * cy1 + 3 * it * t^2 * cy2 + t^3 * y2
 
-        local dx = gx - bx
-        local dy = gy - by
-        local dist = dx * dx + dy * dy -- with no sqrt, just to compare
+		local dx = gx - bx
+		local dy = gy - by
+		local dist = dx * dx + dy * dy -- with no sqrt, just to compare
 
-        if dist < bestDist then
-            bestDist = dist
-            bestX, bestY = bx, by
-        end
-    end
+		if dist < bestDist then
+			bestDist = dist
+			bestX, bestY = bx, by
+		end
+	end
 
-    return bestX, bestY, math.sqrt(bestDist)
+	return bestX, bestY, math.sqrt(bestDist)
 end
 
 function Editor:GetConnectionSegmentAt(x, y)
-    local gx, gy = self:ScrToPos(x, y)
-    local threshold = 8 / self.Zoom
+	local gx, gy = self:ScrToPos(x, y)
+	local threshold = 8 / self.Zoom
 
-    for nodeId, node in pairs(self.Nodes) do
-        local gate = getGate(node)
-        if not gate then continue end
+	for nodeId, node in pairs(self.Nodes) do
+		local gate = getGate(node)
+		if not gate then continue end
 
-        for inputNum, connectedTo in pairs(node.connections) do
-            local outputNodeId = connectedTo[1]
-            local outputNum = connectedTo[2]
-            local outputNode = self.Nodes[outputNodeId]
-            if not outputNode then continue end
+		for inputNum, connectedTo in pairs(node.connections) do
+			local outputNodeId = connectedTo[1]
+			local outputNum = connectedTo[2]
+			local outputNode = self.Nodes[outputNodeId]
+			if not outputNode then continue end
 
-            local points = {}
-            points[1] = {self:NodeOutputPos(outputNode, outputNum)}
+			local points = {}
+			points[1] = {self:NodeOutputPos(outputNode, outputNum)}
 
-            if connectedTo.waypoints then
-                for _, wp in ipairs(connectedTo.waypoints) do
-                    points[#points + 1] = {wp[1], wp[2]}
-                end
-            end
+			if connectedTo.waypoints then
+				for _, wp in ipairs(connectedTo.waypoints) do
+					points[#points + 1] = {wp[1], wp[2]}
+				end
+			end
 
-            points[#points + 1] = {self:NodeInputPos(node, inputNum)}
+			points[#points + 1] = {self:NodeInputPos(node, inputNum)}
 
-            local hasWaypoints = #points > 2
-            local lastFlipped
+			local hasWaypoints = #points > 2
+			local lastFlipped
 
-            for i = 1, #points - 1 do
-                local flipStart, flipEnd
+			for i = 1, #points - 1 do
+				local flipStart, flipEnd
 
-                if hasWaypoints then
-                    local goingLeft = points[i+1][1] < points[i][1]
+				if hasWaypoints then
+					local goingLeft = points[i+1][1] < points[i][1]
 
-                    if i == 1 then
-                        flipStart = false
-                        flipEnd = goingLeft
-                    else
-                        flipStart = lastFlipped
-                        flipEnd = (i < #points - 1) and goingLeft
-                    end
-                    lastFlipped = goingLeft
-                end
+					if i == 1 then
+						flipStart = false
+						flipEnd = goingLeft
+					else
+						flipStart = lastFlipped
+						flipEnd = (i < #points - 1) and goingLeft
+					end
+					lastFlipped = goingLeft
+				end
 
-                local px, py, dist = self:ClosestPointOnBezier(
-                    gx, gy,
-                    points[i][1], points[i][2],
-                    points[i+1][1], points[i+1][2],
-                    flipStart, flipEnd
-                )
+				local px, py, dist = self:ClosestPointOnBezier(
+					gx, gy,
+					points[i][1], points[i][2],
+					points[i+1][1], points[i+1][2],
+					flipStart, flipEnd
+				)
 
-                if dist <= threshold then
-                    local key = self:GetConnectionKey(nodeId, inputNum)
-                    return key, i, px, py
-                end
-            end
-        end
-    end
+				if dist <= threshold then
+					local key = self:GetConnectionKey(nodeId, inputNum)
+					return key, i, px, py
+				end
+			end
+		end
+	end
 
-    return nil, nil, nil, nil
+	return nil, nil, nil, nil
 end
 
 --------------------------------------------------------
 --DRAWING
 --------------------------------------------------------
 function Editor:PaintConnection(nodeFrom, output, nodeTo, input, type)
-    local connectedTo = nodeTo.connections[input]
-    local x1, y1 = self:NodeOutputPos(nodeFrom, output)
-    local sx1, sy1 = self:PosToScr(x1, y1)
-    local points = {{sx1, sy1}}
+	local connectedTo = nodeTo.connections[input]
+	local x1, y1 = self:NodeOutputPos(nodeFrom, output)
+	local sx1, sy1 = self:PosToScr(x1, y1)
+	local points = {{sx1, sy1}}
 
-    if connectedTo and connectedTo.waypoints then
-        for _, wp in ipairs(connectedTo.waypoints) do
-            points[#points + 1] = {self:PosToScr(wp[1], wp[2])}
-        end
-    end
+	if connectedTo and connectedTo.waypoints then
+		for _, wp in ipairs(connectedTo.waypoints) do
+			points[#points + 1] = {self:PosToScr(wp[1], wp[2])}
+		end
+	end
 
-    local x2, y2 = self:NodeInputPos(nodeTo, input)
-    points[#points + 1] = {self:PosToScr(x2, y2)}
+	local x2, y2 = self:NodeInputPos(nodeTo, input)
+	points[#points + 1] = {self:PosToScr(x2, y2)}
 
-    local color = FPGATypeColor[type]
-    local hasWaypoints = #points > 2
-    local lastFlipped
+	local color = FPGATypeColor[type]
+	local hasWaypoints = #points > 2
+	local lastFlipped
 
 	-- Draw smooth Bezier curves between points
-    for i = 1, #points - 1 do
-        local flipStart, flipEnd
+	for i = 1, #points - 1 do
+		local flipStart, flipEnd
 
-        if hasWaypoints then
-            local goingLeft = points[i+1][1] < points[i][1]
+		if hasWaypoints then
+			local goingLeft = points[i+1][1] < points[i][1]
 
-            if i == 1 then
-                flipStart = false
-                flipEnd = goingLeft
-            else
-                flipStart = lastFlipped
-                flipEnd = (i < #points - 1) and goingLeft
-            end
-            lastFlipped = goingLeft
-        end
+			if i == 1 then
+				flipStart = false
+				flipEnd = goingLeft
+			else
+				flipStart = lastFlipped
+				flipEnd = (i < #points - 1) and goingLeft
+			end
+			lastFlipped = goingLeft
+		end
 
-        self:DrawBezierCurve(
-            points[i][1], points[i][2],
-            points[i+1][1], points[i+1][2],
-            color, nil, flipStart, flipEnd
-        )
-    end
+		self:DrawBezierCurve(
+			points[i][1], points[i][2],
+			points[i+1][1], points[i+1][2],
+			color, nil, flipStart, flipEnd
+		)
+	end
 
-    if connectedTo and connectedTo.waypoints then
-        local key = self:GetConnectionKey(nodeTo.id or input, input)
-        local r = self.Zoom * self.IOSize / 2
+	if connectedTo and connectedTo.waypoints then
+		local key = self:GetConnectionKey(nodeTo.id or input, input)
+		local r = self.Zoom * self.IOSize / 2
 
-        for i, wp in ipairs(connectedTo.waypoints) do
-            local sx, sy = self:PosToScr(wp[1], wp[2])
-            local wpKey = self:GetWaypointSelectionKey(key, i)
+		for i, wp in ipairs(connectedTo.waypoints) do
+			local sx, sy = self:PosToScr(wp[1], wp[2])
+			local wpKey = self:GetWaypointSelectionKey(key, i)
 
-            if self.SelectedWaypoints[wpKey] then
-                surface.SetDrawColor(self.WaypointSelectedColor)
-                self:DrawCircle(sx, sy, r + 2)
-            elseif (self.DraggingWaypoint and self.DraggingWaypoint[1] == key and self.DraggingWaypoint[2] == i)
-                or (self.HoveringWaypoint and self.HoveringWaypoint[1] == key and self.HoveringWaypoint[2] == i) then
-                surface.SetDrawColor(self.WaypointHoverColor)
-                self:DrawCircle(sx, sy, r + 1)
-            end
+			if self.SelectedWaypoints[wpKey] then
+				surface.SetDrawColor(self.WaypointSelectedColor)
+				self:DrawCircle(sx, sy, r + 2)
+			elseif (self.DraggingWaypoint and self.DraggingWaypoint[1] == key and self.DraggingWaypoint[2] == i)
+				or (self.HoveringWaypoint and self.HoveringWaypoint[1] == key and self.HoveringWaypoint[2] == i) then
+				surface.SetDrawColor(self.WaypointHoverColor)
+				self:DrawCircle(sx, sy, r + 1)
+			end
 
-            surface.SetDrawColor(self.WaypointColor)
-            self:DrawCircle(sx, sy, r)
-        end
-    end
+			surface.SetDrawColor(self.WaypointColor)
+			self:DrawCircle(sx, sy, r)
+		end
+	end
 end
 
 function Editor:PaintConnections()
@@ -2096,68 +2096,68 @@ end
 --Local functions for editor (I'm not an egyptian)
 --------------------------------------------------------
 local function deleteWaypointsByKey(self, key, indices)
-    table.sort(indices, function(a, b) return a > b end)
-    for nodeId, node in pairs(self.Nodes) do
-        for inputNum, connectedTo in pairs(node.connections) do
-            local testKey = self:GetConnectionKey(nodeId, inputNum)
-            if testKey == key and connectedTo.waypoints then
-                for _, idx in ipairs(indices) do
-                    table.remove(connectedTo.waypoints, idx)
-                end
-                if #connectedTo.waypoints == 0 then
-                    connectedTo.waypoints = nil
-                end
-                break
-            end
-        end
-    end
+	table.sort(indices, function(a, b) return a > b end)
+	for nodeId, node in pairs(self.Nodes) do
+		for inputNum, connectedTo in pairs(node.connections) do
+			local testKey = self:GetConnectionKey(nodeId, inputNum)
+			if testKey == key and connectedTo.waypoints then
+				for _, idx in ipairs(indices) do
+					table.remove(connectedTo.waypoints, idx)
+				end
+				if #connectedTo.waypoints == 0 then
+					connectedTo.waypoints = nil
+				end
+				break
+			end
+		end
+	end
 end
 
 local function deleteSelectedWaypoints(self)
-    local waypointsToDelete = {}
-    for wpSelKey, wpData in pairs(self.SelectedWaypoints) do
-        local key = wpData.key
-        local index = wpData.index
-        if not waypointsToDelete[key] then
-            waypointsToDelete[key] = {}
-        end
-        table.insert(waypointsToDelete[key], index)
-    end
+	local waypointsToDelete = {}
+	for wpSelKey, wpData in pairs(self.SelectedWaypoints) do
+		local key = wpData.key
+		local index = wpData.index
+		if not waypointsToDelete[key] then
+			waypointsToDelete[key] = {}
+		end
+		table.insert(waypointsToDelete[key], index)
+	end
 
-    for key, indices in pairs(waypointsToDelete) do
-        deleteWaypointsByKey(self, key, indices)
-    end
+	for key, indices in pairs(waypointsToDelete) do
+		deleteWaypointsByKey(self, key, indices)
+	end
 
-    self.SelectedWaypoints = {}
-    self.SelectedWaypointCount = 0
+	self.SelectedWaypoints = {}
+	self.SelectedWaypointCount = 0
 end
 
 local function deleteSelectedNodes(self)
-    for selectedNodeId in pairs(self.SelectedNodes) do
-        self:DeleteNode(selectedNodeId)
-    end
-    self.SelectedNodes = {}
-    self.SelectedNodeCount = 0
+	for selectedNodeId in pairs(self.SelectedNodes) do
+		self:DeleteNode(selectedNodeId)
+	end
+	self.SelectedNodes = {}
+	self.SelectedNodeCount = 0
 end
 
 local function deleteWaypointAt(self, x, y)
-    local wpKey, wpIndex = self:GetWaypointAt(x, y)
-    if not wpKey then return false end
+	local wpKey, wpIndex = self:GetWaypointAt(x, y)
+	if not wpKey then return false end
 
-    self:SaveState("Delete Waypoint")
-    for nodeId, node in pairs(self.Nodes) do
-        for inputNum, connectedTo in pairs(node.connections) do
-            local testKey = self:GetConnectionKey(nodeId, inputNum)
-            if testKey == wpKey and connectedTo.waypoints then
-                table.remove(connectedTo.waypoints, wpIndex)
-                if #connectedTo.waypoints == 0 then
-                    connectedTo.waypoints = nil
-                end
-                break
-            end
-        end
-    end
-    return true
+	self:SaveState("Delete Waypoint")
+	for nodeId, node in pairs(self.Nodes) do
+		for inputNum, connectedTo in pairs(node.connections) do
+			local testKey = self:GetConnectionKey(nodeId, inputNum)
+			if testKey == wpKey and connectedTo.waypoints then
+				table.remove(connectedTo.waypoints, wpIndex)
+				if #connectedTo.waypoints == 0 then
+					connectedTo.waypoints = nil
+				end
+				break
+			end
+		end
+	end
+	return true
 end
 
 --------------------------------------------------------
@@ -2170,7 +2170,7 @@ function Editor:OnKeyCodePressed(code)
 	local shift = input.IsKeyDown(KEY_LSHIFT) or input.IsKeyDown(KEY_RSHIFT)
 
 	if control then
-    self:OnShortcut(code)
+	self:OnShortcut(code)
 
 		if code == KEY_Z then
 			--Undo

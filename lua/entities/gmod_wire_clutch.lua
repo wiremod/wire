@@ -35,8 +35,8 @@ end
 
 
 --[[-------------------------------------------------------
-   -- Constraint functions --
-   Functions for handling clutch constraints
+	-- Constraint functions --
+	Functions for handling clutch constraints
 ---------------------------------------------------------]]
 
 function ENT:ClutchExists( Ent1, Ent2 )
@@ -154,8 +154,8 @@ end
 
 
 --[[-------------------------------------------------------
-   -- Main controller functions --
-   Handle controller tables, wire input
+	-- Main controller functions --
+	Handle controller tables, wire input
 ---------------------------------------------------------]]
 -- Used for setting/restoring entity mass when creating the clutch constraint
 local function SaveMass( MassTable, ent )
@@ -253,8 +253,8 @@ end
 
 
 --[[-------------------------------------------------------
-   -- Adv Duplicator Support --
-   Linked entities are stored and recalled by their EntIndexes
+	-- Adv Duplicator Support --
+	Linked entities are stored and recalled by their EntIndexes
 ---------------------------------------------------------]]
 function ENT:BuildDupeInfo()
 	local info = BaseClass.BuildDupeInfo(self) or {}

@@ -134,8 +134,8 @@ function ENT:TriggerOutputs(key)
 
 	-- Display options in overlay
 	str = str .. "Lock player controls: " .. (self.Synchronous and "Yes" or "No") .. "\n"
-			  .. "Automatic buffer clear: " .. (self.AutoBuffer and "Yes" or "No") .. "\n"
-			  .. "Enter key ASCII output: " .. (self.EnterKeyAscii and "10 ('\\n')" or "13 ('\\r')")
+		.. "Automatic buffer clear: " .. (self.AutoBuffer and "Yes" or "No") .. "\n"
+		.. "Enter key ASCII output: " .. (self.EnterKeyAscii and "10 ('\\n')" or "13 ('\\r')")
 
 	self:SetOverlayText( str )
 end

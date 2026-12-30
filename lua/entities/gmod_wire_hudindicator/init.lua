@@ -374,7 +374,7 @@ function ENT:BuildDupeInfo()
 	local info = BaseClass.BuildDupeInfo(self) or {}
 
 	if (self.Pod) and (self.Pod:IsValid()) then
-	    info.pod = self.Pod:EntIndex()
+		info.pod = self.Pod:EntIndex()
 	end
 
 	return info

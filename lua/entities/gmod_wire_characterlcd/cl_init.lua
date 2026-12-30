@@ -546,7 +546,7 @@ function ENT:Draw(flags)
 					end
 				end
 			end
-		 end)
+			end)
 	end
 
 	self.GPU:Render(0,0,1024,1024,nil,-(1024-mem[1009]*szx)/1024,-(1024-mem[1010]*szy)/1024)

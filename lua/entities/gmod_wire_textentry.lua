@@ -86,8 +86,8 @@ end
 -- Initialize
 ----------------------------------------------------
 function ENT:Initialize()
-    self:PhysicsInit(SOLID_VPHYSICS)
-    self:SetUseType(SIMPLE_USE)
+	self:PhysicsInit(SOLID_VPHYSICS)
+	self:SetUseType(SIMPLE_USE)
 
 	self.Inputs=WireLib.CreateInputs(self,{
 		"Block Input (When set to a non-zero value, blocks any further inputs.)",

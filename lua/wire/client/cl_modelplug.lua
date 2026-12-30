@@ -107,7 +107,7 @@ ModelPlug.ListAddModels("WireScreenModels", {
 	"models/props_lab/securitybank.mdl",
 	"models/beer/wiremod/gate_e2.mdl",
 	"models/beer/wiremod/targetfinder.mdl",
-    "models/beer/wiremod/gps.mdl",
+	"models/beer/wiremod/gps.mdl",
 	"models/bull/gates/microcontroller1.mdl",
 	"models/bull/gates/microcontroller2.mdl",
 	"models/jaanus/wiretool/wiretool_gate.mdl",

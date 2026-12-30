@@ -613,8 +613,8 @@ end
 
 --- Gets <this>'s bodygroup name.
 e2function string entity:getBodygroupName(bgrp_id)
-    if not IsValid(this) then return self:throw("Invalid entity!", "") end
-    return this:GetBodygroupName(bgrp_id)
+	if not IsValid(this) then return self:throw("Invalid entity!", "") end
+	return this:GetBodygroupName(bgrp_id)
 end
 
 --- Gets <this>'s bodygroup count.

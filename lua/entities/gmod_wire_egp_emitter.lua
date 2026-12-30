@@ -110,9 +110,9 @@ if CLIENT then
 	local wire_egp_emitter_drawdist = CreateClientConVar("wire_egp_emitter_drawdist","0",true,false)
 	local wire_egp_drawemitters = CreateClientConVar("wire_egp_drawemitters", "1")
 
- 	function ENT:DrawNoRT()
+	function ENT:DrawNoRT()
 		if wire_egp_drawemitters:GetBool() then
- 			cam.Start3D2D(self:LocalToWorld(self:GetDrawOffsetPos() + DrawOffsetNoRT), self:LocalToWorldAngles(self:GetDrawOffsetAng()), self:GetDrawScale())
+			cam.Start3D2D(self:LocalToWorld(self:GetDrawOffsetPos() + DrawOffsetNoRT), self:LocalToWorldAngles(self:GetDrawOffsetAng()), self:GetDrawScale())
 				local mat = self:GetEGPMatrix()
 				for _, obj in ipairs(self.RenderTable) do
 					local oldtex = EGP:SetMaterial(obj.material)
@@ -137,18 +137,18 @@ if CLIENT then
 	function ENT:GetEGPMatrix()
 		if self.GPU ~= nil then
 			local mat = Matrix()
-	 		local pos = self:LocalToWorld(self:GetDrawOffsetPos() + DrawOffsetNoRT)
+			local pos = self:LocalToWorld(self:GetDrawOffsetPos() + DrawOffsetNoRT)
 			mat:SetTranslation(pos)
-	 		-- Just using the angle given to cam.Start3D2D doesn't seem to work, it seems to be rotated 180 on the roll
+			-- Just using the angle given to cam.Start3D2D doesn't seem to work, it seems to be rotated 180 on the roll
 			local ang = self:LocalToWorldAngles(self:GetDrawOffsetAng() + Angle(0, 0, 180))
 			mat:SetAngles(ang)
-	 		local scale = Vector(1, 1, 1)
+			local scale = Vector(1, 1, 1)
 			scale:Mul(self:GetDrawScale())
 			mat:SetScale(scale)
-	 		return mat
-	 	else
-	 		return BaseClass.GetEGPMatrix(self)
-	 	end
+			return mat
+		else
+			return BaseClass.GetEGPMatrix(self)
+		end
 	end
 
 	function ENT:Draw(flags)

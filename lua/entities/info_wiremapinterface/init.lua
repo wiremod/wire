@@ -598,7 +598,7 @@ function ENT:Think()
 			self:ApplyWireOutputBufferAll()
 		end
 
-	 	self.oldIsActive = active
+		self.oldIsActive = active
 	end
 
 	if active then

@@ -900,8 +900,8 @@ if CLIENT then
 	net.Receive("WireExpression2_OpenEditor", openE2Editor)
 
 	--[[
-	  Expression 2 Tool Screen for Garry's Mod
-	  Andreas "Syranide" Svensson, me@syranide.com
+		Expression 2 Tool Screen for Garry's Mod
+		Andreas "Syranide" Svensson, me@syranide.com
 	]] --
 
 	local fontTable = {

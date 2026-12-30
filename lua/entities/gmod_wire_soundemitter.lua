@@ -1,6 +1,6 @@
 --[[
- The Wire Sound Emitter emits a sound whose parameters can be tweaked.
- See http://wiki.garrysmod.com/page/Category:CSoundPatch
+	The Wire Sound Emitter emits a sound whose parameters can be tweaked.
+	See http://wiki.garrysmod.com/page/Category:CSoundPatch
 --]]
 
 AddCSLuaFile()

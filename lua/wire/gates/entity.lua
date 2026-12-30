@@ -966,7 +966,7 @@ GateActions["entity_select"] = {
 		return ({...})[Choice]
 	end,
 	label = function(Out, Choice)
-	    return string.format ("select(%s) = %s", Choice, Out)
+		return string.format ("select(%s) = %s", Choice, Out)
 	end
 }
 
@@ -1144,20 +1144,20 @@ GateActions["entity_getchildren"] = {
 }
 
 GateActions["entity_vehicle"] = {
-    name = "Vehicle",
-    description = "Returns the vehicle that the player is currently sitting in. Returns NULL if the player is not in a vehicle.",
-    inputs = { "Ent" },
-    inputtypes = { "ENTITY" },
-    outputtypes = { "ENTITY" },
-    timed = true,
-    output = function(gate, Ent)
-        if not IsValid(Ent) then return NULL end
-        if not Ent:IsPlayer() then return NULL end
-        return Ent:GetVehicle()
-    end,
-    label = function(Out, Ent)
-        return string.format("vehicle(%s) = %s", tostring(Ent), tostring(Out))
-    end
+	name = "Vehicle",
+	description = "Returns the vehicle that the player is currently sitting in. Returns NULL if the player is not in a vehicle.",
+	inputs = { "Ent" },
+	inputtypes = { "ENTITY" },
+	outputtypes = { "ENTITY" },
+	timed = true,
+	output = function(gate, Ent)
+		if not IsValid(Ent) then return NULL end
+		if not Ent:IsPlayer() then return NULL end
+		return Ent:GetVehicle()
+	end,
+	label = function(Out, Ent)
+		return string.format("vehicle(%s) = %s", tostring(Ent), tostring(Out))
+	end
 }
 
 local moveTypes = {
@@ -1176,102 +1176,102 @@ local moveTypes = {
 }
 
 GateActions["entity_getmovetype"] = {
-    name = "Move Type",
-    description = "Returns the move type of an entity.",
-    inputs = { "Ent" },
-    inputtypes = { "ENTITY" },
-    outputtypes = { "STRING" },
-    timed = true,
-    output = function(gate, Ent)
-        if not IsValid(Ent) then return moveTypes[0] end
-        return moveTypes[Ent:GetMoveType()]
-    end,
-    label = function(Out, Ent)
-        return string.format("getMoveType(%s) = %s", tostring(Ent), Out or "")
-    end
+	name = "Move Type",
+	description = "Returns the move type of an entity.",
+	inputs = { "Ent" },
+	inputtypes = { "ENTITY" },
+	outputtypes = { "STRING" },
+	timed = true,
+	output = function(gate, Ent)
+		if not IsValid(Ent) then return moveTypes[0] end
+		return moveTypes[Ent:GetMoveType()]
+	end,
+	label = function(Out, Ent)
+		return string.format("getMoveType(%s) = %s", tostring(Ent), Out or "")
+	end
 }
 
 GateActions["entity_activeweapon"] = {
-    name = "Weapon",
-    description = "Returns the weapon the player is currently holding.",
-    inputs = { "Ent" },
-    inputtypes = { "ENTITY" },
-    outputtypes = { "ENTITY" },
-    timed = true,
-    output = function(gate, Ent)
-        if not IsValid(Ent) then return NULL end
-        if not Ent:IsPlayer() then return NULL end
-        return Ent:GetActiveWeapon()
-    end,
-    label = function(Out, Ent)
-        local name = IsValid(Out) and Out:GetClass() or "none"
-        return string.format("activeWeapon(%s) = %s", tostring(Ent), name)
-    end
+	name = "Weapon",
+	description = "Returns the weapon the player is currently holding.",
+	inputs = { "Ent" },
+	inputtypes = { "ENTITY" },
+	outputtypes = { "ENTITY" },
+	timed = true,
+	output = function(gate, Ent)
+		if not IsValid(Ent) then return NULL end
+		if not Ent:IsPlayer() then return NULL end
+		return Ent:GetActiveWeapon()
+	end,
+	label = function(Out, Ent)
+		local name = IsValid(Out) and Out:GetClass() or "none"
+		return string.format("activeWeapon(%s) = %s", tostring(Ent), name)
+	end
 }
 
 GateActions["entity_weapons"] = {
-    name = "Weapons",
-    description = "Returns an array of all weapons in the player's inventory.",
-    inputs = { "Ent" },
-    inputtypes = { "ENTITY" },
-    outputtypes = { "ARRAY" },
-    timed = true,
-    output = function(gate, Ent)
-        if not IsValid(Ent) then return {} end
-        if not Ent:IsPlayer() then return {} end
-        return Ent:GetWeapons()
-    end,
-    label = function(Out, Ent)
-        return string.format("Weapons(%s) = %d items", tostring(Ent), #Out)
-    end
+	name = "Weapons",
+	description = "Returns an array of all weapons in the player's inventory.",
+	inputs = { "Ent" },
+	inputtypes = { "ENTITY" },
+	outputtypes = { "ARRAY" },
+	timed = true,
+	output = function(gate, Ent)
+		if not IsValid(Ent) then return {} end
+		if not Ent:IsPlayer() then return {} end
+		return Ent:GetWeapons()
+	end,
+	label = function(Out, Ent)
+		return string.format("Weapons(%s) = %d items", tostring(Ent), #Out)
+	end
 }
 
 GateActions["entity_eyepos"] = {
-    name = "Eye Position",
-    description = "Returns the position of the player's eyes.",
-    inputs = { "Ent" },
-    inputtypes = { "ENTITY" },
-    outputtypes = { "VECTOR" },
-    timed = true,
-    output = function(gate, Ent)
-        if not IsValid(Ent) or not Ent:IsPlayer() then return vec0 end
-        return Ent:EyePos()
-    end,
-    label = function(Out, Ent)
-        return string.format("eyePos(%s) = (%d,%d,%d)", tostring(Ent), Out.x, Out.y, Out.z)
-    end
+	name = "Eye Position",
+	description = "Returns the position of the player's eyes.",
+	inputs = { "Ent" },
+	inputtypes = { "ENTITY" },
+	outputtypes = { "VECTOR" },
+	timed = true,
+	output = function(gate, Ent)
+		if not IsValid(Ent) or not Ent:IsPlayer() then return vec0 end
+		return Ent:EyePos()
+	end,
+	label = function(Out, Ent)
+		return string.format("eyePos(%s) = (%d,%d,%d)", tostring(Ent), Out.x, Out.y, Out.z)
+	end
 }
 
 GateActions["entity_setanglevelocity"] = {
-    name = "Set Angle Velocity",
-    inputs = { "Ent", "Vec" },
-    inputtypes = { "ENTITY", "VECTOR" },
-    timed = true,
-    output = function(gate, ent, vec)
-        if not CanPhysgun(gate, ent) then return end
-        local phys = ent:GetPhysicsObject()
-        if not phys:IsValid() then return end
-        phys:SetAngleVelocity(clamp(Vector(vec)))
-    end,
-    label = function(_, ent, vec)
-        return string.format("(%s):setAngleVelocity(%s)", ent, vec)
-    end
+	name = "Set Angle Velocity",
+	inputs = { "Ent", "Vec" },
+	inputtypes = { "ENTITY", "VECTOR" },
+	timed = true,
+	output = function(gate, ent, vec)
+		if not CanPhysgun(gate, ent) then return end
+		local phys = ent:GetPhysicsObject()
+		if not phys:IsValid() then return end
+		phys:SetAngleVelocity(clamp(Vector(vec)))
+	end,
+	label = function(_, ent, vec)
+		return string.format("(%s):setAngleVelocity(%s)", ent, vec)
+	end
 }
 
 GateActions["entity_setvelocity"] = {
-    name = "Set Velocity",
-    inputs = { "Ent", "Vec" },
-    inputtypes = { "ENTITY", "VECTOR" },
-    timed = true,
-    output = function(gate, ent, vec)
-        if not CanPhysgun(gate, ent) then return end
-        local phys = ent:GetPhysicsObject()
-        if not phys:IsValid() then return end
-        phys:SetVelocity(clamp(Vector(vec)))
-    end,
-    label = function(_, ent, vec)
-        return string.format("(%s):setVelocity(%s)", ent, vec)
-    end
+	name = "Set Velocity",
+	inputs = { "Ent", "Vec" },
+	inputtypes = { "ENTITY", "VECTOR" },
+	timed = true,
+	output = function(gate, ent, vec)
+		if not CanPhysgun(gate, ent) then return end
+		local phys = ent:GetPhysicsObject()
+		if not phys:IsValid() then return end
+		phys:SetVelocity(clamp(Vector(vec)))
+	end,
+	label = function(_, ent, vec)
+		return string.format("(%s):setVelocity(%s)", ent, vec)
+	end
 }
 
 GateActions()

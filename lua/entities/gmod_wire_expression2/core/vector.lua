@@ -175,10 +175,10 @@ e2function vector randvec()
 	local s, a, x, y
 
 	--[[
-	  This is a variant of the algorithm for computing a random point
-	  on the unit sphere; the algorithm is suggested in Knuth, v2,
-	  3rd ed, p136; and attributed to Robert E Knop, CACM, 13 (1970),
-	  326.
+		This is a variant of the algorithm for computing a random point
+		on the unit sphere; the algorithm is suggested in Knuth, v2,
+		3rd ed, p136; and attributed to Robert E Knop, CACM, 13 (1970),
+		326.
 	]]
 	-- translated to lua from http://mhda.asiaa.sinica.edu.tw/mhda/apps/gsl-1.6/randist/sphere.c
 

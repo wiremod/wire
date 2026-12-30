@@ -28,22 +28,22 @@ formatPort.BONE = e2_tostring_bone
 
 function formatPort.MATRIX(value)
 	local RetText = "[11="..value[1]..",12="..value[2]..",13="..value[3]
-		  RetText = RetText..",21="..value[4]..",22="..value[5]..",23="..value[6]
-		  RetText = RetText..",31="..value[7]..",32="..value[8]..",33="..value[9].."]"
+	RetText = RetText..",21="..value[4]..",22="..value[5]..",23="..value[6]
+	RetText = RetText..",31="..value[7]..",32="..value[8]..",33="..value[9].."]"
 	return RetText
 end
 
 function formatPort.MATRIX2(value)
 	local RetText = "[11="..value[1]..",12="..value[2]
-		  RetText = RetText..",21="..value[3]..",22="..value[4].."]"
+	RetText = RetText..",21="..value[3]..",22="..value[4].."]"
 	return RetText
 end
 
 function formatPort.MATRIX4(value)
 	local RetText = "[11="..value[1]..",12="..value[2]..",13="..value[3]..",14="..value[4]
-		  RetText = RetText..",21="..value[5]..",22="..value[6]..",23="..value[7]..",24="..value[8]
-		  RetText = RetText..",31="..value[9]..",32="..value[10]..",33="..value[11]..",34="..value[12]
-		  RetText = RetText..",41="..value[13]..",42="..value[14]..",43="..value[15]..",44="..value[16].."]"
+	RetText = RetText..",21="..value[5]..",22="..value[6]..",23="..value[7]..",24="..value[8]
+	RetText = RetText..",31="..value[9]..",32="..value[10]..",33="..value[11]..",34="..value[12]
+	RetText = RetText..",41="..value[13]..",42="..value[14]..",43="..value[15]..",44="..value[16].."]"
 	return RetText
 end
 

@@ -184,7 +184,7 @@ local player_color_queue = {}
 		ply - the player who ran the command
 		holo - holo table entry
 		id - ID of queue entry, or nil if not unique. will overwrite entries in the queue of a matching id
-			 this is not the same as hologram ID - this refers to the queue ID
+			this is not the same as hologram ID - this refers to the queue ID
 		data - data to add to queue
 ]]
 local function add_queue( queue, ply, holo, id, data )
@@ -1101,7 +1101,7 @@ e2function array holoModelList()
 	local mlist = {}
 
 	for k,_ in pairs( ModelList ) do
-	    mlist[#mlist + 1] = k
+		mlist[#mlist + 1] = k
 	end
 
 	return mlist

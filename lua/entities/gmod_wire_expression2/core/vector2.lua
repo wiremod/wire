@@ -1,5 +1,5 @@
 /******************************************************************************\
-  2D Vector support
+	2D Vector support
 \******************************************************************************/
 
 local floor = math.floor
@@ -150,7 +150,7 @@ end
 -- returns the outer product (tensor product) of two vectors
 e2function matrix vector2:outerProduct(vector2 other)
 	return { this[1] * other[1], this[1] * other[2],
-			 this[2] * other[1], this[2] * other[2] }
+		this[2] * other[1], this[2] * other[2] }
 end
 
 e2function vector2 vector2:rotate(number rot)
@@ -347,7 +347,7 @@ end
 --- Mix two vectors by a given proportion (between 0 and 1)
 e2function vector2 mix(vector2 vec1, vector2 vec2, ratio)
 	return { vec1[1] * ratio + vec2[1] * (1 - ratio),
-			 vec1[2] * ratio + vec2[2] * (1 - ratio) }
+		vec1[2] * ratio + vec2[2] * (1 - ratio) }
 end
 
 e2function vector2 bezier(vector2 startVec, vector2 control, vector2 endVec, ratio)
@@ -418,7 +418,7 @@ e2function vector2 randvec2( vector2 min, vector2 max )
 end
 
 /******************************************************************************\
-  4D Vector support
+	4D Vector support
 \******************************************************************************/
 
 -- NOTE: These are purely cartesian 4D vectors, so "w" denotes the 4th coordinate rather than a scaling factor as with an homogeneous coordinate system
@@ -618,9 +618,9 @@ registerFunction("outerProduct", "xv4:xv4", "xm4", function(self, args)
 	local op1, op2 = args[2], args[3]
 	local rv1, rv2 = op1[1](self, op1), op2[1](self, op2)
 	return { rv1[1] * rv2[1], rv1[1] * rv2[2], rv1[1] * rv2[3], rv1[1] * rv2[4],
-			 rv1[2] * rv2[1], rv1[2] * rv2[2], rv1[2] * rv2[3], rv1[2] * rv2[4],
-			 rv1[3] * rv2[1], rv1[3] * rv2[2], rv1[3] * rv2[3], rv1[3] * rv2[4],
-			 rv1[4] * rv2[1], rv1[4] * rv2[2], rv1[4] * rv2[3], rv1[4] * rv2[4] }
+		rv1[2] * rv2[1], rv1[2] * rv2[2], rv1[2] * rv2[3], rv1[2] * rv2[4],
+		rv1[3] * rv2[1], rv1[3] * rv2[2], rv1[3] * rv2[3], rv1[3] * rv2[4],
+		rv1[4] * rv2[1], rv1[4] * rv2[2], rv1[4] * rv2[3], rv1[4] * rv2[4] }
 end)
 
 __e2setcost(7)
@@ -902,9 +902,9 @@ end
 --- Mix two vectors by a given proportion (between 0 and 1)
 e2function vector4 mix(vector4 vec1, vector4 vec2, ratio)
 	return { vec1[1] * ratio + vec2[1] * (1 - ratio),
-			 vec1[2] * ratio + vec2[2] * (1 - ratio),
-			 vec1[3] * ratio + vec2[3] * (1 - ratio),
-			 vec1[4] * ratio + vec2[4] * (1 - ratio) }
+		vec1[2] * ratio + vec2[2] * (1 - ratio),
+		vec1[3] * ratio + vec2[3] * (1 - ratio),
+		vec1[4] * ratio + vec2[4] * (1 - ratio) }
 end
 
 __e2setcost(4)

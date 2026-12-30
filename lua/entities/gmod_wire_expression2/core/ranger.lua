@@ -1,5 +1,5 @@
 /******************************************************************************\
-  Expression 2 built-in ranger/tracing extension
+	Expression 2 built-in ranger/tracing extension
 \******************************************************************************/
 
 -- Register the type up here before the Extension Registration so that the Wire Ranger still works
@@ -168,7 +168,7 @@ local function ranger(self, rangertype, range, p1, p2, hulltype, mins, maxs, tra
 		end
 
 		if not entities then -- unfortunately we have to add tons of ops if this happens
-							 -- If we didn't, it would be possible to crash servers with it.
+			-- If we didn't, it would be possible to crash servers with it.
 			tracedata.mins = WireLib.clampPos( tracedata.mins )
 			tracedata.maxs = WireLib.clampPos( tracedata.maxs )
 			self.prf = self.prf + tracedata.mins:Distance(tracedata.maxs) * 0.5

@@ -196,14 +196,14 @@ for objectType, arrayLength in pairs(numericArrayDataTypes) do
 end
 
 local function CheckCyclic(tbl, parents) -- json https://github.com/Facepunch/garrysmod-issues/issues/6259, von also can't handle cyclic references
-    parents[tbl] = true
-    for _, v in pairs(tbl) do
-        if type(v) == "table" then
-            if parents[v] then error("Cannot encode a table with cyclic references") end
-            CheckCyclic(v, parents)
-        end
-    end
-    parents[tbl] = nil
+	parents[tbl] = true
+	for _, v in pairs(tbl) do
+		if type(v) == "table" then
+			if parents[v] then error("Cannot encode a table with cyclic references") end
+			CheckCyclic(v, parents)
+		end
+	end
+	parents[tbl] = nil
 end
 
 ---------------------------------------------------------------------------

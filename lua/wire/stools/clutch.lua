@@ -22,8 +22,8 @@ end
 TOOL.ClientConVar[ "model" ] = "models/jaanus/wiretool/wiretool_siren.mdl"
 
 /*---------------------------------------------------------
-   -- Server Usermessages --
-   Send entity tables for the DrawHUD display
+	-- Server Usermessages --
+	Send entity tables for the DrawHUD display
 ---------------------------------------------------------*/
 local Send_Links
 
@@ -44,8 +44,8 @@ end
 
 
 /*---------------------------------------------------------
-   -- Client Usermessages --
-   Receive entity tables for the DrawHUD display
+	-- Client Usermessages --
+	Receive entity tables for the DrawHUD display
 ---------------------------------------------------------*/
 if CLIENT then
 	local Linked_Ents = {}		-- Table of constrained ents, with Ent1 as k and Ent2 as v
@@ -71,8 +71,8 @@ if CLIENT then
 	usermessage.Hook( "wire_clutch_links", Receive_links )
 
 	/*---------------------------------------------------------
-	   -- DrawHUD --
-	   Display clutch constraints associated with a controller
+		-- DrawHUD --
+		Display clutch constraints associated with a controller
 	---------------------------------------------------------*/
 	local function InView( pos2D )
 		if pos2D.x > 0 and pos2D.y > 0 and pos2D.x < ScrW() and pos2D.y < ScrH() then
@@ -191,8 +191,8 @@ if SERVER then
 end
 
 /*---------------------------------------------------------
-   -- Right click --
-   Associates ents with the currently selected controller
+	-- Right click --
+	Associates ents with the currently selected controller
 ---------------------------------------------------------*/
 function TOOL:RightClick( trace )
 	if CLIENT then return true end
@@ -259,10 +259,10 @@ end
 
 
 /*---------------------------------------------------------
-   -- Reload --
-   Remove clutch association between current controller and
+	-- Reload --
+	Remove clutch association between current controller and
 	the traced entity
-   Removes all current selections if hits world
+	Removes all current selections if hits world
 ---------------------------------------------------------*/
 function TOOL:Reload( trace )
 	local stage = self:NumObjects()

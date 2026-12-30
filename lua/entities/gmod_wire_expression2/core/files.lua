@@ -422,8 +422,8 @@ net.Receive("wire_expression2_file_upload", function(_, ply)
 				pfile.uploading = true
 				pfile.Stream = net.ReadStream(ply, function(data)
 					if not data or #data > cv_max_transfer_size:GetInt() * 1024 then
-        				return file_execute(ply, pfile, FILE_TRANSFER_ERROR)
-    				end
+						return file_execute(ply, pfile, FILE_TRANSFER_ERROR)
+					end
 
 					pfile.data = data
 					pfile.uploading = false

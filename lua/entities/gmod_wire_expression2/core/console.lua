@@ -92,8 +92,8 @@ local function checkConCmd(self, cmd)
 	if commands and #commands == 0 then return self:throw("Concmd is empty", false) end
 
 	if hook.Run("Expression2_CanConCmd", ply, cmd) == false then
-        return self:throw("Command '" .. cmd .. "' was blocked by the server. ", false)
-    end
+		return self:throw("Command '" .. cmd .. "' was blocked by the server. ", false)
+	end
 
 	local whitelist = getWhitelist(ply, "wire_expression2_concmd_whitelist")
 	if table.IsEmpty(whitelist) then return true end
@@ -120,8 +120,8 @@ local function checkConVar(self, var)
 	if not string.find(var, "^[%w_%-%.]+$") then return self:throw("Invalid convar name", false) end
 
 	if hook.Run("Expression2_CanConVar", ply, var) == false then
-        return self:throw("Convar '" .. var .. "' was blocked by the server. ", false)
-    end
+		return self:throw("Convar '" .. var .. "' was blocked by the server. ", false)
+	end
 
 	local whitelist = getWhitelist(ply, "wire_expression2_convar_whitelist")
 	if table.IsEmpty(whitelist) then return true end

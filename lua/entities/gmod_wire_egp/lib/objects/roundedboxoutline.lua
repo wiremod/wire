@@ -6,10 +6,10 @@ Obj.filtering = nil
 local base = Obj.BaseClass
 
 Obj.Draw = function( self )
-    self:Calculate()
+	self:Calculate()
 
-    surface.SetDrawColor(self.r,self.g,self.b,self.a)
-    EGP:DrawPath(self.vert_cache.verts, self.size, true)
+	surface.SetDrawColor(self.r,self.g,self.b,self.a)
+	EGP:DrawPath(self.vert_cache.verts, self.size, true)
 end
 Obj.Transmit = function( self )
 	net.WriteInt(self.size, 16)

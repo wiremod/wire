@@ -97,10 +97,10 @@ function TOOL.BuildCPanel( panel )
 	panel:NumSlider("Input value to go in reverse:", "wire_wheel_bck", -10, 10, 0)
 	--WireDermaExts.ModelSelect(panel, "wheel_model", list.Get( "WheelModels" ), 3, true) -- This doesn't seem to set the wheel_rx convars right
 	panel:AddControl( "PropSelect", { Label = "#tool.wheel.model",
-									 ConVar = "wheel_model",
-									 Category = "Wheels",
-									 height = 5,
-									 Models = list.Get( "WheelModels" ) } )
+		ConVar = "wheel_model",
+		Category = "Wheels",
+		height = 5,
+		Models = list.Get( "WheelModels" ) } )
 	panel:NumSlider("#tool.wheel.torque", "wire_wheel_torque", 10, 10000, 0)
 	panel:NumSlider("#tool.wheel.forcelimit", "wire_wheel_forcelimit", 0, 50000, 0)
 	local frictionPanel = panel:NumSlider("#tool.wheel.friction", "wire_wheel_friction", 0, 50, 2)

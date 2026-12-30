@@ -1,5 +1,5 @@
 --[[
-  Loading extensions
+	Loading extensions
 ]]
 
 wire_expression2_PreLoadExtensions()

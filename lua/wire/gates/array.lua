@@ -23,11 +23,11 @@ local types_formats = {
 
 local types_compare = { -- used for array find gates.
 	ANGLE = function(a,b) return a.p == b.p and
-								 a.y == b.y and
-								 a.r == b.r end,
+		a.y == b.y and
+		a.r == b.r end,
 	VECTOR = function(a,b) return a.x == b.x and
-								 a.y == b.y and
-								 a.z == b.z end,
+		a.y == b.y and
+		a.z == b.z end,
 }
 local normal_compare = function(a,b) return a == b end
 
