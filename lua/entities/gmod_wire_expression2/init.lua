@@ -110,13 +110,11 @@ end
 function ENT:Destruct()
 	local context = self.context
 
-	-- Contexts created before a Lua refresh may not have an active flag
-	if not context or context.active == false then return end
+	-- Avoid premature or repeated cleanup
+	if not context or context.active == false or (self.error and context.stackdepth > 0 and not self.removing) then
+		return
+	end
 
-	-- Older extensions call destruct after error while the script can still allocate resources
-	if self.error and context.stackdepth > 0 and not self.removing then return end
-
-	-- The removed event and destruct hooks can themselves raise errors
 	context.active = false
 	self:PCallHook("destruct")
 
