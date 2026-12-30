@@ -86,7 +86,7 @@ end
 function PANEL:Init()
 	self.TimedpairsName = "wire_soundpropertylist_items_" .. tostring({})
 
-	self:SetDrawBackground(false)
+	self:SetPaintBackground(false)
 	self:SetListSpeed(100)
 	self:SetMaxItems(400)
 
@@ -94,7 +94,7 @@ function PANEL:Init()
 	self.SearchPanel:DockMargin(0, 0, 0, 3)
 	self.SearchPanel:SetTall(20)
 	self.SearchPanel:Dock(TOP)
-	self.SearchPanel:SetDrawBackground(false)
+	self.SearchPanel:SetPaintBackground(false)
 
 	self.SearchText = self.SearchPanel:Add("DTextEntry")
 	self.SearchText:DockMargin(0, 0, 3, 0)

@@ -206,7 +206,7 @@ end
 function PANEL:Init()
 	self.TimedpairsName = "wire_listeditor_items_" .. tostring({})
 
-	self:SetDrawBackground(false)
+	self:SetPaintBackground(false)
 
 	self:SetListSpeed(40)
 	self:SetMaxItems(512)
@@ -216,10 +216,10 @@ function PANEL:Init()
 	self.Tabfile = {}
 
 	self.ListsPanel = vgui.Create("DPanel")
-	self.ListsPanel:SetDrawBackground(false)
+	self.ListsPanel:SetPaintBackground(false)
 
 	self.FilesPanel = vgui.Create("DPanel")
-	self.FilesPanel:SetDrawBackground(false)
+	self.FilesPanel:SetPaintBackground(false)
 
 	self.FileBrowser = self.ListsPanel:Add("wire_expression2_browser")
 	self.FileBrowser:Dock(FILL)
@@ -274,7 +274,7 @@ function PANEL:Init()
 	end
 
 	self.ListTopPanel = self.FilesPanel:Add("DPanel")
-	self.ListTopPanel:SetDrawBackground(false)
+	self.ListTopPanel:SetPaintBackground(false)
 	self.ListTopPanel:Dock(TOP)
 	self.ListTopPanel:SetTall(20)
 	self.ListTopPanel:DockMargin(0, 0, 0, 3)

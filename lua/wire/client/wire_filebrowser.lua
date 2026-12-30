@@ -227,13 +227,13 @@ function PANEL:Init()
 	self.m_strOpenFile = nil
 	self.m_strOpenFilename = nil
 
-	self:SetDrawBackground(false)
+	self:SetPaintBackground(false)
 
 	self.FolderPathPanel = self:Add("DPanel")
 	self.FolderPathPanel:DockMargin(0, 0, 0, 3)
 	self.FolderPathPanel:SetTall(20)
 	self.FolderPathPanel:Dock(TOP)
-	self.FolderPathPanel:SetDrawBackground(false)
+	self.FolderPathPanel:SetPaintBackground(false)
 
 	self.FolderPathText = self.FolderPathPanel:Add("DTextEntry")
 	self.FolderPathText:DockMargin(0, 0, 3, 0)
@@ -282,13 +282,13 @@ function PANEL:Init()
 	end
 
 	self.PagePanel = vgui.Create("DPanel")
-	self.PagePanel:SetDrawBackground(false)
+	self.PagePanel:SetPaintBackground(false)
 
 	self.PageChoosePanel = self.PagePanel:Add("DPanel")
 	self.PageChoosePanel:DockMargin(0, 0, 0, 0)
 	self.PageChoosePanel:SetTall(self.PageButtonSize)
 	self.PageChoosePanel:Dock(BOTTOM)
-	self.PageChoosePanel:SetDrawBackground(false)
+	self.PageChoosePanel:SetPaintBackground(false)
 	self.PageChoosePanel:SetVisible(false)
 
 	self.PageLastLeftButton = self.PageChoosePanel:Add("DButton")
@@ -337,7 +337,7 @@ function PANEL:Init()
 	self.PageChooseNumbers:DockMargin(0, 0, 0, 0)
 	self.PageChooseNumbers:SetSize(self.PageChoosePanel:GetWide() - 60, self.PageChoosePanel:GetTall())
 	self.PageChooseNumbers:Center()
-	self.PageChooseNumbers:SetDrawBackground(false)
+	self.PageChooseNumbers:SetPaintBackground(false)
 
 	self.PageLoadingProgress = self.PagePanel:Add("DProgress")
 	self.PageLoadingProgress:DockMargin(0, 0, 0, 0)
