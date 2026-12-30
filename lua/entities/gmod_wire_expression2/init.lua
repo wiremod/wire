@@ -466,7 +466,6 @@ function ENT:Error(message, overlaytext)
 	self.error = true
 	self.lastResetOrError = CurTime()
 
-	-- External callbacks have no execute or executeEvent frame to clean up for them
 	if self.context and self.context.stackdepth == 0 then
 		self:Destruct()
 	end
