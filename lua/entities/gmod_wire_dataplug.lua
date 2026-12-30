@@ -1,6 +1,6 @@
 AddCSLuaFile()
-DEFINE_BASECLASS( "gmod_wire_plug" )
-ENT.PrintName		= "Wire Plug"
+DEFINE_BASECLASS("gmod_wire_plug")
+ENT.PrintName = "Wire Plug"
 ENT.WireDebugName = "DataPlug"
 
 function ENT:GetSocketClass()
@@ -13,9 +13,9 @@ if CLIENT then
 end -- No more client
 
 function ENT:Initialize()
-	self:PhysicsInit( SOLID_VPHYSICS )
-	self:SetMoveType( MOVETYPE_VPHYSICS )
-	self:SetSolid( SOLID_VPHYSICS )
+	self:PhysicsInit(SOLID_VPHYSICS)
+	self:SetMoveType(MOVETYPE_VPHYSICS)
+	self:SetSolid(SOLID_VPHYSICS)
 
 	self.Memory = nil
 
@@ -26,27 +26,27 @@ end
 
 -- Override some functions from gmod_wire_plug
 function ENT:Setup() end
-function ENT:ResendValues() WireLib.TriggerOutput(self,"Connected",1) end
-function ENT:ResetValues() WireLib.TriggerOutput(self,"Connected",0) end
+function ENT:ResendValues() WireLib.TriggerOutput(self, "Connected", 1) end
+function ENT:ResetValues() WireLib.TriggerOutput(self, "Connected", 0) end
 
-function ENT:ReadCell( Address, infloop )
+function ENT:ReadCell(Address, infloop)
 	infloop = infloop or 0
 	if infloop > 50 then return end
 	Address = math.floor(Address)
 
 	if IsValid(self.Socket) and self.Socket.OwnMemory and self.Socket.OwnMemory.ReadCell then
-		return self.Socket.OwnMemory:ReadCell( Address, infloop + 1 )
+		return self.Socket.OwnMemory:ReadCell(Address, infloop + 1)
 	end
 	return nil
 end
 
-function ENT:WriteCell( Address, value, infloop )
+function ENT:WriteCell(Address, value, infloop)
 	infloop = infloop or 0
 	if infloop > 50 then return end
 	Address = math.floor(Address)
 
 	if IsValid(self.Socket) and self.Socket.OwnMemory and self.Socket.OwnMemory.WriteCell then
-		return self.Socket.OwnMemory:WriteCell( Address, value, infloop + 1 )
+		return self.Socket.OwnMemory:WriteCell(Address, value, infloop + 1)
 	end
 	return false
 end

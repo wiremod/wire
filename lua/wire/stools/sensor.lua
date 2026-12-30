@@ -1,14 +1,14 @@
-WireToolSetup.setCategory( "Detection/Beacon" )
-WireToolSetup.open( "sensor", "Beacon Sensor", "gmod_wire_sensor", nil, "Beacon Sensors" )
+WireToolSetup.setCategory("Detection/Beacon")
+WireToolSetup.open("sensor", "Beacon Sensor", "gmod_wire_sensor", nil, "Beacon Sensors")
 
-if ( CLIENT ) then
-	language.Add( "Tool.wire_sensor.name", "Beacon Sensor Tool (Wire)" )
-	language.Add( "Tool.wire_sensor.desc", "Returns distance and/or bearing to a beacon" )
+if (CLIENT) then
+	language.Add("Tool.wire_sensor.name", "Beacon Sensor Tool (Wire)")
+	language.Add("Tool.wire_sensor.desc", "Returns distance and/or bearing to a beacon")
 
-	WireToolSetup.setToolMenuIcon( "icon16/map_magnify.png" )
+	WireToolSetup.setToolMenuIcon("icon16/map_magnify.png")
 end
 WireToolSetup.BaseLang()
-WireToolSetup.SetupMax( 20 )
+WireToolSetup.SetupMax(20)
 
 if SERVER then
 	function TOOL:GetConVars()
@@ -20,20 +20,20 @@ if SERVER then
 	-- Uses default WireToolObj:MakeEnt's WireLib.MakeWireEnt function
 end
 
-TOOL.ClientConVar[ "xyz_mode" ] = "0"
-TOOL.ClientConVar[ "outdist" ] = "1"
-TOOL.ClientConVar[ "outbrng" ] = "0"
-TOOL.ClientConVar[ "gpscord" ] = "0"
-TOOL.ClientConVar[ "direction_vector" ] = "0"
-TOOL.ClientConVar[ "direction_normalized" ] = "0"
-TOOL.ClientConVar[ "target_velocity" ] = "0"
-TOOL.ClientConVar[ "velocity_normalized" ] = "0"
+TOOL.ClientConVar["xyz_mode"] = "0"
+TOOL.ClientConVar["outdist"] = "1"
+TOOL.ClientConVar["outbrng"] = "0"
+TOOL.ClientConVar["gpscord"] = "0"
+TOOL.ClientConVar["direction_vector"] = "0"
+TOOL.ClientConVar["direction_normalized"] = "0"
+TOOL.ClientConVar["target_velocity"] = "0"
+TOOL.ClientConVar["velocity_normalized"] = "0"
 
 TOOL.Model = "models/props_lab/huladoll.mdl"
 
 WireToolSetup.SetupLinking(true, "beacon")
 
-function TOOL.BuildCPanel( panel )
+function TOOL.BuildCPanel(panel)
 	panel:CheckBox("Output distance", "wire_sensor_outdist")
 	panel:CheckBox("Output bearing", "wire_sensor_outbrng")
 	panel:CheckBox("Output local position, relative to beacon", "wire_sensor_xyz_mode")

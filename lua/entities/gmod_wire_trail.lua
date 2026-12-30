@@ -1,15 +1,15 @@
 AddCSLuaFile()
-DEFINE_BASECLASS( "base_wire_entity" )
-ENT.PrintName		= "Wire Trail"
-ENT.WireDebugName 	= "Trail"
+DEFINE_BASECLASS("base_wire_entity")
+ENT.PrintName = "Wire Trail"
+ENT.WireDebugName = "Trail"
 
 if CLIENT then return end -- No more client
 
 function ENT:Initialize()
-	self:PhysicsInit( SOLID_VPHYSICS )
-	self:SetMoveType( MOVETYPE_VPHYSICS )
-	self:SetSolid( SOLID_VPHYSICS )
-	self.Inputs = Wire_CreateInputs(self, {"Set", "Length","StartSize","EndSize","R","G","B","A"})
+	self:PhysicsInit(SOLID_VPHYSICS)
+	self:SetMoveType(MOVETYPE_VPHYSICS)
+	self:SetSolid(SOLID_VPHYSICS)
+	self.Inputs = Wire_CreateInputs(self, { "Set", "Length", "StartSize", "EndSize", "R", "G", "B", "A" })
 	self.Outputs = Wire_CreateOutputs(self, {})
 
 	self.Trail = {
@@ -23,7 +23,7 @@ end
 
 function ENT:Setup(Trail)
 	self.Trail = table.Merge(self.Trail, Trail)
-	self:SetOverlayText( "Trail: " .. Trail.Material )
+	self:SetOverlayText("Trail: " .. Trail.Material)
 end
 
 function ENT:TriggerInput(iname, value)

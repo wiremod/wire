@@ -8,8 +8,8 @@ function ENT:Initialize()
 	self:PhysicsInit(SOLID_VPHYSICS)
 	self:SetMoveType(MOVETYPE_VPHYSICS)
 	self:SetSolid(SOLID_VPHYSICS)
-	self:SetUseType( SIMPLE_USE )
-	self:AddEFlags( EFL_FORCE_CHECK_TRANSMIT )
+	self:SetUseType(SIMPLE_USE)
+	self:AddEFlags(EFL_FORCE_CHECK_TRANSMIT)
 
 	self.RenderTable = {}
 
@@ -25,22 +25,22 @@ function ENT:Initialize()
 	self.GPU_texture_filtering = TEXFILTER.ANISOTROPIC
 end
 
-function ENT:Use( ply )
-	WireLib.TriggerOutput( self, "User", ply )
+function ENT:Use(ply)
+	WireLib.TriggerOutput(self, "User", ply)
 end
 
 function ENT:Think()
-	WireLib.TriggerOutput( self, "User", nil )
+	WireLib.TriggerOutput(self, "User", nil)
 end
 
-function ENT:SetEGPOwner( ply )
+function ENT:SetEGPOwner(ply)
 	self.ply = ply
 	self.plyID = IsValid(ply) and ply:UniqueID() or "World"
 end
 
 function ENT:GetEGPOwner()
 	if (not self.ply or not self.ply:IsValid()) then
-		local ply = player.GetByUniqueID( self.plyID )
+		local ply = player.GetByUniqueID(self.plyID)
 		if (ply) then self.ply = ply end
 		return ply
 	else

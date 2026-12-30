@@ -1,15 +1,15 @@
-WireToolSetup.setCategory( "Memory" )
-WireToolSetup.open( "data_transferer", "Transferer", "gmod_wire_data_transferer", nil, "Transferers" )
+WireToolSetup.setCategory("Memory")
+WireToolSetup.open("data_transferer", "Transferer", "gmod_wire_data_transferer", nil, "Transferers")
 
-if ( CLIENT ) then
-	language.Add( "Tool.wire_data_transferer.name", "Data Transferer Tool (Wire)" )
-	language.Add( "Tool.wire_data_transferer.desc", "Sends or receives eight values over a beam" )
+if (CLIENT) then
+	language.Add("Tool.wire_data_transferer.name", "Data Transferer Tool (Wire)")
+	language.Add("Tool.wire_data_transferer.desc", "Sends or receives eight values over a beam")
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 
-	WireToolSetup.setToolMenuIcon( "icon16/transmit_go.png" )
+	WireToolSetup.setToolMenuIcon("icon16/transmit_go.png")
 end
 WireToolSetup.BaseLang()
-WireToolSetup.SetupMax( 20 )
+WireToolSetup.SetupMax(20)
 
 if SERVER then
 	function TOOL:GetConVars()
@@ -20,10 +20,10 @@ if SERVER then
 end
 
 TOOL.ClientConVar = {
-	Model       = "models/jaanus/wiretool/wiretool_siren.mdl",
-	Range       = "25000",
+	Model = "models/jaanus/wiretool/wiretool_siren.mdl",
+	Range = "25000",
 	DefaultZero = 0,
-	IgnoreZero  = 0,
+	IgnoreZero = 0,
 }
 
 function TOOL.BuildCPanel(panel)

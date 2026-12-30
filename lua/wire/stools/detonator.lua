@@ -1,23 +1,23 @@
-WireToolSetup.setCategory( "Physics" )
-WireToolSetup.open( "detonator", "Detonator", "gmod_wire_detonator", nil, "Detonators" )
+WireToolSetup.setCategory("Physics")
+WireToolSetup.open("detonator", "Detonator", "gmod_wire_detonator", nil, "Detonators")
 
 if CLIENT then
-	language.Add( "tool.wire_detonator.name", "Detonator Tool (Wire)" )
-	language.Add( "tool.wire_detonator.desc", "Deals a set amount of damage to the attached entity when triggered" )
+	language.Add("tool.wire_detonator.name", "Detonator Tool (Wire)")
+	language.Add("tool.wire_detonator.desc", "Deals a set amount of damage to the attached entity when triggered")
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 
 	WireToolSetup.setToolMenuIcon("icon16/bomb.png")
 end
 WireToolSetup.BaseLang()
-WireToolSetup.SetupMax( 20 )
+WireToolSetup.SetupMax(20)
 
 if SERVER then
 	function TOOL:GetConVars()
-		return self:GetClientNumber( "damage" )
+		return self:GetClientNumber("damage")
 	end
 
 	function TOOL:MakeEnt(ply, model, Ang, trace)
-		local ent = WireToolObj.MakeEnt(self, ply, model, Ang, trace )
+		local ent = WireToolObj.MakeEnt(self, ply, model, Ang, trace)
 		ent.target = trace.Entity
 		return ent
 	end

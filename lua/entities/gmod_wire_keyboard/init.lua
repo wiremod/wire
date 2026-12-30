@@ -24,8 +24,8 @@ end
 
 local unprintable_chars = {}
 unprintable_chars[0] = true
-for i=17,20 do unprintable_chars[i] = true end -- arrow keys
-for i=127,177 do unprintable_chars[i] = true end -- backspace, numpad, ctrl, alt, shift, break, F1-F12, scroll/num/caps lock, and more
+for i = 17, 20 do unprintable_chars[i] = true end -- arrow keys
+for i = 127, 177 do unprintable_chars[i] = true end -- backspace, numpad, ctrl, alt, shift, break, F1-F12, scroll/num/caps lock, and more
 
 -- These keys output a numeric code that's different to their ASCII code - they
 -- are numpad keys, and using a different code lets contraptions differentiate
@@ -50,7 +50,7 @@ local convertable_chars = {
 	[143] = ".",
 }
 
-local function getPrintableChar( key )
+local function getPrintableChar(key)
 	if convertable_chars[key] then return convertable_chars[key] end
 	if unprintable_chars[key] then return "" end
 	if key == 13 then key = 10 end -- convert newline '13' into newlne '10' to make it work properly
@@ -111,7 +111,7 @@ function ENT:TriggerOutputs(key)
 	end
 
 	-- Output user
-	if IsValid( self.ply ) then
+	if IsValid(self.ply) then
 		WireLib.TriggerOutput(self, "User", self.ply)
 		WireLib.TriggerOutput(self, "InUse", 1)
 		str = str .. "In use by: " .. self.ply:Nick() .. "\n"
@@ -123,7 +123,7 @@ function ENT:TriggerOutputs(key)
 
 	-- Output currently pressed keys
 	local ActiveKeys_Output, idx = {}, 0
-	for key_enum,_ in pairs( self.ActiveKeys ) do
+	for key_enum, _ in pairs(self.ActiveKeys) do
 		idx = idx + 1
 		ActiveKeys_Output[idx] = self:GetRemappedKey(key_enum)
 	end
@@ -137,7 +137,7 @@ function ENT:TriggerOutputs(key)
 		.. "Automatic buffer clear: " .. (self.AutoBuffer and "Yes" or "No") .. "\n"
 		.. "Enter key ASCII output: " .. (self.EnterKeyAscii and "10 ('\\n')" or "13 ('\\r')")
 
-	self:SetOverlayText( str )
+	self:SetOverlayText(str)
 end
 
 function ENT:ReadCell(Address)
@@ -243,13 +243,13 @@ function ENT:OnRemove()
 end
 
 function ENT:LinkEnt(pod)
-	pod = WireLib.GetClosestRealVehicle(pod,self:GetPos(),self:GetPlayer())
+	pod = WireLib.GetClosestRealVehicle(pod, self:GetPos(), self:GetPlayer())
 
 	if not IsValid(pod) or not pod:IsVehicle() then return false, "Must link to a vehicle" end
 	if IsValid(self.Pod) then self.Pod.WireKeyboard = nil end
 	pod.WireKeyboard = self
 	self.Pod = pod
-	WireLib.SendMarks(self, {pod})
+	WireLib.SendMarks(self, { pod })
 	return true
 end
 function ENT:UnlinkEnt()
@@ -275,9 +275,9 @@ end)
 
 function ENT:AppendOutputString(key)
 	if key == 127 then
-		local pos = string.match(self.OutputString,"()"..utf8.charpattern.."$")
+		local pos = string.match(self.OutputString, "()" .. utf8.charpattern .. "$")
 		if pos then
-			self.OutputString = string.sub(self.OutputString,1,pos-1)
+			self.OutputString = string.sub(self.OutputString, 1, pos - 1)
 		end
 	else
 		key = getPrintableChar(key)
@@ -299,7 +299,7 @@ function ENT:GetRemappedKey(key_enum)
 	local ret = current.normal[key_enum]
 
 	-- Check if a special key is being held down (such as SHIFT)
-	for k,v in pairs(self.ActiveKeys) do
+	for k, v in pairs(self.ActiveKeys) do
 		if v == true and current[k] and current[k][key_enum] then
 			ret = current[k][key_enum]
 		end
@@ -356,7 +356,7 @@ function ENT:PushBuffer(key, key_enum)
 
 	if not self.BufferLookup[key_enum] then self.BufferLookup[key_enum] = {} end
 	local positions = self.BufferLookup[key_enum]
-	positions[#positions+1] = self.Buffer[0]
+	positions[#positions + 1] = self.Buffer[0]
 end
 
 function ENT:RemoveFromBufferByPosition(bufferpos)
@@ -366,7 +366,7 @@ function ENT:RemoveFromBufferByPosition(bufferpos)
 
 	-- Move all remaining keys down one step
 	for _, positions in pairs(self.BufferLookup) do
-		for k,pos in pairs(positions) do
+		for k, pos in pairs(positions) do
 			if bufferpos < pos then
 				positions[k] = positions[k] - 1
 			end

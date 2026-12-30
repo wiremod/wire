@@ -31,7 +31,7 @@ end
 
 __e2setcost(2)
 
-e2function vector2 vec2(number x,  number y)
+e2function vector2 vec2(number x, number y)
 	return { x, y }
 end
 
@@ -172,12 +172,12 @@ __e2setcost(2)
 
 -- Convert the magnitude of the vector to radians
 e2function vector2 toRad(vector2 xv2)
-	return {xv2[1] * pi / 180, xv2[2] * pi / 180}
+	return { xv2[1] * pi / 180, xv2[2] * pi / 180 }
 end
 
 -- Convert the magnitude of the vector to degrees
 e2function vector2 toDeg(vector2 xv2)
-	return {xv2[1] * 180 / pi, xv2[2] * 180 / pi}
+	return { xv2[1] * 180 / pi, xv2[2] * 180 / pi }
 end
 
 --[[****************************************************************************]]
@@ -187,17 +187,17 @@ __e2setcost(3)
 --- Returns a vector in the same direction as <Input>, with a length clamped between <Min> (min) and <Max> (max)
 e2function vector2 clamp(vector2 Input, Min, Max)
 	if Min < 0 then Min = 0 end
-	local x,y = Input[1], Input[2]
-	local length = x*x+y*y
-	if length < Min*Min then
-		length = Min*(length ^ -0.5) -- Min*(length ^ -0.5) <=> Min/sqrt(length)
-	elseif length > Max*Max then
-		length = Max*(length ^ -0.5) -- Max*(length ^ -0.5) <=> Max/sqrt(length)
+	local x, y = Input[1], Input[2]
+	local length = x * x + y * y
+	if length < Min * Min then
+		length = Min * (length ^ -0.5) -- Min*(length ^ -0.5) <=> Min/sqrt(length)
+	elseif length > Max * Max then
+		length = Max * (length ^ -0.5) -- Max*(length ^ -0.5) <=> Max/sqrt(length)
 	else
 		return Input
 	end
 
-	return { x*length, y*length }
+	return { x * length, y * length }
 end
 
 --[[****************************************************************************]]
@@ -241,7 +241,7 @@ e2function vector2 round(vector2 rv1, decimals)
 	}
 end
 
-e2function vector2 ceil( vector2 rv1 )
+e2function vector2 ceil(vector2 rv1)
 	return {
 		ceil(rv1[1]),
 		ceil(rv1[2])
@@ -273,14 +273,14 @@ end
 
 -- min/max based on vector length - returns shortest/longest vector
 e2function vector2 min(vector2 rv1, vector2 rv2)
-	local length1 = ( rv1[1] * rv1[1] + rv1[2] * rv1[2] ) ^ 0.5
-	local length2 = ( rv2[1] * rv2[1] + rv2[2] * rv2[2] ) ^ 0.5
+	local length1 = (rv1[1] * rv1[1] + rv1[2] * rv1[2]) ^ 0.5
+	local length2 = (rv2[1] * rv2[1] + rv2[2] * rv2[2]) ^ 0.5
 	if length1 < length2 then return rv1 else return rv2 end
 end
 
 e2function vector2 max(vector2 rv1, vector2 rv2)
-	local length1 = ( rv1[1] * rv1[1] + rv1[2] * rv1[2] ) ^ 0.5
-	local length2 = ( rv2[1] * rv2[1] + rv2[2] * rv2[2] ) ^ 0.5
+	local length1 = (rv1[1] * rv1[1] + rv1[2] * rv1[2]) ^ 0.5
+	local length2 = (rv2[1] * rv2[1] + rv2[2] * rv2[2]) ^ 0.5
 	if length1 > length2 then return rv1 else return rv2 end
 end
 
@@ -387,7 +387,7 @@ end
 __e2setcost(5)
 
 e2function string toString(vector2 v)
-	return ("[%s,%s]"):format(v[1],v[2])
+	return ("[%s,%s]"):format(v[1], v[2])
 end
 
 e2function string vector2:toString() = e2function string toString(vector2 v)
@@ -404,17 +404,17 @@ __e2setcost(5)
 -- Returns a random vector2 between -1 and 1
 e2function vector2 randvec2()
 	local randomang = random() * pi * 2
-	return { math.cos( randomang ), math.sin( randomang ) }
+	return { math.cos(randomang), math.sin(randomang) }
 end
 
 -- Returns a random vector2 between min and max
-e2function vector2 randvec2(min,max)
-	return { min+random()*(max-min), min+random()*(max-min) }
+e2function vector2 randvec2(min, max)
+	return { min + random() * (max - min), min + random() * (max - min) }
 end
 
 -- Returns a random vector2 between vec2 min and vec2 max
-e2function vector2 randvec2( vector2 min, vector2 max )
-	return { min[1]+random()*(max[1]-min[1]), min[2]+random()*(max[2]-min[2]) }
+e2function vector2 randvec2(vector2 min, vector2 max)
+	return { min[1] + random() * (max[1] - min[1]), min[2] + random() * (max[2] - min[2]) }
 end
 
 --[[*****************************************************************************\
@@ -643,7 +643,7 @@ registerFunction("dehomogenized", "xv4:", "v", function(self, args)
 	local rv1 = op1[1](self, op1)
 	local w = rv1[4]
 	if w == 0 then return Vector(rv1[1], rv1[2], rv1[3]) end
-	return Vector(rv1[1]/w, rv1[2]/w, rv1[3]/w)
+	return Vector(rv1[1] / w, rv1[2] / w, rv1[3] / w)
 end)
 
 __e2setcost(4)
@@ -738,7 +738,7 @@ e2function vector4 round(vector4 rv1, decimals)
 	}
 end
 
-e2function vector4 ceil( vector4 rv1 )
+e2function vector4 ceil(vector4 rv1)
 	return {
 		ceil(rv1[1]),
 		ceil(rv1[2]),
@@ -782,16 +782,16 @@ __e2setcost(13)
 registerFunction("min", "xv4xv4", "xv4", function(self, args)
 	local op1, op2 = args[2], args[3]
 	local rv1, rv2 = op1[1](self, op1), op2[1](self, op2)
-	local length1 = ( rv1[1] * rv1[1] + rv1[2] * rv1[2] + rv1[3] * rv1[3] + rv1[4] * rv1[4] ) ^ 0.5
-	local length2 = ( rv2[1] * rv2[1] + rv2[2] * rv2[2] + rv2[3] * rv2[3] + rv2[4] * rv2[4] ) ^ 0.5
+	local length1 = (rv1[1] * rv1[1] + rv1[2] * rv1[2] + rv1[3] * rv1[3] + rv1[4] * rv1[4]) ^ 0.5
+	local length2 = (rv2[1] * rv2[1] + rv2[2] * rv2[2] + rv2[3] * rv2[3] + rv2[4] * rv2[4]) ^ 0.5
 	if length1 < length2 then return rv1 else return rv2 end
 end)
 
 registerFunction("max", "xv4xv4", "xv4", function(self, args)
 	local op1, op2 = args[2], args[3]
 	local rv1, rv2 = op1[1](self, op1), op2[1](self, op2)
-	local length1 = ( rv1[1] * rv1[1] + rv1[2] * rv1[2] + rv1[3] * rv1[3] + rv1[4] * rv1[4] ) ^ 0.5
-	local length2 = ( rv2[1] * rv2[1] + rv2[2] * rv2[2] + rv2[3] * rv2[3] + rv2[4] * rv2[4] ) ^ 0.5
+	local length1 = (rv1[1] * rv1[1] + rv1[2] * rv1[2] + rv1[3] * rv1[3] + rv1[4] * rv1[4]) ^ 0.5
+	local length2 = (rv2[1] * rv2[1] + rv2[2] * rv2[2] + rv2[3] * rv2[3] + rv2[4] * rv2[4]) ^ 0.5
 	if length1 > length2 then return rv1 else return rv2 end
 end)
 
@@ -804,7 +804,7 @@ registerFunction("maxVec", "xv4xv4", "xv4", function(self, args)
 	if rv1[2] > rv2[2] then y = rv1[2] else y = rv2[2] end
 	if rv1[3] > rv2[3] then z = rv1[3] else z = rv2[3] end
 	if rv1[4] > rv2[4] then w = rv1[4] else w = rv2[4] end
-	return {x, y, z, w}
+	return { x, y, z, w }
 end)
 
 registerFunction("minVec", "xv4xv4", "xv4", function(self, args)
@@ -815,14 +815,14 @@ registerFunction("minVec", "xv4xv4", "xv4", function(self, args)
 	if rv1[2] < rv2[2] then y = rv1[2] else y = rv2[2] end
 	if rv1[3] < rv2[3] then z = rv1[3] else z = rv2[3] end
 	if rv1[4] < rv2[4] then w = rv1[4] else w = rv2[4] end
-	return {x, y, z, w}
+	return { x, y, z, w }
 end)
 
 -- Performs modulo on x, y, z separately
 registerFunction("mod", "xv4n", "xv4", function(self, args)
 	local op1, op2 = args[2], args[3]
 	local rv1, rv2 = op1[1](self, op1), op2[1](self, op2)
-	local x,y,z,w
+	local x, y, z, w
 	if rv1[1] >= 0 then
 		x = rv1[1] % rv2
 	else x = rv1[1] % -rv2 end
@@ -835,14 +835,14 @@ registerFunction("mod", "xv4n", "xv4", function(self, args)
 	if rv1[4] >= 0 then
 		w = rv1[4] % rv2
 	else w = rv1[4] % -rv2 end
-	return {x, y, z, w}
+	return { x, y, z, w }
 end)
 
 -- Modulo where divisors are defined as a vector
 registerFunction("mod", "xv4xv4", "xv4", function(self, args)
 	local op1, op2 = args[2], args[3]
 	local rv1, rv2 = op1[1](self, op1), op2[1](self, op2)
-	local x,y,z,w
+	local x, y, z, w
 	if rv1[1] >= 0 then
 		x = rv1[1] % rv2[1]
 	else x = rv1[1] % -rv2[1] end
@@ -855,14 +855,14 @@ registerFunction("mod", "xv4xv4", "xv4", function(self, args)
 	if rv1[4] >= 0 then
 		w = rv1[4] % rv2[3]
 	else w = rv1[4] % -rv2[3] end
-	return {x, y, z, w}
+	return { x, y, z, w }
 end)
 
 -- Clamp according to limits defined by two min/max vectors
 registerFunction("clamp", "xv4xv4xv4", "xv4", function(self, args)
 	local op1, op2, op3 = args[2], args[3], args[4]
 	local rv1, rv2, rv3 = op1[1](self, op1), op2[1](self, op2), op3[1](self, op3)
-	local x,y,z,w
+	local x, y, z, w
 
 	if rv1[1] < rv2[1] then x = rv2[1]
 	elseif rv1[1] > rv3[1] then x = rv3[1]
@@ -880,23 +880,23 @@ registerFunction("clamp", "xv4xv4xv4", "xv4", function(self, args)
 	elseif rv1[4] > rv3[4] then w = rv3[4]
 	else w = rv1[4] end
 
-	return {x, y, z, w}
+	return { x, y, z, w }
 end)
 
 --- Returns a vector in the same direction as <Input>, with a length clamped between <Min> (min) and <Max> (max)
 e2function vector4 clamp(vector4 Input, Min, Max)
 	if Min < 0 then Min = 0 end
-	local x,y,z,w = Input[1], Input[2], Input[3], Input[4]
-	local length = x*x+y*y+z*z+w*w
-	if length < Min*Min then
-		length = Min*(length ^ -0.5) -- Min*(length ^ -0.5) <=> Min/sqrt(length)
-	elseif length > Max*Max then
-		length = Max*(length ^ -0.5) -- Max*(length ^ -0.5) <=> Max/sqrt(length)
+	local x, y, z, w = Input[1], Input[2], Input[3], Input[4]
+	local length = x * x + y * y + z * z + w * w
+	if length < Min * Min then
+		length = Min * (length ^ -0.5) -- Min*(length ^ -0.5) <=> Min/sqrt(length)
+	elseif length > Max * Max then
+		length = Max * (length ^ -0.5) -- Max*(length ^ -0.5) <=> Max/sqrt(length)
 	else
 		return Input
 	end
 
-	return { x*length, y*length, z*length, w*length }
+	return { x * length, y * length, z * length, w * length }
 end
 
 --- Mix two vectors by a given proportion (between 0 and 1)
@@ -913,13 +913,13 @@ __e2setcost(4)
 registerFunction("shiftR", "xv4", "xv4", function(self, args)
 	local op1 = args[2]
 	local rv1 = op1[1](self, op1)
-	return {rv1[4], rv1[1], rv1[2], rv1[3]}
+	return { rv1[4], rv1[1], rv1[2], rv1[3] }
 end)
 
 registerFunction("shiftL", "xv4", "xv4", function(self, args)
 	local op1 = args[2]
 	local rv1 = op1[1](self, op1)
-	return {rv1[2], rv1[3], rv1[4], rv1[1]}
+	return { rv1[2], rv1[3], rv1[4], rv1[1] }
 end)
 
 -- Returns 1 if the vector lies between (or is equal to) the min/max vectors
@@ -944,12 +944,12 @@ __e2setcost(5)
 
 -- Convert the magnitude of the vector to radians
 e2function vector4 toRad(vector4 xv4)
-	return {xv4[1] * pi / 180, xv4[2] * pi / 180, xv4[3] * pi / 180, xv4[4] * pi / 180}
+	return { xv4[1] * pi / 180, xv4[2] * pi / 180, xv4[3] * pi / 180, xv4[4] * pi / 180 }
 end
 
 -- Convert the magnitude of the vector to degrees
 e2function vector4 toDeg(vector4 xv4)
-	return {xv4[1] * 180 / pi, xv4[2] * 180 / pi, xv4[3] * 180 / pi, xv4[4] * 180 / pi}
+	return { xv4[1] * 180 / pi, xv4[2] * 180 / pi, xv4[3] * 180 / pi, xv4[4] * 180 / pi }
 end
 
 --[[****************************************************************************]]
@@ -958,26 +958,26 @@ __e2setcost(7)
 
 -- Returns a random vector4 between -1 and 1
 e2function vector4 randvec4()
-	local vec = { random()*2-1, random()*2-1, random()*2-1, random()*2-1 }
-	local length = ( vec[1]^2+vec[2]^2+vec[3]^2+vec[4]^2 ) ^ 0.5 -- x ^ 0.5 <=> math.sqrt( x )
+	local vec = { random() * 2 - 1, random() * 2 - 1, random() * 2 - 1, random() * 2 - 1 }
+	local length = (vec[1] ^ 2 + vec[2] ^ 2 + vec[3] ^ 2 + vec[4] ^ 2) ^ 0.5 -- x ^ 0.5 <=> math.sqrt( x )
 	return { vec[1] / length, vec[2] / length, vec[3] / length, vec[4] / length }
 end
 
 -- Returns a random vector4 between min and max
-e2function vector4 randvec4(min,max)
-	return { min+random()*(max-min), min+random()*(max-min), min+random()*(max-min), min+random()*(max-min) }
+e2function vector4 randvec4(min, max)
+	return { min + random() * (max - min), min + random() * (max - min), min + random() * (max - min), min + random() * (max - min) }
 end
 
 -- Returns a random vector4 between vec4 min and vec4 max
-e2function vector4 randvec4( vector4 min, vector4 max )
+e2function vector4 randvec4(vector4 min, vector4 max)
 	local minx, miny, minz, minw = min[1], min[2], min[3], min[4]
-	return { minx+random()*(max[1]-minx), miny+random()*(max[2]-miny), minz+random()*(max[2]-minz), minw+random()*(max[2]-minw) }
+	return { minx + random() * (max[1] - minx), miny + random() * (max[2] - miny), minz + random() * (max[2] - minz), minw + random() * (max[2] - minw) }
 end
 
 --[[****************************************************************************]]
 
 e2function string toString(vector4 v)
-	return ("[%s,%s,%s,%s]"):format(v[1],v[2],v[3],v[4])
+	return ("[%s,%s,%s,%s]"):format(v[1], v[2], v[3], v[4])
 end
 e2function string vector4:toString() = e2function string toString(vector4 v)
 

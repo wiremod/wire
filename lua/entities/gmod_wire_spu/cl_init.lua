@@ -19,8 +19,8 @@ local HUDLookup = {}
 local function recalculateSoundEmitterLookup()
 	SoundEmitterLookup = {}
 	HUDLookup = {}
-	for gpuIdx,linkedSPUs in pairs(SoundEmitters) do
-		for _,linkedSPUIdx in pairs(linkedSPUs) do
+	for gpuIdx, linkedSPUs in pairs(SoundEmitters) do
+		for _, linkedSPUIdx in pairs(linkedSPUs) do
 			local linkedEnt = ents.GetByIndex(linkedSPUIdx)
 			if linkedEnt and linkedEnt:IsValid() then
 				if linkedEnt:IsPlayer() then
@@ -40,7 +40,7 @@ local function SPU_SoundEmitterState(um)
 
 	-- Fetch all sound emitters
 	local count = um:ReadShort()
-	for i=1,count do
+	for i = 1, count do
 		SoundEmitters[gpuIdx][i] = um:ReadLong()
 	end
 
@@ -54,13 +54,13 @@ local function SPU_SoundSources(um)
 	if not SPU then return end
 	if not SPU:IsValid() then return end
 
-	for i=0,WireSPU_MaxChannels-1 do
+	for i = 0, WireSPU_MaxChannels - 1 do
 		local soundsource = ents.GetByIndex(um:ReadLong())
 
 		if soundsource:IsValid() then
 			SPU.SoundSources[i] = soundsource
 			SPU.SoundSources[i]:SetNoDraw(true)
-			SPU.SoundSources[i]:SetModelScale(0,0)
+			SPU.SoundSources[i]:SetModelScale(0, 0)
 		end
 	end
 
@@ -99,10 +99,10 @@ local function SPU_SetExtensions(um)
 	if not SPU then return end
 	if not SPU:IsValid() then return end
 	local extstr = um:ReadString()
-	local extensions = CPULib:FromExtensionString(extstr,"SPU")
+	local extensions = CPULib:FromExtensionString(extstr, "SPU")
 	if SPU.VM then
 		SPU.VM.Extensions = extensions
-		CPULib:LoadExtensions(SPU.VM,"SPU")
+		CPULib:LoadExtensions(SPU.VM, "SPU")
 	end
 	SPU.ZVMExtensions = extstr
 end
@@ -117,12 +117,12 @@ function ENT:Initialize()
 	self.VM.SerialNo = CPULib.GenerateSN("SPU")
 	self.VM.RAMSize = 65536
 	self.VM.ROMSize = 65536
-	self.VM.PCAP    = 0
-	self.VM.RQCAP   = 0
-	self.VM.CPUVER  = 1.0 -- Beta SPU by default
+	self.VM.PCAP = 0
+	self.VM.RQCAP = 0
+	self.VM.CPUVER = 1.0 -- Beta SPU by default
 	self.VM.CPUTYPE = 2 -- ZSPU
-	self.ChipType   = 0
-	self.VM.Extensions = CPULib:FromExtensionString(self.ZVMExtensions,"SPU")
+	self.ChipType = 0
+	self.VM.Extensions = CPULib:FromExtensionString(self.ZVMExtensions, "SPU")
 
 	-- Create fake sound sources
 	self.SoundSources = {}
@@ -132,8 +132,8 @@ function ENT:Initialize()
 	self.VMReset = 0
 
 	-- Setup caching
-	GPULib.ClientCacheCallback(self,function(Address,Value)
-		self.VM:WriteCell(Address,Value)
+	GPULib.ClientCacheCallback(self, function(Address, Value)
+		self.VM:WriteCell(Address, Value)
 		self.VM.ROM[Address] = Value
 	end)
 end
@@ -144,9 +144,9 @@ end
 --------------------------------------------------------------------------------
 -- Entity deleted
 function ENT:OnRemove()
-	GPULib.ClientCacheCallback(self,nil)
+	GPULib.ClientCacheCallback(self, nil)
 	if self.VM.Channel then
-		for k,v in pairs(self.VM.Channel) do
+		for k, v in pairs(self.VM.Channel) do
 			v.Sound:Stop()
 		end
 	end
@@ -160,18 +160,18 @@ end
 -- Run SPU execution
 function ENT:Run()
 	-- Limit frequency
-	self.VM.Memory[65527] = math.Clamp(self.VM.Memory[65527],1,1200000)
+	self.VM.Memory[65527] = math.Clamp(self.VM.Memory[65527], 1, 1200000)
 
 	-- Calculate timing
-	local Cycles = math.max(1,math.floor(self.VM.Memory[65527]*self.DeltaTime*0.5))
-	self.VM.TimerDT = self.DeltaTime/Cycles
+	local Cycles = math.max(1, math.floor(self.VM.Memory[65527] * self.DeltaTime * 0.5))
+	self.VM.TimerDT = self.DeltaTime / Cycles
 	self.VM.TIMER = self.CurrentTime
 
 	-- Run until interrupt, or if async thread then until async thread stops existing
 	while (Cycles > 0) and (self.VM.INTR == 0) do
 		local previousTMR = self.VM.TMR
 		self.VM.QuotaSupported = 1
-		self.VM.Quota = self.VM.TMR+Cycles
+		self.VM.Quota = self.VM.TMR + Cycles
 		if self.VM.QuotaOverrunFunc then
 			self.VM:QuotaOverrunFunc()
 		else
@@ -190,7 +190,7 @@ end
 function ENT:Think()
 	-- Calculate time-related variables
 	self.CurrentTime = CurTime()
-	self.DeltaTime = math.min(1/30,self.CurrentTime - (self.PreviousTime or 0))
+	self.DeltaTime = math.min(1 / 30, self.CurrentTime - (self.PreviousTime or 0))
 	self.PreviousTime = self.CurrentTime
 
 	-- Dont run until all sound sources are init

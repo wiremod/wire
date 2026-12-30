@@ -1,7 +1,7 @@
 AddCSLuaFile()
-DEFINE_BASECLASS( "base_wire_entity" )
-ENT.PrintName       = "Wire Graphics Tablet"
-ENT.WireDebugName	= "Graphics Tablet"
+DEFINE_BASECLASS("base_wire_entity")
+ENT.PrintName = "Wire Graphics Tablet"
+ENT.WireDebugName = "Graphics Tablet"
 ENT.Author = "greenarrow"
 ENT.Editable = true
 
@@ -27,11 +27,11 @@ if CLIENT then
 		BaseClass.OnRemove(self)
 	end
 
-	local function cut_rect(x1,y1,w1,h1,x2,y2,w2,h2)
-		local x,y = x1>x2 and x1 or x2, y1>y2 and y1 or y2
-		local right1,bottom1,right2,bottom2 = x1+w1,y1+h1, x2+w2,y2+h2
-		local w,h = (right1<right2 and right1 or right2)-x, (bottom1<bottom2 and bottom1 or bottom2)-y
-		return x,y,w,h
+	local function cut_rect(x1, y1, w1, h1, x2, y2, w2, h2)
+		local x, y = x1 > x2 and x1 or x2, y1 > y2 and y1 or y2
+		local right1, bottom1, right2, bottom2 = x1 + w1, y1 + h1, x2 + w2, y2 + h2
+		local w, h = (right1 < right2 and right1 or right2) - x, (bottom1 < bottom2 and bottom1 or bottom2) - y
+		return x, y, w, h
 	end
 
 	function ENT:Draw(flags)
@@ -48,14 +48,14 @@ if CLIENT then
 			local trace = ply:GetEyeTraceNoCursor()
 			local ent = trace.Entity
 			if ent:IsValid() then
-				local dist = trace.Normal:Dot(trace.HitNormal)*trace.Fraction*-32768
-				dist = math.max(dist, trace.Fraction*32768-ent:BoundingRadius())
+				local dist = trace.Normal:Dot(trace.HitNormal) * trace.Fraction * -32768
+				dist = math.max(dist, trace.Fraction * 32768 - ent:BoundingRadius())
 
 				if dist < self.workingDistance and ent == self.GPU.Entity then
 					local cpos = WorldToLocal(trace.HitPos, Angle(), pos, ang)
 
-					local cx = 0.5+cpos.x/(res*w)
-					local cy = 0.5-cpos.y/(res*h)
+					local cx = 0.5 + cpos.x / (res * w)
+					local cy = 0.5 - cpos.y / (res * h)
 
 					if cx >= 0 and cy >= 0 and cx <= 1 and cy <= 1 then
 						surface.SetDrawColor(255, 255, 255, 255)
@@ -64,12 +64,12 @@ if CLIENT then
 
 						local curSize = 16
 						local curWidth = 2
-						local midX, midY = x+cx*w,y+cy*h
+						local midX, midY = x + cx * w, y + cy * h
 
-						local x1,y1,w1,h1 = cut_rect(midX - curSize, midY - curWidth, curSize * 2, curWidth * 2,x,y,w,h)
-						local x2,y2,w2,h2 = cut_rect(midX - curWidth, midY - curSize, curWidth * 2, curSize * 2,x,y,w,h)
-						surface.DrawRect(x1,y1,w1,h1)
-						surface.DrawRect(x2,y2,w2,h2)
+						local x1, y1, w1, h1 = cut_rect(midX - curSize, midY - curWidth, curSize * 2, curWidth * 2, x, y, w, h)
+						local x2, y2, w2, h2 = cut_rect(midX - curWidth, midY - curSize, curWidth * 2, curSize * 2, x, y, w, h)
+						surface.DrawRect(x1, y1, w1, h1)
+						surface.DrawRect(x2, y2, w2, h2)
 					end
 				end
 			end
@@ -83,9 +83,9 @@ end
 -- Server
 
 function ENT:Initialize()
-	self:PhysicsInit( SOLID_VPHYSICS )
-	self:SetMoveType( MOVETYPE_VPHYSICS )
-	self:SetSolid( SOLID_VPHYSICS )
+	self:PhysicsInit(SOLID_VPHYSICS)
+	self:SetMoveType(MOVETYPE_VPHYSICS)
+	self:SetSolid(SOLID_VPHYSICS)
 	self.Outputs = Wire_CreateOutputs(self, { "X", "Y", "Use (Outputs 1 as long as any player is holding the use key while aiming at the screen.)", "OnScreen (Outputs 1 as long as any player is aiming at the screen)" })
 
 	Wire_TriggerOutput(self, "X", 0)
@@ -110,16 +110,16 @@ function ENT:Think()
 	local ang = GPUEntity:LocalToWorldAngles(monitor.rot)
 	local pos = GPUEntity:LocalToWorld(monitor.offset)
 	local h = 1024
-	local w = h/monitor.RatioX
-	local x = -w/2
-	local y = -h/2
+	local w = h / monitor.RatioX
+	local x = -w / 2
+	local y = -h / 2
 
-	for _,ply in player.Iterator() do
+	for _, ply in player.Iterator() do
 		local trace = ply:GetEyeTraceNoCursor()
 		local ent = trace.Entity
 		if ent:IsValid() then
-			local dist = trace.Normal:Dot(trace.HitNormal)*trace.Fraction*-32768
-			dist = math.max(dist, trace.Fraction*32768-ent:BoundingRadius())
+			local dist = trace.Normal:Dot(trace.HitNormal) * trace.Fraction * -32768
+			dist = math.max(dist, trace.Fraction * 32768 - ent:BoundingRadius())
 
 			if dist < 64 and ent == GPUEntity then
 				if ply:KeyDown(IN_ATTACK) or ply:KeyDown(IN_USE) then
@@ -127,8 +127,8 @@ function ENT:Think()
 				end
 				local cpos = WorldToLocal(trace.HitPos, Angle(), pos, ang)
 
-				local cx = 0.5+cpos.x/(monitor.RS*w)
-				local cy = 0.5-cpos.y/(monitor.RS*h)
+				local cx = 0.5 + cpos.x / (monitor.RS * w)
+				local cy = 0.5 - cpos.y / (monitor.RS * h)
 
 				if (cx >= 0 and cy >= 0 and cx <= 1 and cy <= 1) then
 					onScreen = 1
@@ -160,7 +160,7 @@ function ENT:Think()
 		self.lastClick = clickActive
 	end
 
-	self:NextThink(CurTime()+0.08)
+	self:NextThink(CurTime() + 0.08)
 	return true
 end
 

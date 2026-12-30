@@ -1,28 +1,28 @@
-WireToolSetup.setCategory( "Memory" )
-WireToolSetup.open( "cd_disk", "CD Disk", "gmod_wire_cd_disk", nil, "CD Disks" )
+WireToolSetup.setCategory("Memory")
+WireToolSetup.open("cd_disk", "CD Disk", "gmod_wire_cd_disk", nil, "CD Disks")
 
 if (CLIENT) then
 	language.Add("Tool.wire_cd_disk.name", "CD Disk Tool (Wire)")
 	language.Add("Tool.wire_cd_disk.desc", "Stores data in tracks and sectors that a CD Ray can access")
 
-	list.Set( "Wire_Laser_Disk_Models", "models/venompapa/wirecd_small.mdl", true )
-	list.Set( "Wire_Laser_Disk_Models", "models/venompapa/wirecd_medium.mdl", true )
-	list.Set( "Wire_Laser_Disk_Models", "models/venompapa/wirecd_large.mdl", true )
-	list.Set( "Wire_Laser_Disk_Models", "models/venompapa/wirecd_huge.mdl", true )
+	list.Set("Wire_Laser_Disk_Models", "models/venompapa/wirecd_small.mdl", true)
+	list.Set("Wire_Laser_Disk_Models", "models/venompapa/wirecd_medium.mdl", true)
+	list.Set("Wire_Laser_Disk_Models", "models/venompapa/wirecd_large.mdl", true)
+	list.Set("Wire_Laser_Disk_Models", "models/venompapa/wirecd_huge.mdl", true)
 
 	TOOL.Information = {
 		{ name = "left", text = "Create/Update " .. TOOL.Name },
 		{ name = "right", text = "Change model" },
 	}
 
-	WireToolSetup.setToolMenuIcon( "icon16/cd.png" )
+	WireToolSetup.setToolMenuIcon("icon16/cd.png")
 end
 WireToolSetup.BaseLang()
-WireToolSetup.SetupMax( 20 )
+WireToolSetup.SetupMax(20)
 
 if (SERVER) then
 	function TOOL:GetConVars()
-		return self:GetClientNumber( "precision" ), self:GetClientNumber( "iradius" ), self:GetClientNumber( "skin" )
+		return self:GetClientNumber("precision"), self:GetClientNumber("iradius"), self:GetClientNumber("skin")
 	end
 end
 
@@ -45,8 +45,8 @@ function TOOL:RightClick(trace)
 end
 
 function TOOL.BuildCPanel(panel)
-	WireDermaExts.ModelSelect(panel, "wire_cd_disk_Model", list.Get( "Wire_Laser_Disk_Models" ), 1)
-	panel:NumSlider("Disk density (inches per block, ipb)","wire_cd_disk_precision",1,16,0)
-	panel:NumSlider("Inner radius (disk hole radius)","wire_cd_disk_iradius",1,48,0)
-	panel:NumSlider("Disk skin (0..8, standard disks only)","wire_cd_disk_skin",0,8,0)
+	WireDermaExts.ModelSelect(panel, "wire_cd_disk_Model", list.Get("Wire_Laser_Disk_Models"), 1)
+	panel:NumSlider("Disk density (inches per block, ipb)", "wire_cd_disk_precision", 1, 16, 0)
+	panel:NumSlider("Inner radius (disk hole radius)", "wire_cd_disk_iradius", 1, 48, 0)
+	panel:NumSlider("Disk skin (0..8, standard disks only)", "wire_cd_disk_skin", 0, 8, 0)
 end

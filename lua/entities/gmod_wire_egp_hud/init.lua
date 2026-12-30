@@ -22,7 +22,7 @@ function ENT:Initialize()
 	self:SetResolution(false)
 
 	self:SetUseType(SIMPLE_USE)
-	self:AddEFlags( EFL_FORCE_CHECK_TRANSMIT )
+	self:AddEFlags(EFL_FORCE_CHECK_TRANSMIT)
 
 	WireLib.CreateInputs(self, {
 		"0 to 512 (If enabled, changes the resolution of the egp hud to be between 0 and 512 instead of the user's monitor's resolution.\nWill cause objects to look stretched out on most screens, so your UI will need to be designed with this in mind.\nIt's recommended to use the egpScrW, egpScrH, and egpScrSize functions instead.)",
@@ -40,14 +40,14 @@ function ENT:Initialize()
 	self.TopLeft = false
 end
 
-function ENT:TriggerInput( name, value )
+function ENT:TriggerInput(name, value)
 	if (name == "0 to 512") then
 		self:SetResolution(value ~= 0)
 	elseif name == "Vehicles" then
-		for k, v in ipairs( value ) do
-			if( TypeID(v) ~= TYPE_ENTITY ) then continue end
-			if( not IsValid(v) ) then continue end
-			self:LinkEnt( v )
+		for k, v in ipairs(value) do
+			if (TypeID(v) ~= TYPE_ENTITY) then continue end
+			if (not IsValid(v)) then continue end
+			self:LinkEnt(v)
 		end
 	end
 end
@@ -74,15 +74,15 @@ end
 
 function ENT:UpdateTransmitState() return TRANSMIT_ALWAYS end
 
-function ENT:LinkEnt( ent )
-	ent = WireLib.GetClosestRealVehicle(ent,self:GetPos(),self:GetPlayer())
+function ENT:LinkEnt(ent)
+	ent = WireLib.GetClosestRealVehicle(ent, self:GetPos(), self:GetPlayer())
 
-	if IsValid( ent ) and ent:IsVehicle() then
+	if IsValid(ent) and ent:IsVehicle() then
 		if self.LinkedVehicles and self.LinkedVehicles[ent] then
 			return false
 		end
 
-		EGP:LinkHUDToVehicle( self, ent )
+		EGP:LinkHUDToVehicle(self, ent)
 		return true
 	else
 		return false, tostring(ent) .. " is invalid or is not a vehicle"
@@ -90,7 +90,7 @@ function ENT:LinkEnt( ent )
 end
 
 function ENT:OnRemove()
-	EGP:UnlinkHUDFromVehicle( self )
+	EGP:UnlinkHUDFromVehicle(self)
 	BaseClass.OnRemove(self)
 end
 
@@ -100,8 +100,8 @@ function ENT:BuildDupeInfo()
 	local vehicles = self.LinkedVehicles
 	if vehicles then
 		local _vehicles = {}
-		for k,v in pairs( vehicles ) do
-			_vehicles[#_vehicles+1] = k:EntIndex()
+		for k, v in pairs(vehicles) do
+			_vehicles[#_vehicles + 1] = k:EntIndex()
 		end
 		info.egp_hud_vehicles = _vehicles
 	end
@@ -114,11 +114,11 @@ function ENT:ApplyDupeInfo(ply, ent, info, GetEntByID)
 
 	local vehicles = info.egp_hud_vehicles
 	if vehicles then
-		for i=1,#vehicles do
-			local vehicle = GetEntByID( vehicles[i] )
+		for i = 1, #vehicles do
+			local vehicle = GetEntByID(vehicles[i])
 
-			if IsValid( vehicle ) then
-				self:LinkEnt( vehicle )
+			if IsValid(vehicle) then
+				self:LinkEnt(vehicle)
 			end
 		end
 	end

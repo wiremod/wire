@@ -5,9 +5,9 @@ DEFINE_BASECLASS("base_wire_entity")
 function ENT:SendData()
 	net.Start("wire_interactiveprop_action")
 
-	local data	= WireLib.GetInteractiveModel(self:GetModel()).widgets
+	local data = WireLib.GetInteractiveModel(self:GetModel()).widgets
 	net.WriteEntity(self)
-	for i=1, #data do
+	for i = 1, #data do
 		net.WriteFloat(self.InteractiveData[i])
 	end
 	net.SendToServer()
@@ -15,12 +15,12 @@ end
 
 function ENT:GetPanel()
 	if not self.IsInteractive then return end
-	local data	= WireLib.GetInteractiveModel(self:GetModel())
+	local data = WireLib.GetInteractiveModel(self:GetModel())
 	return WireLib.GetInteractiveWidgetBody(self, data)
 end
 
 
-function ENT:AddButton(id,button)
+function ENT:AddButton(id, button)
 	if not self.IsInteractive then return end
 	self.Buttons[id] = button
 end
@@ -36,7 +36,7 @@ function ENT:Initialize()
 	self.IsInteractive = false
 	if interactive_model then
 		self.IsInteractive = true
-		for i=1, #WireLib.GetInteractiveModel(self:GetModel()).widgets do
+		for i = 1, #WireLib.GetInteractiveModel(self:GetModel()).widgets do
 			self.InteractiveData[i] = 0
 		end
 	end
@@ -54,8 +54,8 @@ function ENT:Initialize()
 	self.ScreenWidth = 32
 	self.ScreenHeight = 32
 
-	for i=1,self.ScreenHeight do
-		self.RefreshRows[i] = i-1
+	for i = 1, self.ScreenHeight do
+		self.RefreshRows[i] = i - 1
 	end
 
 	--0..786431 - RGB data
@@ -82,16 +82,16 @@ function ENT:OnRemove()
 end
 
 local function stringToNumber(index, str, bytes)
-	local newpos = index+bytes
-	str = str:sub(index,newpos-1)
+	local newpos = index + bytes
+	str = str:sub(index, newpos - 1)
 	local n = 0
-	for j=1,bytes do
-		n = n + str:byte(j)*(256^(j-1))
+	for j = 1, bytes do
+		n = n + str:byte(j) * (256 ^ (j - 1))
 	end
 	return n, newpos
 end
 
-local pixelbits = {3, 1, 3, 4, 1}
+local pixelbits = { 3, 1, 3, 4, 1 }
 net.Receive("wire_digitalscreen", function()
 	local ent = Entity(net.ReadUInt(16))
 
@@ -99,14 +99,14 @@ net.Receive("wire_digitalscreen", function()
 		local pixelbit = pixelbits[net.ReadUInt(5)]
 		local len = net.ReadUInt(32)
 		local datastr = util.Decompress(net.ReadData(len))
-		if #datastr>0 then
-			ent:AddBuffer(datastr,pixelbit)
+		if #datastr > 0 then
+			ent:AddBuffer(datastr, pixelbit)
 		end
 	end
 end)
 
-function ENT:AddBuffer(datastr,pixelbit)
-	self.buffer[#self.buffer+1] = {datastr=datastr,readIndex=1,pixelbit=pixelbit}
+function ENT:AddBuffer(datastr, pixelbit)
+	self.buffer[#self.buffer + 1] = { datastr = datastr, readIndex = 1, pixelbit = pixelbit }
 end
 function ENT:ProcessBuffer()
 	if not self.buffer[1] then return end
@@ -116,22 +116,22 @@ function ENT:ProcessBuffer()
 	local pixelbit = self.buffer[1].pixelbit
 
 	local length
-	length, readIndex = stringToNumber(readIndex,datastr,3)
+	length, readIndex = stringToNumber(readIndex, datastr, 3)
 	if length == 0 then
-		table.remove( self.buffer, 1 )
+		table.remove(self.buffer, 1)
 		return false
 	end
 	local address
-	address, readIndex = stringToNumber(readIndex,datastr,3)
+	address, readIndex = stringToNumber(readIndex, datastr, 3)
 
 	for i = address, address + length - 1 do
-		if i>=1048500 then
+		if i >= 1048500 then
 			local data
-			data, readIndex = stringToNumber(readIndex,datastr,2)
+			data, readIndex = stringToNumber(readIndex, datastr, 2)
 			self:WriteCell(i, data)
 		else
 			local data
-			data, readIndex = stringToNumber(readIndex,datastr,pixelbit)
+			data, readIndex = stringToNumber(readIndex, datastr, pixelbit)
 			self:WriteCell(i, data)
 		end
 
@@ -148,20 +148,20 @@ function ENT:Think()
 
 		while SysTime() < maxtime and self.buffer[1] do
 			if not self.co or coroutine.status(self.co) == "dead" then
-				self.co = coroutine.create( function()
+				self.co = coroutine.create(function()
 					self:ProcessBuffer()
-				end )
+				end)
 			end
 
 			coroutine.resume(self.co)
 		end
 	end
 
-	self:NextThink(CurTime()+0.1)
+	self:NextThink(CurTime() + 0.1)
 	return true
 end
 
-function ENT:ReadCell(Address,value)
+function ENT:ReadCell(Address, value)
 	Address = math.floor(Address)
 	if Address < 0 then return nil end
 	if Address >= 1048577 then return nil end
@@ -169,7 +169,7 @@ function ENT:ReadCell(Address,value)
 	return self.Memory2[Address]
 end
 
-function ENT:WriteCell(Address,value)
+function ENT:WriteCell(Address, value)
 	Address = math.floor(Address)
 	if Address < 0 then return false end
 	if Address >= 1048577 then return false end
@@ -184,23 +184,23 @@ function ENT:WriteCell(Address,value)
 		self.Memory1[Address] = value -- visible buffer
 		self.NeedRefresh = true
 		if self.Memory1[1048569] == 1 then -- R G B mode
-			local pixelno = math.floor(Address/3)
+			local pixelno = math.floor(Address / 3)
 			if self.RefreshPixels[#self.RefreshPixels] ~= pixelno then
-				self.RefreshPixels[#self.RefreshPixels+1] = pixelno
+				self.RefreshPixels[#self.RefreshPixels + 1] = pixelno
 			end
 		else -- other modes
-			self.RefreshPixels[#self.RefreshPixels+1] = Address
+			self.RefreshPixels[#self.RefreshPixels + 1] = Address
 		end
 	end
 	self.Memory2[Address] = value -- invisible buffer
 
 	if Address == 1048574 then -- Hardware Clear Screen
-		local mem1,mem2 = {},{}
-		for addr = 1048500,1048575 do
+		local mem1, mem2 = {}, {}
+		for addr = 1048500, 1048575 do
 			mem1[addr] = self.Memory1[addr]
 			mem2[addr] = self.Memory2[addr]
 		end
-		self.Memory1,self.Memory2 = mem1,mem2
+		self.Memory1, self.Memory2 = mem1, mem2
 		self.IsClear = true
 		self.ClearQueued = true
 		self.NeedRefresh = true
@@ -209,16 +209,16 @@ function ENT:WriteCell(Address,value)
 		self.ScreenHeight = value
 		if not self.IsClear then
 			self.NeedRefresh = true
-			for i = 1,self.ScreenHeight do
-				self.RefreshRows[i] = i-1
+			for i = 1, self.ScreenHeight do
+				self.RefreshRows[i] = i - 1
 			end
 		end
 	elseif Address == 1048573 then
 		self.ScreenWidth = value
 		if not self.IsClear then
 			self.NeedRefresh = true
-			for i = 1,self.ScreenHeight do
-				self.RefreshRows[i] = i-1
+			for i = 1, self.ScreenHeight do
+				self.RefreshRows[i] = i - 1
 			end
 		end
 	end
@@ -229,8 +229,8 @@ function ENT:WriteCell(Address,value)
 		self.Memory1 = table.Copy(self.Memory2)
 
 		self.NeedRefresh = true
-		for i=1,self.ScreenHeight do
-			self.RefreshRows[i] = i-1
+		for i = 1, self.ScreenHeight do
+			self.RefreshRows[i] = i - 1
 		end
 	end
 	return true
@@ -239,9 +239,9 @@ end
 local transformcolor = {}
 transformcolor[0] = function(c) -- RGBXXX
 	local crgb = math.floor(c / 1000)
-	local cgray = c - math.floor(c / 1000)*1000
+	local cgray = c - math.floor(c / 1000) * 1000
 
-	return cgray+28*math.fmod(math.floor(crgb / 100), 10), cgray+28*math.fmod(math.floor(crgb / 10), 10), cgray+28*math.fmod(crgb, 10)
+	return cgray + 28 * math.fmod(math.floor(crgb / 100), 10), cgray + 28 * math.fmod(math.floor(crgb / 10), 10), cgray + 28 * math.fmod(crgb, 10)
 end
 transformcolor[2] = function(c) -- 24 bit mode
 	return math.fmod(math.floor(c / 65536), 256), math.fmod(math.floor(c / 256), 256), math.fmod(c, 256)
@@ -254,9 +254,9 @@ transformcolor[4] = function(c) -- XXX
 end
 
 function ENT:RedrawPixel(a)
-	if a >= self.ScreenWidth*self.ScreenHeight then return end
+	if a >= self.ScreenWidth * self.ScreenHeight then return end
 
-	local cr,cg,cb
+	local cr, cg, cb
 
 	local x = a % self.ScreenWidth
 	local y = math.floor(a / self.ScreenWidth)
@@ -264,39 +264,39 @@ function ENT:RedrawPixel(a)
 	local colormode = self.Memory1[1048569] or 0
 
 	if colormode == 1 then
-		cr = self.Memory1[a*3  ] or 0
-		cg = self.Memory1[a*3+1] or 0
-		cb = self.Memory1[a*3+2] or 0
+		cr = self.Memory1[a * 3] or 0
+		cg = self.Memory1[a * 3 + 1] or 0
+		cb = self.Memory1[a * 3 + 2] or 0
 	else
 		local c = self.Memory1[a] or 0
 		cr, cg, cb = (transformcolor[colormode] or transformcolor[0])(c)
 	end
 
 
-	surface.SetDrawColor(cr,cg,cb,255)
-	surface.DrawRect( x, y, 1, 1 )
+	surface.SetDrawColor(cr, cg, cb, 255)
+	surface.DrawRect(x, y, 1, 1)
 end
 
 function ENT:RedrawRow(y)
 	if y >= self.ScreenHeight then return end
-	local a = y*self.ScreenWidth
+	local a = y * self.ScreenWidth
 
 	local colormode = self.Memory1[1048569] or 0
 
-	for x = 0,self.ScreenWidth-1 do
-		local cr,cg,cb
+	for x = 0, self.ScreenWidth - 1 do
+		local cr, cg, cb
 
 		if (colormode == 1) then
-			cr = self.Memory1[(a+x)*3  ] or 0
-			cg = self.Memory1[(a+x)*3+1] or 0
-			cb = self.Memory1[(a+x)*3+2] or 0
+			cr = self.Memory1[(a + x) * 3] or 0
+			cg = self.Memory1[(a + x) * 3 + 1] or 0
+			cb = self.Memory1[(a + x) * 3 + 2] or 0
 		else
-			local c = self.Memory1[a+x] or 0
+			local c = self.Memory1[a + x] or 0
 			cr, cg, cb = (transformcolor[colormode] or transformcolor[0])(c)
 		end
 
-		surface.SetDrawColor(cr,cg,cb,255)
-		surface.DrawRect( x, y, 1, 1 )
+		surface.SetDrawColor(cr, cg, cb, 255)
+		surface.DrawRect(x, y, 1, 1)
 	end
 end
 
@@ -315,8 +315,8 @@ function ENT:Draw(flags)
 			local idx = 0
 
 			if self.ClearQueued then
-				surface.SetDrawColor(0,0,0,255)
-				surface.DrawRect(0,0, 1024,1024)
+				surface.SetDrawColor(0, 0, 0, 255)
+				surface.DrawRect(0, 0, 1024, 1024)
 				self.ClearQueued = false
 				return
 			end
@@ -342,7 +342,7 @@ function ENT:Draw(flags)
 		end)
 	end
 
-	self.GPU:Render(0,0,1024,1024,nil,-(1024-self.ScreenWidth)/1024,-(1024-self.ScreenHeight)/1024)
+	self.GPU:Render(0, 0, 1024, 1024, nil, -(1024 - self.ScreenWidth) / 1024, -(1024 - self.ScreenHeight) / 1024)
 	render.SetToneMappingScaleLinear(tone)
 	Wire_Render(self)
 end

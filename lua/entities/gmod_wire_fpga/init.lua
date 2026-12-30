@@ -66,7 +66,7 @@ end
 
 function ENT:UpdateOverlay(clear)
 	if clear then
-		self:SetOverlayData( {
+		self:SetOverlayData({
 								name = "(none)",
 								timebench = 0,
 								timebenchPeak = 0,
@@ -77,7 +77,7 @@ function ENT:UpdateOverlay(clear)
 		if self.timebench < 0.000001 then
 			timepeak = 0
 		end
-		self:SetOverlayData( {
+		self:SetOverlayData({
 								name = self.name,
 								timebench = self.timebench,
 								timebenchPeak = timepeak,
@@ -290,7 +290,7 @@ function ENT:SynthesizeViewData(data)
 			if connection.waypoints and #connection.waypoints > 0 then
 				edgeData.w = {}
 				for _, wp in ipairs(connection.waypoints) do
-					table.insert(edgeData.w, {math.Round(wp[1] + FPGANodeSize / 2), math.Round(wp[2] + FPGANodeSize / 2)})
+					table.insert(edgeData.w, { math.Round(wp[1] + FPGANodeSize / 2), math.Round(wp[2] + FPGANodeSize / 2) })
 				end
 			end
 
@@ -362,7 +362,7 @@ function ENT:ValidateData(data)
 
 			--type check
 			if getInputType(inGate, inputNum) ~= getOutputType(outGate, outputNum) then
-				return "type mismatch between input and output " .. inGate.name .. " ["..getInputType(inGate, inputNum).."]" .. " and " .. outGate.name .. " ["..getOutputType(outGate, outputNum).."]"
+				return "type mismatch between input and output " .. inGate.name .. " [" .. getInputType(inGate, inputNum) .. "]" .. " and " .. outGate.name .. " [" .. getOutputType(outGate, outputNum) .. "]"
 			end
 		end
 	end
@@ -407,7 +407,7 @@ function ENT:CompileData(data)
 			if not edges[fromNode] then edges[fromNode] = {} end
 			if not edges[fromNode][fromOutput] then edges[fromNode][fromOutput] = {} end
 
-			table.insert(edges[fromNode][fromOutput], {nodeId, input})
+			table.insert(edges[fromNode][fromOutput], { nodeId, input })
 		end
 
 		nodeGetsInputFrom[nodeId] = node.connections
@@ -506,7 +506,7 @@ function ENT:Upload(data)
 	--validate
 	local invalid = self:ValidateData(data)
 	if invalid then
-		self:ThrowCompileError("failed to validate on server, "..invalid, "failed to validate")
+		self:ThrowCompileError("failed to validate on server, " .. invalid, "failed to validate")
 		self.Inputs = WireLib.AdjustSpecialInputs(self, {}, {}, "")
 		self.Outputs = WireLib.AdjustSpecialOutputs(self, {}, {}, "")
 		return
@@ -522,8 +522,8 @@ function ENT:Upload(data)
 	self:CompileData(data)
 
 	if self.ExecuteOnTrigger then
-		local modifiedInputNames = {"Trigger"}
-		local modifiedInputTypes = {"NORMAL"}
+		local modifiedInputNames = { "Trigger" }
+		local modifiedInputTypes = { "NORMAL" }
 		for _, name in pairs(self.InputNames) do
 			table.insert(modifiedInputNames, name)
 		end
@@ -566,11 +566,11 @@ function ENT:ResetGates()
 
 	--Functions for gates
 	local owner = self:GetPlayer()
-	local getOwner = function () return owner end
+	local getOwner = function() return owner end
 	local ent = self
-	local getSelf = function () return ent end
-	local getExecutionDelta = function () return ent.CurrentExecution - ent.LastExecution end
-	local getExecutionCount = function () return ent.ExecutionCount end
+	local getSelf = function() return ent end
+	local getExecutionDelta = function() return ent.CurrentExecution - ent.LastExecution end
+	local getExecutionCount = function() return ent.ExecutionCount end
 	--Reset gate table
 	self.Gates = {}
 	for nodeId, node in pairs(self.Nodes) do
@@ -726,7 +726,7 @@ function ENT:Run(changedNodes)
 	if self.Debug then print("\n================================================================================") end
 
 	--Extra
-	self.ExecutionCount =  self.ExecutionCount + 1
+	self.ExecutionCount = self.ExecutionCount + 1
 	local bench = SysTime()
 	self.CurrentExecution = bench
 
@@ -838,13 +838,13 @@ function ENT:Run(changedNodes)
 		local value
 
 		if gate.isInput then
-			value = {self.InputValues[nodeId]}
+			value = { self.InputValues[nodeId] }
 			loopDetectionNodeId = nil
 		elseif gate.isConstant then
 			if gate.outputtypes[1] == "STRING" then
 				value = { WireLib.ParseEscapes(node.value) }
 			else
-				value = {node.value}
+				value = { node.value }
 			end
 			loopDetectionNodeId = nil
 		else
@@ -938,10 +938,10 @@ function ENT:CalculateNode(node, nodeId, gate)
 			table.insert(activeValues, self.Values[nodeId][inputNum])
 		end
 
-		value = {gate.output(self.Gates[nodeId], unpack(activeValues))}
+		value = { gate.output(self.Gates[nodeId], unpack(activeValues)) }
 	else
 		--normal gates
-		value = {gate.output(self.Gates[nodeId], unpack(self.Values[nodeId]))}
+		value = { gate.output(self.Gates[nodeId], unpack(self.Values[nodeId])) }
 	end
 
 	--Error correction - for dumb designed gates... (entity owner gate)

@@ -22,16 +22,16 @@ if SERVER then
 end
 
 TOOL.ClientConVar = {
-	delay 		= 0.05,
-	force 		= 1,
-	sound 		= "",
-	damage 		= 10,
-	spread 		= 0,
-	numbullets	= 1,
-	automatic	= 1,
-	tracer 		= "Tracer",
-	tracernum 	= 1,
-	model		= "models/weapons/w_smg1.mdl"
+	delay = 0.05,
+	force = 1,
+	sound = "",
+	damage = 10,
+	spread = 0,
+	numbullets = 1,
+	automatic = 1,
+	tracer = "Tracer",
+	tracernum = 1,
+	model = "models/weapons/w_smg1.mdl"
 }
 
 function TOOL.BuildCPanel(panel)

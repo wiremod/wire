@@ -40,7 +40,7 @@ registerType("effect", "xef", nil,
 	nil,
 	nil,
 	function(v)
-		return type(v)~="CEffectData"
+		return type(v) ~= "CEffectData"
 	end
 )
 

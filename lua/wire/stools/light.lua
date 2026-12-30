@@ -1,12 +1,12 @@
-WireToolSetup.setCategory( "Visuals/Lights" )
-WireToolSetup.open( "light", "Light", "gmod_wire_light", nil, "Lights" )
+WireToolSetup.setCategory("Visuals/Lights")
+WireToolSetup.open("light", "Light", "gmod_wire_light", nil, "Lights")
 
 if CLIENT then
-	language.Add( "tool.wire_light.name", "Light Tool (Wire)" )
-	language.Add( "tool.wire_light.desc", "Lights up the surrounding area with a color set by RGB inputs" )
+	language.Add("tool.wire_light.name", "Light Tool (Wire)")
+	language.Add("tool.wire_light.desc", "Lights up the surrounding area with a color set by RGB inputs")
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 
-	WireToolSetup.setToolMenuIcon( "icon16/lightbulb.png" )
+	WireToolSetup.setToolMenuIcon("icon16/lightbulb.png")
 end
 WireToolSetup.BaseLang()
 WireToolSetup.SetupMax(8)
@@ -26,80 +26,80 @@ if SERVER then
 			self:GetClientNumber("starton") ~= 0
 	end
 
-	function TOOL:LeftClick_PostMake( ent, ply, trace )
+	function TOOL:LeftClick_PostMake(ent, ply, trace)
 		if ent == true then return true end
 		if ent == nil or ent == false or not ent:IsValid() then return false end
 
-		local const = self:GetClientInfo( "const" )
+		local const = self:GetClientInfo("const")
 
 		if const == "weld" then
-			local const = WireLib.Weld( ent, trace.Entity, trace.PhysicsBone, true )
-			undo.Create( self.WireClass )
-				undo.AddEntity( ent )
-				undo.AddEntity( const )
-				undo.SetPlayer( ply )
+			local const = WireLib.Weld(ent, trace.Entity, trace.PhysicsBone, true)
+			undo.Create(self.WireClass)
+				undo.AddEntity(ent)
+				undo.AddEntity(const)
+				undo.SetPlayer(ply)
 			undo.Finish()
 		elseif const == "rope" then
 
-			local length = math.Clamp( self:GetClientNumber( "ropelength" ), 4, 1024 )
+			local length = math.Clamp(self:GetClientNumber("ropelength"), 4, 1024)
 			local material = "cable/rope"
 
-			local LPos1 = Vector( 0, 0, 0 )
-			if ent:GetModel() == "models/maxofs2d/light_tubular.mdl" then LPos1 = Vector( 0, 0, 5 ) end
+			local LPos1 = Vector(0, 0, 0)
+			if ent:GetModel() == "models/maxofs2d/light_tubular.mdl" then LPos1 = Vector(0, 0, 5) end
 
-			local LPos2 = trace.Entity:WorldToLocal( trace.HitPos )
+			local LPos2 = trace.Entity:WorldToLocal(trace.HitPos)
 
 			if trace.Entity:IsValid() then
-				local phys = trace.Entity:GetPhysicsObjectNum( trace.PhysicsBone )
+				local phys = trace.Entity:GetPhysicsObjectNum(trace.PhysicsBone)
 				if phys:IsValid() then
-					LPos2 = phys:WorldToLocal( trace.HitPos )
+					LPos2 = phys:WorldToLocal(trace.HitPos)
 				end
 			end
 
-			local constraint, rope = constraint.Rope( ent, trace.Entity, 0, trace.PhysicsBone, LPos1, LPos2, 0, length, 0, 1.5, material, nil )
+			local constraint, rope = constraint.Rope(ent, trace.Entity, 0, trace.PhysicsBone, LPos1, LPos2, 0, length, 0, 1.5, material, nil)
 
 			ent:GetPhysicsObject():Wake()
 
-			undo.Create( self.WireClass )
-				undo.AddEntity( ent )
-				undo.AddEntity( rope )
-				undo.AddEntity( constraint )
-				undo.SetPlayer( ply )
+			undo.Create(self.WireClass)
+				undo.AddEntity(ent)
+				undo.AddEntity(rope)
+				undo.AddEntity(constraint)
+				undo.SetPlayer(ply)
 			undo.Finish()
 
 		else --none
 			ent:GetPhysicsObject():EnableMotion(false) -- freeze
 
-			undo.Create( self.WireClass )
-				undo.AddEntity( ent )
-				undo.SetPlayer( ply )
+			undo.Create(self.WireClass)
+				undo.AddEntity(ent)
+				undo.SetPlayer(ply)
 			undo.Finish()
 		end
 
-		ply:AddCleanup( self.WireClass, ent )
+		ply:AddCleanup(self.WireClass, ent)
 
 		return true
 	end
 end
 
 TOOL.ClientConVar = {
-	model        = "models/jaanus/wiretool/wiretool_siren.mdl",
-	directional  = 0,
-	radiant      = 0,
-	glow         = 0,
-	ropelength   = 64,
-	brightness   = 2,
-	size         = 256,
-	const        = "weld",
-	r            = 0,
-	g            = 0,
-	b            = 0,
-	spritesize   = 128,
-	starton		= 0
+	model = "models/jaanus/wiretool/wiretool_siren.mdl",
+	directional = 0,
+	radiant = 0,
+	glow = 0,
+	ropelength = 64,
+	brightness = 2,
+	size = 256,
+	const = "weld",
+	r = 0,
+	g = 0,
+	b = 0,
+	spritesize = 128,
+	starton = 0
 }
 
 function TOOL.BuildCPanel(panel)
-	local Models = list.Get( "Wire_Light_Models" )
+	local Models = list.Get("Wire_Light_Models")
 
 	WireDermaExts.ModelSelect(panel, "wire_light_model", Models, 1)
 	panel:CheckBox("Directional Component", "wire_light_directional")
@@ -120,7 +120,7 @@ function TOOL.BuildCPanel(panel)
 	panel:NumSlider("Rope Length:", "wire_light_ropelength", 4, 1024, 0)
 	panel:AddControl("Color", {
 		Label = "Initial Color:",
-		Red	= "wire_light_r",
+		Red = "wire_light_r",
 		Green = "wire_light_g",
 		Blue = "wire_light_b",
 		ShowAlpha = "0",

@@ -9,7 +9,7 @@ function ENT:FireSingleOutput(outputName, output, activator, data)
 	local entitiesToFire = nil
 
 	if targetName == "!activator" then
-		entitiesToFire = {activator}
+		entitiesToFire = { activator }
 	else
 		entitiesToFire = self:GetEntitiesByTargetnameOrClass(targetName)
 	end
@@ -73,4 +73,3 @@ function ENT:TriggerOutput(outputName, activator, data)
 		end
 	end
 end
-

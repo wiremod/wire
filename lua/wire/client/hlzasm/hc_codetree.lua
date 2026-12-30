@@ -2,7 +2,7 @@
 -- Creates new code tree leaf
 function HCOMP:NewLeaf(parentLeaf)
 	local leaf = {
-		Opcode = "INVALID",      -- Opcode number in this leaf
+		Opcode = "INVALID", -- Opcode number in this leaf
 		Operands = {},
 		ParentLabel = self.CurrentParentLabel,
 	}
@@ -15,7 +15,7 @@ function HCOMP:NewLeaf(parentLeaf)
 	return leaf
 end
 
-function HCOMP:NewOpcode(opcode,op1,op2)
+function HCOMP:NewOpcode(opcode, op1, op2)
 	local leaf = self:NewLeaf()
 	leaf.Opcode = opcode
 	leaf.Operands[1] = op1
@@ -79,9 +79,9 @@ function HCOMP:AddLeafToTail(leaf)
 	end
 
 	if self.GenerateInlineFunction then
-		table.insert(self.InlineFunctionCode,leaf)
+		table.insert(self.InlineFunctionCode, leaf)
 	else
-		table.insert(self.CodeTree,leaf)
+		table.insert(self.CodeTree, leaf)
 	end
 end
 
@@ -90,7 +90,7 @@ end
 -- Returns free (non-busy) register. Does not check EBP and ESP
 function HCOMP:FreeRegister()
 	-- Try to find a free register
-	for i=1,#self.RegisterBusy do
+	for i = 1, #self.RegisterBusy do
 		if not self.RegisterBusy[i] then return i end
 	end
 
@@ -105,7 +105,7 @@ function HCOMP:FreeRegister()
 --  end
 	-- FIXME: non-busy register must always exist?
 
-	self:Error("Out of free registers",self.ErrorReportLeaf)
+	self:Error("Out of free registers", self.ErrorReportLeaf)
 	return 1
 end
 
@@ -141,7 +141,7 @@ function HCOMP:MakeFirstOperandTemporary(operands)
 end
 
 -- Reads operand from stack into a temp register (index: which operand is the stack index)
-function HCOMP:ReadOperandFromStack(operands,index,forceRead)
+function HCOMP:ReadOperandFromStack(operands, index, forceRead)
 	local stackOffset = operands[index].Stack
 	local freeReg = self:FreeRegister()
 
@@ -161,7 +161,7 @@ function HCOMP:ReadOperandFromStack(operands,index,forceRead)
 		self.RegisterBusy[freeReg] = true
 
 		-- Request result of this leaf into a register
-		local offsetReg,isTemp = self:GenerateLeaf(operands[index].Stack,true)
+		local offsetReg, isTemp = self:GenerateLeaf(operands[index].Stack, true)
 		rstackLeaf.Operands[2] = {
 			Register = offsetReg,
 			Segment = 16,
@@ -187,9 +187,9 @@ end
 
 -- Reads operand from memory (index: which operand is the memory pointer)
 -- Replaces operand with a temporary register
-function HCOMP:ReadOperandFromMemory(operands,index)
+function HCOMP:ReadOperandFromMemory(operands, index)
 	if operands[index].MemoryPointer.Opcode then -- Parse complex expression
-		local addrReg,isTemp = self:GenerateLeaf(operands[index].MemoryPointer,true)
+		local addrReg, isTemp = self:GenerateLeaf(operands[index].MemoryPointer, true)
 		operands[index] = { MemoryRegister = addrReg, Segment = operands[index].Segment, Temporary = isTemp }
 		self.RegisterBusy[addrReg] = isTemp
 		return addrReg
@@ -212,7 +212,7 @@ function HCOMP:ReadOperandFromMemory(operands,index)
 			elseif operands[index].MemoryPointer.Constant then
 				if istable(operands[index].MemoryPointer.Constant) then
 				-- Don't decay a label constant expression into an unusable memory address if possible
-				for _,item in pairs(operands[index].MemoryPointer.Constant) do
+				for _, item in pairs(operands[index].MemoryPointer.Constant) do
 						if item.Type == self.TOKEN.IDENT then
 							operands[index] = { MemoryPointer = operands[index].MemoryPointer.Constant }
 							return nil
@@ -228,7 +228,7 @@ function HCOMP:ReadOperandFromMemory(operands,index)
 				movLeaf.Operands[2] = operands[index].MemoryPointer
 				self.RegisterBusy[freeReg] = true
 
-				local addrReg,isTemp = self:GenerateLeaf(movLeaf,true)
+				local addrReg, isTemp = self:GenerateLeaf(movLeaf, true)
 				operands[index] = { MemoryRegister = addrReg, Temporary = isTemp }
 				self.RegisterBusy[addrReg] = isTemp
 				return addrReg
@@ -245,10 +245,10 @@ function HCOMP:TurnUnknownLabelIntoKnown(operand)
 	if label.Type == "Variable" then
 		operand.Memory = label
 	elseif label.Type == "Pointer" then
-		operand.Constant = label.Expression or {{ Type = self.TOKEN.IDENT, Data = label.Name, Position = self.ErrorReportLeaf.CurrentPosition }}
+		operand.Constant = label.Expression or { { Type = self.TOKEN.IDENT, Data = label.Name, Position = self.ErrorReportLeaf.CurrentPosition } }
 	else
 		if not label.Name then self:Error("Internal error 033") end
-		self:Error("Undefined label: "..label.Name,self.ErrorReportLeaf)
+		self:Error("Undefined label: " .. label.Name, self.ErrorReportLeaf)
 	end
 end
 
@@ -269,7 +269,7 @@ end
 -- MASSIVE NOTE: it returns WHETHER THE REGISTER >>>MUST<<< BE MADE TEMPORARY,
 --               not that it's actually temporary!
 --
-function HCOMP:GenerateLeaf(leaf,needResult)
+function HCOMP:GenerateLeaf(leaf, needResult)
 	-- Set this leaf for error reporting (small hack)
 	self.ErrorReportLeaf = leaf
 
@@ -280,7 +280,7 @@ function HCOMP:GenerateLeaf(leaf,needResult)
 
 	-- If we have previous leaf, generate it
 	if leaf.PreviousLeaf then
-		self:GenerateLeaf(leaf.PreviousLeaf,false)
+		self:GenerateLeaf(leaf.PreviousLeaf, false)
 		leaf.PreviousLeaf = nil
 	end
 
@@ -288,9 +288,9 @@ function HCOMP:GenerateLeaf(leaf,needResult)
 	if not leaf.Opcode then
 		if not leaf.PreviousLeaf then --not leaf.Register then
 			if istable(leaf.Constant) then
-				self:Warning("Trying to generate invalid code ("..self:PrintTokens(leaf.Constant)..")",leaf)
+				self:Warning("Trying to generate invalid code (" .. self:PrintTokens(leaf.Constant) .. ")", leaf)
 			elseif not leaf.ForceTemporary then
-				self:Warning("Trying to generate invalid code",leaf)
+				self:Warning("Trying to generate invalid code", leaf)
 			end
 		end
 		return
@@ -313,7 +313,7 @@ function HCOMP:GenerateLeaf(leaf,needResult)
 	local i = #leaf.Operands
 	while i >= 1 do
 		if leaf.Operands[i].PreviousLeaf then
-			self:GenerateLeaf(leaf.Operands[i].PreviousLeaf,false)
+			self:GenerateLeaf(leaf.Operands[i].PreviousLeaf, false)
 			leaf.Operands[i].PreviousLeaf = nil
 		end
 
@@ -325,10 +325,10 @@ function HCOMP:GenerateLeaf(leaf,needResult)
 			if label.Type == "Variable" then
 				leaf.Operands[i].Memory = label
 			elseif label.Type == "Pointer" then
-				leaf.Operands[i].Constant = label.Expression or {{ Type = self.TOKEN.IDENT, Data = label.Name, Position = self.ErrorReportLeaf.CurrentPosition }}
+				leaf.Operands[i].Constant = label.Expression or { { Type = self.TOKEN.IDENT, Data = label.Name, Position = self.ErrorReportLeaf.CurrentPosition } }
 			else
 				if not label.Name then self:Error("Internal error 033") end
-				self:Error("Undefined label: "..label.Name,self.ErrorReportLeaf)
+				self:Error("Undefined label: " .. label.Name, self.ErrorReportLeaf)
 			end
 		end
 		if leaf.Operands[i].MemoryPointer and
@@ -340,18 +340,18 @@ function HCOMP:GenerateLeaf(leaf,needResult)
 			if label.Type == "Variable" then
 				leaf.Operands[i].MemoryPointer = { Memory = label }
 			elseif label.Type == "Pointer" then
-				leaf.Operands[i].MemoryPointer = label.Expression or {{ Type = self.TOKEN.IDENT, Data = label.Name, Position = self.ErrorReportLeaf.CurrentPosition }, TokenList = true }
+				leaf.Operands[i].MemoryPointer = label.Expression or { { Type = self.TOKEN.IDENT, Data = label.Name, Position = self.ErrorReportLeaf.CurrentPosition }, TokenList = true }
 			elseif label.Type == "Register" then
 				leaf.Operands[i].MemoryPointer = { MemoryRegister = label.Value }
 			else
 				if not label.Name then self:Error("Internal error 033") end
-				self:Error("Undefined label: "..label.Name,self.ErrorReportLeaf)
+				self:Error("Undefined label: " .. label.Name, self.ErrorReportLeaf)
 			end
 		end
 
 		if leaf.Operands[i].Opcode then -- It's an opcode, not an operand we can write
 			-- Try to calculate the leaf into some temporary register
-			local resultReg,isTemp = self:GenerateLeaf(leaf.Operands[i],true)
+			local resultReg, isTemp = self:GenerateLeaf(leaf.Operands[i], true)
 			if resultReg then
 				self.RegisterBusy[resultReg] = isTemp
 				genOperands[i] = {
@@ -363,11 +363,11 @@ function HCOMP:GenerateLeaf(leaf,needResult)
 				genOperands[i] = {
 					Constant = self.Settings.MagicValue,
 				}
-				self:Error("Expression messed up",leaf)
+				self:Error("Expression messed up", leaf)
 			end
 		else
 			genOperands[i] = {}
-			for k,v in pairs(leaf.Operands[i]) do genOperands[i][k] = v end
+			for k, v in pairs(leaf.Operands[i]) do genOperands[i][k] = v end
 
 			-- Need a real explict value if its laying on stack, and we want to write into it
 			-- Do not gen explict value if our opcode is MOV though (we can turn it into sstack later)
@@ -375,13 +375,13 @@ function HCOMP:GenerateLeaf(leaf,needResult)
 			if genOperands[i].Stack then
 				if ((i == 1) and (leaf.Opcode ~= "mov")) or -- Force value out of stack if we are about to perform an instruction on it
 						(i == 2) then                           -- Or if we are about to read from it
-					self:ReadOperandFromStack(genOperands,i)
+					self:ReadOperandFromStack(genOperands, i)
 				end
 			end
 
 			-- Need a real explict value if its a non-constant address to memory
 			if istable(genOperands[i].MemoryPointer) and not genOperands[i].MemoryPointer.TokenList then
-				self:ReadOperandFromMemory(genOperands,i)
+				self:ReadOperandFromMemory(genOperands, i)
 			end
 
 			-- Calculate pointer to the label if required
@@ -399,7 +399,7 @@ function HCOMP:GenerateLeaf(leaf,needResult)
 				elseif label.Type == "Stack" then -- Read from stack
 					genOperands[i] = { Constant = genOperands[i].PointerToLabel.StackOffset }
 				elseif label.Type == "Pointer" then -- Pointer value
-					genOperands[i] = { Constant = {{ Type = self.TOKEN.IDENT, Data = genOperands[i].PointerToLabel.Name, Position = leaf.CurrentPosition }} }
+					genOperands[i] = { Constant = { { Type = self.TOKEN.IDENT, Data = genOperands[i].PointerToLabel.Name, Position = leaf.CurrentPosition } } }
 				end
 			end
 
@@ -428,7 +428,7 @@ function HCOMP:GenerateLeaf(leaf,needResult)
 					movLeaf.Operands[2] = { Register = initReg }
 					self.RegisterBusy[freeReg] = true
 
-					local addrReg,isTemp = self:GenerateLeaf(movLeaf,true)
+					local addrReg, isTemp = self:GenerateLeaf(movLeaf, true)
 					genOperands[i] = { Register = addrReg, Temporary = isTemp }
 					self.RegisterBusy[addrReg] = isTemp
 
@@ -449,7 +449,7 @@ function HCOMP:GenerateLeaf(leaf,needResult)
 	end
 
 	-- Result to return (if needResult is true)
-	local destRegister,isDestTemp
+	local destRegister, isDestTemp
 
 	if opcodeWritesFirstOperand then
 		-- Apply hack for trigonometric operations which look like "FSIN EAX,EAX" instead of "FSIN EAX"
@@ -474,7 +474,7 @@ function HCOMP:GenerateLeaf(leaf,needResult)
 				genOperands[1].Constant = genOperands[1].Stack
 				genOperands[1].Register = nil
 			else
-				local offsetReg,isTemp = self:GenerateLeaf(genOperands[1].Stack,true)
+				local offsetReg, isTemp = self:GenerateLeaf(genOperands[1].Stack, true)
 				genOperands[1] = { Register = offsetReg, Temporary = isTemp }
 				self.RegisterBusy[offsetReg] = isTemp
 			end
@@ -490,7 +490,7 @@ function HCOMP:GenerateLeaf(leaf,needResult)
 			if tonumber(genOperands[1].Stack) then
 				sstackLeaf.Operands[1] = { Constant = genOperands[1].Stack }
 			else
-				local offsetReg,isTemp = self:GenerateLeaf(genOperands[1].Stack,true)
+				local offsetReg, isTemp = self:GenerateLeaf(genOperands[1].Stack, true)
 				sstackLeaf.Operands[1] = { Register = offsetReg, Temporary = isTemp }
 				self.RegisterBusy[offsetReg] = isTemp
 			end
@@ -563,7 +563,7 @@ function HCOMP:GenerateLeaf(leaf,needResult)
 					if leaf.ExplictAssign then -- Perform explict assign and copy to temp register anyway
 						if leaf.ReturnAfterAssign then
 							-- HACK: generate opcode before the MOV
-							self:GenerateOpcode(leaf,genOperands)
+							self:GenerateOpcode(leaf, genOperands)
 							leaf.Opcode = nil
 
 							local movLeaf = self:NewLeaf(leaf)
@@ -600,23 +600,23 @@ function HCOMP:GenerateLeaf(leaf,needResult)
 	-- Generate the opcode, unless it's a "MOV REG,REG" (happens with RETURN token)
 	if (not ((leaf.Opcode == "mov") and genOperands[1].Register and (genOperands[1].Register == genOperands[2].Register))) and
 		(leaf.Opcode) then
-		self:GenerateOpcode(leaf,genOperands)
+		self:GenerateOpcode(leaf, genOperands)
 	end
 
 	-- Generate next leaf too, if required
 	if leaf.NextLeaf then
-		self:GenerateLeaf(leaf.NextLeaf,false)
+		self:GenerateLeaf(leaf.NextLeaf, false)
 	end
 
 	-- Reset all temporary registers used in the expression
-	for i=1,#genOperands do
+	for i = 1, #genOperands do
 		if genOperands[i].Temporary then
 			if genOperands[i].Register then
 				self.RegisterBusy[genOperands[i].Register] = false
 			elseif genOperands[i].MemoryRegister then
 				self.RegisterBusy[genOperands[i].MemoryRegister] = false
 			else
-				self:Error("Internal error 379",leaf)
+				self:Error("Internal error 379", leaf)
 			end
 		end
 	end
@@ -630,13 +630,13 @@ function HCOMP:GenerateLeaf(leaf,needResult)
 --    end
 --  end
 
-	return destRegister,isDestTemp
+	return destRegister, isDestTemp
 end
 
 
 --------------------------------------------------------------------------------
 -- Generate opcode (writes it to the generated code list)
-function HCOMP:GenerateOpcode(leaf,operands)
+function HCOMP:GenerateOpcode(leaf, operands)
 --  local registerBusyHint = {}
 --  for k,v in pairs(self.RegisterBusy) do registerBusyHint[k] = v end
 --      RegisterBusyHint = registerBusyHint, -- Hint on temporary registers for the optimizer
@@ -645,7 +645,7 @@ function HCOMP:GenerateOpcode(leaf,operands)
 --  for i=1,8 do if self.RegisterBusy[i] then rstr = rstr.."1" else rstr = rstr.."0" end end
 --  print(leaf.Opcode,rstr,leaf.CurrentPosition.Line)
 
-	table.insert(self.GeneratedCode,{
+	table.insert(self.GeneratedCode, {
 			Opcode = leaf.Opcode,
 			Operands = operands,
 			Comment = leaf.Comment,
@@ -655,7 +655,7 @@ end
 
 -- Generate other marker
 function HCOMP:GenerateMarker(leaf)
-	table.insert(self.GeneratedCode,{
+	table.insert(self.GeneratedCode, {
 		ZeroPadding = leaf.ZeroPadding,
 		Data = leaf.Data,
 		Label = leaf.Label,
@@ -687,11 +687,11 @@ function HCOMP:StageGenerateLeaf(leaf)
 		return false
 	else
 		-- Make sure it never attempts to use ESP/EBP, mark them always busy
-		self.RegisterBusy = { false,false,false,false,false,false,true,true }
+		self.RegisterBusy = { false, false, false, false, false, false, true, true }
 		self.RegisterStackOffset = {}
 
 		if leaf.BusyRegisters then
-			for k,v in pairs(leaf.BusyRegisters) do
+			for k, v in pairs(leaf.BusyRegisters) do
 				self.RegisterBusy[k] = v
 			end
 		end

@@ -3,7 +3,7 @@ WireDermaExts = {}
 -- Shortcut functions for Wire tools to make their model select controls
 -- TODO: redo category system
 function ModelPlug_AddToCPanel(panel, category, toolname, textbox_label, height)
-	local list = list.Get("Wire_"..category.."_Models")
+	local list = list.Get("Wire_" .. category .. "_Models")
 	if table.Count(list) > 1 then
 		local ModelSelect = vgui.Create("DWireModelSelect", panel)
 		ModelSelect:SetModelList(list, toolname .. "_model")
@@ -21,7 +21,7 @@ function ModelPlug_AddToCPanel_Multi(panel, categories, toolname, textbox_label,
 	panel:AddPanel(ModelSelect)
 	local cvar = toolname .. "_model"
 	for category, name in pairs_sortkeys(categories) do
-		local list = list.Get("Wire_"..category.."_Models")
+		local list = list.Get("Wire_" .. category .. "_Models")
 		if list then
 			ModelSelect:AddModelList(name, list, cvar)
 		end
@@ -68,19 +68,19 @@ function PANEL:SetHeight(height)
 	self:SetTall(66 * (height or 2) + 2)
 end
 
-function PANEL:SetModelList( list, cvar )
-	for model,v in pairs(list) do
+function PANEL:SetModelList(list, cvar)
+	for model, v in pairs(list) do
 		local icon = vgui.Create("SpawnIcon")
 		icon:SetModel(model)
 		icon.Model = model
 		icon:SetSize(64, 64)
 		icon:SetTooltip(model)
-		self:AddPanel(icon, {[cvar] = model})
+		self:AddPanel(icon, { [cvar] = model })
 	end
 	self:SortByMember("Model", false)
 end
 
-derma.DefineControl( "DWireModelSelect", "", PANEL, "DPanelSelect" )
+derma.DefineControl("DWireModelSelect", "", PANEL, "DPanelSelect")
 
 --
 -- DWireModelSelectMulti
@@ -96,11 +96,11 @@ function PANEL:SetHeight(height)
 	self:SetTall(66 * (height or 2) + 26)
 end
 
-function PANEL:AddModelList( Name, list, cvar )
+function PANEL:AddModelList(Name, list, cvar)
 	local PanelSelect = vgui.Create("DWireModelSelect", self)
 	PanelSelect:SetModelList(list, cvar)
 	self:AddSheet(Name, PanelSelect)
 	self.ModelPanels[Name] = PanelSelect
 end
 
-derma.DefineControl( "DWireModelSelectMulti", "", PANEL, "DPropertySheet" )
+derma.DefineControl("DWireModelSelectMulti", "", PANEL, "DPropertySheet")

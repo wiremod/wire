@@ -3,8 +3,8 @@
 --------------------------------------------------------------------------------
 local VM = {}
 
-surface.CreateFont( "WireGPU_ErrorFont",{
-	font="Coolvetica",
+surface.CreateFont("WireGPU_ErrorFont", {
+	font = "Coolvetica",
 	size = 26,
 	weight = 200,
 	antialias = true,
@@ -16,9 +16,9 @@ function ENT:OverrideVM()
 	self.VM.BaseReset = self.VM.Reset
 
 	-- Add additional VM functionality
-	for k,v in pairs(VM) do
+	for k, v in pairs(VM) do
 		if k == "OpcodeTable" then
-			for k2,v2 in pairs(v) do
+			for k2, v2 in pairs(v) do
 				self.VM.OpcodeTable[k2] = v2
 			end
 		else
@@ -47,12 +47,12 @@ function ENT:OverrideVM()
 	self.VM.Env["WireGPU_matBuffer"] = WireGPU_matBuffer
 
 	self.VM.ErrorText = {}
-	self.VM.ErrorText[2]  = "Program ended unexpectedly"
-	self.VM.ErrorText[3]  = "Arithmetic division by zero"
-	self.VM.ErrorText[4]  = "Unknown instruction detected"
-	self.VM.ErrorText[5]  = "Internal GPU error"
-	self.VM.ErrorText[6]  = "Stack violation error"
-	self.VM.ErrorText[7]  = "Memory I/O fault"
+	self.VM.ErrorText[2] = "Program ended unexpectedly"
+	self.VM.ErrorText[3] = "Arithmetic division by zero"
+	self.VM.ErrorText[4] = "Unknown instruction detected"
+	self.VM.ErrorText[5] = "Internal GPU error"
+	self.VM.ErrorText[6] = "Stack violation error"
+	self.VM.ErrorText[7] = "Memory I/O fault"
 	self.VM.ErrorText[13] = "General fault"
 	self.VM.ErrorText[15] = "Address space violation"
 	self.VM.ErrorText[16] = "Pants integrity violation"
@@ -61,7 +61,7 @@ function ENT:OverrideVM()
 	self.VM.ErrorText[23] = "Error reading string data"
 	self.VM.ErrorText[24] = "Nonexistent color mode"
 
-	self.VM.Interrupt = function(self,interruptNo,interruptParameter,isExternal,cascadeInterrupt)
+	self.VM.Interrupt = function(self, interruptNo, interruptParameter, isExternal, cascadeInterrupt)
 		if self.ASYNC == 1 then
 			if self.EntryPoint5 > 0 then
 				self.IP = self.EntryPoint5
@@ -81,21 +81,21 @@ function ENT:OverrideVM()
 
 				if self.RenderEnable == 1 then
 					surface.SetTexture(0)
-					surface.SetDrawColor(0,0,0,120)
-					surface.DrawRect(0,0,self.ScreenWidth,self.ScreenHeight)
+					surface.SetDrawColor(0, 0, 0, 120)
+					surface.DrawRect(0, 0, self.ScreenWidth, self.ScreenHeight)
 
-					draw.DrawText("Error in the instruction stream","WireGPU_ErrorFont",48,16,Color(255,255,255,255))
-					draw.DrawText((self.ErrorText[interruptNo] or "Unknown error").." (#"..interruptNo..")","WireGPU_ErrorFont",16,16+32*2,Color(255,255,255,255))
-					draw.DrawText("Parameter: "..(interruptParameter or 0),"WireGPU_ErrorFont",16,16+32*3,Color(255,255,255,255))
-					draw.DrawText("Address: "..self.XEIP,"WireGPU_ErrorFont",16,16+32*4,Color(255,255,255,255))
+					draw.DrawText("Error in the instruction stream", "WireGPU_ErrorFont", 48, 16, Color(255, 255, 255, 255))
+					draw.DrawText((self.ErrorText[interruptNo] or "Unknown error") .. " (#" .. interruptNo .. ")", "WireGPU_ErrorFont", 16, 16 + 32 * 2, Color(255, 255, 255, 255))
+					draw.DrawText("Parameter: " .. (interruptParameter or 0), "WireGPU_ErrorFont", 16, 16 + 32 * 3, Color(255, 255, 255, 255))
+					draw.DrawText("Address: " .. self.XEIP, "WireGPU_ErrorFont", 16, 16 + 32 * 4, Color(255, 255, 255, 255))
 
 					local errorPosition = CPULib.Debugger.PositionByPointer[self.XEIP]
 					if errorPosition then
-						local posText = HCOMP:formatPrefix(errorPosition.Line,errorPosition.Col,errorPosition.File)
+						local posText = HCOMP:formatPrefix(errorPosition.Line, errorPosition.Col, errorPosition.File)
 
-						draw.DrawText("Debugging data present (may be invalid):","WireGPU_ErrorFont",16,16+32*6,Color(255,255,255,255))
-						draw.DrawText("Error at "..posText,"WireGPU_ErrorFont",16,16+32*7,Color(255,255,255,255))
-						draw.DrawText("Line: <not available>","WireGPU_ErrorFont",16,16+32*9,Color(255,255,255,255))
+						draw.DrawText("Debugging data present (may be invalid):", "WireGPU_ErrorFont", 16, 16 + 32 * 6, Color(255, 255, 255, 255))
+						draw.DrawText("Error at " .. posText, "WireGPU_ErrorFont", 16, 16 + 32 * 7, Color(255, 255, 255, 255))
+						draw.DrawText("Line: <not available>", "WireGPU_ErrorFont", 16, 16 + 32 * 9, Color(255, 255, 255, 255))
 					end
 				end
 				self.INTR = 1
@@ -104,17 +104,17 @@ function ENT:OverrideVM()
 	end
 
 	-- Override ports
-	self.VM.WritePort = function(VM,Port,Value)
-		VM:WriteCell(63488+Port,Value)
+	self.VM.WritePort = function(VM, Port, Value)
+		VM:WriteCell(63488 + Port, Value)
 	end
-	self.VM.ReadPort = function(VM,Port)
-		return VM:ReadCell(63488+Port)
+	self.VM.ReadPort = function(VM, Port)
+		return VM:ReadCell(63488 + Port)
 	end
 
 	-- Override writecell
 	self.VM.BaseWriteCell = self.VM.WriteCell
-	self.VM.WriteCell = function(VM,Address,Value)
-		VM:BaseWriteCell(Address,Value)
+	self.VM.WriteCell = function(VM, Address, Value)
+		VM:BaseWriteCell(Address, Value)
 		if (Address >= 65536) and (Address <= 131071) then
 			if VM.MemBusCount < 8 then
 				VM.MemBusCount = VM.MemBusCount + 1
@@ -142,70 +142,70 @@ function ENT:OverrideVM()
 	end
 
 	local RGBXXXCache = {}
-	local function RGBXXXSingleCellColor(VM,Address)
+	local function RGBXXXSingleCellColor(VM, Address)
 		local c = VM:ReadCell(Address)
 		local cached = RGBXXXCache[c]
 		VM.TMR = VM.TMR + 1
-		if cached then return cached,1 end
+		if cached then return cached, 1 end
 		VM.TMR = VM.TMR + 7
 		local crgb = math.floor(c / 1000)
-		local cgray = c - math.floor(c / 1000)*1000
+		local cgray = c - math.floor(c / 1000) * 1000
 
-		local cb = cgray+28*math.fmod(crgb, 10)
-		local cg = cgray+28*math.fmod(math.floor(crgb / 10), 10)
-		local cr = cgray+28*math.fmod(math.floor(crgb / 100), 10)
-		local color = {x=cr,y=cg,z=cb,w=255}
+		local cb = cgray + 28 * math.fmod(crgb, 10)
+		local cg = cgray + 28 * math.fmod(math.floor(crgb / 10), 10)
+		local cr = cgray + 28 * math.fmod(math.floor(crgb / 100), 10)
+		local color = { x = cr, y = cg, z = cb, w = 255 }
 		RGBXXXCache[c] = color
-		return color,1
+		return color, 1
 	end
 
 	local B24Cache = {}
-	local function B24SingleCellColor(VM,Address)
+	local function B24SingleCellColor(VM, Address)
 		local c = VM:ReadCell(Address)
 		local cached = B24Cache[c]
 		VM.TMR = VM.TMR + 1
-		if cached then return cached,1 end
+		if cached then return cached, 1 end
 		VM.TMR = VM.TMR + 9
-		local R = bit.band(bit.rshift(c,16),255)
-		local G = bit.band(bit.rshift(c,8),255)
-		local B = bit.band(c,255)
-		local color = {x=R,y=G,z=B,w=255}
+		local R = bit.band(bit.rshift(c, 16), 255)
+		local G = bit.band(bit.rshift(c, 8), 255)
+		local B = bit.band(c, 255)
+		local color = { x = R, y = G, z = B, w = 255 }
 		B24Cache[c] = color
-		return color,1
+		return color, 1
 	end
 
 	local ArithmeticRGBCache = {}
-	local function ArithmeticRGBSingleCellColor(VM,Address)
+	local function ArithmeticRGBSingleCellColor(VM, Address)
 		local c = VM:ReadCell(Address)
 		local cached = ArithmeticRGBCache[c]
 		VM.TMR = VM.TMR + 1
-		if cached then return cached,1 end
+		if cached then return cached, 1 end
 		VM.TMR = VM.TMR + 14
 		local cb = math.fmod(c, 1000)
 		local cg = math.fmod(math.floor(c / 1e3), 1000)
 		local cr = math.fmod(math.floor(c / 1e6), 1000)
-		local color = {x=cr,y=cg,z=cb,w=255}
+		local color = { x = cr, y = cg, z = cb, w = 255 }
 		ArithmeticRGBCache[c] = color
-		return color,1
+		return color, 1
 	end
 
-	local function MonoSingleCellColor(VM,Address)
+	local function MonoSingleCellColor(VM, Address)
 		local c = VM:ReadCell(Address)
-		return {x=c,y=c,z=c,w=255},1
+		return { x = c, y = c, z = c, w = 255 }, 1
 	end
 
-	local function RGBThreeCellColor(VM,Address)
+	local function RGBThreeCellColor(VM, Address)
 		local v3f = VM:ReadVector3f(Address)
 		v3f.w = 255
-		return v3f,3
+		return v3f, 3
 	end
 
 	self.VM.ColorConversionModes = {
-		[0]={Converter = RGBXXXSingleCellColor, PixelSize = 1},
-		[1]={Converter = RGBThreeCellColor, PixelSize = 3},
-		[2]={Converter = B24SingleCellColor, PixelSize = 1},
-		[3]={Converter = ArithmeticRGBSingleCellColor, PixelSize = 1},
-		[4]={Converter = MonoSingleCellColor, PixelSize = 1},
+		[0] = { Converter = RGBXXXSingleCellColor, PixelSize = 1 },
+		[1] = { Converter = RGBThreeCellColor, PixelSize = 3 },
+		[2] = { Converter = B24SingleCellColor, PixelSize = 1 },
+		[3] = { Converter = ArithmeticRGBSingleCellColor, PixelSize = 1 },
+		[4] = { Converter = MonoSingleCellColor, PixelSize = 1 },
 	}
 
 	function self.VM:ResetColorCaches()
@@ -248,24 +248,24 @@ function ENT:OverrideVM()
 	self.VM.InternalRegister[52] = nil --NIDT
 
 	-- Remove some instructions
-	self.VM.OperandCount[16]  = nil --RD
-	self.VM.OperandCount[17]  = nil --WD
-	self.VM.OperandCount[28]  = nil --SPG
-	self.VM.OperandCount[29]  = nil --CPG
-	self.VM.OperandCount[37]  = nil --HALT
-	self.VM.OperandCount[41]  = nil --IRET
-	self.VM.OperandCount[42]  = nil --STI
-	self.VM.OperandCount[43]  = nil --CLI
-	self.VM.OperandCount[44]  = nil --STP
-	self.VM.OperandCount[45]  = nil --CLP
-	self.VM.OperandCount[46]  = nil --STD
-	self.VM.OperandCount[48]  = nil --STEF
-	self.VM.OperandCount[49]  = nil --CLEF
-	self.VM.OperandCount[70]  = nil --EXTINT
-	self.VM.OperandCount[95]  = nil --ERPG
-	self.VM.OperandCount[96]  = nil --WRPG
-	self.VM.OperandCount[97]  = nil --RDPG
-	self.VM.OperandCount[99]  = nil --LIDTR
+	self.VM.OperandCount[16] = nil --RD
+	self.VM.OperandCount[17] = nil --WD
+	self.VM.OperandCount[28] = nil --SPG
+	self.VM.OperandCount[29] = nil --CPG
+	self.VM.OperandCount[37] = nil --HALT
+	self.VM.OperandCount[41] = nil --IRET
+	self.VM.OperandCount[42] = nil --STI
+	self.VM.OperandCount[43] = nil --CLI
+	self.VM.OperandCount[44] = nil --STP
+	self.VM.OperandCount[45] = nil --CLP
+	self.VM.OperandCount[46] = nil --STD
+	self.VM.OperandCount[48] = nil --STEF
+	self.VM.OperandCount[49] = nil --CLEF
+	self.VM.OperandCount[70] = nil --EXTINT
+	self.VM.OperandCount[95] = nil --ERPG
+	self.VM.OperandCount[96] = nil --WRPG
+	self.VM.OperandCount[97] = nil --RDPG
+	self.VM.OperandCount[99] = nil --LIDTR
 	self.VM.OperandCount[100] = nil --STATESTORE
 	self.VM.OperandCount[109] = nil --STATERESTORE
 	self.VM.OperandCount[110] = nil --EXTRET
@@ -281,8 +281,8 @@ function ENT:OverrideVM()
 	self.VM.OperandCount[132] = nil --GMAP
 
 	if self.ZVMExtensions then
-		self.VM.Extensions = CPULib:FromExtensionString(self.ZVMExtensions,"GPU")
-		CPULib:LoadExtensions(self.VM,"GPU")
+		self.VM.Extensions = CPULib:FromExtensionString(self.ZVMExtensions, "GPU")
+		CPULib:LoadExtensions(self.VM, "GPU")
 	end
 
 	-- Add some extra lookups
@@ -312,7 +312,7 @@ function VM:SetFont()
 	if not fontcache[name] or not fontcache[name][size] then
 		if not fontcache[name] then fontcache[name] = {} end
 
-		surface.CreateFont("WireGPU_"..name..size, {
+		surface.CreateFont("WireGPU_" .. name .. size, {
 			font = name,
 			size = size,
 			weight = 800,
@@ -322,7 +322,7 @@ function VM:SetFont()
 		fontcache[name][size] = true
 	end
 
-	surface.SetFont("WireGPU_"..name..size)
+	surface.SetFont("WireGPU_" .. name .. size)
 end
 
 
@@ -354,7 +354,7 @@ function VM:Reset()
 	self.LS = 0
 
 	-- Extended registers
-	for reg=0,31 do self["R"..reg] = 0 end
+	for reg = 0, 31 do self["R" .. reg] = 0 end
 
 	self.ESZ = 32768    -- Stack size register
 	self.CMPR = 0       -- Compare register
@@ -562,22 +562,22 @@ function VM:Reset()
 	self.WordWrapMode = 0
 
 	-- Current color
-	self.Color = {x = 0, y = 0, z = 0, w = 255}
+	self.Color = { x = 0, y = 0, z = 0, w = 255 }
 	self.Material = nil
 	self.Texture = 0
 
 	-- Model transform matrix
 	self.ModelMatrix = self.ModelMatrix or {}
-	self.ModelMatrix[0]  = 1  self.ModelMatrix[1]  = 0  self.ModelMatrix[2]  = 0  self.ModelMatrix[3]  = 0
-	self.ModelMatrix[4]  = 0  self.ModelMatrix[5]  = 1  self.ModelMatrix[6]  = 0  self.ModelMatrix[7]  = 0
-	self.ModelMatrix[8]  = 0  self.ModelMatrix[9]  = 0  self.ModelMatrix[10] = 1  self.ModelMatrix[11] = 0
+	self.ModelMatrix[0] = 1  self.ModelMatrix[1] = 0  self.ModelMatrix[2] = 0  self.ModelMatrix[3] = 0
+	self.ModelMatrix[4] = 0  self.ModelMatrix[5] = 1  self.ModelMatrix[6] = 0  self.ModelMatrix[7] = 0
+	self.ModelMatrix[8] = 0  self.ModelMatrix[9] = 0  self.ModelMatrix[10] = 1  self.ModelMatrix[11] = 0
 	self.ModelMatrix[12] = 0  self.ModelMatrix[13] = 0  self.ModelMatrix[14] = 0  self.ModelMatrix[15] = 1
 
 	--View transform matrix
 	self.ProjectionMatrix = self.ProjectionMatrix or {}
-	self.ProjectionMatrix[0]  = 1  self.ProjectionMatrix[1]  = 0  self.ProjectionMatrix[2]  = 0  self.ProjectionMatrix[3]  = 0
-	self.ProjectionMatrix[4]  = 0  self.ProjectionMatrix[5]  = 1  self.ProjectionMatrix[6]  = 0  self.ProjectionMatrix[7]  = 0
-	self.ProjectionMatrix[8]  = 0  self.ProjectionMatrix[9]  = 0  self.ProjectionMatrix[10] = 1  self.ProjectionMatrix[11] = 0
+	self.ProjectionMatrix[0] = 1  self.ProjectionMatrix[1] = 0  self.ProjectionMatrix[2] = 0  self.ProjectionMatrix[3] = 0
+	self.ProjectionMatrix[4] = 0  self.ProjectionMatrix[5] = 1  self.ProjectionMatrix[6] = 0  self.ProjectionMatrix[7] = 0
+	self.ProjectionMatrix[8] = 0  self.ProjectionMatrix[9] = 0  self.ProjectionMatrix[10] = 1  self.ProjectionMatrix[11] = 0
 	self.ProjectionMatrix[12] = 0  self.ProjectionMatrix[13] = 0  self.ProjectionMatrix[14] = 0  self.ProjectionMatrix[15] = 1
 
 	-- Reset buffers:
@@ -592,33 +592,33 @@ end
 -- Save asynchronous thread state
 --------------------------------------------------------------------------------
 local asyncPreservedVariables = {
-	"IP","EAX","EBX","ECX","EDX","ESI","EDI","ESP","EBP","CS","SS","DS","ES","GS",
-	"FS","KS","LS","ESZ","CMPR","XEIP","LADD","LINT","BPREC","IPREC","VMODE","INTR",
-	"BlockStart","BlockSize","CoordinatePipe","VertexPipe","VertexBufZSort","VertexLighting",
-	"VertexBufEnabled","VertexCulling","DistanceCulling","VertexTexturing","Font",
-	"FontSize","WordWrapMode","Material","Texture","VertexBuffer","Lights",
+	"IP", "EAX", "EBX", "ECX", "EDX", "ESI", "EDI", "ESP", "EBP", "CS", "SS", "DS", "ES", "GS",
+	"FS", "KS", "LS", "ESZ", "CMPR", "XEIP", "LADD", "LINT", "BPREC", "IPREC", "VMODE", "INTR",
+	"BlockStart", "BlockSize", "CoordinatePipe", "VertexPipe", "VertexBufZSort", "VertexLighting",
+	"VertexBufEnabled", "VertexCulling", "DistanceCulling", "VertexTexturing", "Font",
+	"FontSize", "WordWrapMode", "Material", "Texture", "VertexBuffer", "Lights",
 }
-for reg=0,31 do table.insert(asyncPreservedVariables,"R"..reg) end
+for reg = 0, 31 do table.insert(asyncPreservedVariables, "R" .. reg) end
 
 local asyncPreservedMemory = {
-	65525,65524,65523,65522,65521,65520,65519,65518,65517,
-	65515,65514,65512,65503,65495,65494,65493,65492,65491,
-	65490,65489,65488,65485,65484,65483,65482,65481,65480,
-	65479,65478,65477,65476,65475,65474,65473,65472,65471,
-	65470,65469,65468,65467,65466,65465,65464,65463,65462,
+	65525, 65524, 65523, 65522, 65521, 65520, 65519, 65518, 65517,
+	65515, 65514, 65512, 65503, 65495, 65494, 65493, 65492, 65491,
+	65490, 65489, 65488, 65485, 65484, 65483, 65482, 65481, 65480,
+	65479, 65478, 65477, 65476, 65475, 65474, 65473, 65472, 65471,
+	65470, 65469, 65468, 65467, 65466, 65465, 65464, 65463, 65462,
 	65461
 }
 
 function VM:SaveAsyncThread_Util()
-	for _,var in pairs(asyncPreservedVariables) do self.AsyncState[var] = self[var] end
-	for _,mem in pairs(asyncPreservedMemory) do self.AsyncState[mem] = self.Memory[mem] end
+	for _, var in pairs(asyncPreservedVariables) do self.AsyncState[var] = self[var] end
+	for _, mem in pairs(asyncPreservedMemory) do self.AsyncState[mem] = self.Memory[mem] end
 
 	self.AsyncState.TextBox = { x = self.TextBox.x, y = self.TextBox.y, z = self.TextBox.z, w = self.TextBox.w }
 	self.AsyncState.Color = { x = self.Color.x, y = self.Color.y, z = self.Color.z, w = self.Color.w }
 	self.AsyncState.ModelMatrix = {}
 	self.AsyncState.ProjectionMatrix = {}
-	for k,v in pairs(self.ModelMatrix) do self.AsyncState.ModelMatrix[k] = v end
-	for k,v in pairs(self.ProjectionMatrix) do self.AsyncState.ProjectionMatrix[k] = v end
+	for k, v in pairs(self.ModelMatrix) do self.AsyncState.ModelMatrix[k] = v end
+	for k, v in pairs(self.ProjectionMatrix) do self.AsyncState.ProjectionMatrix[k] = v end
 end
 
 function VM:SaveAsyncThread()
@@ -640,15 +640,15 @@ end
 -- Restore asynchronous thread state
 --------------------------------------------------------------------------------
 function VM:RestoreAsyncThread_Util()
-	for _,var in pairs(asyncPreservedVariables) do self[var] = self.AsyncState[var] end
-	for _,mem in pairs(asyncPreservedMemory) do self.Memory[mem] = self.AsyncState[mem] end
+	for _, var in pairs(asyncPreservedVariables) do self[var] = self.AsyncState[var] end
+	for _, mem in pairs(asyncPreservedMemory) do self.Memory[mem] = self.AsyncState[mem] end
 
 	self.TextBox = { x = self.AsyncState.TextBox.x, y = self.AsyncState.TextBox.y, z = self.AsyncState.TextBox.z, w = self.AsyncState.TextBox.w }
 	self.Color = { x = self.AsyncState.Color.x, y = self.AsyncState.Color.y, z = self.AsyncState.Color.z, w = self.AsyncState.Color.w }
 	self.ModelMatrix = {}
 	self.ProjectionMatrix = {}
-	for k,v in pairs(self.AsyncState.ModelMatrix) do self.ModelMatrix[k] = v end
-	for k,v in pairs(self.AsyncState.ProjectionMatrix) do self.ProjectionMatrix[k] = v end
+	for k, v in pairs(self.AsyncState.ModelMatrix) do self.ModelMatrix[k] = v end
+	for k, v in pairs(self.AsyncState.ProjectionMatrix) do self.ProjectionMatrix[k] = v end
 end
 
 function VM:RestoreAsyncThread()
@@ -713,24 +713,24 @@ end
 --------------------------------------------------------------------------------
 -- Compute UV
 --------------------------------------------------------------------------------
-function VM:ComputeTextureUV(vertex,u,v)
-	local texturesOnSide = math.floor(512/self.Memory[65521])
-	local textureX = (1/texturesOnSide) *           (self.Texture % texturesOnSide)
-	local textureY = (1/texturesOnSide) * math.floor(self.Texture / texturesOnSide)
+function VM:ComputeTextureUV(vertex, u, v)
+	local texturesOnSide = math.floor(512 / self.Memory[65521])
+	local textureX = (1 / texturesOnSide) * (self.Texture % texturesOnSide)
+	local textureY = (1 / texturesOnSide) * math.floor(self.Texture / texturesOnSide)
 
-	local uvStep = (1/512)
-	local du,dv = u,v
+	local uvStep = (1 / 512)
+	local du, dv = u, v
 
 	if (self.Memory[65466] ~= 0) or (self.Memory[65465] ~= 1) then
-		local cu,cv = self.Memory[65464],self.Memory[65463]
-		local tu,tv = u-cu,v-cv
-		local angle,scale = self.Memory[65466],self.Memory[65465]
-		du = scale*(tu*math.cos(angle) - tv*math.sin(angle)) + cu + self.Memory[65462]
-		dv = scale*(tv*math.cos(angle) + tu*math.sin(angle)) + cv + self.Memory[65461]
+		local cu, cv = self.Memory[65464], self.Memory[65463]
+		local tu, tv = u - cu, v - cv
+		local angle, scale = self.Memory[65466], self.Memory[65465]
+		du = scale * (tu * math.cos(angle) - tv * math.sin(angle)) + cu + self.Memory[65462]
+		dv = scale * (tv * math.cos(angle) + tu * math.sin(angle)) + cv + self.Memory[65461]
 	end
 
-	vertex.u = textureX+(1/texturesOnSide)*du*(1-2*uvStep)+uvStep
-	vertex.v = textureY+(1/texturesOnSide)*dv*(1-2*uvStep)+uvStep
+	vertex.u = textureX + (1 / texturesOnSide) * du * (1 - 2 * uvStep) + uvStep
+	vertex.v = textureY + (1 / texturesOnSide) * dv * (1 - 2 * uvStep) + uvStep
 end
 
 
@@ -738,7 +738,7 @@ end
 --------------------------------------------------------------------------------
 -- Transform coordinates through coordinate pipe
 --------------------------------------------------------------------------------
-function VM:CoordinateTransform(x,y)
+function VM:CoordinateTransform(x, y)
 	-- Transformed coordinates
 	local tX = x
 	local tY = y
@@ -750,14 +750,14 @@ function VM:CoordinateTransform(x,y)
 		local cY = self.Memory[65479]
 
 		-- Calculate normalized direction to rotated point
-		local vD = math.sqrt((x-cX)^2+(y-cY)^2) + 1e-7
+		local vD = math.sqrt((x - cX) ^ 2 + (y - cY) ^ 2) + 1e-7
 		local vX = x / vD
 		local vY = y / vD
 
 		-- Calculate angle of rotation for the point
 		local A
-		if self.RAMSize == 65536 then A = math.atan2(vX,vY) -- Old GPU
-		else                          A = math.atan2(vY,vX)
+		if self.RAMSize == 65536 then A = math.atan2(vX, vY) -- Old GPU
+		else A = math.atan2(vY, vX)
 		end
 
 		-- Rotate point by a certain angle
@@ -772,31 +772,31 @@ function VM:CoordinateTransform(x,y)
 	tX = tX + self.Memory[65484]
 	tY = tY + self.Memory[65483]
 
-	if     self.CoordinatePipe == 0 then
-		tX = self.ScreenWidth*(tX/512)
-		tY = self.ScreenHeight*(tY/512)
+	if self.CoordinatePipe == 0 then
+		tX = self.ScreenWidth * (tX / 512)
+		tY = self.ScreenHeight * (tY / 512)
 	elseif self.CoordinatePipe == 1 then
-		tX = self.ScreenWidth*tX/self.Memory[65515]
-		tY = self.ScreenHeight*tY/self.Memory[65514]
+		tX = self.ScreenWidth * tX / self.Memory[65515]
+		tY = self.ScreenHeight * tY / self.Memory[65514]
 	elseif self.CoordinatePipe == 2 then
-		tX = tX*self.ScreenWidth
-		tY = tY*self.ScreenHeight
+		tX = tX * self.ScreenWidth
+		tY = tY * self.ScreenHeight
 	elseif self.CoordinatePipe == 3 then
-		tX = 0.5*self.ScreenWidth*(1+tX)
-		tY = 0.5*self.ScreenHeight*(1+tY)
+		tX = 0.5 * self.ScreenWidth * (1 + tX)
+		tY = 0.5 * self.ScreenHeight * (1 + tY)
 	elseif self.CoordinatePipe == 4 then
-		tX = 0.5*self.ScreenWidth+tX
-		tY = 0.5*self.ScreenHeight+tY
+		tX = 0.5 * self.ScreenWidth + tX
+		tY = 0.5 * self.ScreenHeight + tY
 	end
 
 	-- Apply raster quality transform
-	local transformedCoordinate = { x = tX, y = tY}
+	local transformedCoordinate = { x = tX, y = tY }
 	local rasterQuality = self.Memory[65518]
 
 	if rasterQuality > 0 then
-		local W,H = self.ScreenWidth/2,self.ScreenHeight/2
-		transformedCoordinate.x = (tX-W)*(1-(rasterQuality/W))+W
-		transformedCoordinate.y = (tY-H)*(1-(rasterQuality/H))+H
+		local W, H = self.ScreenWidth / 2, self.ScreenHeight / 2
+		transformedCoordinate.x = (tX - W) * (1 - (rasterQuality / W)) + W
+		transformedCoordinate.y = (tY - H) * (1 - (rasterQuality / H)) + H
 	end
 
 	return transformedCoordinate
@@ -808,7 +808,7 @@ end
 --------------------------------------------------------------------------------
 -- Transform coordinate via vertex pipe
 --------------------------------------------------------------------------------
-function VM:VertexTransform(inVertex,toScreen)
+function VM:VertexTransform(inVertex, toScreen)
 	-- Make sure the coordinate is complete
 	local vertex = inVertex or {}
 	vertex.x = vertex.x or 0
@@ -841,36 +841,36 @@ function VM:VertexTransform(inVertex,toScreen)
 
 	-- Do the transformation
 	if self.VertexPipe == 0 then -- XY plane
-		local resultCoordinate = self:CoordinateTransform(vertex.x,vertex.y)
+		local resultCoordinate = self:CoordinateTransform(vertex.x, vertex.y)
 		resultVertex.x = resultCoordinate.x
 		resultVertex.y = resultCoordinate.y
 	elseif self.VertexPipe == 1 then -- YZ plane
-		local resultCoordinate = self:CoordinateTransform(vertex.y,vertex.z)
+		local resultCoordinate = self:CoordinateTransform(vertex.y, vertex.z)
 		resultVertex.x = resultCoordinate.x
 		resultVertex.y = resultCoordinate.y
 	elseif self.VertexPipe == 2 then -- XZ plane
-		local resultCoordinate = self:CoordinateTransform(vertex.x,vertex.z)
+		local resultCoordinate = self:CoordinateTransform(vertex.x, vertex.z)
 		resultVertex.x = resultCoordinate.x
 		resultVertex.y = resultCoordinate.y
 	elseif self.VertexPipe == 3 then -- Perspective transform
-		local tX = (vertex.x + self.Memory[65512])/(vertex.z + self.Memory[65512])
-		local tY = (vertex.y + self.Memory[65512])/(vertex.z + self.Memory[65512])
+		local tX = (vertex.x + self.Memory[65512]) / (vertex.z + self.Memory[65512])
+		local tY = (vertex.y + self.Memory[65512]) / (vertex.z + self.Memory[65512])
 
-		local resultCoordinate = self:CoordinateTransform(tX,tY)
+		local resultCoordinate = self:CoordinateTransform(tX, tY)
 		resultVertex.x = resultCoordinate.x
 		resultVertex.y = resultCoordinate.y
 	elseif self.VertexPipe == 4 then -- 2D matrix
-		local tX = self.ModelMatrix[0*4+0] * vertex.x +
-		self.ModelMatrix[0*4+1] * vertex.y +
-		self.ModelMatrix[0*4+2] * 0 +
-		self.ModelMatrix[0*4+3] * 1
+		local tX = self.ModelMatrix[0 * 4 + 0] * vertex.x +
+		self.ModelMatrix[0 * 4 + 1] * vertex.y +
+		self.ModelMatrix[0 * 4 + 2] * 0 +
+		self.ModelMatrix[0 * 4 + 3] * 1
 
-		local tY = self.ModelMatrix[1*4+0] * vertex.x +
-		self.ModelMatrix[1*4+1] * vertex.y +
-		self.ModelMatrix[1*4+2] * 0 +
-		self.ModelMatrix[1*4+3] * 1
+		local tY = self.ModelMatrix[1 * 4 + 0] * vertex.x +
+		self.ModelMatrix[1 * 4 + 1] * vertex.y +
+		self.ModelMatrix[1 * 4 + 2] * 0 +
+		self.ModelMatrix[1 * 4 + 3] * 1
 
-		local resultCoordinate = self:CoordinateTransform(tX,tY)
+		local resultCoordinate = self:CoordinateTransform(tX, tY)
 		resultVertex.x = resultCoordinate.x
 		resultVertex.y = resultCoordinate.y
 	elseif self.VertexPipe == 5 then -- 3D matrix
@@ -879,11 +879,11 @@ function VM:VertexTransform(inVertex,toScreen)
 			-- Transform into world coordinates
 			world = {}
 
-			for i=0,3 do
-				world[i] = self.ModelMatrix[i*4+0] * vertex.x +
-				self.ModelMatrix[i*4+1] * vertex.y +
-				self.ModelMatrix[i*4+2] * vertex.z +
-				self.ModelMatrix[i*4+3] * vertex.w
+			for i = 0, 3 do
+				world[i] = self.ModelMatrix[i * 4 + 0] * vertex.x +
+				self.ModelMatrix[i * 4 + 1] * vertex.y +
+				self.ModelMatrix[i * 4 + 2] * vertex.z +
+				self.ModelMatrix[i * 4 + 3] * vertex.w
 			end
 
 			worldVertex.x = world[0]
@@ -902,26 +902,26 @@ function VM:VertexTransform(inVertex,toScreen)
 		-- Transform into screen coordinates
 		local screen = {}
 
-		for i=0,3 do
-			screen[i] = self.ProjectionMatrix[i*4+0] * world[0] +
-			self.ProjectionMatrix[i*4+1] * world[1] +
-			self.ProjectionMatrix[i*4+2] * world[2] +
-			self.ProjectionMatrix[i*4+3] * world[3]
+		for i = 0, 3 do
+			screen[i] = self.ProjectionMatrix[i * 4 + 0] * world[0] +
+			self.ProjectionMatrix[i * 4 + 1] * world[1] +
+			self.ProjectionMatrix[i * 4 + 2] * world[2] +
+			self.ProjectionMatrix[i * 4 + 3] * world[3]
 		end
 
 		-- Project to screen
 		if screen[3] == 0 then screen[3] = 1 end
-		for i=0,3 do screen[i] = screen[i] / screen[3] end
+		for i = 0, 3 do screen[i] = screen[i] / screen[3] end
 
 		-- Transform coordinates
-		local resultCoordinate = self:CoordinateTransform(screen[0],screen[1])
+		local resultCoordinate = self:CoordinateTransform(screen[0], screen[1])
 		resultVertex.x = resultCoordinate.x
 		resultVertex.y = resultCoordinate.y
 		resultVertex.z = screen[2]
 		resultVertex.w = screen[3]
 	end
 
-	return resultVertex,worldVertex
+	return resultVertex, worldVertex
 end
 
 
@@ -956,13 +956,13 @@ function VM:ReadString(address)
 		elseif currentChar > 0 and currentChar < 255 then
 			charString = charString .. string.char(currentChar)
 		elseif currentChar ~= 0 then
-				self:Interrupt(23,currentChar)
+				self:Interrupt(23, currentChar)
 				return ""
 		end
 
 		charCount = charCount + 1
 		if charCount > 8192 then
-			self:Interrupt(23,0)
+			self:Interrupt(23, 0)
 			return ""
 		end
 	end
@@ -991,11 +991,11 @@ end
 --------------------------------------------------------------------------------
 -- Output font to screen (word wrap update by sk89q)
 --------------------------------------------------------------------------------
-function VM:FontWrite(posaddr,text)
+function VM:FontWrite(posaddr, text)
 	-- Read position
 	local vertex = {}
-	vertex.x = self:ReadCell(posaddr+0)
-	vertex.y = self:ReadCell(posaddr+1)
+	vertex.x = self:ReadCell(posaddr + 0)
+	vertex.y = self:ReadCell(posaddr + 1)
 	vertex = self:VertexTransform(vertex)
 
 	self:SetFont()
@@ -1003,12 +1003,12 @@ function VM:FontWrite(posaddr,text)
 	-- Draw text
 	if self.RenderEnable == 1 then
 		if self.WordWrapMode == 1 then
-			surface.SetTextColor(self.Color.x,self.Color.y,self.Color.z,self.Color.w)
+			surface.SetTextColor(self.Color.x, self.Color.y, self.Color.z, self.Color.w)
 			self.Layouter:DrawText(tostring(text), vertex.x, vertex.y, self.TextBox.x,
 				self.TextBox.y, self.Memory[65473], self.Memory[65471])
 		else
-			draw.DrawText(text,"WireGPU_"..self.FontName[self.Font]..self.FontSize,
-				vertex.x,vertex.y,Color(self.Color.x,self.Color.y,self.Color.z,self.Color.w),
+			draw.DrawText(text, "WireGPU_" .. self.FontName[self.Font] .. self.FontSize,
+				vertex.x, vertex.y, Color(self.Color.x, self.Color.y, self.Color.z, self.Color.w),
 				self.Memory[65473])
 		end
 	end
@@ -1020,7 +1020,7 @@ end
 --------------------------------------------------------------------------------
 -- Draw line between two points
 --------------------------------------------------------------------------------
-function VM:DrawLine(point1,point2,drawNow)
+function VM:DrawLine(point1, point2, drawNow)
 	-- Line centerpoint
 	local cX = (point1.x + point2.x) / 2
 	local cY = (point1.y + point2.y) / 2
@@ -1029,32 +1029,32 @@ function VM:DrawLine(point1,point2,drawNow)
 	local W = self.Memory[65476]
 
 	-- Line length and angle
-	local L = math.sqrt((point1.x-point2.x)^2+(point1.y-point2.y)^2) + 1e-7
-	local dX = (point2.x-point1.x) / L
-	local dY = (point2.y-point1.y) / L
-	local A = math.atan2(dY,dX)
-	local dA = math.atan2(W,L/2)
+	local L = math.sqrt((point1.x - point2.x) ^ 2 + (point1.y - point2.y) ^ 2) + 1e-7
+	local dX = (point2.x - point1.x) / L
+	local dY = (point2.y - point1.y) / L
+	local A = math.atan2(dY, dX)
+	local dA = math.atan2(W, L / 2)
 
 	-- Generate vertexes
 	local vertexBuffer = { {}, {}, {}, {} }
 
-	vertexBuffer[1].x = cX - 0.5 * L * math.cos(A-dA)
-	vertexBuffer[1].y = cY - 0.5 * L * math.sin(A-dA)
+	vertexBuffer[1].x = cX - 0.5 * L * math.cos(A - dA)
+	vertexBuffer[1].y = cY - 0.5 * L * math.sin(A - dA)
 	vertexBuffer[1].u = 0
 	vertexBuffer[1].v = 0
 
-	vertexBuffer[2].x = cX + 0.5 * L * math.cos(A+dA)
-	vertexBuffer[2].y = cY + 0.5 * L * math.sin(A+dA)
+	vertexBuffer[2].x = cX + 0.5 * L * math.cos(A + dA)
+	vertexBuffer[2].y = cY + 0.5 * L * math.sin(A + dA)
 	vertexBuffer[2].u = 1
 	vertexBuffer[2].v = 1
 
-	vertexBuffer[3].x = cX + 0.5 * L * math.cos(A-dA)
-	vertexBuffer[3].y = cY + 0.5 * L * math.sin(A-dA)
+	vertexBuffer[3].x = cX + 0.5 * L * math.cos(A - dA)
+	vertexBuffer[3].y = cY + 0.5 * L * math.sin(A - dA)
 	vertexBuffer[3].u = 0
 	vertexBuffer[3].v = 1
 
-	vertexBuffer[4].x = cX - 0.5 * L * math.cos(A+dA)
-	vertexBuffer[4].y = cY - 0.5 * L * math.sin(A+dA)
+	vertexBuffer[4].x = cX - 0.5 * L * math.cos(A + dA)
+	vertexBuffer[4].y = cY - 0.5 * L * math.sin(A + dA)
 	vertexBuffer[4].u = 1
 	vertexBuffer[4].v = 0
 
@@ -1072,7 +1072,7 @@ end
 --------------------------------------------------------------------------------
 -- Flush vertex buffer. Based on code by Nick
 --------------------------------------------------------------------------------
-local function triangleSortFunction(triA,triB)
+local function triangleSortFunction(triA, triB)
 	local z1 = (triA.vertex[1].z + triA.vertex[2].z + triA.vertex[3].z) / 3
 	local z2 = (triB.vertex[1].z + triB.vertex[2].z + triB.vertex[3].z) / 3
 
@@ -1098,11 +1098,11 @@ function VM:FlushBuffer()
 
 		-- Sort triangles by distance
 		if self.VertexBufZSort == 1 then
-			table.sort(self.VertexBuffer,triangleSortFunction)
+			table.sort(self.VertexBuffer, triangleSortFunction)
 		end
 
 		-- Render each triangle
-		for vertexID,vertexData in ipairs(self.VertexBuffer) do
+		for vertexID, vertexData in ipairs(self.VertexBuffer) do
 			-- Should this polygon be culled
 			local cullVertex = false
 
@@ -1123,7 +1123,7 @@ function VM:FlushBuffer()
 
 
 			if vertexData.vertex then
-				resultTriangle  = {}
+				resultTriangle = {}
 
 				resultTriangle[1] = {}
 				resultTriangle[1].x = vertexData.transformedVertex[1].x
@@ -1152,9 +1152,9 @@ function VM:FlushBuffer()
 
 					-- Compute barycenter (world space)
 					local vpos = {
-						x = (v1.x+v2.x) * 1/3,
-						y = (v1.y+v2.y) * 1/3,
-						z = (v1.z+v2.z) * 1/3
+						x = (v1.x + v2.x) * 1 / 3,
+						y = (v1.y + v2.y) * 1 / 3,
+						z = (v1.z + v2.z) * 1 / 3
 					}
 
 					-- Compute normal (world space)
@@ -1167,13 +1167,13 @@ function VM:FlushBuffer()
 					local z2 = v3.z - v1.z
 
 					local normal = {
-						x = y1*z2-y2*z1,
-						y = z1*x2-z2*x1,
-						z = x1*y2-x2*y1
+						x = y1 * z2 - y2 * z1,
+						y = z1 * x2 - z2 * x1,
+						z = x1 * y2 - x2 * y1
 					}
 
 					-- Normalize it
-					local d = (normal.x^2 + normal.y^2 + normal.z^2)^(1/2)+1e-7
+					local d = (normal.x ^ 2 + normal.y ^ 2 + normal.z ^ 2) ^ (1 / 2) + 1e-7
 					normal.x = normal.x / d
 					normal.y = normal.y / d
 					normal.z = normal.z / d
@@ -1181,52 +1181,52 @@ function VM:FlushBuffer()
 					-- Perform culling
 					if self.VertexCulling == 1 then
 						if self.Memory[65469] == 0 then
-							cullVertex = (normal.x*v1.x + normal.y*v1.y + normal.z*v1.z) <= 0
+							cullVertex = (normal.x * v1.x + normal.y * v1.y + normal.z * v1.z) <= 0
 						else
-							cullVertex = (normal.x*v1.x + normal.y*v1.y + normal.z*v1.z) >= 0
+							cullVertex = (normal.x * v1.x + normal.y * v1.y + normal.z * v1.z) >= 0
 						end
 					end
 
 					-- Perform vertex lighting
 					if (self.VertexLighting == 1) and (not cullVertex) then
 						-- Extra color generated by lights
-						local lightColor = { x = 0, y = 0, z = 0, w = 255}
+						local lightColor = { x = 0, y = 0, z = 0, w = 255 }
 
 						-- Apply all lights (world space calculations)
-						for i=0,7 do
+						for i = 0, 7 do
 							if self.Lights[i] then
 								local lightPosition = {
 									x = self.Lights[i].Position.x,
 									y = self.Lights[i].Position.y,
 									z = self.Lights[i].Position.z
 								}
-								local lightLength = (lightPosition.x^2+lightPosition.y^2+lightPosition.z^2)^(1/2)+1e-7
+								local lightLength = (lightPosition.x ^ 2 + lightPosition.y ^ 2 + lightPosition.z ^ 2) ^ (1 / 2) + 1e-7
 								lightPosition.x = lightPosition.x / lightLength
 								lightPosition.y = lightPosition.y / lightLength
 								lightPosition.z = lightPosition.z / lightLength
 
 								local lightDot
 								if self.Memory[65468] == 0 then
-									lightDot = math.abs(lightPosition.x*normal.x +
-										lightPosition.y*normal.y +
-										lightPosition.z*normal.z)*self.Lights[i].Color.w
+									lightDot = math.abs(lightPosition.x * normal.x +
+										lightPosition.y * normal.y +
+										lightPosition.z * normal.z) * self.Lights[i].Color.w
 								else
-									lightDot = math.max(0,self.Memory[65468]*(lightPosition.x*normal.x +
-										lightPosition.y*normal.y +
-										lightPosition.z*normal.z))*self.Lights[i].Color.w
+									lightDot = math.max(0, self.Memory[65468] * (lightPosition.x * normal.x +
+										lightPosition.y * normal.y +
+										lightPosition.z * normal.z)) * self.Lights[i].Color.w
 
 								end
 
-								lightColor.x = math.min(lightColor.x + self.Lights[i].Color.x * lightDot,255)
-								lightColor.y = math.min(lightColor.y + self.Lights[i].Color.y * lightDot,255)
-								lightColor.z = math.min(lightColor.z + self.Lights[i].Color.z * lightDot,255)
+								lightColor.x = math.min(lightColor.x + self.Lights[i].Color.x * lightDot, 255)
+								lightColor.y = math.min(lightColor.y + self.Lights[i].Color.y * lightDot, 255)
+								lightColor.z = math.min(lightColor.z + self.Lights[i].Color.z * lightDot, 255)
 							end
 						end
 
 						-- Modulate object color with light color
-						resultColor.x = (1/255) * resultColor.x * lightColor.x
-						resultColor.y = (1/255) * resultColor.y * lightColor.y
-						resultColor.z = (1/255) * resultColor.z * lightColor.z
+						resultColor.x = (1 / 255) * resultColor.x * lightColor.x
+						resultColor.y = (1 / 255) * resultColor.y * lightColor.y
+						resultColor.z = (1 / 255) * resultColor.z * lightColor.z
 					end
 
 					-- Perform distance culling
@@ -1239,17 +1239,17 @@ function VM:FlushBuffer()
 
 						-- Generate list of vertices which go behind the camera
 						if v1.z - K >= 0
-						then Behind [#Behind  + 1] = v1
+						then Behind[#Behind + 1] = v1
 						else Infront[#Infront + 1] = v1
 						end
 
 						if v2.z - K >= 0
-						then Behind [#Behind  + 1] = v2
+						then Behind[#Behind + 1] = v2
 						else Infront[#Infront + 1] = v2
 						end
 
 						if v3.z - K >= 0
-						then Behind [#Behind  + 1] = v3
+						then Behind[#Behind + 1] = v3
 						else Infront[#Infront + 1] = v3
 						end
 
@@ -1274,8 +1274,8 @@ function VM:FlushBuffer()
 							local T2 = D2.z
 
 							if (T1 ~= 0) and (T2 ~= 0) then
-								local S1 = (K - Point1.z)/T1
-								local S2 = (K - Point2.z)/T2
+								local S1 = (K - Point1.z) / T1
+								local S2 = (K - Point2.z) / T2
 
 								-- Calculate the new UV values
 								Point4.u = Point2.u + S2 * (Point3.u - Point2.u)
@@ -1294,10 +1294,10 @@ function VM:FlushBuffer()
 								Point4.z = Point2.z + S2 * D2.z
 
 								-- Transform the points (from world space to screen space)
-								local P1t = self:VertexTransform(Point1,true)
-								local P2t = self:VertexTransform(Point2,true)
-								local P3t = self:VertexTransform(Point3,true)
-								local P4t = self:VertexTransform(Point4,true)
+								local P1t = self:VertexTransform(Point1, true)
+								local P2t = self:VertexTransform(Point2, true)
+								local P3t = self:VertexTransform(Point3, true)
+								local P4t = self:VertexTransform(Point4, true)
 
 								resultTriangle[1] = P1t
 								resultTriangle[2] = P2t
@@ -1328,8 +1328,8 @@ function VM:FlushBuffer()
 							local T2 = D2.z
 
 							if (T1 ~= 0) and (T2 ~= 0) then
-								local S1 = (K - Point1.z)/T1
-								local S2 = (K - Point1.z)/T2
+								local S1 = (K - Point1.z) / T1
+								local S2 = (K - Point1.z) / T2
 
 								--Calculate the new UV values
 								Point2.u = Point1.u + S1 * (Point2.u - Point1.u)
@@ -1348,9 +1348,9 @@ function VM:FlushBuffer()
 								Point3.z = Point1.z + S2 * D2.z
 
 								-- Transform the points (from world space to screen space)
-								local P1t = self:VertexTransform(Point1,true)
-								local P2t = self:VertexTransform(Point2,true)
-								local P3t = self:VertexTransform(Point3,true)
+								local P1t = self:VertexTransform(Point1, true)
+								local P2t = self:VertexTransform(Point2, true)
+								local P3t = self:VertexTransform(Point3, true)
 
 								resultTriangle[1] = P1t
 								resultTriangle[2] = P2t
@@ -1377,27 +1377,27 @@ function VM:FlushBuffer()
 					else
 						surface.SetTexture(0)
 					end
-					surface.SetDrawColor(resultColor.x,resultColor.y,resultColor.z,resultColor.w)
+					surface.SetDrawColor(resultColor.x, resultColor.y, resultColor.z, resultColor.w)
 					if vertexData.wireframe then
 						if resultTriangle  then
-							for i=1,#resultTriangle do
+							for i = 1, #resultTriangle do
 								local point1 = resultTriangle[i]
-								local point2 = resultTriangle[i+1]
+								local point2 = resultTriangle[i + 1]
 								if not point2 then point2 = resultTriangle[1] end
-								self:DrawLine(point1,point2,true)
+								self:DrawLine(point1, point2, true)
 							end
 						end
 
 						if resultTriangle2  then
-							for i=1,#resultTriangle2 do
+							for i = 1, #resultTriangle2 do
 								local point1 = resultTriangle2[i]
-								local point2 = resultTriangle2[i+1]
+								local point2 = resultTriangle2[i + 1]
 								if not point2 then point2 = resultTriangle2[1] end
-								self:DrawLine(point1,point2,true)
+								self:DrawLine(point1, point2, true)
 							end
 						end
 					else
-						if resultTriangle  then surface.DrawPoly(resultTriangle)  end
+						if resultTriangle  then surface.DrawPoly(resultTriangle) end
 						if resultTriangle2 then surface.DrawPoly(resultTriangle2) end
 					end
 				end
@@ -1454,7 +1454,7 @@ end
 -- Bind rendering state (color, texture)
 --------------------------------------------------------------------------------
 function VM:BindState()
-	surface.SetDrawColor(self.Color.x,self.Color.y,self.Color.z,self.Color.w)
+	surface.SetDrawColor(self.Color.x, self.Color.y, self.Color.z, self.Color.w)
 	if self.VertexTexturing == 1 then
 		if self.Memory[65517] == 1 then
 			--[@entities\gmod_wire_gpu\cl_gpuvm.lua:1276] bad argument #2 to 'SetTexture' (ITexture expected, got nil)
@@ -1482,11 +1482,11 @@ end
 --------------------------------------------------------------------------------
 -- Draw a buffer (or add it to vertex buffer)
 --------------------------------------------------------------------------------
-function VM:DrawToBuffer(vertexData,isWireframe)
+function VM:DrawToBuffer(vertexData, isWireframe)
 	if self.VertexBufEnabled == 1 then
 		-- Add new entry
 		if (not self.VertexBuffer[#self.VertexBuffer]) or self.VertexBuffer[#self.VertexBuffer].vertex then
-			self.VertexBuffer[#self.VertexBuffer+1] = {
+			self.VertexBuffer[#self.VertexBuffer + 1] = {
 				color = self.Color,
 				material = self.Material,
 				vertex = {},
@@ -1511,29 +1511,29 @@ function VM:DrawToBuffer(vertexData,isWireframe)
 
 
 		-- Add all vertices
-		for _,vertex in ipairs(vertexData) do
-			local screenVertex,worldVertex = self:VertexTransform(vertex)
-			table.insert(self.VertexBuffer[#self.VertexBuffer].vertex,worldVertex)
-			table.insert(self.VertexBuffer[#self.VertexBuffer].transformedVertex,screenVertex)
+		for _, vertex in ipairs(vertexData) do
+			local screenVertex, worldVertex = self:VertexTransform(vertex)
+			table.insert(self.VertexBuffer[#self.VertexBuffer].vertex, worldVertex)
+			table.insert(self.VertexBuffer[#self.VertexBuffer].transformedVertex, screenVertex)
 		end
 	else
 		local resultPoly = {}
 
 		-- Transform vertices
-		for _,vertex in ipairs(vertexData) do
-			local screenVertex,worldVertex = self:VertexTransform(vertex)
-			table.insert(resultPoly,screenVertex)
+		for _, vertex in ipairs(vertexData) do
+			local screenVertex, worldVertex = self:VertexTransform(vertex)
+			table.insert(resultPoly, screenVertex)
 		end
 
 		-- Draw
 		if self.RenderEnable == 1 then
 			self:BindState()
 			if isWireframe then
-				for i=1,#resultPoly do
+				for i = 1, #resultPoly do
 					local point1 = resultPoly[i]
-					local point2 = resultPoly[i+1]
+					local point2 = resultPoly[i + 1]
 					if not point2 then point2 = resultPoly[1] end
-					self:DrawLine(point1,point2,true)
+					self:DrawLine(point1, point2, true)
 				end
 			else
 				surface.DrawPoly(resultPoly)
@@ -1556,9 +1556,9 @@ end
 VM.OpcodeTable = {}
 VM.OpcodeTable[98] = function(self)  --TIMER
 	self:Dyn_Emit("if VM.ASYNC == 1 then")
-		self:Dyn_EmitOperand(1,"(VM.TIMER+"..(self.PrecompileInstruction or 0).."*VM.TimerDT)",true)
+		self:Dyn_EmitOperand(1, "(VM.TIMER+" .. (self.PrecompileInstruction or 0) .. "*VM.TimerDT)", true)
 	self:Dyn_Emit("else")
-		self:Dyn_EmitOperand(1,"VM.TIMER",true)
+		self:Dyn_EmitOperand(1, "VM.TIMER", true)
 	self:Dyn_Emit("end")
 end
 VM.OpcodeTable[111] = function(self)  --IDLE
@@ -2169,7 +2169,7 @@ VM.OpcodeTable[244] = function(self)  --DSETLIGHT
 	self:Dyn_Emit("$L IDX = math.floor($1)")
 	self:Dyn_Emit("$L ADDR = $2")
 	self:Dyn_Emit("if (IDX < 0) or (IDX > 7) then")
-		self:Dyn_EmitInterrupt("19","0")
+		self:Dyn_EmitInterrupt("19", "0")
 	self:Dyn_Emit("else")
 		self:Dyn_Emit("VM.Lights[IDX] = {")
 		self:Dyn_Emit("  Position = VM:ReadVector4f(ADDR+0),")
@@ -2181,7 +2181,7 @@ VM.OpcodeTable[245] = function(self)  --DGETLIGHT
 	self:Dyn_Emit("$L IDX = math.floor($1)")
 	self:Dyn_Emit("$L ADDR = $2")
 	self:Dyn_Emit("if (IDX < 0) or (IDX > 7) then")
-		self:Dyn_EmitInterrupt("19","0")
+		self:Dyn_EmitInterrupt("19", "0")
 	self:Dyn_Emit("else")
 		self:Dyn_Emit("if VM.Lights[IDX] then")
 	self:Dyn_Emit("VM:WriteVector4f(ADDR+0,VM.Lights[IDX].Position)")

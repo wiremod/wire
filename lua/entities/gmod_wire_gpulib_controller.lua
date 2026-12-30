@@ -1,14 +1,14 @@
 AddCSLuaFile()
-DEFINE_BASECLASS( "base_wire_entity" )
-ENT.PrintName		= "Wire GPULib Controller"
+DEFINE_BASECLASS("base_wire_entity")
+ENT.PrintName = "Wire GPULib Controller"
 ENT.WireDebugName = "GPULib Controller"
 
 if CLIENT then return end
 
 function ENT:Initialize()
-	self:PhysicsInit( SOLID_VPHYSICS )
-	self:SetMoveType( MOVETYPE_VPHYSICS )
-	self:SetSolid( SOLID_VPHYSICS )
+	self:PhysicsInit(SOLID_VPHYSICS)
+	self:SetMoveType(MOVETYPE_VPHYSICS)
+	self:SetSolid(SOLID_VPHYSICS)
 
 	WireLib.CreateInputs(self, { "Target [ENTITY]" })
 	WireLib.CreateOutputs(self, { "Screen [ENTITY]", "Target [ENTITY]", "LocalPosition [VECTOR]", "LocalAngle [ANGLE]", "Resolution" })
@@ -44,8 +44,8 @@ function ENT:UpdateTarget()
 			WireLib.TriggerOutput(self, "Resolution", monitor.RS)
 		else
 			WireLib.TriggerOutput(self, "Target", NULL)
-			WireLib.TriggerOutput(self, "LocalPosition", Vector(0,0,0))
-			WireLib.TriggerOutput(self, "LocalAngle", Angle(0,0,0))
+			WireLib.TriggerOutput(self, "LocalPosition", Vector(0, 0, 0))
+			WireLib.TriggerOutput(self, "LocalAngle", Angle(0, 0, 0))
 			WireLib.TriggerOutput(self, "Resolution", 0)
 		end
 	end
@@ -85,4 +85,3 @@ function ENT:ApplyDupeInfo(ply, ent, info, GetEntByID)
 	self:SetScreen(GetEntByID(info.screen))
 	self:UpdateTarget()
 end
-

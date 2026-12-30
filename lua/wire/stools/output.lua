@@ -1,19 +1,19 @@
-WireToolSetup.setCategory( "Input, Output/Keyboard Interaction" )
-WireToolSetup.open( "output", "Numpad Output", "gmod_wire_output", nil, "Numpad Outputs" )
+WireToolSetup.setCategory("Input, Output/Keyboard Interaction")
+WireToolSetup.open("output", "Numpad Output", "gmod_wire_output", nil, "Numpad Outputs")
 
 if CLIENT then
-	language.Add( "Tool.wire_output.name", "Output Tool (Wire)" )
-	language.Add( "Tool.wire_output.desc", "Uses a Wire signal to activate or release a numpad binding" )
+	language.Add("Tool.wire_output.name", "Output Tool (Wire)")
+	language.Add("Tool.wire_output.desc", "Uses a Wire signal to activate or release a numpad binding")
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 
 	WireToolSetup.setToolMenuIcon("icon16/calculator.png")
 end
 WireToolSetup.BaseLang()
-WireToolSetup.SetupMax( 10 )
+WireToolSetup.SetupMax(10)
 
 if SERVER then
 	function TOOL:GetConVars()
-		return self:GetClientNumber( "keygroup" )
+		return self:GetClientNumber("keygroup")
 	end
 end
 

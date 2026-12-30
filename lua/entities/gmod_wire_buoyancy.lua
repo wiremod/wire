@@ -56,7 +56,7 @@ end
 -- Buoyancy is reset by the physgun and gravgun
 local function RestoreBuoyancy(ply, ent)
 	if ent.WireBuoyancyController then
-		timer.Simple(0 , function()
+		timer.Simple(0, function()
 			if not ent:IsValid() or not ent.WireBuoyancyController then return end
 			SetBuoyancy(ent, ent.WireBuoyancyController)
 		end)

@@ -6,7 +6,7 @@ ENT.WireDebugName = "Improved RT Screen"
 
 function ENT:SetupDataTables()
 	self:NetworkVar("Bool", 0, "Active")
-	self:NetworkVar("Entity", 0, "Camera" )
+	self:NetworkVar("Entity", 0, "Camera")
 	self:NetworkVar("String", 0, "ScreenMaterial")
 	if CLIENT then
 		self:NetworkVarNotify("ScreenMaterial", self.ScreenMaterialChanged)
@@ -24,19 +24,19 @@ function ENT:SetupDataTables()
 end
 
 local MTLPARAM_TYPE = {
-	numint = {"SetInt", "NORMAL", nil },
-	numfloat = {"SetFloat", "NORMAL", nil },
-	vector3 = {"SetVector", "VECTOR", function(tbl) return Vector(tbl.x, tbl.y, tbl.z) end},
+	numint = { "SetInt", "NORMAL", nil },
+	numfloat = { "SetFloat", "NORMAL", nil },
+	vector3 = { "SetVector", "VECTOR", function(tbl) return Vector(tbl.x, tbl.y, tbl.z) end },
 	--vector4 = {"SetVector4D", "VECTOR4", nil }, --May not work
-	string = {"SetString", "STRING", nil },
-	texture = {"SetTexture", "STRING", nil},
-	matrix44 = {"SetMatrix", "matrix4", function(tbl) return Matrix({
-		{tbl.a1, tbl.a2, tbl.a3, tbl.a4},
-		{tbl.b1, tbl.b2, tbl.b3, tbl.b4},
-		{tbl.c1, tbl.c2, tbl.c3, tbl.c4},
-		{tbl.d1, tbl.d2, tbl.d3, tbl.d4}
+	string = { "SetString", "STRING", nil },
+	texture = { "SetTexture", "STRING", nil },
+	matrix44 = { "SetMatrix", "matrix4", function(tbl) return Matrix({
+		{ tbl.a1, tbl.a2, tbl.a3, tbl.a4 },
+		{ tbl.b1, tbl.b2, tbl.b3, tbl.b4 },
+		{ tbl.c1, tbl.c2, tbl.c3, tbl.c4 },
+		{ tbl.d1, tbl.d2, tbl.d3, tbl.d4 }
 	})
-	end}
+	end }
 }
 
 local MaterialParameters = {}
@@ -45,7 +45,7 @@ local function GetMaterialParameters(mtl)
 		return MaterialParameters[mtl]
 	end
 
-	local mtlFile = file.Read("materials/improvedrt_screen/monitor_"..mtl..".vmt", "GAME")
+	local mtlFile = file.Read("materials/improvedrt_screen/monitor_" .. mtl .. ".vmt", "GAME")
 
 	if mtlFile == nil then return end
 
@@ -89,18 +89,18 @@ if SERVER then
 	end
 
 	function ENT:Initialize()
-		self:PhysicsInit( SOLID_VPHYSICS )
-		self:SetMoveType( MOVETYPE_VPHYSICS )
-		self:SetSolid( SOLID_VPHYSICS )
-		self:SetCollisionGroup( COLLISION_GROUP_NONE )
-		self:DrawShadow( false )
+		self:PhysicsInit(SOLID_VPHYSICS)
+		self:SetMoveType(MOVETYPE_VPHYSICS)
+		self:SetSolid(SOLID_VPHYSICS)
+		self:SetCollisionGroup(COLLISION_GROUP_NONE)
+		self:DrawShadow(false)
 
 		table.insert(screens, self)
 		if #screens == 1 then
 			hook.Add("SetupPlayerVisibility", "ImprovedRTCamera", ImprovedRTCamera)
 		end
 
-		self.Inputs = Wire_CreateInputs( self, InputsTable )
+		self.Inputs = Wire_CreateInputs(self, InputsTable)
 
 		self:SetScaleX(1)
 		self:SetScaleY(1)
@@ -119,10 +119,10 @@ if SERVER then
 		if not matParams then return end
 
 		for _, tbl in pairs(matParams) do
-			table.insert(Inputs, tbl.WireName.." ["..tbl.WireType.."]")
+			table.insert(Inputs, tbl.WireName .. " [" .. tbl.WireType .. "]")
 		end
 
-		self.Inputs = Wire_CreateInputs( self, Inputs )
+		self.Inputs = Wire_CreateInputs(self, Inputs)
 	end
 
 	function ENT:OnRemove()
@@ -135,7 +135,7 @@ if SERVER then
 
 end
 
-function ENT:TriggerInput( name, value )
+function ENT:TriggerInput(name, value)
 	if name == "Active" then
 		self:SetActive(value ~= 0)
 	elseif name == "Camera" then
@@ -165,7 +165,7 @@ function ENT:IsScreenInRange(ply)
 end
 
 if CLIENT then
-	CreateClientConVar("wire_rt_screen_renderdistance","512", nil,true,nil, 0)
+	CreateClientConVar("wire_rt_screen_renderdistance", "512", nil, true, nil, 0)
 
 	local MATERIALS = {}
 
@@ -179,10 +179,10 @@ if CLIENT then
 			return nil
 		end
 
-		local path = "improvedrt_screen/monitor_"..name..".vmt"
+		local path = "improvedrt_screen/monitor_" .. name .. ".vmt"
 
-		if not file.Exists("materials/"..path, "GAME") then
-			MsgN("WireRTScreen: material "..path.." does not exist on client for some reason! Screen will not be rendered")
+		if not file.Exists("materials/" .. path, "GAME") then
+			MsgN("WireRTScreen: material " .. path .. " does not exist on client for some reason! Screen will not be rendered")
 			return nil
 		end
 
@@ -193,16 +193,16 @@ if CLIENT then
 
 	function ENT:Initialize()
 		self.MonitorDesc = WireGPU_Monitors[self:GetModel()]
-		self:ScreenMaterialChanged(nil,nil,self:GetScreenMaterial())
+		self:ScreenMaterialChanged(nil, nil, self:GetScreenMaterial())
 		self.MaterialParams = {}
 	end
 
-	function ENT:ScreenMaterialChanged(_,_,mtl)
+	function ENT:ScreenMaterialChanged(_, _, mtl)
 		self.Material = GetOrAllocMaterial(mtl)
 		self.MaterialParamsDesc = GetMaterialParameters(mtl)
 	end
 
-	function ENT:MaterialParamsChanged(_,_,materialParams)
+	function ENT:MaterialParamsChanged(_, _, materialParams)
 		self.MaterialParams = util.JSONToTable(materialParams)
 	end
 
@@ -267,13 +267,13 @@ if CLIENT then
 			self:LocalToWorldAngles(monitor.rot),
 			monitor.RS
 		)
-			surface.SetDrawColor(255,255,255)
+			surface.SetDrawColor(255, 255, 255)
 			surface.SetMaterial(material)
 			surface.DrawPoly({
-				{ x = x2, y = y1, u = u2, v = v1},
-				{ x = x2, y = y2, u = u2, v = v2},
-				{ x = x1, y = y2, u = u1, v = v2},
-				{ x = x1, y = y1, u = u1, v = v1},
+				{ x = x2, y = y1, u = u2, v = v1 },
+				{ x = x2, y = y2, u = u2, v = v2 },
+				{ x = x1, y = y2, u = u1, v = v2 },
+				{ x = x1, y = y1, u = u1, v = v1 },
 			})
 		cam.End3D2D()
 	end
@@ -294,12 +294,12 @@ if CLIENT then
 			monitor.RS
 		)
 			draw.NoTexture()
-			surface.SetDrawColor(0,0,0)
+			surface.SetDrawColor(0, 0, 0)
 			surface.DrawPoly({
-				{ x = x2, y = y1, u = 1, v = 0},
-				{ x = x2, y = y2, u = 1, v = 1},
-				{ x = x1, y = y2, u = 0, v = 1},
-				{ x = x1, y = y1, u = 0, v = 0},
+				{ x = x2, y = y1, u = 1, v = 0 },
+				{ x = x2, y = y2, u = 1, v = 1 },
+				{ x = x1, y = y2, u = 0, v = 1 },
+				{ x = x1, y = y1, u = 0, v = 0 },
 			})
 		cam.End3D2D()
 	end
@@ -321,5 +321,5 @@ if CLIENT then
 	end
 end
 
-duplicator.RegisterEntityClass("improvedrt_screen", WireLib.MakeWireEnt, "Data",--[["Model",]] "ScreenMaterial")
-duplicator.RegisterEntityClass("gmod_wire_rt_screen", WireLib.MakeWireEnt, "Data",--[["Model",]] "ScreenMaterial")
+duplicator.RegisterEntityClass("improvedrt_screen", WireLib.MakeWireEnt, "Data", --[["Model",]] "ScreenMaterial")
+duplicator.RegisterEntityClass("gmod_wire_rt_screen", WireLib.MakeWireEnt, "Data", --[["Model",]] "ScreenMaterial")

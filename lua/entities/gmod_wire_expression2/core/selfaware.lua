@@ -29,8 +29,8 @@ e2function void selfDestruct()
 end
 
 e2function void selfDestructAll()
-	for k,v in pairs(constraint.GetAllConstrainedEntities(self.entity)) do
-		if(getOwner(self,v)==self.player) then
+	for k, v in pairs(constraint.GetAllConstrainedEntities(self.entity)) do
+		if (getOwner(self, v) == self.player) then
 			v:Remove()
 		end
 	end
@@ -45,11 +45,11 @@ __e2setcost(10)
 
 -- Returns an array of all entities wired to the output
 [nodiscard]
-e2function array ioOutputEntities( string output )
+e2function array ioOutputEntities(string output)
 	local ret = {}
 	if (self.entity.Outputs[output]) then
 		local tbl = self.entity.Outputs[output].Connected
-		for i=1,#tbl do if (IsValid(tbl[i].Entity)) then ret[#ret+1] = tbl[i].Entity end end
+		for i = 1, #tbl do if (IsValid(tbl[i].Entity)) then ret[#ret + 1] = tbl[i].Entity end end
 		self.prf = self.prf + #ret
 	end
 	return ret
@@ -68,17 +68,17 @@ local excluded_types = {
 	xgt = true,
 }
 
-local function upperfirst( word )
+local function upperfirst(word)
 	return word:Left(1):upper() .. word:Right(-2):lower()
 end
 
 __e2setcost(5)
 
-registerCallback("postinit",function()
-	for k,v in pairs( wire_expression_types ) do
+registerCallback("postinit", function()
+	for k, v in pairs(wire_expression_types) do
 		local short = v[1]
 		if not excluded_types[short] then
-			registerFunction("ioSetOutput","s"..short,"",function(self, args)
+			registerFunction("ioSetOutput", "s" .. short, "", function(self, args)
 				local rv1, rv2 = args[1], args[2]
 				if self.entity.Outputs[rv1] and self.entity.Outputs[rv1].Type == k then
 					self.GlobalScope[rv1] = rv2
@@ -86,7 +86,7 @@ registerCallback("postinit",function()
 				end
 			end, 3, nil, { legacy = false })
 
-			registerFunction("ioGetInput"..upperfirst(k == "NORMAL" and "NUMBER" or k),"s",short,function(self, args)
+			registerFunction("ioGetInput" .. upperfirst(k == "NORMAL" and "NUMBER" or k), "s", short, function(self, args)
 				local rv1, default = args[1], fixDefault(v[2])
 				if self.entity.Inputs[rv1] and self.entity.Inputs[rv1].Type == k then
 					return self.GlobalScope[rv1] or default
@@ -148,15 +148,15 @@ end
 __e2setcost(100)
 
 -- Set the name of the E2 itself
-e2function void setName( string name )
-	doSetName(self,self.entity,name)
+e2function void setName(string name)
+	doSetName(self, self.entity, name)
 end
 
 -- Set the name of an entity (component name if not E2)
-e2function void entity:setName( string name )
+e2function void entity:setName(string name)
 	if not IsValid(this) then return self:throw("Invalid entity!", nil) end
 	if not isOwner(self, this) then return self:throw("You do not own this entity!", nil) end
-	doSetName(self,this,name)
+	doSetName(self, this, name)
 end
 
 __e2setcost(25)
@@ -292,7 +292,7 @@ e2function number changed(vector4 value)
 		chg[typeids] = value
 		return 1
 	end
-	for i,v in pairs(value) do
+	for i, v in pairs(value) do
 		if v ~= this_chg[i] then
 			chg[typeids] = value
 			return 1
@@ -325,7 +325,7 @@ registerCallback("postinit", function()
 	registerFunction("changed", "a", "n", registeredfunctions.e2_changed_v, 5, nil, { legacy = false })
 
 	-- generate this function for all types
-	for typeid,_ in pairs(wire_expression_types2) do
+	for typeid, _ in pairs(wire_expression_types2) do
 		if not excluded_types[typeid] then
 			if comparable_types[typeid] then
 				registerFunction("changed", typeid, "n", registeredfunctions.e2_changed_n, 5, nil, { legacy = false })
@@ -350,20 +350,20 @@ end)
 
 --[[******************************************************************************]]--
 
-__e2setcost( 5 )
+__e2setcost(5)
 
 local getHash = E2Lib.getHash
 [nodiscard]
 e2function number hash()
-	return getHash( self, self.entity.original )
+	return getHash(self, self.entity.original)
 end
 
 [nodiscard]
 e2function number hashNoComments()
-	return getHash( self, self.entity.buffer )
+	return getHash(self, self.entity.buffer)
 end
 
 [nodiscard, deprecated]
-e2function number hash( string str )
-	return getHash( self, str )
+e2function number hash(string str)
+	return getHash(self, str)
 end

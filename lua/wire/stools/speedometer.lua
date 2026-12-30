@@ -1,15 +1,15 @@
-WireToolSetup.setCategory( "Detection" )
-WireToolSetup.open( "speedometer", "Speedometer", "gmod_wire_speedometer", nil, "Speedometers" )
+WireToolSetup.setCategory("Detection")
+WireToolSetup.open("speedometer", "Speedometer", "gmod_wire_speedometer", nil, "Speedometers")
 
 if CLIENT then
-	language.Add( "tool.wire_speedometer.name", "Speedometer Tool (Wire)" )
-	language.Add( "tool.wire_speedometer.desc", "Measures speed in mph and km/h or velocity along each axis" )
+	language.Add("tool.wire_speedometer.name", "Speedometer Tool (Wire)")
+	language.Add("tool.wire_speedometer.desc", "Measures speed in mph and km/h or velocity along each axis")
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 
 	WireToolSetup.setToolMenuIcon("icon16/webcam.png")
 end
 WireToolSetup.BaseLang()
-WireToolSetup.SetupMax( 10 )
+WireToolSetup.SetupMax(10)
 
 if SERVER then
 	function TOOL:GetConVars()

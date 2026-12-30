@@ -137,19 +137,19 @@ do
 	--- Returns a vector describing <this>'s forward direction.
 	e2function vector bone:forward()
 		if not isValidBone(this) then return self:throw("Invalid bone!", Vector(0, 0, 0)) end
-		return this:LocalToWorld(fwd)-this:GetPos()
+		return this:LocalToWorld(fwd) - this:GetPos()
 	end
 
 	--- Returns a vector describing <this>'s right direction.
 	e2function vector bone:right()
 		if not isValidBone(this) then return self:throw("Invalid bone!", Vector(0, 0, 0)) end
-		return this:LocalToWorld(right)-this:GetPos() -- the y coordinate in local coords is left, not right. hence -1
+		return this:LocalToWorld(right) - this:GetPos() -- the y coordinate in local coords is left, not right. hence -1
 	end
 
 	--- Returns a vector describing <this>'s up direction.
 	e2function vector bone:up()
 		if not isValidBone(this) then return self:throw("Invalid bone!", Vector(0, 0, 0)) end
-		return this:LocalToWorld(up)-this:GetPos()
+		return this:LocalToWorld(up) - this:GetPos()
 	end
 end
 
@@ -170,13 +170,13 @@ end
 --- Transforms <pos> from local coordinates (as seen from <this>) to world coordinates.
 e2function vector bone:toWorld(vector pos)
 	if not isValidBone(this) then return self:throw("Invalid bone!", Vector(0, 0, 0)) end
-	return this:LocalToWorld(Vector(pos[1],pos[2],pos[3]))
+	return this:LocalToWorld(Vector(pos[1], pos[2], pos[3]))
 end
 
 --- Transforms <pos> from world coordinates to local coordinates (as seen from <this>).
 e2function vector bone:toLocal(vector pos)
 	if not isValidBone(this) then return self:throw("Invalid bone!", Vector(0, 0, 0)) end
-	return this:WorldToLocal(Vector(pos[1],pos[2],pos[3]))
+	return this:WorldToLocal(Vector(pos[1], pos[2], pos[3]))
 end
 
 --[[************************************************************************]]--
@@ -207,34 +207,34 @@ end
 e2function number bone:bearing(vector pos)
 	if not isValidBone(this) then return self:throw("Invalid bone!", 0) end
 
-	pos = this:WorldToLocal(Vector(pos[1],pos[2],pos[3]))
+	pos = this:WorldToLocal(Vector(pos[1], pos[2], pos[3]))
 
-	return rad2deg*-atan2(pos.y, pos.x)
+	return rad2deg * -atan2(pos.y, pos.x)
 end
 
 --- Returns the elevation (pitch) from <this> to <pos>.
 e2function number bone:elevation(vector pos)
 	if not isValidBone(this) then return self:throw("Invalid bone!", 0) end
-	pos = this:WorldToLocal(Vector(pos[1],pos[2],pos[3]))
+	pos = this:WorldToLocal(Vector(pos[1], pos[2], pos[3]))
 
 	local len = pos:Length()
 	if len < 0 then return 0 end
-	return rad2deg*asin(pos.z / len)
+	return rad2deg * asin(pos.z / len)
 end
 
 --- Returns the elevation (pitch) and bearing (yaw) from <this> to <pos>
 e2function angle bone:heading(vector pos)
 	if not isValidBone(this) then return self:throw("Invalid bone!", Angle(0, 0, 0)) end
 
-	pos = this:WorldToLocal(Vector(pos[1],pos[2],pos[3]))
+	pos = this:WorldToLocal(Vector(pos[1], pos[2], pos[3]))
 
 	-- bearing
-	local bearing = rad2deg*-atan2(pos.y, pos.x)
+	local bearing = rad2deg * -atan2(pos.y, pos.x)
 
 	-- elevation
 	local len = pos:Length()--sqrt(x*x + y*y + z*z)
 	if len < 0 then return Angle(0, bearing, 0) end
-	local elevation = rad2deg*asin(pos.z / len)
+	local elevation = rad2deg * asin(pos.z / len)
 
 	return Angle(elevation, bearing, 0)
 end
@@ -291,8 +291,8 @@ e2function void bone:applyOffsetForce(vector force, vector pos)
 	local ent = isValidBone(this)
 	if not ent then return self:throw("Invalid bone!", nil) end
 	if not isOwner(self, ent) then return self:throw("You do not own this entity!", nil) end
-	force 	= clamp(force)
-	pos 	= clamp(pos)
+	force = clamp(force)
+	pos = clamp(pos)
 	this:ApplyForceOffset(Vector(force[1], force[2], force[3]), Vector(pos[1], pos[2], pos[3]))
 end
 
@@ -306,30 +306,30 @@ e2function void bone:applyAngForce(angle angForce)
 	angForce = clamp(angForce)
 
 	-- assign vectors
-	local pos     = this:GetPos()
-	local forward = this:LocalToWorld(Vector(1,0,0)) - pos
-	local left    = this:LocalToWorld(Vector(0,1,0)) - pos -- the y coordinate in local coords is left, not right
-	local up      = this:LocalToWorld(Vector(0,0,1)) - pos
+	local pos = this:GetPos()
+	local forward = this:LocalToWorld(Vector(1, 0, 0)) - pos
+	local left = this:LocalToWorld(Vector(0, 1, 0)) - pos -- the y coordinate in local coords is left, not right
+	local up = this:LocalToWorld(Vector(0, 0, 1)) - pos
 
 	-- apply pitch force
 	if angForce[1] ~= 0 then
-		local pitch = up      * (angForce[1] * 0.5)
-		this:ApplyForceOffset( forward, pitch )
-		this:ApplyForceOffset( forward * -1, pitch * -1 )
+		local pitch = up * (angForce[1] * 0.5)
+		this:ApplyForceOffset(forward, pitch)
+		this:ApplyForceOffset(forward * -1, pitch * -1)
 	end
 
 	-- apply yaw force
 	if angForce[2] ~= 0 then
-		local yaw   = forward * (angForce[2] * 0.5)
-		this:ApplyForceOffset( left, yaw )
-		this:ApplyForceOffset( left * -1, yaw * -1 )
+		local yaw = forward * (angForce[2] * 0.5)
+		this:ApplyForceOffset(left, yaw)
+		this:ApplyForceOffset(left * -1, yaw * -1)
 	end
 
 	-- apply roll force
 	if angForce[3] ~= 0 then
-		local roll  = left    * (angForce[3] * 0.5)
-		this:ApplyForceOffset( up, roll )
-		this:ApplyForceOffset( up * -1, roll * -1 )
+		local roll = left * (angForce[3] * 0.5)
+		this:ApplyForceOffset(up, roll)
+		this:ApplyForceOffset(up * -1, roll * -1)
 	end
 end
 
@@ -347,7 +347,7 @@ e2function void bone:applyTorque(vector torque)
 	local torqueamount = tq:Length()
 
 	-- Convert torque from local to world axis
-	tq = phys:LocalToWorld( tq ) - phys:GetPos()
+	tq = phys:LocalToWorld(tq) - phys:GetPos()
 
 	-- Find two vectors perpendicular to the torque axis
 	local off
@@ -358,13 +358,13 @@ e2function void bone:applyTorque(vector torque)
 	end
 	off = off:GetNormal() * torqueamount * 0.5
 
-	local dir = ( tq:Cross(off) ):GetNormal()
+	local dir = (tq:Cross(off)):GetNormal()
 
 	dir = clamp(dir)
 	off = clamp(off)
 
-	phys:ApplyForceOffset( dir, off )
-	phys:ApplyForceOffset( dir * -1, off * -1 )
+	phys:ApplyForceOffset(dir, off)
+	phys:ApplyForceOffset(dir * -1, off * -1)
 end
 
 --[[************************************************************************]]--
@@ -381,7 +381,7 @@ e2function void bone:boneGravity(gravity)
 	local ent = isValidBone(this)
 	if not ent then return self:throw("Invalid bone!", nil) end
 	if not isOwner(self, ent) then return self:throw("You do not own this entity!", nil) end
-	this:EnableGravity( gravity ~= 0 )
+	this:EnableGravity(gravity ~= 0)
 end
 
 e2function string bone:getBoneName()

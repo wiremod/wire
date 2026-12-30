@@ -16,7 +16,7 @@ function ENT:Initialize()
 	self.IsInteractive = false
 	if interactive_model then
 		self.IsInteractive = true
-		for i=1, #WireLib.GetInteractiveModel(self:GetModel()).widgets do
+		for i = 1, #WireLib.GetInteractiveModel(self:GetModel()).widgets do
 			self.InteractiveData[i] = 0
 		end
 	end
@@ -85,8 +85,8 @@ function ENT:Initialize()
 	mem[1010] = 2
 
 	-- Setup caching
-	GPULib.ClientCacheCallback(self,function(Address,Value)
-		self:WriteCell(Address,Value)
+	GPULib.ClientCacheCallback(self, function(Address, Value)
+		self:WriteCell(Address, Value)
 	end)
 
 
@@ -98,9 +98,9 @@ end
 function ENT:SendData()
 	net.Start("wire_interactiveprop_action")
 
-	local data	= WireLib.GetInteractiveModel(self:GetModel()).widgets
+	local data = WireLib.GetInteractiveModel(self:GetModel()).widgets
 	net.WriteEntity(self)
-	for i=1, #data do
+	for i = 1, #data do
 		net.WriteFloat(self.InteractiveData[i])
 	end
 	net.SendToServer()
@@ -108,12 +108,12 @@ end
 
 function ENT:GetPanel()
 	if not self.IsInteractive then return end
-	local data	= WireLib.GetInteractiveModel(self:GetModel())
+	local data = WireLib.GetInteractiveModel(self:GetModel())
 	return WireLib.GetInteractiveWidgetBody(self, data)
 end
 
 
-function ENT:AddButton(id,button)
+function ENT:AddButton(id, button)
 	if not self.IsInteractive then return end
 	self.Buttons[id] = button
 end
@@ -123,31 +123,31 @@ function ENT:OnRemove()
 	BaseClass.OnRemove(self)
 end
 
-function ENT:ReadCell(Address,value)
+function ENT:ReadCell(Address, value)
 	return self.Memory[math.floor(Address)]
 end
 
 function ENT:ShiftScreenRight()
 	local mem = self.Memory
-	for y=0,mem[1010]-1 do
-		for x=mem[1009]-1,1,-1 do
-			mem[x+y*mem[1009]] = mem[x+y*mem[1009]-1]
+	for y = 0, mem[1010] - 1 do
+		for x = mem[1009] - 1, 1, -1 do
+			mem[x + y * mem[1009]] = mem[x + y * mem[1009] - 1]
 		end
-		mem[y*mem[1009]] = 0
+		mem[y * mem[1009]] = 0
 	end
 end
 
 function ENT:ShiftScreenLeft()
 	local mem = self.Memory
-	for y=0,mem[1010]-1 do
-		for x=0,mem[1009]-2 do
-			mem[x+y*mem[1009]] = mem[x+y*mem[1009]+1]
+	for y = 0, mem[1010] - 1 do
+		for x = 0, mem[1009] - 2 do
+			mem[x + y * mem[1009]] = mem[x + y * mem[1009] + 1]
 		end
-		mem[y*mem[1009]+mem[1009]-1] = 0
+		mem[y * mem[1009] + mem[1009] - 1] = 0
 	end
 end
 
-function ENT:WriteCell(Address,value)
+function ENT:WriteCell(Address, value)
 	Address = math.floor(Address)
 	if Address < 0 or Address >= 1024 then return false end
 	if value ~= value then return false end
@@ -156,10 +156,10 @@ function ENT:WriteCell(Address,value)
 
 	if Address == 1009 then -- Screen width
 		value = math.floor(value)
-		if (value*mem[1010] > 1003 or value*18 > 1024) then return false end
+		if (value * mem[1010] > 1003 or value * 18 > 1024) then return false end
 	elseif Address == 1010 then -- Screen height
 		value = math.floor(value)
-		if (value*mem[1009] > 1003 or value*24 > 1024) then return false end
+		if (value * mem[1009] > 1003 or value * 24 > 1024) then return false end
 	elseif Address == 1011 then -- Write char at cursor
 		value = math.floor(value)
 		if mem[1015] >= 1 then
@@ -168,27 +168,27 @@ function ENT:WriteCell(Address,value)
 			else
 				self:ShiftScreenLeft()
 			end
-			mem[mem[1021]%(mem[1010]*mem[1009])] = value
+			mem[mem[1021] % (mem[1010] * mem[1009])] = value
 		else
-			mem[mem[1021]%(mem[1010]*mem[1009])] = value
+			mem[mem[1021] % (mem[1010] * mem[1009])] = value
 			if mem[1014] >= 1 then
-				mem[1021] = (mem[1021] - 1)%(mem[1010]*mem[1009])
+				mem[1021] = (mem[1021] - 1) % (mem[1010] * mem[1009])
 			else
-				mem[1021] = (mem[1021] + 1)%(mem[1010]*mem[1009])
+				mem[1021] = (mem[1021] + 1) % (mem[1010] * mem[1009])
 			end
 		end
 	elseif Address == 1017 then
 		value = math.floor(value)
-		if value<0 or value >= mem[1010] then return false end
-		for i = 0, mem[1009]-1 do
-			mem[value*mem[1009]+i] = 0
+		if value < 0 or value >= mem[1010] then return false end
+		for i = 0, mem[1009] - 1 do
+			mem[value * mem[1009] + i] = 0
 		end
 	elseif Address == 1018 then
-		for i = 0, mem[1009]*mem[1010]-1 do
+		for i = 0, mem[1009] * mem[1010] - 1 do
 			mem[i] = 0
 		end
 	elseif Address == 1021 then
-		value = math.floor(value)%(mem[1010]*mem[1009])
+		value = math.floor(value) % (mem[1010] * mem[1009])
 	end
 
 	mem[Address] = value
@@ -298,7 +298,7 @@ local specialCharacters = {
 		{ x = 1, y = 1 },
 		{ x = 0.5, y = 1 },
 		{ x = 0.5, y = 0.5 },
-		{ x = 0, y = 0.5},
+		{ x = 0, y = 0.5 },
 		{ x = 0, y = 0 },
 	},
 
@@ -339,10 +339,10 @@ local specialCharacters = {
 		{ x = 1, y = 0.66 },
 	},
 	[148] = {
-		{ x = 0.33, y = 0},
-		{ x = 0.66, y = 0},
-		{ x = 0.66, y = 1},
-		{ x = 0.33, y = 1},
+		{ x = 0.33, y = 0 },
+		{ x = 0.66, y = 0 },
+		{ x = 0.66, y = 1 },
+		{ x = 0.33, y = 1 },
 	},
 	[149] = {
 		{ x = 0.66, y = 0.66 },
@@ -353,10 +353,10 @@ local specialCharacters = {
 		{ x = 0.66, y = 0 },
 	},
 	[150] = {
-		{ x = 0, y = 0.33},
-		{ x = 1, y = 0.33},
-		{ x = 1, y = 0.66},
-		{ x = 0, y = 0.66},
+		{ x = 0, y = 0.33 },
+		{ x = 1, y = 0.33 },
+		{ x = 1, y = 0.66 },
+		{ x = 0, y = 0.66 },
 	},
 	[151] = {
 		{ x = 0.66, y = 0.33 },
@@ -444,8 +444,8 @@ local specialCharacters = {
 	}
 }
 
-function ENT:DrawSpecialCharacter(c,x,y,w,h,r,g,b)
-	surface.SetDrawColor(r,g,b,255)
+function ENT:DrawSpecialCharacter(c, x, y, w, h, r, g, b)
+	surface.SetDrawColor(r, g, b, 255)
 	surface.SetTexture(0)
 
 	local vertices = specialCharacters[c]
@@ -475,26 +475,26 @@ function ENT:Draw(flags)
 			-- Draw terminal here
 			-- W/H = 16
 
-			local bc = math.min(1,math.max(0,mem[1016]-1.8))
-			local br = (1-bc)*mem[1003]+bc*mem[1006]
-			local bg = (1-bc)*mem[1004]+bc*mem[1007]
-			local bb = (1-bc)*mem[1005]+bc*mem[1008]
+			local bc = math.min(1, math.max(0, mem[1016] - 1.8))
+			local br = (1 - bc) * mem[1003] + bc * mem[1006]
+			local bg = (1 - bc) * mem[1004] + bc * mem[1007]
+			local bb = (1 - bc) * mem[1005] + bc * mem[1008]
 
-			local sqc = math.min(1,math.max(0,mem[1016]-0.9))
-			local sqr = (1-sqc)*mem[1003]+sqc*mem[1006]
-			local sqg = (1-sqc)*mem[1004]+sqc*mem[1007]
-			local sqb = (1-sqc)*mem[1005]+sqc*mem[1008]
+			local sqc = math.min(1, math.max(0, mem[1016] - 0.9))
+			local sqr = (1 - sqc) * mem[1003] + sqc * mem[1006]
+			local sqg = (1 - sqc) * mem[1004] + sqc * mem[1007]
+			local sqb = (1 - sqc) * mem[1005] + sqc * mem[1008]
 
-			local fc = math.min(1,math.max(sqc,mem[1016]))
-			local fr = (1-fc)*mem[1003]+fc*mem[1006]
-			local fg = (1-fc)*mem[1004]+fc*mem[1007]
-			local fb = (1-fc)*mem[1005]+fc*mem[1008]
-			surface.SetDrawColor(br,bg,bb,255)
-			surface.DrawRect(0,0,1024,1024)
+			local fc = math.min(1, math.max(sqc, mem[1016]))
+			local fr = (1 - fc) * mem[1003] + fc * mem[1006]
+			local fg = (1 - fc) * mem[1004] + fc * mem[1007]
+			local fb = (1 - fc) * mem[1005] + fc * mem[1008]
+			surface.SetDrawColor(br, bg, bb, 255)
+			surface.DrawRect(0, 0, 1024, 1024)
 
-			for ty = 0, mem[1010]-1 do
-				for tx = 0, mem[1009]-1 do
-					local a = tx + ty*mem[1009]
+			for ty = 0, mem[1010] - 1 do
+				for tx = 0, mem[1009] - 1 do
+					local a = tx + ty * mem[1009]
 
 					--if (self.Flash == true) then
 					--	fb,bb = bb,fb
@@ -506,41 +506,41 @@ function ENT:Draw(flags)
 					if c1 >= 2097152 then c1 = 0 end
 					if c1 < 0 then c1 = 0 end
 
-					surface.SetDrawColor(sqr,sqg,sqb,255)
-					surface.DrawRect(tx*szx+1,ty*szy+1,szx-2,szy-2)
-					surface.SetDrawColor(sqr,sqg,sqb,127)
-					surface.DrawRect(tx*szx+2,ty*szy+2,szx-2,szy-2)
+					surface.SetDrawColor(sqr, sqg, sqb, 255)
+					surface.DrawRect(tx * szx + 1, ty * szy + 1, szx - 2, szy - 2)
+					surface.SetDrawColor(sqr, sqg, sqb, 127)
+					surface.DrawRect(tx * szx + 2, ty * szy + 2, szx - 2, szy - 2)
 
 					if (c1 ~= 0) then
 						-- Note: the source engine does not handle unicode characters above 65535 properly.
 						local utf8 = ""
 						if c1 <= 127 then
-							utf8 = string.char (c1)
+							utf8 = string.char(c1)
 						elseif c1 < 2048 then
-							utf8 = string.format("%c%c", 192 + math.floor (c1 / 64), 128 + (c1 % 64))
+							utf8 = string.format("%c%c", 192 + math.floor(c1 / 64), 128 + (c1 % 64))
 						elseif c1 < 65536 then
-							utf8 = string.format("%c%c%c", 224 + math.floor (c1 / 4096), 128 + (math.floor (c1 / 64) % 64), 128 + (c1 % 64))
+							utf8 = string.format("%c%c%c", 224 + math.floor(c1 / 4096), 128 + (math.floor(c1 / 64) % 64), 128 + (c1 % 64))
 						elseif c1 < 2097152 then
-							utf8 = string.format("%c%c%c%c", 240 + math.floor (c1 / 262144), 128 + (math.floor (c1 / 4096) % 64), 128 + (math.floor (c1 / 64) % 64), 128 + (c1 % 64))
+							utf8 = string.format("%c%c%c%c", 240 + math.floor(c1 / 262144), 128 + (math.floor(c1 / 4096) % 64), 128 + (math.floor(c1 / 64) % 64), 128 + (c1 % 64))
 						end
 
 						if specialCharacters[c1] then
 							self:DrawSpecialCharacter(
-								c1, tx*szx+1, ty*szy+1, szx-1, szy-1,
-								fr,fg,fb
+								c1, tx * szx + 1, ty * szy + 1, szx - 1, szy - 1,
+								fr, fg, fb
 							)
 						else
 							draw.DrawText(
 								utf8,
 								"LCDFontBlur",
 								tx * szx + 2, ty * szy,
-								Color(fr,fg,fb,255),0
+								Color(fr, fg, fb, 255), 0
 							)
 							draw.DrawText(
 								utf8,
 								"LCDFont",
-								tx * szx + 1, ty * szy -1 ,
-								Color(fr,fg,fb,255),0
+								tx * szx + 1, ty * szy - 1,
+								Color(fr, fg, fb, 255), 0
 							)
 						end
 					end
@@ -549,31 +549,31 @@ function ENT:Draw(flags)
 			end)
 	end
 
-	self.GPU:Render(0,0,1024,1024,nil,-(1024-mem[1009]*szx)/1024,-(1024-mem[1010]*szy)/1024)
+	self.GPU:Render(0, 0, 1024, 1024, nil, -(1024 - mem[1009] * szx) / 1024, -(1024 - mem[1010] * szy) / 1024)
 
 	if mem[1022] >= 1 then
 		self.IntTimer = self.IntTimer + FrameTime()
 		if self.IntTimer >= mem[1019] then
-			if self.IntTimer >= mem[1019]*2 then
-				self.IntTimer = (self.IntTimer - mem[1019]*2) % math.max(mem[1019]*2,0.01)
+			if self.IntTimer >= mem[1019] * 2 then
+				self.IntTimer = (self.IntTimer - mem[1019] * 2) % math.max(mem[1019] * 2, 0.01)
 				self.GPU:RenderToGPU(function()
-					local bc = math.min(1,math.max(0,mem[1016]-1.8))
-					local br = (1-bc)*mem[1003]+bc*mem[1006]
-					local bg = (1-bc)*mem[1004]+bc*mem[1007]
-					local bb = (1-bc)*mem[1005]+bc*mem[1008]
+					local bc = math.min(1, math.max(0, mem[1016] - 1.8))
+					local br = (1 - bc) * mem[1003] + bc * mem[1006]
+					local bg = (1 - bc) * mem[1004] + bc * mem[1007]
+					local bb = (1 - bc) * mem[1005] + bc * mem[1008]
 
-					local sqc = math.min(1,math.max(0,mem[1016]-0.9))
-					local sqr = (1-sqc)*mem[1003]+sqc*mem[1006]
-					local sqg = (1-sqc)*mem[1004]+sqc*mem[1007]
-					local sqb = (1-sqc)*mem[1005]+sqc*mem[1008]
+					local sqc = math.min(1, math.max(0, mem[1016] - 0.9))
+					local sqr = (1 - sqc) * mem[1003] + sqc * mem[1006]
+					local sqg = (1 - sqc) * mem[1004] + sqc * mem[1007]
+					local sqb = (1 - sqc) * mem[1005] + sqc * mem[1008]
 
-					local fc = math.min(1,math.max(sqc,mem[1016]))
-					local fr = (1-fc)*mem[1003]+fc*mem[1006]
-					local fg = (1-fc)*mem[1004]+fc*mem[1007]
-					local fb = (1-fc)*mem[1005]+fc*mem[1008]
+					local fc = math.min(1, math.max(sqc, mem[1016]))
+					local fr = (1 - fc) * mem[1003] + fc * mem[1006]
+					local fg = (1 - fc) * mem[1004] + fc * mem[1007]
+					local fb = (1 - fc) * mem[1005] + fc * mem[1008]
 
 					local a = math.floor(mem[1021])
-					local tx = a - math.floor(a / mem[1009])*mem[1009]
+					local tx = a - math.floor(a / mem[1009]) * mem[1009]
 					local ty = math.floor(a / mem[1009])
 
 					--if (self.Flash == true) then
@@ -581,48 +581,48 @@ function ENT:Draw(flags)
 					--	fg,bg = bg,fg
 					--	fr,br = br,fr
 					--end
-					surface.SetDrawColor(br,bg,bb,255)
-					surface.DrawRect(tx*szx,ty*szy,szx,szy)
+					surface.SetDrawColor(br, bg, bb, 255)
+					surface.DrawRect(tx * szx, ty * szy, szx, szy)
 					local c1 = mem[a]
 
 					if c1 >= 2097152 then c1 = 0 end
 					if c1 < 0 then c1 = 0 end
 
-					surface.SetDrawColor(sqr,sqg,sqb,255)
-					surface.DrawRect(tx*szx+1,ty*szy+1,szx-2,szy-2)
-					surface.SetDrawColor(sqr,sqg,sqb,127)
-					surface.DrawRect(tx*szx+2,ty*szy+2,szx-2,szy-2)
+					surface.SetDrawColor(sqr, sqg, sqb, 255)
+					surface.DrawRect(tx * szx + 1, ty * szy + 1, szx - 2, szy - 2)
+					surface.SetDrawColor(sqr, sqg, sqb, 127)
+					surface.DrawRect(tx * szx + 2, ty * szy + 2, szx - 2, szy - 2)
 
 					if (c1 ~= 0) then
 						-- Note: the source engine does not handle unicode characters above 65535 properly.
 						local utf8 = ""
 						if c1 <= 127 then
-							utf8 = string.char (c1)
+							utf8 = string.char(c1)
 						elseif c1 < 2048 then
-							utf8 = string.format("%c%c", 192 + math.floor (c1 / 64), 128 + (c1 % 64))
+							utf8 = string.format("%c%c", 192 + math.floor(c1 / 64), 128 + (c1 % 64))
 						elseif c1 < 65536 then
-							utf8 = string.format("%c%c%c", 224 + math.floor (c1 / 4096), 128 + (math.floor (c1 / 64) % 64), 128 + (c1 % 64))
+							utf8 = string.format("%c%c%c", 224 + math.floor(c1 / 4096), 128 + (math.floor(c1 / 64) % 64), 128 + (c1 % 64))
 						elseif c1 < 2097152 then
-							utf8 = string.format("%c%c%c%c", 240 + math.floor (c1 / 262144), 128 + (math.floor (c1 / 4096) % 64), 128 + (math.floor (c1 / 64) % 64), 128 + (c1 % 64))
+							utf8 = string.format("%c%c%c%c", 240 + math.floor(c1 / 262144), 128 + (math.floor(c1 / 4096) % 64), 128 + (math.floor(c1 / 64) % 64), 128 + (c1 % 64))
 						end
 
 						if specialCharacters[c1] then
 							self:DrawSpecialCharacter(
-								c1, tx*szx+1, ty*szy+1, szx-1, szy-1,
-								fr,fg,fb
+								c1, tx * szx + 1, ty * szy + 1, szx - 1, szy - 1,
+								fr, fg, fb
 							)
 						else
 							draw.DrawText(
 								utf8,
 								"LCDFontBlur",
 								tx * szx + 2, ty * szy,
-								Color(fr,fg,fb,255),0
+								Color(fr, fg, fb, 255), 0
 							)
 							draw.DrawText(
 								utf8,
 								"LCDFont",
-								tx * szx + 1, ty * szy -1 ,
-								Color(fr,fg,fb,255),0
+								tx * szx + 1, ty * szy - 1,
+								Color(fr, fg, fb, 255), 0
 							)
 						end
 					end
@@ -632,14 +632,14 @@ function ENT:Draw(flags)
 				self.GPU:RenderToGPU(function()
 					local a = math.floor(mem[1021])
 
-					local tx = a - math.floor(a / mem[1009])*mem[1009]
+					local tx = a - math.floor(a / mem[1009]) * mem[1009]
 					local ty = math.floor(a / mem[1009])
 
-					local sqc = math.min(1,math.max(0,mem[1016]-0.9))
-					local fc = math.min(1,math.max(sqc,mem[1016]))
-					local fr = (1-fc)*mem[1003]+fc*mem[1006]
-					local fg = (1-fc)*mem[1004]+fc*mem[1007]
-					local fb = (1-fc)*mem[1005]+fc*mem[1008]
+					local sqc = math.min(1, math.max(0, mem[1016] - 0.9))
+					local fc = math.min(1, math.max(sqc, mem[1016]))
+					local fr = (1 - fc) * mem[1003] + fc * mem[1006]
+					local fg = (1 - fc) * mem[1004] + fc * mem[1007]
+					local fb = (1 - fc) * mem[1005] + fc * mem[1008]
 
 					surface.SetDrawColor(
 						fr,
@@ -649,10 +649,10 @@ function ENT:Draw(flags)
 					)
 
 					surface.DrawRect(
-						tx*szx+1,
-						ty*szy+szy*(1-mem[1020])-1,
-						szx-2,
-						szy*mem[1020]
+						tx * szx + 1,
+						ty * szy + szy * (1 - mem[1020]) - 1,
+						szx - 2,
+						szy * mem[1020]
 					)
 
 				end, nil, true)

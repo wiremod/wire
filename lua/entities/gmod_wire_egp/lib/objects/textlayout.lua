@@ -20,11 +20,11 @@ if CLIENT then
 end
 
 function Obj:Draw(ent, drawMat)
-	if (self.text and #self.text>0) then
-		surface.SetTextColor( self.r, self.g, self.b, self.a )
+	if (self.text and #self.text > 0) then
+		surface.SetTextColor(self.r, self.g, self.b, self.a)
 
-		local font = EGP.CreateFont( self.font, self.size )
-		surface.SetFont( font )
+		local font = EGP.CreateFont(self.font, self.size)
+		surface.SetFont(font)
 
 		--if (not self.layouter) then self.layouter = EGP:MakeTextLayouter() end -- Trying to make my own layouter...
 		--self.layouter:SetText( self.text, self.x, self.y, self.w, self.h, self.halign, self.valign, (self.fontid ~= self.oldfontid) )
@@ -84,11 +84,11 @@ Obj.Transmit = function(self, ent, ply)
 	EGP.SendSize(self)
 	base.Transmit(self, ent, ply)
 end
-Obj.Receive = function( self )
+Obj.Receive = function(self)
 	local tbl = {}
 	EGP.ReceiveSize(tbl)
 	return table.Merge(tbl, base.Receive(self))
 end
-Obj.DataStreamInfo = function( self )
-	return table.Merge({ w = self.w, h = self.h}, base.DataStreamInfo(self))
+Obj.DataStreamInfo = function(self)
+	return table.Merge({ w = self.w, h = self.h }, base.DataStreamInfo(self))
 end

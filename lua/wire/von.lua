@@ -358,9 +358,9 @@ _deserialize = {
 			local c = sub(s, i, a)
 
 			return tonumber(c) or
-				(c == "inf" and  math.huge) or
+				(c == "inf" and math.huge) or
 				(c == "-inf" and -math.huge) or
-				((c == "nan" or c == "an") and 0/0) or
+				((c == "nan" or c == "an") and 0 / 0) or
 				error("vON: Number definition does not contain a valid number!"),
 				a
 		end
@@ -374,7 +374,7 @@ _deserialize = {
 --	A boolean is A SINGLE CHARACTER, either 1 for true or 0 for false.
 --	Any other attempt at boolean declaration will result in a failure.
 	["boolean"] = function(s, i, len, unnecessaryEnd, jobstate)
-		local c = sub(s,i,i)
+		local c = sub(s, i, i)
 		--	Only one character is needed.
 
 		--	If it's 1, then it's true
@@ -494,7 +494,7 @@ _serialize = {
 
 				val, lastType = s_anyVariable(keyvals[_i], lastType, false, true, false, jobstate)
 
-				result[#result + 1] = val..":"
+				result[#result + 1] = val .. ":"
 
 				val, lastType = s_anyVariable(data[keyvals[_i]], lastType, false, false, keyvalsProgress == keyvalsLen and not first, jobstate)
 
@@ -517,16 +517,16 @@ _serialize = {
 		--	If a number hasn't been written before, add the type prefix.
 		if mustInitiate then
 			if isKey or isLast then
-				return "$"..data
+				return "$" .. data
 			else
-				return "$"..data..";"
+				return "$" .. data .. ";"
 			end
 		end
 
 		if isKey or isLast then
 			return data
 		else
-			return data..";"
+			return data .. ";"
 		end
 	end,
 
@@ -537,16 +537,16 @@ _serialize = {
 		--	If a number hasn't been written before, add the type prefix.
 		if mustInitiate then
 			if isKey or isLast then
-				return "n"..data
+				return "n" .. data
 			else
-				return "n"..data..";"
+				return "n" .. data .. ";"
 			end
 		end
 
 		if isKey or isLast then
 			return data
 		else
-			return data..";"
+			return data .. ";"
 		end
 	end,
 
@@ -687,16 +687,16 @@ if gmod then	--	Luckily, a specific table named after the game is present in Gar
 
 			if mustInitiate then
 				if isKey or isLast then
-					return "e"..data
+					return "e" .. data
 				else
-					return "e"..data..";"
+					return "e" .. data .. ";"
 				end
 			end
 
 			if isKey or isLast then
 				return data
 			else
-				return data..";"
+				return data .. ";"
 			end
 		end,
 
@@ -705,16 +705,16 @@ if gmod then	--	Luckily, a specific table named after the game is present in Gar
 		["Vector"] = function(data, mustInitiate, isNumeric, isKey, isLast, first, jobstate)
 			if mustInitiate then
 				if isKey or isLast then
-					return "v"..data.x..","..data.y..","..data.z
+					return "v" .. data.x .. "," .. data.y .. "," .. data.z
 				else
-					return "v"..data.x..","..data.y..","..data.z..";"
+					return "v" .. data.x .. "," .. data.y .. "," .. data.z .. ";"
 				end
 			end
 
 			if isKey or isLast then
-				return data.x..","..data.y..","..data.z
+				return data.x .. "," .. data.y .. "," .. data.z
 			else
-				return data.x..","..data.y..","..data.z..";"
+				return data.x .. "," .. data.y .. "," .. data.z .. ";"
 			end
 		end,
 
@@ -723,16 +723,16 @@ if gmod then	--	Luckily, a specific table named after the game is present in Gar
 		["Angle"] = function(data, mustInitiate, isNumeric, isKey, isLast, first, jobstate)
 			if mustInitiate then
 				if isKey or isLast then
-					return "a"..data.p..","..data.y..","..data.r
+					return "a" .. data.p .. "," .. data.y .. "," .. data.r
 				else
-					return "a"..data.p..","..data.y..","..data.r..";"
+					return "a" .. data.p .. "," .. data.y .. "," .. data.r .. ";"
 				end
 			end
 
 			if isKey or isLast then
-				return data.p..","..data.y..","..data.r
+				return data.p .. "," .. data.y .. "," .. data.r
 			else
-				return data.p..","..data.y..","..data.r..";"
+				return data.p .. "," .. data.y .. "," .. data.r .. ";"
 			end
 		end,
 	}
@@ -787,27 +787,27 @@ local _d_table = _deserialize.table
 _d_meta = {
 	__call = function(self, str, allowIdRewriting)
 		if type(str) == "string" then
-			return _d_table(str, nil, #str, true, {{}, allowIdRewriting})
+			return _d_table(str, nil, #str, true, { {}, allowIdRewriting })
 		end
 
-		error("vON: You must deserialize a string, not a "..type(str))
+		error("vON: You must deserialize a string, not a " .. type(str))
 	end
 }
 _s_meta = {
 	__call = function(self, data, checkRecursion)
 		if type(data) == "table" then
 			if checkRecursion then
-				local assoc, checked = {}, {ID = 1}
+				local assoc, checked = {}, { ID = 1 }
 
 				checkTableForRecursion(data, checked, assoc)
 
-				return _s_table(data, nil, nil, nil, nil, true, {assoc, {}})
+				return _s_table(data, nil, nil, nil, nil, true, { assoc, {} })
 			end
 
-			return _s_table(data, nil, nil, nil, nil, true, {false})
+			return _s_table(data, nil, nil, nil, nil, true, { false })
 		end
 
-		error("vON: You must serialize a table, not a "..type(data))
+		error("vON: You must serialize a table, not a " .. type(data))
 	end
 }
 
@@ -815,8 +815,8 @@ _s_meta = {
 
 WireLib.von = {
 	version = "1.3.4",
-	versionNumber = 1003004,	--	Reserving 3 digits per version component.
+	versionNumber = 1003004, --	Reserving 3 digits per version component.
 
-	deserialize = setmetatable(_deserialize,_d_meta),
-	serialize = setmetatable(_serialize,_s_meta)
+	deserialize = setmetatable(_deserialize, _d_meta),
+	serialize = setmetatable(_serialize, _s_meta)
 }

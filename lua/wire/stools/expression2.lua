@@ -1,4 +1,4 @@
-WireToolSetup.setCategory( "Chips, Gates" )
+WireToolSetup.setCategory("Chips, Gates")
 WireToolSetup.open("expression2", "Expression 2", "gmod_wire_expression2", nil, "Expression2s")
 
 if CLIENT then
@@ -12,7 +12,7 @@ if CLIENT then
 	}
 
 	--WireToolSetup.setToolMenuIcon( "beer/wiremod/gate_e2" )
-	WireToolSetup.setToolMenuIcon( "vgui/e2logo" )
+	WireToolSetup.setToolMenuIcon("vgui/e2logo")
 end
 
 TOOL.ClientConVar = {
@@ -51,11 +51,11 @@ if SERVER then
 	end
 
 	function TOOL:PostMake(ent)
-		WireLib.Expression2Upload( self:GetOwner(), ent )
+		WireLib.Expression2Upload(self:GetOwner(), ent)
 	end
 
-	function TOOL:LeftClick_Update( trace )
-		WireLib.Expression2Upload( self:GetOwner(), trace.Entity )
+	function TOOL:LeftClick_Update(trace)
+		WireLib.Expression2Upload(self:GetOwner(), trace.Entity)
 	end
 
 	function TOOL:Reload(trace)
@@ -88,7 +88,7 @@ if SERVER then
 			return false
 		end
 		if CurTime() > viewRequests[initiator][chip].expiry then -- Expiry point passed
-			BetterChatPrint(initiator, "Your request to view "..chip.player:Nick().."'s chip, '"..chip.name.."', has expired")
+			BetterChatPrint(initiator, "Your request to view " .. chip.player:Nick() .. "'s chip, '" .. chip.name .. "', has expired")
 			viewRequests[initiator][chip] = nil
 			return false
 		end
@@ -113,14 +113,14 @@ if SERVER then
 
 		-- Make sure this isn't creating a request for a chip with an outstanding valid request
 		if ValidateRequest(initiator, chip) then -- Note that ValidateRequest also deletes the invalid request and handles the expiry notif
-			BetterChatPrint(initiator, "Request to view '"..truncName.."' already sent")
+			BetterChatPrint(initiator, "Request to view '" .. truncName .. "' already sent")
 			return
 		end
 
 		-- Otherwise, print to the tool user's chat that a view request was sent
 		-- and send a view request to the chip's owner (also print a message to their chat to tell them they received a request)
-		BetterChatPrint(initiator, "E2 view request sent for '"..truncName.."' owned by "..chip.player:Nick())
-		BetterChatPrint(chip.player, "You just received a request to view your E2 '"..truncName.."' from "..initiator:Nick()..", which you can view in your context menu at the top left ('C' by default)")
+		BetterChatPrint(initiator, "E2 view request sent for '" .. truncName .. "' owned by " .. chip.player:Nick())
+		BetterChatPrint(chip.player, "You just received a request to view your E2 '" .. truncName .. "' from " .. initiator:Nick() .. ", which you can view in your context menu at the top left ('C' by default)")
 
 		-- Add the request data to the local requests table for when the request from the client comes in
 		if not viewRequests[initiator] then viewRequests[initiator] = {} end -- Initialise this user in the viewRequests table if not in there already
@@ -141,7 +141,7 @@ if SERVER then
 	end
 
 	util.AddNetworkString("WireExpression2_OpenEditor")
-	hook.Add("KeyPress","gmod_expression2_tool_rightclick",function(ply,key)
+	hook.Add("KeyPress", "gmod_expression2_tool_rightclick", function(ply, key)
 		--[[
 			TOOL:RightClick had to be replaced with KeyPress as prop protection was preventing
 			the view requests system from functioning as intended
@@ -150,7 +150,7 @@ if SERVER then
 			full prop protection permissions in order to share a chip
 		]]
 		if key == IN_ATTACK2 then
-			local t = WireToolHelpers.GetActiveTOOL("wire_expression2",ply)
+			local t = WireToolHelpers.GetActiveTOOL("wire_expression2", ply)
 			if t then
 				t:Do_RightClick()
 			end
@@ -200,7 +200,7 @@ if SERVER then
 
 			if accept ~= 0 then
 				WireLib.Expression2Download(initiator, chip, nil, true)
-				BetterChatPrint(initiator, "Your request to view "..plr:Nick().."'s chip, '"..viewRequests[initiator][chip].name.."', was accepted!")
+				BetterChatPrint(initiator, "Your request to view " .. plr:Nick() .. "'s chip, '" .. viewRequests[initiator][chip].name .. "', was accepted!")
 
 				-- If the player chose "Always Allow", then mark the initiator as always being able to access this entity on the chip
 				if accept == 2 then
@@ -208,22 +208,22 @@ if SERVER then
 					chip.alwaysAllow[initiator] = true
 				end
 			else
-				BetterChatPrint(initiator, "Your request to view "..plr:Nick().."'s chip, '"..viewRequests[initiator][chip].name.."', was declined")
+				BetterChatPrint(initiator, "Your request to view " .. plr:Nick() .. "'s chip, '" .. viewRequests[initiator][chip].name .. "', was declined")
 			end
 			viewRequests[initiator][chip] = nil
 		end
 	end)
 
-	function WireLib.Expression2Upload( ply, target, filepath )
-		if not IsValid( target ) then
-			error( "Invalid entity specified" )
+	function WireLib.Expression2Upload(ply, target, filepath)
+		if not IsValid(target) then
+			error("Invalid entity specified")
 		end
 
 		if target.Uploading then return end
 
 		net.Start("wire_expression2_tool_upload")
 			net.WriteUInt(target:EntIndex(), 16)
-			net.WriteString( filepath or "" )
+			net.WriteString(filepath or "")
 		net.Send(ply)
 	end
 
@@ -267,7 +267,7 @@ if SERVER then
 			net.Start("wire_expression2_download")
 				net.WriteEntity(targetEnt)
 				net.WriteBit(uploadandexit or false)
-				net.WriteStream(datastr, nil, nil, {ply})
+				net.WriteStream(datastr, nil, nil, { ply })
 			net.Send(ply)
 			return
 		end
@@ -282,7 +282,7 @@ if SERVER then
 			net.Start("wire_expression2_download_wantedfiles_list")
 				net.WriteEntity(targetEnt)
 				net.WriteBit(uploadandexit or false)
-				net.WriteStream(datastr, nil, nil, {ply})
+				net.WriteStream(datastr, nil, nil, { ply })
 			net.Send(ply)
 
 			targetEnt.DownloadAllowedPlayers = targetEnt.DownloadAllowedPlayers or {}
@@ -309,7 +309,7 @@ if SERVER then
 		net.Start("wire_expression2_download")
 			net.WriteEntity(targetEnt)
 			net.WriteBit(uploadandexit or false)
-			net.WriteStream(datastr, nil, nil, {ply})
+			net.WriteStream(datastr, nil, nil, { ply })
 		net.Send(ply)
 	end
 
@@ -404,7 +404,7 @@ if SERVER then
 			}
 
 			toent:Setup(code, includes, nil, nil, filepath)
-		end )
+		end)
 	end)
 
 	-- ------------------------------------------------------------
@@ -501,8 +501,8 @@ if SERVER then
 	------------------------------------------------------
 
 	local players_synced = WireLib.RegisterPlayerTable()
-	util.AddNetworkString( "wire_expression_sync_ops" )
-	concommand.Add("wire_expression_ops_sync", function(player,command,args)
+	util.AddNetworkString("wire_expression_sync_ops")
+	concommand.Add("wire_expression_ops_sync", function(player, command, args)
 		if not player:IsAdmin() then return end
 
 		local bool = args[1] ~= "0"
@@ -513,36 +513,36 @@ if SERVER then
 			players_synced[player] = nil
 		end
 
-		if next( players_synced ) and not timer.Exists( "wire_expression_ops_sync" ) then
+		if next(players_synced) and not timer.Exists("wire_expression_ops_sync") then
 
-			timer.Create( "wire_expression_ops_sync",0.2,0,function()
+			timer.Create("wire_expression_ops_sync", 0.2, 0, function()
 				local plys = {}
-				for ply,_ in pairs( players_synced ) do
-					if not IsValid( ply ) then
+				for ply, _ in pairs(players_synced) do
+					if not IsValid(ply) then
 						players_synced[ply] = nil
 					else
-						plys[#plys+1] = ply
+						plys[#plys + 1] = ply
 					end
 				end
-				if not next( players_synced ) then
-					timer.Remove( "wire_expression_ops_sync" )
+				if not next(players_synced) then
+					timer.Remove("wire_expression_ops_sync")
 				end
 
 				local E2s = ents.FindByClass("gmod_wire_expression2")
 
-				net.Start( "wire_expression_sync_ops" )
-					net.WriteInt( #E2s, 16 )
-					for i=1,#E2s do
-						net.WriteEntity( E2s[i] )
+				net.Start("wire_expression_sync_ops")
+					net.WriteInt(#E2s, 16)
+					for i = 1, #E2s do
+						net.WriteEntity(E2s[i])
 						local data = E2s[i]:GetOverlayData()
-						net.WriteDouble( data.prfbench )
-						net.WriteDouble( data.prfcount )
-						net.WriteDouble( data.timebench )
+						net.WriteDouble(data.prfbench)
+						net.WriteDouble(data.prfcount)
+						net.WriteDouble(data.timebench)
 					end
-				net.Send( plys )
+				net.Send(plys)
 			end)
-		elseif not next( players_synced ) and timer.Exists( "wire_expression_ops_sync" ) then
-			timer.Remove( "wire_expression_ops_sync" )
+		elseif not next(players_synced) and timer.Exists("wire_expression_ops_sync") then
+			timer.Remove("wire_expression_ops_sync")
 		end
 
 	end)
@@ -553,9 +553,9 @@ if CLIENT then
 	-- Syncing ops for remote uploader (admin only)
 	-- Client part
 	------------------------------------------------------
-	net.Receive( "wire_expression_sync_ops", function( len )
-		local num = net.ReadInt( 16 )
-		for i=1,num do
+	net.Receive("wire_expression_sync_ops", function(len)
+		local num = net.ReadInt(16)
+		for i = 1, num do
 			local E2 = net.ReadEntity()
 			if E2.GetOverlayData and E2.SetOverlayData then
 				local prfbench = net.ReadDouble()
@@ -564,23 +564,23 @@ if CLIENT then
 
 				local data = E2:GetOverlayData() or {}
 
-				E2:SetOverlayData( {
+				E2:SetOverlayData({
 					txt = data.txt or "(generic)",
 					error = data.error or false,
 					prfbench = prfbench,
 					prfcount = prfcount,
 					timebench = timebench
-				} )
+				})
 			end
 		end
-	end )
+	end)
 
 	-- Clientside Send
 	local uploadQueue = {}
 	local uploading = false
 	local function uploadNext(targetEntID, datastr)
 		if targetEntID then
-			if uploading then table.insert(uploadQueue, {targetEntID, datastr}) return end
+			if uploading then table.insert(uploadQueue, { targetEntID, datastr }) return end
 		elseif uploadQueue[1] then
 			if uploading then return end
 			targetEntID, datastr = unpack(table.remove(uploadQueue, 1))
@@ -588,12 +588,12 @@ if CLIENT then
 			return
 		end
 
-		net.Start( "wire_expression2_upload" )
-			net.WriteUInt( targetEntID, 16 )
-			uploading = net.WriteStream( datastr, function()
+		net.Start("wire_expression2_upload")
+			net.WriteUInt(targetEntID, 16)
+			uploading = net.WriteStream(datastr, function()
 				uploading = false
 				uploadNext()
-			end )
+			end)
 		net.SendToServer()
 	end
 
@@ -605,13 +605,13 @@ if CLIENT then
 	end)
 
 	function WireLib.Expression2Upload(targetEntID, code, filepath)
-		if isentity( targetEntID ) then
+		if isentity(targetEntID) then
 			targetEntID = targetEntID:EntIndex()
 		end
 
 		if not targetEntID then
 			local aimEnt = LocalPlayer():GetEyeTrace().Entity
-			if IsValid( aimEnt ) then
+			if IsValid(aimEnt) then
 				targetEntID = aimEnt:EntIndex()
 			else
 				WireLib.AddNotify("No target Expression 2 chip specified.", NOTIFY_ERROR, 7, NOTIFYSOUND_DRIP3)
@@ -627,7 +627,7 @@ if CLIENT then
 		if filepath then
 			code = file.Read(filepath)
 			if not code then
-				WireLib.AddNotify("Unable to read requested filepath! "..tostring(filepath), NOTIFY_ERROR, 7, NOTIFYSOUND_ERROR1)
+				WireLib.AddNotify("Unable to read requested filepath! " .. tostring(filepath), NOTIFY_ERROR, 7, NOTIFYSOUND_ERROR1)
 				return
 			end
 		end
@@ -944,8 +944,8 @@ if CLIENT then
 
 	function Expression2SetProgress(p, p2, w)
 		what = w or "Uploading"
-		percent = p and math.Clamp(p,0,100) or nil
-		percent2 = p2 and math.Clamp(p2,0,100) or nil
+		percent = p and math.Clamp(p, 0, 100) or nil
+		percent2 = p2 and math.Clamp(p2, 0, 100) or nil
 	end
 
 	local function DrawTextOutline(text, font, x, y, color, xalign, yalign, bordercolor, border)
@@ -993,13 +993,13 @@ if CLIENT then
 			DrawTextOutline(what, "Expression2ToolScreenFont", 128, 128, Color(224, 224, 224, 255), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER, Color(0, 0, 0, 255), 4)
 
 			if percent then
-				draw.RoundedBox(4, 128 - w / 2 - 2, 128 + h / 2 - 0, ((w+4) * percent) / 100, h2 - 4, Color(0, 0, 0, 255))
-				draw.RoundedBox(2, 128 - w / 2 + 2, 128 + h / 2 + 4, ((w-4) * percent) / 100, h2 - 12, Color(224, 224, 224, 255))
+				draw.RoundedBox(4, 128 - w / 2 - 2, 128 + h / 2 - 0, ((w + 4) * percent) / 100, h2 - 4, Color(0, 0, 0, 255))
+				draw.RoundedBox(2, 128 - w / 2 + 2, 128 + h / 2 + 4, ((w - 4) * percent) / 100, h2 - 12, Color(224, 224, 224, 255))
 			end
 
 			if percent2 then
-				draw.RoundedBox(4, 128 - w / 2 - 2, 128 + h / 2 + 24, ((w+4) * percent2) / 100, h2 - 4, Color(0, 0, 0, 255))
-				draw.RoundedBox(2, 128 - w / 2 + 2, 128 + h / 2 + 28, ((w-4) * percent2) / 100, h2 - 12, Color(224, 224, 224, 255))
+				draw.RoundedBox(4, 128 - w / 2 - 2, 128 + h / 2 + 24, ((w + 4) * percent2) / 100, h2 - 4, Color(0, 0, 0, 255))
+				draw.RoundedBox(2, 128 - w / 2 + 2, 128 + h / 2 + 28, ((w - 4) * percent2) / 100, h2 - 12, Color(224, 224, 224, 255))
 			end
 		elseif name then
 			DrawTextOutline("Expression 2", "Expression2ToolScreenFont", 128, 128, Color(224, 224, 224, 255), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER, Color(0, 0, 0, 255), 4)

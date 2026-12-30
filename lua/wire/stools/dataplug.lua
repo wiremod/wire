@@ -1,20 +1,20 @@
-WireToolSetup.setCategory( "Advanced" )
-WireToolSetup.open( "dataplug", "Data - Plug/Socket", "gmod_wire_datasocket", nil, "Plugs and Sockets" )
+WireToolSetup.setCategory("Advanced")
+WireToolSetup.open("dataplug", "Data - Plug/Socket", "gmod_wire_datasocket", nil, "Plugs and Sockets")
 
-if ( CLIENT ) then
-	language.Add( "Tool.wire_dataplug.name", "Data Plug Tool (Wire)" )
-	language.Add( "Tool.wire_dataplug.desc", "Connects high-speed memory devices through a detachable plug and socket" )
-	language.Add( "sboxlimit_wire_dataplugs", "You've hit plugs limit!" )
-	language.Add( "sboxlimit_wire_datasockets", "You've hit sockets limit!" )
-	language.Add( "undone_wiredataplug", "Undone Wire Data Plug" )
-	language.Add( "undone_wiredatasocket", "Undone Wire Data Socket" )
-	language.Add( "max_wire_dataplugs", "Max Wire Dataplugs:" )
+if (CLIENT) then
+	language.Add("Tool.wire_dataplug.name", "Data Plug Tool (Wire)")
+	language.Add("Tool.wire_dataplug.desc", "Connects high-speed memory devices through a detachable plug and socket")
+	language.Add("sboxlimit_wire_dataplugs", "You've hit plugs limit!")
+	language.Add("sboxlimit_wire_datasockets", "You've hit sockets limit!")
+	language.Add("undone_wiredataplug", "Undone Wire Data Plug")
+	language.Add("undone_wiredatasocket", "Undone Wire Data Socket")
+	language.Add("max_wire_dataplugs", "Max Wire Dataplugs:")
 	TOOL.Information = {
 		{ name = "left", text = "Create/Update " .. TOOL.Name },
 		{ name = "right", text = "Create/Update Plug" },
 	}
 
-	WireToolSetup.setToolMenuIcon( "icon16/database_connect.png" )
+	WireToolSetup.setToolMenuIcon("icon16/database_connect.png")
 end
 
 WireToolSetup.BaseLang()
@@ -35,16 +35,16 @@ end
 local SocketData = list.Get("Wire_Socket_Models")
 
 function TOOL:GetModel()
-	local model = self:GetClientInfo( "model" )
-	if (not util.IsValidModel( model ) or not util.IsValidProp( model ) or not SocketData[ model ]) then return "models/props_lab/tpplugholder_single.mdl", "models/props_lab/tpplug.mdl" end
-	return model, SocketData[ model ].plug
+	local model = self:GetClientInfo("model")
+	if (not util.IsValidModel(model) or not util.IsValidProp(model) or not SocketData[model]) then return "models/props_lab/tpplugholder_single.mdl", "models/props_lab/tpplug.mdl" end
+	return model, SocketData[model].plug
 end
 
 -- Create socket
 -- Handled by WireToolObj
 
 -- Create plug
-function TOOL:RightClick( trace )
+function TOOL:RightClick(trace)
 	if (not trace) then return false end
 	if (trace.Entity) then
 		if (trace.Entity:IsPlayer()) then return false end
@@ -55,29 +55,29 @@ function TOOL:RightClick( trace )
 		end
 	end
 	if (CLIENT) then return true end
-	if not util.IsValidPhysicsObject( trace.Entity, trace.PhysicsBone ) then return false end
+	if not util.IsValidPhysicsObject(trace.Entity, trace.PhysicsBone) then return false end
 
 	local ply = self:GetOwner()
 	local _, plugmodel = self:GetModel()
 
-	local plug = WireLib.MakeWireEnt(ply, {Class = "gmod_wire_dataplug", Pos=trace.HitPos, Angle=self:GetAngle(trace), Model=plugmodel})
+	local plug = WireLib.MakeWireEnt(ply, { Class = "gmod_wire_dataplug", Pos = trace.HitPos, Angle = self:GetAngle(trace), Model = plugmodel })
 	if not IsValid(plug) then return false end
 
-	plug:SetPos( trace.HitPos - trace.HitNormal * plug:OBBMins().x )
+	plug:SetPos(trace.HitPos - trace.HitNormal * plug:OBBMins().x)
 
 	undo.Create("wiredataplug")
-		undo.AddEntity( plug )
-		undo.SetPlayer( ply )
+		undo.AddEntity(plug)
+		undo.SetPlayer(ply)
 	undo.Finish()
 
-	ply:AddCleanup( "wire_dataplugs", plug )
+	ply:AddCleanup("wire_dataplugs", plug)
 
 	return true
 end
 
 function TOOL:GetGhostAngle(trace)
 	local socketmodel = self:GetModel()
-	return trace.HitNormal:Angle() + (SocketData[socketmodel].ang or Angle(0,0,0)) - Angle(90,0,0)
+	return trace.HitNormal:Angle() + (SocketData[socketmodel].ang or Angle(0, 0, 0)) - Angle(90, 0, 0)
 end
 
 function TOOL.BuildCPanel(panel)

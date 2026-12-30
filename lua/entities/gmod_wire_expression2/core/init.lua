@@ -290,15 +290,15 @@ end
 -- Load clientside files here
 -- Serverside files are instead loaded in extloader.lua, because they need additional parsing
 do
-	local function loadFiles( extra, list )
+	local function loadFiles(extra, list)
 		for _, filename in pairs(list) do
 			if SERVER then AddCSLuaFile("entities/gmod_wire_expression2/core/" .. extra .. filename)
 			else include("entities/gmod_wire_expression2/core/" .. extra .. filename) end
 		end
 	end
 
-	loadFiles("custom/",file.Find("entities/gmod_wire_expression2/core/custom/cl_*.lua", "LUA"))
-	loadFiles("",file.Find("entities/gmod_wire_expression2/core/cl_*.lua", "LUA"))
+	loadFiles("custom/", file.Find("entities/gmod_wire_expression2/core/custom/cl_*.lua", "LUA"))
+	loadFiles("", file.Find("entities/gmod_wire_expression2/core/cl_*.lua", "LUA"))
 end
 
 if SERVER then
@@ -341,13 +341,13 @@ if SERVER then
 
 		local miscdata, functiondata = getE2FunctionData()
 
-		local data = WireLib.von.serialize( {
+		local data = WireLib.von.serialize({
 			miscdata = miscdata,
 			functiondata = functiondata
-		} )
+		})
 
 		net.Start("e2_functiondata")
-		net.WriteStream(data, nil, nil, {ply})
+		net.WriteStream(data, nil, nil, { ply })
 		net.Send(ply)
 	end
 
@@ -418,7 +418,7 @@ elseif CLIENT then
 	end
 
 	net.Receive("e2_functiondata", function()
-		net.ReadStream( nil, function( data )
+		net.ReadStream(nil, function(data)
 			local deserialized = WireLib.von.deserialize(data)
 			if not deserialized then
 				error("Failed to deserialize E2 function data from server!\n")
@@ -433,7 +433,7 @@ elseif CLIENT then
 			end
 
 			doneInsertingData()
-		end )
+		end)
 	end)
 end
 

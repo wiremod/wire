@@ -5,8 +5,8 @@ FPGAGateActions["normal-input"] = {
 	order = i,
 	name = "Normal Input",
 	inputs = {},
-	outputs = {"Out"},
-	outputtypes = {"NORMAL"},
+	outputs = { "Out" },
+	outputtypes = { "NORMAL" },
 	isInput = true
 }
 
@@ -14,8 +14,8 @@ i = i + 1
 FPGAGateActions["normal-output"] = {
 	order = i,
 	name = "Normal Output",
-	inputs = {"A"},
-	inputtypes = {"NORMAL"},
+	inputs = { "A" },
+	inputtypes = { "NORMAL" },
 	outputs = {},
 	isOutput = true
 }
@@ -41,8 +41,8 @@ FPGAGateActions["vector-input"] = {
 	order = i,
 	name = "Vector Input",
 	inputs = {},
-	outputs = {"Out"},
-	outputtypes = {"VECTOR"},
+	outputs = { "Out" },
+	outputtypes = { "VECTOR" },
 	isInput = true
 }
 
@@ -50,8 +50,8 @@ i = i + 1
 FPGAGateActions["vector-output"] = {
 	order = i,
 	name = "Vector Output",
-	inputs = {"A"},
-	inputtypes = {"VECTOR"},
+	inputs = { "A" },
+	inputtypes = { "VECTOR" },
 	outputs = {},
 	isOutput = true
 }
@@ -77,8 +77,8 @@ FPGAGateActions["angle-input"] = {
 	order = i,
 	name = "Angle Input",
 	inputs = {},
-	outputs = {"Out"},
-	outputtypes = {"ANGLE"},
+	outputs = { "Out" },
+	outputtypes = { "ANGLE" },
 	isInput = true
 }
 
@@ -86,8 +86,8 @@ i = i + 1
 FPGAGateActions["angle-output"] = {
 	order = i,
 	name = "Angle Output",
-	inputs = {"A"},
-	inputtypes = {"ANGLE"},
+	inputs = { "A" },
+	inputtypes = { "ANGLE" },
 	outputs = {},
 	isOutput = true
 }
@@ -97,8 +97,8 @@ FPGAGateActions["string-input"] = {
 	order = i,
 	name = "String Input",
 	inputs = {},
-	outputs = {"Out"},
-	outputtypes = {"STRING"},
+	outputs = { "Out" },
+	outputtypes = { "STRING" },
 	isInput = true
 }
 
@@ -106,8 +106,8 @@ i = i + 1
 FPGAGateActions["string-output"] = {
 	order = i,
 	name = "String Output",
-	inputs = {"A"},
-	inputtypes = {"STRING"},
+	inputs = { "A" },
+	inputtypes = { "STRING" },
 	outputs = {},
 	isOutput = true
 }
@@ -117,8 +117,8 @@ FPGAGateActions["entity-input"] = {
 	order = i,
 	name = "Entity Input",
 	inputs = {},
-	outputs = {"Out"},
-	outputtypes = {"ENTITY"},
+	outputs = { "Out" },
+	outputtypes = { "ENTITY" },
 	isInput = true
 }
 
@@ -126,8 +126,8 @@ i = i + 1
 FPGAGateActions["entity-output"] = {
 	order = i,
 	name = "Entity Output",
-	inputs = {"A"},
-	inputtypes = {"ENTITY"},
+	inputs = { "A" },
+	inputtypes = { "ENTITY" },
 	outputs = {},
 	isOutput = true
 }
@@ -137,8 +137,8 @@ FPGAGateActions["array-input"] = {
 	order = i,
 	name = "Array Input",
 	inputs = {},
-	outputs = {"Out"},
-	outputtypes = {"ARRAY"},
+	outputs = { "Out" },
+	outputtypes = { "ARRAY" },
 	isInput = true
 }
 
@@ -146,8 +146,8 @@ i = i + 1
 FPGAGateActions["array-output"] = {
 	order = i,
 	name = "Array Output",
-	inputs = {"A"},
-	inputtypes = {"ARRAY"},
+	inputs = { "A" },
+	inputtypes = { "ARRAY" },
 	outputs = {},
 	isOutput = true
 }
@@ -157,8 +157,8 @@ FPGAGateActions["ranger-input"] = {
 	order = i,
 	name = "Ranger Input",
 	inputs = {},
-	outputs = {"Out"},
-	outputtypes = {"RANGER"},
+	outputs = { "Out" },
+	outputtypes = { "RANGER" },
 	isInput = true
 }
 
@@ -166,8 +166,8 @@ i = i + 1
 FPGAGateActions["ranger-output"] = {
 	order = i,
 	name = "Ranger Output",
-	inputs = {"A"},
-	inputtypes = {"RANGER"},
+	inputs = { "A" },
+	inputtypes = { "RANGER" },
 	outputs = {},
 	isOutput = true
 }
@@ -177,7 +177,7 @@ FPGAGateActions["wirelink-input"] = {
 	order = i,
 	name = "Wirelink Input",
 	inputs = {},
-	outputs = {"Wirelink"},
-	outputtypes = {"WIRELINK"},
+	outputs = { "Wirelink" },
+	outputtypes = { "WIRELINK" },
 	isInput = true
 }

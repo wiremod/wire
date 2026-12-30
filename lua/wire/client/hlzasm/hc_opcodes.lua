@@ -12,7 +12,7 @@
 HCOMP.OperandCount = {}
 
 local function buildMainLookup(instructions)
-	for _,instruction in pairs(instructions) do
+	for _, instruction in pairs(instructions) do
 		HCOMP.OperandCount[instruction.Opcode] = instruction.OperandCount
 	end
 end
@@ -21,7 +21,7 @@ end
 HCOMP.OpcodeWritesOperand = {}
 
 local function buildWritesFirstLookup(instructions)
-for _,instruction in pairs(instructions) do
+for _, instruction in pairs(instructions) do
 		if instruction.WritesFirstOperand and (instruction.Mnemonic ~= "RESERVED") then
 			HCOMP.OpcodeWritesOperand[string.lower(instruction.Mnemonic)] = true
 		end
@@ -32,7 +32,7 @@ end
 HCOMP.OpcodeNumber = {}
 
 local function buildOpLookupTable(instructions)
-	for _,instruction in pairs(instructions) do
+	for _, instruction in pairs(instructions) do
 		if instruction.Mnemonic ~= "RESERVED" then
 			HCOMP.OpcodeNumber[string.lower(instruction.Mnemonic)] = instruction.Opcode
 		end
@@ -44,7 +44,7 @@ HCOMP.OpcodeObsolete = {}
 HCOMP.OpcodeOld = {}
 
 local function buildDeprecatedLookupTable(instructions)
-	for _,instruction in pairs(instructions) do
+	for _, instruction in pairs(instructions) do
 		if instruction.Obsolete and (instruction.Mnemonic ~= "RESERVED") then
 			HCOMP.OpcodeObsolete[string.lower(instruction.Mnemonic)] = true
 		end
@@ -74,8 +74,8 @@ end
 local function CreateInstructions(indexes)
 	-- build a small table mirroring instructiontable to reuse the above functions
 	local newInstructions = {}
-	for _,inst in ipairs(indexes) do
-		table.insert(newInstructions,CPULib.InstructionTable[inst])
+	for _, inst in ipairs(indexes) do
+		table.insert(newInstructions, CPULib.InstructionTable[inst])
 	end
 	buildMainLookup(newInstructions)
 	buildWritesFirstLookup(newInstructions)
@@ -84,5 +84,5 @@ local function CreateInstructions(indexes)
 	HCOMP:RegenerateTokenizerOpcodes()
 end
 
-table.insert(CPULib.RemoveInstructionHooks,RemoveInstructions)
-table.insert(CPULib.CreateInstructionHooks,CreateInstructions)
+table.insert(CPULib.RemoveInstructionHooks, RemoveInstructions)
+table.insert(CPULib.CreateInstructionHooks, CreateInstructions)

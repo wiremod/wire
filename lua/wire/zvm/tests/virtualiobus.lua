@@ -1,7 +1,7 @@
 local Test = {}
 
-function Test.Run(CPU,TestSuite)
-	TestSuite:Deploy(CPU, "MOV PORT0,1 MOV R0,PORT0",  Test.CompileError)
+function Test.Run(CPU, TestSuite)
+	TestSuite:Deploy(CPU, "MOV PORT0,1 MOV R0,PORT0", Test.CompileError)
 	local IOBus = TestSuite.CreateVirtualIOBus(4) -- get external IO device of size 4
 	TestSuite.Initialize(CPU, nil, IOBus) -- reinitialize the CPU with the IOBus
 	

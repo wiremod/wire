@@ -29,17 +29,17 @@ if CLIENT then
 			_yMul = 512
 		end
 
-		local xMul = _xMul/(xMax-xMin)
-		local yMul = _yMul/(yMax-yMin)
+		local xMul = _xMul / (xMax - xMin)
+		local yMul = _yMul / (yMax - yMin)
 
 		if v.verticesindex then
 			local r = makeArray(v, true)
-			for i=1,#r,2 do
+			for i = 1, #r, 2 do
 				r[i] = (r[i] - xMin) * xMul
-				r[i+1] = (r[i+1]- yMin) * yMul
+				r[i + 1] = (r[i + 1] - yMin) * yMul
 			end
 			local settings = {}
-			if isstring(v.verticesindex) then settings = { [v.verticesindex] = makeTable( v, r ) } else v.vertices = makeTable(v, r) end
+			if isstring(v.verticesindex) then settings = { [v.verticesindex] = makeTable(v, r) } else v.vertices = makeTable(v, r) end
 			v:EditObject(settings)
 		else
 			if v.x then
@@ -111,7 +111,7 @@ if CLIENT then
 			tbl[ent] = nil
 
 			if next(tbl) == nil then
-				hook.Remove("HUDPaint","EGP_HUDPaint")
+				hook.Remove("HUDPaint", "EGP_HUDPaint")
 			end
 		end
 
@@ -133,10 +133,10 @@ if CLIENT then
 	--------------------------------------------------------
 	-- Disconnect all HUDs
 	--------------------------------------------------------
-	concommand.Add("wire_egp_hud_unlink",function()
+	concommand.Add("wire_egp_hud_unlink", function()
 		LocalPlayer():ChatPrint("[EGP] Disconnected from all EGP HUDs.")
 		tbl = {}
-		hook.Remove("HUDPaint","EGP_HUDPaint")
+		hook.Remove("HUDPaint", "EGP_HUDPaint")
 		net.Start("EGP_HUD_Unlink")
 		net.SendToServer()
 	end)
@@ -248,16 +248,16 @@ else -- SERVER
 		WireLib.SendMarks(hud)
 	end
 
-	hook.Add("PlayerEnteredVehicle","EGP_HUD_PlayerEnteredVehicle",function(ply, vehicle)
-		for k, v in pairs( vehiclelinks ) do
+	hook.Add("PlayerEnteredVehicle", "EGP_HUD_PlayerEnteredVehicle", function(ply, vehicle)
+		for k, v in pairs(vehiclelinks) do
 			if v[vehicle] ~= nil then
 				EGPHudConnect(k, true, ply)
 			end
 		end
 	end)
 
-	hook.Add("PlayerLeaveVehicle","EGP_HUD_PlayerLeaveVehicle",function(ply, vehicle)
-		for k, v in pairs( vehiclelinks ) do
+	hook.Add("PlayerLeaveVehicle", "EGP_HUD_PlayerLeaveVehicle", function(ply, vehicle)
+		for k, v in pairs(vehiclelinks) do
 			if v[vehicle] ~= nil then
 				EGPHudConnect(k, false, ply)
 			end

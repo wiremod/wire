@@ -8,11 +8,11 @@ GateActions["="] = {
 	name = "Equal",
 	inputs = { "A", "B" },
 	output = function(gate, A, B)
-		if (math.abs(A-B) < 0.001) then return 1 end
+		if (math.abs(A - B) < 0.001) then return 1 end
 		return 0
 	end,
 	label = function(Out, A, B)
-		return A.." == "..B.." = "..Out
+		return A .. " == " .. B .. " = " .. Out
 	end
 }
 
@@ -20,11 +20,11 @@ GateActions["!="] = {
 	name = "Not Equal",
 	inputs = { "A", "B" },
 	output = function(gate, A, B)
-		if (math.abs(A-B) < 0.001) then return 0 end
+		if (math.abs(A - B) < 0.001) then return 0 end
 		return 1
 	end,
 	label = function(Out, A, B)
-		return A.." ~= "..B.." = "..Out
+		return A .. " ~= " .. B .. " = " .. Out
 	end
 }
 
@@ -36,7 +36,7 @@ GateActions["<"] = {
 		return 0
 	end,
 	label = function(Out, A, B)
-		return A.." < "..B.." = "..Out
+		return A .. " < " .. B .. " = " .. Out
 	end
 }
 
@@ -48,7 +48,7 @@ GateActions[">"] = {
 		return 0
 	end,
 	label = function(Out, A, B)
-		return A.." > "..B.." = "..Out
+		return A .. " > " .. B .. " = " .. Out
 	end
 }
 
@@ -60,7 +60,7 @@ GateActions["<="] = {
 		return 0
 	end,
 	label = function(Out, A, B)
-		return A.." <= "..B.." = "..Out
+		return A .. " <= " .. B .. " = " .. Out
 	end
 }
 
@@ -72,7 +72,7 @@ GateActions[">="] = {
 		return 0
 	end,
 	label = function(Out, A, B)
-		return A.." >= "..B.." = "..Out
+		return A .. " >= " .. B .. " = " .. Out
 	end
 }
 
@@ -89,7 +89,7 @@ GateActions["inrangei"] = {
 		return 0
 	end,
 	label = function(Out, Min, Max, Value)
-		return Min.." <= "..Value.." <= "..Max.." = "..Out
+		return Min .. " <= " .. Value .. " <= " .. Max .. " = " .. Out
 	end
 }
 
@@ -106,7 +106,7 @@ GateActions["inrangee"] = {
 		return 0
 	end,
 	label = function(Out, Min, Max, Value)
-		return Min.." < "..Value.." < "..Max.." = "..Out
+		return Min .. " < " .. Value .. " < " .. Max .. " = " .. Out
 	end
 }
 

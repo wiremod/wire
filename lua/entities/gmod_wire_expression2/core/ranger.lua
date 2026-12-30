@@ -34,8 +34,8 @@ local function ResetRanger(self)
 	data.rangerwater = false
 	data.rangerentities = true
 	data.rangerwhitelistmode = false
-	data.rangerfilter = { }
-	data.rangerfilter_lookup = table.MakeNonIterable({ })
+	data.rangerfilter = {}
+	data.rangerfilter_lookup = table.MakeNonIterable({})
 end
 
 local function IsErrorVector(pos)
@@ -46,15 +46,15 @@ local function IsErrorVector(pos)
 end
 
 local function addDefaultEntityToFilter(self, ent)
-	local data         = self.data
+	local data = self.data
 	local rangerfilter = data.rangerfilter
 	if (#rangerfilter < 1) and (not data.rangerwhitelistmode) and (not data.rangerfilter_lookup[ent]) then
-		rangerfilter[#rangerfilter+1] = ent
+		rangerfilter[#rangerfilter + 1] = ent
 		data.rangerfilter_lookup[ent] = true
 	end
 end
 
-local function entitiesAndWaterTrace( tracedata, tracefunc )
+local function entitiesAndWaterTrace(tracedata, tracefunc)
 	tracedata.ignoreworld = true
 	local trace1 = tracefunc()
 	tracedata.ignoreworld = nil
@@ -69,11 +69,11 @@ local function ranger(self, rangertype, range, p1, p2, hulltype, mins, maxs, tra
 	local data = self.data
 	local chip = self.entity
 
-	local defaultzero   = data.rangerdefaultzero
-	local ignoreworld   = data.rangerignoreworld
-	local water         = data.rangerwater
-	local entities      = data.rangerentities
-	local whitelist     = data.rangerwhitelistmode
+	local defaultzero = data.rangerdefaultzero
+	local ignoreworld = data.rangerignoreworld
+	local water = data.rangerwater
+	local entities = data.rangerentities
+	local whitelist = data.rangerwhitelistmode
 
 	addDefaultEntityToFilter(self, traceEntity or chip)
 
@@ -83,7 +83,7 @@ local function ranger(self, rangertype, range, p1, p2, hulltype, mins, maxs, tra
 
 	-- begin building tracedata structure
 	local tracedata = {
-		filter    = filter,
+		filter = filter,
 		whitelist = whitelist
 	}
 
@@ -119,27 +119,27 @@ local function ranger(self, rangertype, range, p1, p2, hulltype, mins, maxs, tra
 
 	-- calculate startpos and endpos
 	if rangertype == 2 then
-		tracedata.start = Vector( p1[1], p1[2], p1[3] )
-		tracedata.endpos = Vector( p2[1], p2[2], p2[3] )
+		tracedata.start = Vector(p1[1], p1[2], p1[3])
+		tracedata.endpos = Vector(p2[1], p2[2], p2[3])
 	elseif rangertype == 3 then
-		tracedata.start = Vector( p1[1], p1[2], p1[3] )
-		tracedata.endpos = tracedata.start + Vector( p2[1], p2[2], p2[3] ):GetNormalized()*range
+		tracedata.start = Vector(p1[1], p1[2], p1[3])
+		tracedata.endpos = tracedata.start + Vector(p2[1], p2[2], p2[3]):GetNormalized() * range
 	else
 		tracedata.start = chip:GetPos()
 
-		if rangertype == 1 and (p1~=0 or p2~=0) then
+		if rangertype == 1 and (p1 ~= 0 or p2 ~= 0) then
 			p1 = math.rad(p1)
-			p2 = math.rad(p2+270)
-			local zoff = -math.cos(p1)*range
-			local yoff = math.sin(p1)*range
-			local xoff = math.cos(p2)*zoff
-			zoff = math.sin(p2)*zoff
-			tracedata.endpos = chip:LocalToWorld(Vector(xoff,yoff,zoff))
-		elseif rangertype == 0 and (p1~=0 or p2~=0) then
+			p2 = math.rad(p2 + 270)
+			local zoff = -math.cos(p1) * range
+			local yoff = math.sin(p1) * range
+			local xoff = math.cos(p2) * zoff
+			zoff = math.sin(p2) * zoff
+			tracedata.endpos = chip:LocalToWorld(Vector(xoff, yoff, zoff))
+		elseif rangertype == 0 and (p1 ~= 0 or p2 ~= 0) then
 			local skew = Vector(p2, -p1, 1)
-			tracedata.endpos = chip:LocalToWorld(skew:GetNormalized()*range)
+			tracedata.endpos = chip:LocalToWorld(skew:GetNormalized() * range)
 		else
-			tracedata.endpos = tracedata.start + chip:GetUp()*range
+			tracedata.endpos = tracedata.start + chip:GetUp() * range
 		end
 	end
 
@@ -149,17 +149,17 @@ local function ranger(self, rangertype, range, p1, p2, hulltype, mins, maxs, tra
 	local trace
 	if IsValid(traceEntity) then
 		if tracedata.entitiesandwater then
-			trace = entitiesAndWaterTrace( tracedata, function()
-				return util.TraceEntity( tracedata, traceEntity )
-			end )
+			trace = entitiesAndWaterTrace(tracedata, function()
+				return util.TraceEntity(tracedata, traceEntity)
+			end)
 		else
-			trace = util.TraceEntity( tracedata, traceEntity )
+			trace = util.TraceEntity(tracedata, traceEntity)
 		end
 	elseif (hulltype) then
 		if (hulltype == 1) then
 			local s = Vector(mins[1], mins[2], mins[3])
-			tracedata.mins = s/2*-1
-			tracedata.maxs = s/2
+			tracedata.mins = s / 2 * -1
+			tracedata.maxs = s / 2
 		elseif (hulltype == 2) then
 			local s1 = Vector(mins[1], mins[2], mins[3])
 			local s2 = Vector(maxs[1], maxs[2], maxs[3])
@@ -169,8 +169,8 @@ local function ranger(self, rangertype, range, p1, p2, hulltype, mins, maxs, tra
 
 		if not entities then -- unfortunately we have to add tons of ops if this happens
 			-- If we didn't, it would be possible to crash servers with it.
-			tracedata.mins = WireLib.clampPos( tracedata.mins )
-			tracedata.maxs = WireLib.clampPos( tracedata.maxs )
+			tracedata.mins = WireLib.clampPos(tracedata.mins)
+			tracedata.maxs = WireLib.clampPos(tracedata.maxs)
 			self.prf = self.prf + tracedata.mins:Distance(tracedata.maxs) * 0.5
 		end
 
@@ -179,19 +179,19 @@ local function ranger(self, rangertype, range, p1, p2, hulltype, mins, maxs, tra
 		OrderVectors(tracedata.mins, tracedata.maxs)
 
 		if tracedata.entitiesandwater then
-			trace = entitiesAndWaterTrace( tracedata, function()
-				return util.TraceHull( tracedata )
-			end )
+			trace = entitiesAndWaterTrace(tracedata, function()
+				return util.TraceHull(tracedata)
+			end)
 		else
-			trace = util.TraceHull( tracedata )
+			trace = util.TraceHull(tracedata)
 		end
 	else
 		if tracedata.entitiesandwater then
-			trace = entitiesAndWaterTrace( tracedata, function()
-				return util.TraceLine( tracedata )
-			end )
+			trace = entitiesAndWaterTrace(tracedata, function()
+				return util.TraceLine(tracedata)
+			end)
 		else
-			trace = util.TraceLine( tracedata )
+			trace = util.TraceLine(tracedata)
 		end
 	end
 	---------------------------------------------------------------------------------------
@@ -232,7 +232,7 @@ local flaglookup = {
 --- Returns the ranger flags as a string.
 e2function string rangerFlags()
 	local ret = ""
-	for char,field in pairs(flaglookup) do
+	for char, field in pairs(flaglookup) do
 		if self.data[field] then ret = ret .. char end
 	end
 	return ret
@@ -241,7 +241,7 @@ end
 --- Sets the ranger flags. <flags> can be any combination of I=ignore world, W=hit water, E=hit entities and Z=default to zero.
 e2function void rangerFlags(string flags)
 	flags = flags:lower()
-	for char,field in pairs(flaglookup) do
+	for char, field in pairs(flaglookup) do
 		self.data[field] = flags:find(char) and true or false
 	end
 end
@@ -276,7 +276,7 @@ __e2setcost(10)
 --- Feed entities you don't... or maybe only want to hit
 e2function void rangerFilter(entity ent)
 	if IsValid(ent) and not self.data.rangerfilter_lookup[ent] then
-		local n = #self.data.rangerfilter+1
+		local n = #self.data.rangerfilter + 1
 		self.data.rangerfilter[n] = ent
 		self.data.rangerfilter_lookup[ent] = true
 	end
@@ -288,7 +288,7 @@ __e2setcost(1)
 e2function void rangerFilter(array filter)
 	local rangerfilter = self.data.rangerfilter
 	local n = #rangerfilter
-	for _,ent in ipairs(filter) do
+	for _, ent in ipairs(filter) do
 		if IsValid(ent) and not self.data.rangerfilter_lookup[ent] then
 			n = n + 1
 			rangerfilter[n] = ent
@@ -336,7 +336,7 @@ end
 e2function ranger ranger(entity ent, distance)
 	if not IsValid(ent) or ent:IsWorld() then return nil end
 	addDefaultEntityToFilter(self, ent)
-	return ranger(self,3,distance,ent:GetPos(),ent:GetUp())
+	return ranger(self, 3, distance, ent:GetPos(), ent:GetUp())
 end
 
 --- You input the distance, x-angle and y-angle (both in degrees) it returns ranger data
@@ -457,10 +457,10 @@ end
 
 local mat_enums = {}
 local hitgroup_enums = {}
-for k,v in pairs( _G ) do
-	if (k:sub(1,4) == "MAT_") then
+for k, v in pairs(_G) do
+	if (k:sub(1, 4) == "MAT_") then
 		mat_enums[v] = k:sub(5):lower()
-	elseif (k:sub(1,9) == "HITGROUP_") then
+	elseif (k:sub(1, 9) == "HITGROUP_") then
 		hitgroup_enums[v] = k:sub(10):lower()
 	end
 end
@@ -519,7 +519,7 @@ e2function table ranger:toTable()
 	if not this then return self:throw("Invalid ranger!", ret) end
 
 	local size = 0
-	for k,v in pairs( this ) do
+	for k, v in pairs(this) do
 		if (ids[k]) then
 			if isbool(v) then v = v and 1 or 0 end
 			ret.s[k] = v
@@ -537,13 +537,13 @@ end
 __e2setcost(20)
 
 -- distance, size
-e2function ranger rangerHull( number distance, vector size )
-	return ranger( self, 0, distance, 0, 0, 1, size )
+e2function ranger rangerHull(number distance, vector size)
+	return ranger(self, 0, distance, 0, 0, 1, size)
 end
 
 -- distance, mins, maxs
 e2function ranger rangerHull(distance, vector mins, vector maxs)
-	return ranger(self, 0, distance, 0, 0, 2, mins, maxs )
+	return ranger(self, 0, distance, 0, 0, 2, mins, maxs)
 end
 
 -- distance, xskew, yskew, size
@@ -567,23 +567,23 @@ e2function ranger rangerAngleHull(distance, xangle, yangle, vector mins, vector 
 end
 
 -- startpos, endpos, size
-e2function ranger rangerOffsetHull( vector startpos, vector endpos, vector size )
-	return ranger( self, 2, 0, startpos, endpos, 1, size )
+e2function ranger rangerOffsetHull(vector startpos, vector endpos, vector size)
+	return ranger(self, 2, 0, startpos, endpos, 1, size)
 end
 
 -- startpos, endpos, mins, maxs
-e2function ranger rangerOffsetHull( vector startpos, vector endpos, vector mins, vector maxs )
-	return ranger( self, 2, 0, startpos, endpos, 2, mins, maxs )
+e2function ranger rangerOffsetHull(vector startpos, vector endpos, vector mins, vector maxs)
+	return ranger(self, 2, 0, startpos, endpos, 2, mins, maxs)
 end
 
 -- distance, startpos, direction, size
-e2function ranger rangerOffsetHull( number distance, vector startpos, vector direction, vector size )
-	return ranger( self, 3, distance, startpos, direction, 1, size )
+e2function ranger rangerOffsetHull(number distance, vector startpos, vector direction, vector size)
+	return ranger(self, 3, distance, startpos, direction, 1, size)
 end
 
 -- distance, startpos, direction mins, maxs
-e2function ranger rangerOffsetHull( number distance, vector startpos, vector direction, vector mins, vector maxs )
-	return ranger( self, 3, distance, startpos, direction, 2, mins, maxs )
+e2function ranger rangerOffsetHull(number distance, vector startpos, vector direction, vector mins, vector maxs)
+	return ranger(self, 3, distance, startpos, direction, 2, mins, maxs)
 end
 
 -- Use util.TraceEntity for collison box trace

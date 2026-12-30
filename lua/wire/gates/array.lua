@@ -7,31 +7,31 @@ GateActions("Array")
 
 local types_defaults = {
 	NUMBER = 0,
-	ANGLE = Angle(0,0,0),
-	VECTOR = Vector(0,0,0),
+	ANGLE = Angle(0, 0, 0),
+	VECTOR = Vector(0, 0, 0),
 	STRING = "",
 	ENTITY = NULL,
 }
 
 local types_formats = {
 	NUMBER = function(x) return tostring(x) end,
-	ANGLE = function(x) return string.format("(%d,%d,%d)",x.p,x.r,x.y) end,
-	VECTOR = function(x) return string.format("(%d,%d,%d)",x.x,x.y,x.z) end,
+	ANGLE = function(x) return string.format("(%d,%d,%d)", x.p, x.r, x.y) end,
+	VECTOR = function(x) return string.format("(%d,%d,%d)", x.x, x.y, x.z) end,
 	STRING = function(x) return x end,
 	ENTITY = function(x) return tostring(x) end,
 }
 
 local types_compare = { -- used for array find gates.
-	ANGLE = function(a,b) return a.p == b.p and
+	ANGLE = function(a, b) return a.p == b.p and
 		a.y == b.y and
 		a.r == b.r end,
-	VECTOR = function(a,b) return a.x == b.x and
+	VECTOR = function(a, b) return a.x == b.x and
 		a.y == b.y and
 		a.z == b.z end,
 }
-local normal_compare = function(a,b) return a == b end
+local normal_compare = function(a, b) return a == b end
 
-for type_name, default in pairs( types_defaults ) do
+for type_name, default in pairs(types_defaults) do
 	local type_name2 = type_name
 	if type_name2 == "NUMBER" then type_name2 = "NORMAL" end
 	local compare = types_compare[type_name] or normal_compare
@@ -54,8 +54,8 @@ for type_name, default in pairs( types_defaults ) do
 
 			return var
 		end,
-		label = function(Out,r,index)
-			return string.format( "%s[%s] = %s", r, index, types_formats[type_name](Out) )
+		label = function(Out, r, index)
+			return string.format("%s[%s] = %s", r, index, types_formats[type_name](Out))
 		end,
 	}
 
@@ -66,18 +66,18 @@ for type_name, default in pairs( types_defaults ) do
 		inputtypes = { "ARRAY", type_name2 },
 		outputtypes = { "NORMAL" },
 		output = function(gate, r, value)
-			for i=1,#r do
+			for i = 1, #r do
 				if i > 10000 then return 0 end -- Stop iterating too much to prevent lag
 
 				local var = r[i]
 
-				if compare(var,value) then return i end
+				if compare(var, value) then return i end
 			end
 
 			return 0
 		end,
-		label = function(Out,r,index)
-			return string.format( "find(%s,%s) = %d", r, index, Out )
+		label = function(Out, r, index)
+			return string.format("find(%s,%s) = %d", r, index, Out)
 		end,
 	}
 
@@ -134,8 +134,8 @@ GateActions["array_gettype"] = {
 
 		return tp
 	end,
-	label = function(Out,r,index)
-		return string.format( "type(%s[%s]) = %s", r, index, Out )
+	label = function(Out, r, index)
+		return string.format("type(%s[%s]) = %s", r, index, Out)
 	end,
 }
 
@@ -147,7 +147,7 @@ GateActions["array_count"] = {
 	output = function(gate, r)
 		return #r
 	end,
-	label = function(Out,r,index)
-		return string.format( "#%s = %s", r, Out )
+	label = function(Out, r, index)
+		return string.format("#%s = %s", r, Out)
 	end,
 }

@@ -865,4 +865,3 @@ function ENT:AddDupeHooks()
 
 	g_dupeHooksAdded = true
 end
-

@@ -85,7 +85,7 @@ end
 -- Well, most of it is a nobrainer, but still helpful when you're just iterating and casting everything.
 castE2ValueToLuaValueTable = {
 	[TYPE_BOOL] = function(e2Value) -- from 'number'
-		if TypeID(e2Value)==TYPE_NUMBER then
+		if TypeID(e2Value) == TYPE_NUMBER then
 			return e2Value > 0
 		end
 
@@ -178,7 +178,7 @@ castE2ValueToLuaValueTable = {
 				if not isnumber(e2Value[i]) then return nil end
 			end
 
-			return Matrix({e2Value[1], e2Value[2], e2Value[3], e2Value[4]}, {e2Value[5], e2Value[6], e2Value[7], e2Value[8]}, {e2Value[9], e2Value[10], e2Value[11], e2Value[12]}, {e2Value[13], e2Value[14], e2Value[15], e2Value[16]})
+			return Matrix({ e2Value[1], e2Value[2], e2Value[3], e2Value[4] }, { e2Value[5], e2Value[6], e2Value[7], e2Value[8] }, { e2Value[9], e2Value[10], e2Value[11], e2Value[12] }, { e2Value[13], e2Value[14], e2Value[15], e2Value[16] })
 		end
 
 		return nil
@@ -218,7 +218,7 @@ function E2Lib.setSubMaterial(ent, index, material)
 	index = math.Clamp(index, 0, 255)
 	material = WireLib.IsValidMaterial(material)
 	ent:SetSubMaterial(index, material)
-	duplicator.StoreEntityModifier(ent, "submaterial", { ["SubMaterialOverride_"..index] = material })
+	duplicator.StoreEntityModifier(ent, "submaterial", { ["SubMaterialOverride_" .. index] = material })
 end
 
 ---@class E2Lambda
@@ -254,22 +254,22 @@ end
 
 -- Use these if you're calling lambdas externally, the context(ctx) is used for passing errors to the chip.
 function Function:UnsafeExtCall(args, ctx)
-	local success,ret = pcall(self.fn,args)
+	local success, ret = pcall(self.fn, args)
 	if success then
 		return ret
 	else
-		local _,msg,trace = E2Lib.unpackException(ret)
+		local _, msg, trace = E2Lib.unpackException(ret)
 		ctx.entity:Error("Expression 2 (" .. ctx.entity.name .. "): Runtime Lambda error '" .. msg .. "' at line " .. trace.start_line .. ", char " .. trace.start_col, "error in script")
 	end
 end
 
 function Function:ExtCall(args, types, ctx)
 	if self.arg_sig == types then
-		local success,ret = pcall(self.fn,args)
+		local success, ret = pcall(self.fn, args)
 		if success then
 			return ret
 		else
-			local _,msg,trace = E2Lib.unpackException(ret)
+			local _, msg, trace = E2Lib.unpackException(ret)
 			ctx.entity:Error("Expression 2 (" .. ctx.entity.name .. "): Runtime Lambda error '" .. msg .. "' at line " .. trace.start_line .. ", char " .. trace.start_col, "error in script")
 		end
 	else
@@ -435,7 +435,7 @@ end
 
 -- This function gets wrapped when CPPI is detected, see very end of this file
 local getOwnerEnabled = CreateConVar("wire_expression2_getowner", "1", FCVAR_ARCHIVE, "Whether or not to use :GetOwner() get the owner of an entity."):GetBool()
-cvars.AddChangeCallback( "wire_expression2_getowner", function(_, _, new) getOwnerEnabled = tobool(new) end)
+cvars.AddChangeCallback("wire_expression2_getowner", function(_, _, new) getOwnerEnabled = tobool(new) end)
 
 function E2Lib.getOwner(self, entity)
 	if entity == nil then return end
@@ -865,21 +865,21 @@ do
 
 	if SERVER then -- serverside stuff
 
-		util.AddNetworkString( "wire_expression2_server_send_extensions_list" )
-		util.AddNetworkString( "wire_expression2_client_request_print_extensions" )
-		util.AddNetworkString( "wire_expression2_client_request_set_extension_status" )
+		util.AddNetworkString("wire_expression2_server_send_extensions_list")
+		util.AddNetworkString("wire_expression2_client_request_print_extensions")
+		util.AddNetworkString("wire_expression2_client_request_set_extension_status")
 
 		function wire_expression2_PreLoadExtensions()
-			hook.Run( "Expression2_PreLoadExtensions" )
+			hook.Run("Expression2_PreLoadExtensions")
 			extensions = { status = {}, list = {}, prettyList = {}, documentation = {} }
-			local list = sql.Query( "SELECT * FROM wire_expression2_extensions" )
+			local list = sql.Query("SELECT * FROM wire_expression2_extensions")
 			if list then
 				for i = 1, #list do
-					local row = list[ i ]
-					E2Lib.SetExtensionStatus( row.name, row.enabled )
+					local row = list[i]
+					E2Lib.SetExtensionStatus(row.name, row.enabled)
 				end
 			else
-				sql.Query( "CREATE TABLE wire_expression2_extensions ( name VARCHAR(32) PRIMARY KEY, enabled BOOLEAN )" )
+				sql.Query("CREATE TABLE wire_expression2_extensions ( name VARCHAR(32) PRIMARY KEY, enabled BOOLEAN )")
 			end
 			extensions.save = true
 		end
@@ -888,10 +888,10 @@ do
 			name = WireLib.Trim(name):lower()
 			E2Lib.currentextension = name
 
-			if extensions.status[ name ] == nil then
-				E2Lib.SetExtensionStatus( name, default )
+			if extensions.status[name] == nil then
+				E2Lib.SetExtensionStatus(name, default)
 			end
-			extensions.list[ #extensions.list + 1 ] = name
+			extensions.list[#extensions.list + 1] = name
 
 			if description or warning then
 				extensions.documentation[name] = { Description = description, Warning = warning }
@@ -899,121 +899,121 @@ do
 
 			-- This line shouldn't be modified because it tells the parser that this extension is disabled,
 			-- thus making its functions not available in the E2 Editor (see function e2_include_pass2 in extloader.lua).
-			assert( extensions.status[ name ], "EXTENSION_DISABLED" )
+			assert(extensions.status[name], "EXTENSION_DISABLED")
 		end
 
-		function E2Lib.SetExtensionStatus( name, status )
+		function E2Lib.SetExtensionStatus(name, status)
 			name = WireLib.Trim(name):lower()
-			status = tobool( status )
-			extensions.status[ name ] = status
+			status = tobool(status)
+			extensions.status[name] = status
 			if extensions.save then
-				sql.Query( "REPLACE INTO wire_expression2_extensions ( name, enabled ) VALUES ( " .. sql.SQLStr( name ) .. ", " .. ( status and 1 or 0 ) .. " )" )
+				sql.Query("REPLACE INTO wire_expression2_extensions ( name, enabled ) VALUES ( " .. sql.SQLStr(name) .. ", " .. (status and 1 or 0) .. " )")
 			end
 		end
 
 		-- After using E2Lib.SetExtensionStatus in an external script, this function should be called.
 		-- Its purpose is to update the clientside autocomplete list for the concommands.
-		function E2Lib.UpdateClientsideExtensionsList( ply )
-			net.Start( "wire_expression2_server_send_extensions_list" )
+		function E2Lib.UpdateClientsideExtensionsList(ply)
+			net.Start("wire_expression2_server_send_extensions_list")
 			net.WriteTable(extensions)
-			if IsValid( ply ) then
-				net.Send( ply )
+			if IsValid(ply) then
+				net.Send(ply)
 			else
 				net.Broadcast()
 			end
 		end
 
 		local function buildPrettyList()
-			local function padLeft( str, len ) return (" "):rep( len - #str ) .. str end
-			local function padRight( str, len ) return str .. (" "):rep( len - #str ) end
-			local function padCenter( str, len ) return padRight( padLeft( str, math.floor( (len + #str) / 2 ) ), len ) end
+			local function padLeft(str, len) return (" "):rep(len - #str) .. str end
+			local function padRight(str, len) return str .. (" "):rep(len - #str) end
+			local function padCenter(str, len) return padRight(padLeft(str, math.floor((len + #str) / 2)), len) end
 
 			local list, column1, column2, columnsWidth = extensions.list, {}, {}, 0
 			for i = 1, #list do
-				local name = list[ i ]
+				local name = list[i]
 				if #name > columnsWidth then columnsWidth = #name end
-				if extensions.status[ name ] == true then column1[ #column1 + 1 ] = name else column2[ #column2 + 1 ] = name end
+				if extensions.status[name] == true then column1[#column1 + 1] = name else column2[#column2 + 1] = name end
 			end
 			local mainTitle, column1Title, column2Title = "E2 EXTENSIONS", "ENABLED", "DISABLED"
-			local maxWidth, maxRows = math.max( columnsWidth * 2, #column1Title + #column2Title, #mainTitle - 3 ), math.max( #column1, #column2 )
+			local maxWidth, maxRows = math.max(columnsWidth * 2, #column1Title + #column2Title, #mainTitle - 3), math.max(#column1, #column2)
 			if maxWidth % 2 ~= 0 then maxWidth = maxWidth + 1 end
 			columnsWidth = maxWidth / 2
 			maxWidth = maxWidth + 3
-			local delimiter =  " +-" .. ("-"):rep( columnsWidth ) .. "-+-" .. ("-"):rep( columnsWidth ) .. "-+"
+			local delimiter = " +-" .. ("-"):rep(columnsWidth) .. "-+-" .. ("-"):rep(columnsWidth) .. "-+"
 
 			list =
 			{
-				" +-" .. ("-"):rep( maxWidth ) .. "-+",
-				" | " .. padCenter( mainTitle, maxWidth ) .. " |",
+				" +-" .. ("-"):rep(maxWidth) .. "-+",
+				" | " .. padCenter(mainTitle, maxWidth) .. " |",
 				delimiter,
-				" | " .. padCenter( column1Title, columnsWidth ) .. " | " .. padCenter( column2Title, columnsWidth ) .. " |",
+				" | " .. padCenter(column1Title, columnsWidth) .. " | " .. padCenter(column2Title, columnsWidth) .. " |",
 				delimiter,
 			}
-			for i = 1, maxRows do list[ #list + 1 ] = " | " .. padRight( column1[ i ] or "", columnsWidth ) .. " | " .. padRight( column2[ i ] or "", columnsWidth ) .. " |" end
-			list[ #list + 1 ] = delimiter
+			for i = 1, maxRows do list[#list + 1] = " | " .. padRight(column1[i] or "", columnsWidth) .. " | " .. padRight(column2[i] or "", columnsWidth) .. " |" end
+			list[#list + 1] = delimiter
 
 			extensions.prettyList = list
 		end
 
-		function printExtensions( ply, str )
-			if IsValid( ply ) then
-				if str then ply:PrintMessage( 2, str ) end
-				for i = 1, #extensions.prettyList do ply:PrintMessage( 2, extensions.prettyList[ i ] ) end
+		function printExtensions(ply, str)
+			if IsValid(ply) then
+				if str then ply:PrintMessage(2, str) end
+				for i = 1, #extensions.prettyList do ply:PrintMessage(2, extensions.prettyList[i]) end
 			else
-				if str then print( str ) end
-				for i = 1, #extensions.prettyList do print( extensions.prettyList[ i ] ) end
+				if str then print(str) end
+				for i = 1, #extensions.prettyList do print(extensions.prettyList[i]) end
 			end
 		end
 
-		function conCommandSetExtensionStatus( ply, cmd, args )
-			if IsValid( ply ) and not ply:IsSuperAdmin() and not game.SinglePlayer() then
-				ply:PrintMessage( 2, "Sorry " .. ply:Name() .. ", you don't have access to this command." )
+		function conCommandSetExtensionStatus(ply, cmd, args)
+			if IsValid(ply) and not ply:IsSuperAdmin() and not game.SinglePlayer() then
+				ply:PrintMessage(2, "Sorry " .. ply:Name() .. ", you don't have access to this command.")
 				return
 			end
-			local name = args[ 1 ]
+			local name = args[1]
 			if name then
 				name = WireLib.Trim(name):lower()
-				if extensions.status[ name ] ~= nil then
-					local status = tobool( cmd:find( "enable" ) )
-					if extensions.status[ name ] == status then
-						local str = "Extension '" .. name .. "' is already " .. ( status and "enabled" or "disabled" ) .. "."
-						if IsValid( ply ) then ply:PrintMessage( 2, str ) else print( str ) end
+				if extensions.status[name] ~= nil then
+					local status = tobool(cmd:find("enable"))
+					if extensions.status[name] == status then
+						local str = "Extension '" .. name .. "' is already " .. (status and "enabled" or "disabled") .. "."
+						if IsValid(ply) then ply:PrintMessage(2, str) else print(str) end
 					else
-						E2Lib.SetExtensionStatus( name, status )
+						E2Lib.SetExtensionStatus(name, status)
 						E2Lib.UpdateClientsideExtensionsList()
-						local str = "E2 Extension '" .. name .. "' has been " .. ( status and "enabled" or "disabled" )
-						if not game.SinglePlayer() and IsValid( ply ) then MsgN( str .. " by " .. ply:Name() .. " (" .. ply:SteamID() .. ")." ) end
+						local str = "E2 Extension '" .. name .. "' has been " .. (status and "enabled" or "disabled")
+						if not game.SinglePlayer() and IsValid(ply) then MsgN(str .. " by " .. ply:Name() .. " (" .. ply:SteamID() .. ").") end
 						local canReloadNow = #player.GetAll() == 0
 						if canReloadNow then str = str .. ". Expression 2 will be reloaded now."  else str = str .. ". Expression 2 will be reloaded in 10 seconds." end
-						if IsValid( ply ) then ply:PrintMessage( 2, str ) else print( str ) end
-						if canReloadNow then wire_expression2_reload( ply ) else timer.Create( "E2_AutoReloadTimer", 10, 1, function() wire_expression2_reload( ply ) end ) end
+						if IsValid(ply) then ply:PrintMessage(2, str) else print(str) end
+						if canReloadNow then wire_expression2_reload(ply) else timer.Create("E2_AutoReloadTimer", 10, 1, function() wire_expression2_reload(ply) end) end
 					end
-				else printExtensions( ply, "Unknown extension '" .. name .. "'. Here is a list of available extensions:" ) end
-			else printExtensions( ply, "Usage: '" .. cmd .. " <name>'. Here is a list of available extensions:" ) end
+				else printExtensions(ply, "Unknown extension '" .. name .. "'. Here is a list of available extensions:") end
+			else printExtensions(ply, "Usage: '" .. cmd .. " <name>'. Here is a list of available extensions:") end
 		end
 
-		net.Receive( "wire_expression2_client_request_print_extensions",
-			function( _, ply )
-				printExtensions( ply )
+		net.Receive("wire_expression2_client_request_print_extensions",
+			function(_, ply)
+				printExtensions(ply)
 			end
 		)
 
-		net.Receive( "wire_expression2_client_request_set_extension_status",
-			function( _, ply )
-				conCommandSetExtensionStatus( ply, net.ReadString(), net.ReadTable() )
+		net.Receive("wire_expression2_client_request_set_extension_status",
+			function(_, ply)
+				conCommandSetExtensionStatus(ply, net.ReadString(), net.ReadTable())
 			end
 		)
 
-		hook.Add( "PlayerInitialSpawn", "wire_expression2_updateClientsideExtensions", E2Lib.UpdateClientsideExtensionsList )
+		hook.Add("PlayerInitialSpawn", "wire_expression2_updateClientsideExtensions", E2Lib.UpdateClientsideExtensionsList)
 
 		function wire_expression2_PostLoadExtensions()
-			table.sort( extensions.list, function( a, b ) return a < b end )
+			table.sort(extensions.list, function(a, b) return a < b end)
 			E2Lib.UpdateClientsideExtensionsList()
 			buildPrettyList()
 			if not wire_expression2_is_reload then -- only print once on startup, not on each reload.
 				printExtensions()
 			end
-			hook.Run( "Expression2_PostLoadExtensions" )
+			hook.Run("Expression2_PostLoadExtensions")
 		end
 
 	else -- clientside stuff
@@ -1021,18 +1021,18 @@ do
 		extensions = { status = {}, list = {} }
 
 		function printExtensions()
-			net.Start( "wire_expression2_client_request_print_extensions" )
+			net.Start("wire_expression2_client_request_print_extensions")
 			net.SendToServer()
 		end
 
-		function conCommandSetExtensionStatus( _, cmd, args )
-			net.Start( "wire_expression2_client_request_set_extension_status" )
-			net.WriteString( cmd )
-			net.WriteTable( args )
+		function conCommandSetExtensionStatus(_, cmd, args)
+			net.Start("wire_expression2_client_request_set_extension_status")
+			net.WriteString(cmd)
+			net.WriteTable(args)
 			net.SendToServer()
 		end
 
-		net.Receive( "wire_expression2_server_send_extensions_list", function()
+		net.Receive("wire_expression2_server_send_extensions_list", function()
 			extensions = net.ReadTable()
 		end)
 
@@ -1040,22 +1040,22 @@ do
 
 	-- shared stuff
 
-	local function makeAutoCompleteList( cmd, args )
+	local function makeAutoCompleteList(cmd, args)
 		args = WireLib.Trim(args):lower()
-		local status, list, tbl, j = tobool( cmd:find( "enable" ) ), extensions.list, {}, 1
+		local status, list, tbl, j = tobool(cmd:find("enable")), extensions.list, {}, 1
 		for i = 1, #list do
-			local name = list[ i ]
-			if extensions.status[ name ] ~= status and name:find( args ) then
-				tbl[ j ] = cmd .. " " .. name
+			local name = list[i]
+			if extensions.status[name] ~= status and name:find(args) then
+				tbl[j] = cmd .. " " .. name
 				j = j + 1
 			end
 		end
 		return tbl
 	end
 
-	concommand.Add( "wire_expression2_extension_enable", conCommandSetExtensionStatus, makeAutoCompleteList )
-	concommand.Add( "wire_expression2_extension_disable", conCommandSetExtensionStatus, makeAutoCompleteList )
-	concommand.Add( "wire_expression2_extensions", function( ply ) printExtensions( ply ) end )
+	concommand.Add("wire_expression2_extension_enable", conCommandSetExtensionStatus, makeAutoCompleteList)
+	concommand.Add("wire_expression2_extension_disable", conCommandSetExtensionStatus, makeAutoCompleteList)
+	concommand.Add("wire_expression2_extensions", function(ply) printExtensions(ply) end)
 
 end
 
@@ -1064,21 +1064,21 @@ end
 do
 	if SERVER then
 
-		util.AddNetworkString( "wire_expression2_client_request_reload" )
-		net.Receive( "wire_expression2_client_request_reload",
-			function( n, ply )
-				wire_expression2_reload( ply )
+		util.AddNetworkString("wire_expression2_client_request_reload")
+		net.Receive("wire_expression2_client_request_reload",
+			function(n, ply)
+				wire_expression2_reload(ply)
 			end
 		)
 
 	else
 
 		local function wire_expression2_reload()
-			net.Start( "wire_expression2_client_request_reload" )
+			net.Start("wire_expression2_client_request_reload")
 			net.SendToServer()
 		end
 
-		concommand.Add( "wire_expression2_reload", wire_expression2_reload )
+		concommand.Add("wire_expression2_reload", wire_expression2_reload)
 
 	end
 
@@ -1440,7 +1440,7 @@ function E2Lib.compileScript(code, owner)
 
 		local success, why = pcall(wire_expression2_CallHook, "construct", ctx)
 		if success then
-			success, why = pcall( script, ctx )
+			success, why = pcall(script, ctx)
 		end
 
 		-- Cleanup so hooks like runOnTick won't run after this call
@@ -1461,7 +1461,7 @@ function E2Lib.compileScript(code, owner)
 			if why == "exit" then
 				return true
 			elseif why == "perf" then
-				return false,  "tick quota exceeded (at line " .. trace.start_line .. ", char " .. trace.start_col .. ")"
+				return false, "tick quota exceeded (at line " .. trace.start_line .. ", char " .. trace.start_col .. ")"
 			elseif trace then
 				return false, "Runtime error: '" .. why .. "' at line " .. trace.start_line .. ", col " .. trace.start_col
 			else

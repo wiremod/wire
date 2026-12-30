@@ -12,14 +12,14 @@ local playerCounts = WireLib.RegisterPlayerTable()
 -- Returns the table being used to keep track of counts
 local function getCountHolder(self)
 	local ply = self.player
-	return IsValid( ply ) and playerCounts[ply] or self.data
+	return IsValid(ply) and playerCounts[ply] or self.data
 end
 
 local function clearCreatedConstraints(self)
 	if not shouldCleanup:GetBool() then return end
 
-	local data = getCountHolder( self )
-	for _, constraint in ipairs( data.allConstraints ) do
+	local data = getCountHolder(self)
+	for _, constraint in ipairs(data.allConstraints) do
 		if constraint:IsValid() then
 			constraint:Remove()
 		end
@@ -34,12 +34,12 @@ end
 
 registerCallback("construct", function(self)
 	-- Set up counts on both the E2 and the player in case the player is, or becomes invalid
-	setupCounts( self.data )
+	setupCounts(self.data)
 
 	local ply = self.player
-	if IsValid( ply ) then
+	if IsValid(ply) then
 		playerCounts[ply] = playerCounts[ply] or {}
-		setupCounts( playerCounts[ply] )
+		setupCounts(playerCounts[ply])
 	end
 
 	self.data.constraintUndos = true
@@ -75,7 +75,7 @@ end
 
 local function verifyConstraint(self, cons)
 	if cons ~= false then return true end
-	self:throw( "Constraint creation failed!", false )
+	self:throw("Constraint creation failed!", false)
 end
 
 local function setupEntConstraints(ent)
@@ -83,7 +83,7 @@ local function setupEntConstraints(ent)
 
 	if not entData then
 		local Ropes = {}
-		ent.E2Data = {Ropes = Ropes}
+		ent.E2Data = { Ropes = Ropes }
 
 		return Ropes
 	end
@@ -140,15 +140,15 @@ local function postCreate(self, const_type, const, rope)
 	-- Don't bother tracking the constraints if we won't clean them up
 	if not shouldCleanup:GetBool() then return end
 
-	local data = getCountHolder( self )
-	table_insert( data.allConstraints, const )
-	if rope then table_insert( data.allConstraints, rope ) end
+	local data = getCountHolder(self)
+	table_insert(data.allConstraints, const)
+	if rope then table_insert(data.allConstraints, rope) end
 end
 
 local function caps(text)
 	if text == "nocollide" then return "NoCollide" end
 	if text == "advballsocket" then return "AdvBallsocket" end
-	return text:sub(1,1):upper() .. text:sub(2):lower()
+	return text:sub(1, 1):upper() .. text:sub(2):lower()
 end
 
 -- All vectors are LOCAL positions relative to their corresponding entities
@@ -252,7 +252,7 @@ local function CalcElasticConsts(Phys1, Phys2, Ent1, Ent2)
 	elseif Ent2:IsWorld() then
 		minMass = Phys1:GetMass()
 	else
-		minMass = math_min( Phys1:GetMass(), Phys2:GetMass() )
+		minMass = math_min(Phys1:GetMass(), Phys2:GetMass())
 	end
 
 	local const = minMass * 100
@@ -264,25 +264,25 @@ end
 
 --  == Hydraulic ==
 local function createHydraulic(self, index, ent1, ent2, v1, v2, width, bone1, bone2, constant, damping, rdamping, mat, stretch, color)
-	if not checkEnts( self, ent1, ent2 ) then return end
-	if not checkCount( self, true ) then return end
-	local constraints = setupEntConstraints( ent1 )
+	if not checkEnts(self, ent1, ent2) then return end
+	if not checkCount(self, true) then return end
+	local constraints = setupEntConstraints(ent1)
 
 	local existing = constraints[index]
-	if IsValid( existing ) then existing:Remove() end
+	if IsValid(existing) then existing:Remove() end
 
 	if color ~= nil then
 		color = Color(color[1], color[2], color[3])
 	end
 	if not constant or not damping then
-		constant, damping = CalcElasticConsts( getBone(ent1,bone1), getBone(ent2,bone2), ent1, ent2 )
+		constant, damping = CalcElasticConsts(getBone(ent1, bone1), getBone(ent2, bone2), ent1, ent2)
 	end
 
-	local cons, rope = constraint.Elastic( ent1, ent2, bone1 or 0, bone2 or 0, v1, v2, constant, damping, rdamping or 0, mat ~= "" and mat or "cable/cable2", width and math.Clamp(width, 0, 50) or 1, stretch ~= 0, color )
-	if not verifyConstraint( self, cons ) then return end
+	local cons, rope = constraint.Elastic(ent1, ent2, bone1 or 0, bone2 or 0, v1, v2, constant, damping, rdamping or 0, mat ~= "" and mat or "cable/cable2", width and math.Clamp(width, 0, 50) or 1, stretch ~= 0, color)
+	if not verifyConstraint(self, cons) then return end
 
 	constraints[index] = cons
-	postCreate( self, "Hydraulic", cons, rope )
+	postCreate(self, "Hydraulic", cons, rope)
 end
 
 e2function void hydraulic(index, entity ent, vector v1, bone bone, vector v2, width)
@@ -346,27 +346,27 @@ end
 
 -- == Rope ==
 local function createRope(self, index, ent1, ent2, v1, v2, bone1, bone2, addlength, width, mat, rigid, color)
-	if not checkEnts( self, ent1, ent2 ) then return end
-	if not checkCount( self, true ) then return end
-	local constraints = setupEntConstraints( ent1 )
+	if not checkEnts(self, ent1, ent2) then return end
+	if not checkCount(self, true) then return end
+	local constraints = setupEntConstraints(ent1)
 
-	local length = ( ent1:LocalToWorld( v1 ) - ent2:LocalToWorld( v2 ) ):Length()
+	local length = (ent1:LocalToWorld(v1) - ent2:LocalToWorld(v2)):Length()
 
 	local existing = constraints[index]
-	if IsValid( existing ) then existing:Remove() end
+	if IsValid(existing) then existing:Remove() end
 
 	if color then
 		color = Color(color[1], color[2], color[3])
 	end
 
-	local cons, rope = constraint.Rope( ent1, ent2, bone1 or 0, bone2 or 0, v1, v2, length, addlength or 0, 0, width and math.Clamp(width, 0, 50) or 1, mat ~= "" and mat or "cable/rope", rigid ~= 0,  color )
-	if not verifyConstraint( self, cons ) then return end
+	local cons, rope = constraint.Rope(ent1, ent2, bone1 or 0, bone2 or 0, v1, v2, length, addlength or 0, 0, width and math.Clamp(width, 0, 50) or 1, mat ~= "" and mat or "cable/rope", rigid ~= 0, color)
+	if not verifyConstraint(self, cons) then return end
 
 	constraints[index] = cons
-	postCreate( self, "Rope", cons, rope )
+	postCreate(self, "Rope", cons, rope)
 end
 
-e2function void rope(index, entity ent1, vector v1, entity ent2, vector v2, addlength, width, string mat, rigid, vector color )
+e2function void rope(index, entity ent1, vector v1, entity ent2, vector v2, addlength, width, string mat, rigid, vector color)
 	createRope(self, index, ent1, ent2, v1, v2, 0, 0, addlength, width, mat, rigid, color)
 end
 
@@ -375,7 +375,7 @@ e2function void rope(index, entity ent, vector v1, bone bone, vector v2)
 	createRope(self, index, ent, entBone, v1, v2, 0, index)
 end
 
-e2function void rope(index, entity ent, vector v1, bone bone, vector v2, addlength, width, string mat, rigid, vector color )
+e2function void rope(index, entity ent, vector v1, bone bone, vector v2, addlength, width, string mat, rigid, vector color)
 	local entBone, index = isValidBone(bone)
 	createRope(self, index, ent, entBone, v1, v2, 0, index, addlength, width, mat, rigid, color)
 end
@@ -386,7 +386,7 @@ e2function void rope(index, bone bone1, vector v1, bone bone2, vector v2)
 	createRope(self, index, ent1, ent2, v1, v2, index1, index2)
 end
 
-e2function void rope(index, bone bone1, vector v1, bone bone2, vector v2, addlength, width, string mat, rigid, vector color )
+e2function void rope(index, bone bone1, vector v1, bone bone2, vector v2, addlength, width, string mat, rigid, vector color)
 	local ent1, index1 = isValidBone(bone1)
 	local ent2, index2 = isValidBone(bone2)
 	createRope(self, index, ent1, ent2, v1, v2, index1, index2, addlength, width, mat, rigid, color)
@@ -403,7 +403,7 @@ e2function void rope(index, entity ent1, vector v1, entity ent2, vector v2, addl
 end
 
 --- Creates a rope between <ent1> and <ent2> at vector positions local to each ent, with <addlength> additional length, <width> width, and <mat> material.
-e2function void rope(index, entity ent1, vector v1, entity ent2, vector v2, addlength, width, string mat, rigid )
+e2function void rope(index, entity ent1, vector v1, entity ent2, vector v2, addlength, width, string mat, rigid)
 	createRope(self, index, ent1, ent2, v1, v2, 0, 0, addlength, width, mat, rigid)
 end
 
@@ -479,15 +479,15 @@ __e2setcost(30)
 
 -- == Sliders ==
 local function createSlider(self, ent1, ent2, v1, v2, width, bone1, bone2, mat, color)
-	if not checkEnts( self, ent1, ent2 ) then return end
-	if not checkCount( self, true ) then return end
+	if not checkEnts(self, ent1, ent2) then return end
+	if not checkCount(self, true) then return end
 
 	if color then
-		color = Color(color[1],color[2],color[3],255)
+		color = Color(color[1], color[2], color[3], 255)
 	end
 
-	local cons, rope = constraint.Slider( ent1, ent2, bone1 or 0, bone2 or 0, v1, v2, width and math.Clamp(width, 0, 50) or 1, mat ~= "" and mat or "cable/cable2", color )
-	if not verifyConstraint( self, cons ) then return end
+	local cons, rope = constraint.Slider(ent1, ent2, bone1 or 0, bone2 or 0, v1, v2, width and math.Clamp(width, 0, 50) or 1, mat ~= "" and mat or "cable/cable2", color)
+	if not verifyConstraint(self, cons) then return end
 
 	postCreate(self, "Slider", cons, rope)
 end
@@ -650,10 +650,10 @@ e2function void entity:constraintBreak(entity ent2)
 	local consts = this.Constraints or ent2.Constraints
 	if not consts then return end
 
-	for _, v in ipairs( consts ) do
+	for _, v in ipairs(consts) do
 		if v:IsValid() then
 			local case1 = v.Ent1 == this and v.Ent2 == ent2
-			local case2 = case1 or ( v.Ent1 == ent2 and v.Ent2 == this )
+			local case2 = case1 or (v.Ent1 == ent2 and v.Ent2 == this)
 
 			if case1 or case2 then v:Remove() end
 		end
@@ -675,12 +675,12 @@ e2function void entity:constraintBreak(string consType, entity ent2)
 	local consts = this.Constraints or ent2.Constraints
 	if not consts then return end
 
-	consType = caps( consType )
-	for _, v in ipairs( consts ) do
+	consType = caps(consType)
+	for _, v in ipairs(consts) do
 		if v:IsValid() then
 			local correctType = v.Type == consType
-			local case1 = correctType and ( v.Ent1 == this and v.Ent2 == ent2 )
-			local case2 = correctType and ( case1 or ( v.Ent1 == ent2 and v.Ent2 == this ) )
+			local case1 = correctType and (v.Ent1 == this and v.Ent2 == ent2)
+			local case2 = correctType and (case1 or (v.Ent1 == ent2 and v.Ent2 == this))
 
 			if case1 or case2 then
 				v:Remove()

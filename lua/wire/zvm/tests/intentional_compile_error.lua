@@ -1,6 +1,6 @@
 local Test = {}
 
-function Test.Run(CPU,TestSuite)
+function Test.Run(CPU, TestSuite)
 	return TestSuite.Compile("MOV R0,", nil, Test.CompileSucceed)
 end
 

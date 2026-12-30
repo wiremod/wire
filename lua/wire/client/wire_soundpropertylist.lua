@@ -5,10 +5,10 @@ local PANEL = {}
 
 local max_char_count = 200 -- Name length limit
 
-AccessorFunc( PANEL, "m_strSearchPattern", 		"SearchPattern" ) -- Pattern to search for.
-AccessorFunc( PANEL, "m_strSelectedSound", 		"SelectedSound" ) -- Pattern to search for.
-AccessorFunc( PANEL, "m_nListSpeed", 			"ListSpeed" ) -- how many items to list an once
-AccessorFunc( PANEL, "m_nMaxItems",				"MaxItems" ) -- how may items at maximum
+AccessorFunc(PANEL, "m_strSearchPattern", "SearchPattern") -- Pattern to search for.
+AccessorFunc(PANEL, "m_strSelectedSound", "SelectedSound") -- Pattern to search for.
+AccessorFunc(PANEL, "m_nListSpeed", "ListSpeed") -- how many items to list an once
+AccessorFunc(PANEL, "m_nMaxItems", "MaxItems") -- how may items at maximum
 
 local function IsInString(strSource, strPattern)
 	if (not strPattern) then return true end
@@ -46,7 +46,7 @@ local function GenerateList(self, strPattern)
 		if (not IsValid(self.SearchProgress)) then return false end
 
 		self.SearchProgress:SetFraction(k / soundcount)
-		self.SearchProgressLabel:SetText("Searching... ("..math.Round(k / soundcount * 100).." %)")
+		self.SearchProgressLabel:SetText("Searching... (" .. math.Round(k / soundcount * 100) .. " %)")
 		self.SearchProgressLabel:SizeToContents()
 		self.SearchProgressLabel:Center()
 
@@ -183,7 +183,7 @@ function PANEL:ClearList()
 end
 
 function PANEL:AddItem(...)
-	local itemtable = {...}
+	local itemtable = { ... }
 	local item = itemtable[2]
 
 	if (not isstring(item) or item == "") then return end

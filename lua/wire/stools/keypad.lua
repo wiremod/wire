@@ -1,9 +1,9 @@
-WireToolSetup.setCategory( "Input, Output" )
-WireToolSetup.open( "keypad", "Keypad", "gmod_wire_keypad", nil, "Keypads" )
+WireToolSetup.setCategory("Input, Output")
+WireToolSetup.open("keypad", "Keypad", "gmod_wire_keypad", nil, "Keypads")
 
 if CLIENT then
-	language.Add( "tool."..TOOL.Mode..".name", TOOL.Name.." Tool (Wire)" )
-	language.Add( "tool."..TOOL.Mode..".desc", "Signals whether a player entered the correct access code" )
+	language.Add("tool." .. TOOL.Mode .. ".name", TOOL.Name .. " Tool (Wire)")
+	language.Add("tool." .. TOOL.Mode .. ".desc", "Signals whether a player entered the correct access code")
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 
 	WireToolSetup.setToolMenuIcon("icon16/key.png")
@@ -28,11 +28,11 @@ if SERVER then
 		return true
 	end
 
-	function TOOL:MakeEnt( ply, model, Ang, trace )
-		return self:CheckPassword() and WireLib.MakeWireEnt( ply, {Class = self.WireClass, Pos=trace.HitPos, Angle=Ang, Model=model}, self:GetConVars() )
+	function TOOL:MakeEnt(ply, model, Ang, trace)
+		return self:CheckPassword() and WireLib.MakeWireEnt(ply, { Class = self.WireClass, Pos = trace.HitPos, Angle = Ang, Model = model }, self:GetConVars())
 	end
 
-	function TOOL:LeftClick_Update( trace )
+	function TOOL:LeftClick_Update(trace)
 		if self:CheckPassword() then trace.Entity:Setup(self:GetConVars()) end
 	end
 end

@@ -19,7 +19,7 @@ if CLIENT then
 		if not path.Entity:IsValid() then return end
 		path.Name = net.ReadString()
 		path.Width = net.ReadFloat()
-		if path.Width<=0 then
+		if path.Width <= 0 then
 			if path.Entity.WirePaths then
 				path.Entity.WirePaths[path.Name] = nil
 			end
@@ -61,7 +61,7 @@ local function TransmitPath(input, ply)
 	local color = input.Color
 	net.WriteEntity(input.Entity)
 	net.WriteString(input.Name)
-	if not input.Src or input.Width<=0 then
+	if not input.Src or input.Width <= 0 then
 		net.WriteFloat(0)
 	else
 		net.WriteFloat(input.Width)

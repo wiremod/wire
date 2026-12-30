@@ -1,6 +1,6 @@
-CreateClientConVar( "wire_expression2_print_max", 15, true, true )
-CreateClientConVar( "wire_expression2_print_max_length", 1000, true, true )
-CreateClientConVar( "wire_expression2_print_delay", 0.3, true, true )
+CreateClientConVar("wire_expression2_print_max", 15, true, true)
+CreateClientConVar("wire_expression2_print_max_length", 1000, true, true)
+CreateClientConVar("wire_expression2_print_delay", 0.3, true, true)
 local cvar_warn = CreateClientConVar("wire_expression2_printcolor_warn", 1, true, true, "Shows a warning when someone uses printColorDriver on you")
 
 local not_warned = not game.SinglePlayer()

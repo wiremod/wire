@@ -1,6 +1,6 @@
 local Test = {}
 
-function Test.Run(CPU,TestSuite)
+function Test.Run(CPU, TestSuite)
 	TestSuite.Compile("MOV R0,6 ADD R0,R0 MUL R0,2 DB 0", "internal", nil, Test.CompileError)
 	-- end result of the above code should be R0 = 24
 	local buff = TestSuite.GetCompileBuffer()
@@ -10,7 +10,7 @@ function Test.Run(CPU,TestSuite)
 
 	-- ipairs won't index 0 and the cpu compile buffer uses 0
 	for i = 0, #buff do
-		IOBus.InPorts[#buff-i] = buff[i]
+		IOBus.InPorts[#buff - i] = buff[i]
 	end
 
 	-- JMPF jumps to 0 IP, CS = (code length+1)*-1 because first index of IOBus is "cell -1" of extern read/write

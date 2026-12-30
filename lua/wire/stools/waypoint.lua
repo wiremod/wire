@@ -1,9 +1,9 @@
-WireToolSetup.setCategory( "Detection/Beacon" )
-WireToolSetup.open( "waypoint", "Waypoint", "gmod_wire_waypoint", nil, "Waypoints" )
+WireToolSetup.setCategory("Detection/Beacon")
+WireToolSetup.open("waypoint", "Waypoint", "gmod_wire_waypoint", nil, "Waypoints")
 
-if ( CLIENT ) then
-	language.Add( "Tool.wire_waypoint.name", "Waypoint Beacon Tool (Wire)" )
-	language.Add( "Tool.wire_waypoint.desc", "Directs a Beacon Sensor to the next waypoint when it comes within range" )
+if (CLIENT) then
+	language.Add("Tool.wire_waypoint.name", "Waypoint Beacon Tool (Wire)")
+	language.Add("Tool.wire_waypoint.desc", "Directs a Beacon Sensor to the next waypoint when it comes within range")
 	TOOL.Information = {
 		{ name = "left_0", stage = 0, text = "Create/Update " .. TOOL.Name },
 		{ name = "right_0", stage = 0, text = "Link to next waypoint" },
@@ -11,10 +11,10 @@ if ( CLIENT ) then
 		{ name = "left_1", stage = 1, text = "Select waypoint to go to after this one" },
 	}
 
-	WireToolSetup.setToolMenuIcon( "icon16/flag_red.png" )
+	WireToolSetup.setToolMenuIcon("icon16/flag_red.png")
 end
 WireToolSetup.BaseLang()
-WireToolSetup.SetupMax( 30 )
+WireToolSetup.SetupMax(30)
 
 TOOL.ClientConVar = {
 	model = "models/props_lab/powerbox02d.mdl",
@@ -32,8 +32,8 @@ end
 function TOOL:LeftClick(trace)
 	if (not trace.HitPos) then return false end
 	if (trace.Entity:IsPlayer()) then return false end
-	if ( CLIENT ) then return true end
-	if not util.IsValidPhysicsObject( trace.Entity, trace.PhysicsBone ) then return false end
+	if (CLIENT) then return true end
+	if not util.IsValidPhysicsObject(trace.Entity, trace.PhysicsBone) then return false end
 
 	local ply = self:GetOwner()
 
@@ -52,12 +52,12 @@ function TOOL:LeftClick(trace)
 		return
 	end
 
-	local ent = self:LeftClick_Make( trace, ply )
+	local ent = self:LeftClick_Make(trace, ply)
 	if isbool(ent) then return ent end
-	local ret = self:LeftClick_PostMake( ent, ply, trace )
+	local ret = self:LeftClick_PostMake(ent, ply, trace)
 
 	-- Auto-link (itsbth)
-	if ( self.OldWaypoint and self.OldWaypoint:IsValid() and self:GetClientNumber("alink") == 1 ) then
+	if (self.OldWaypoint and self.OldWaypoint:IsValid() and self:GetClientNumber("alink") == 1) then
 		self.OldWaypoint:SetNextWaypoint(ent)
 	end
 	self.OldWaypoint = ent
@@ -90,7 +90,7 @@ end
 
 function TOOL.BuildCPanel(panel)
 	ModelPlug_AddToCPanel(panel, "Misc_Tools", "wire_waypoint")
-	panel:NumSlider("Range:","wire_waypoint_range",1,2000,2)
-	panel:CheckBox("Auto-link previous","wire_waypoint_alink")
+	panel:NumSlider("Range:", "wire_waypoint_range", 1, 2000, 2)
+	panel:CheckBox("Auto-link previous", "wire_waypoint_alink")
 	panel:CheckBox("Create Flat to Surface", "wire_waypoint_createflat")
 end

@@ -1,6 +1,6 @@
 
-AddCSLuaFile( "cl_init.lua" )
-AddCSLuaFile( "shared.lua" )
+AddCSLuaFile("cl_init.lua")
+AddCSLuaFile("shared.lua")
 
 include('shared.lua')
 
@@ -9,9 +9,9 @@ DEFINE_BASECLASS("base_wire_entity")
 ENT.WireDebugName = "HUD Indicator"
 
 function ENT:Initialize()
-	self:PhysicsInit( SOLID_VPHYSICS )
-	self:SetMoveType( MOVETYPE_VPHYSICS )
-	self:SetSolid( SOLID_VPHYSICS )
+	self:PhysicsInit(SOLID_VPHYSICS)
+	self:SetMoveType(MOVETYPE_VPHYSICS)
+	self:SetSolid(SOLID_VPHYSICS)
 
 	self.A = 0
 	self.AR = 0
@@ -45,16 +45,16 @@ function ENT:Setup(a, ar, ag, ab, aa, b, br, bg, bb, ba, material, showinhud, hu
 	self:SetMaterial(material)
 
 	local ttable = {
-		a	= a,
-		ar	= ar,
-		ag	= ag,
-		ab	= ab,
-		aa	= aa,
-		b	= b,
-		br	= br,
-		bg	= bg,
-		bb	= bb,
-		ba	= ba,
+		a = a,
+		ar = ar,
+		ag = ag,
+		ab = ab,
+		aa = aa,
+		b = b,
+		br = br,
+		bg = bg,
+		bb = bb,
+		ba = ba,
 		material = material,
 		showinhud = showinhud,
 		huddesc = huddesc,
@@ -64,7 +64,7 @@ function ENT:Setup(a, ar, ag, ab, aa, b, br, bg, bb, ba, material, showinhud, hu
 		allowhook = allowhook,
 		fullcircleangle = fullcircleangle
 	}
-	table.Merge(self:GetTable(), ttable )
+	table.Merge(self:GetTable(), ttable)
 
 	self:HUDSetup(showinhud, huddesc, hudaddname, hudshowvalue, hudstyle, allowhook, fullcircleangle)
 end
@@ -147,8 +147,8 @@ function ENT:SetupHUDStyle(hudstyle, rplayer)
 
 	if (hudstyle == 2) then -- Percent Bar
 		-- Send as string (there should be a way to send colors)
-		local ainfo = self.AR.."|"..self.AG.."|"..self.AB
-		local binfo = self.BR.."|"..self.BG.."|"..self.BB
+		local ainfo = self.AR .. "|" .. self.AG .. "|" .. self.AB
+		local binfo = self.BR .. "|" .. self.BG .. "|" .. self.BB
 		umsg.Start("HUDIndicatorStylePercent", pl)
 			umsg.Short(self:EntIndex())
 			umsg.String(ainfo)
@@ -172,7 +172,7 @@ function ENT:RegisterPlayer(ply, hookhidehud, podonly)
 	if not self.RegisteredPlayers[plyuid] then
 		self.RegisteredPlayers[plyuid] = { ply = ply, hookhidehud = hookhidehud, podonly = podonly }
 		-- This is used to check for pod-only status in ClientCheckRegister()
-		self:SetNWBool( plyuid, util.tobool(podonly) )
+		self:SetNWBool(plyuid, util.tobool(podonly))
 	end
 
 	umsg.Start("HUDIndicatorRegister", ply)
@@ -213,13 +213,13 @@ end
 
 function ENT:TriggerInput(iname, value)
 	if (iname == "A") then
-		local factor = math.Clamp((value-self.A)/(self.B-self.A), 0, 1)
+		local factor = math.Clamp((value - self.A) / (self.B - self.A), 0, 1)
 		self:ShowOutput(factor, value)
 
-		local r = math.Clamp((self.BR-self.AR)*factor+self.AR, 0, 255)
-		local g = math.Clamp((self.BG-self.AG)*factor+self.AG, 0, 255)
-		local b = math.Clamp((self.BB-self.AB)*factor+self.AB, 0, 255)
-		local a = math.Clamp((self.BA-self.AA)*factor+self.AA, 0, 255)
+		local r = math.Clamp((self.BR - self.AR) * factor + self.AR, 0, 255)
+		local g = math.Clamp((self.BG - self.AG) * factor + self.AG, 0, 255)
+		local b = math.Clamp((self.BB - self.AB) * factor + self.AB, 0, 255)
+		local a = math.Clamp((self.BA - self.AA) * factor + self.AA, 0, 255)
 		self:SetColor(Color(r, g, b, a))
 	elseif (iname == "HideHUD") then
 		if (self.PrevHideHUD == (value > 0)) then return end
@@ -232,14 +232,14 @@ end
 
 function ENT:ShowOutput(factor, value)
 	if (factor ~= self.PrevOutput) then
-		self:SetOverlayText( self.PrefixText .. string.format("%.1f", (factor * 100)) .. "%" )
+		self:SetOverlayText(self.PrefixText .. string.format("%.1f", (factor * 100)) .. "%")
 		self.PrevOutput = factor
 
 		local rf = RecipientFilter()
 		local pl = self:GetPlayer()
 
 		-- RecipientFilter will contain all registered players
-		for index,rplayer in pairs(self.RegisteredPlayers) do
+		for index, rplayer in pairs(self.RegisteredPlayers) do
 			if (rplayer.ply and rplayer.ply:IsValid()) then
 				if rplayer.ply ~= pl or (self.ShowInHUD or self.PodPly == pl) then
 					rf:AddPlayer(rplayer.ply)
@@ -262,7 +262,7 @@ function ENT:SendHUDInfo(hidehud)
 	-- Sends information to player
 	local pl = self:GetPlayer()
 
-	for index,rplayer in pairs(self.RegisteredPlayers) do
+	for index, rplayer in pairs(self.RegisteredPlayers) do
 		if (IsValid(rplayer.ply)) then
 			if rplayer.ply ~= pl or (self.ShowInHUD or self.PodPly == pl) then
 				umsg.Start("HUDIndicatorHideHUD", rplayer.ply)
@@ -306,7 +306,7 @@ function ENT:LinkEnt(pod)
 	self.Pod = pod
 	self.PodPly = ply
 
-	WireLib.SendMarks(self, {pod})
+	WireLib.SendMarks(self, { pod })
 
 	return true
 end

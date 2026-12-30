@@ -6,9 +6,9 @@ ENT.WireDebugName = "Turret"
 
 if CLIENT then return end
 
-local num_enabled = CreateConVar("wire_turret_numbullets_enabled", 1, {FCVAR_NOTIFY, FCVAR_ARCHIVE}, "Enable or Disable the numbullets function of wire turrets")
-local tracer_enabled = CreateConVar("wire_turret_tracer_enabled", 1, {FCVAR_NOTIFY, FCVAR_ARCHIVE}, "Enable or disable the tracer per x bullet function of wire turrets")
-local min_delay = CreateConVar("wire_turret_delay_minimum", 0.01, {FCVAR_NOTIFY, FCVAR_ARCHIVE}, "Set the minimum allowed value for wire turrets")
+local num_enabled = CreateConVar("wire_turret_numbullets_enabled", 1, { FCVAR_NOTIFY, FCVAR_ARCHIVE }, "Enable or Disable the numbullets function of wire turrets")
+local tracer_enabled = CreateConVar("wire_turret_tracer_enabled", 1, { FCVAR_NOTIFY, FCVAR_ARCHIVE }, "Enable or disable the tracer per x bullet function of wire turrets")
+local min_delay = CreateConVar("wire_turret_delay_minimum", 0.01, { FCVAR_NOTIFY, FCVAR_ARCHIVE }, "Set the minimum allowed value for wire turrets")
 
 function ENT:Initialize()
 	self:PhysicsInit(SOLID_VPHYSICS)
@@ -18,7 +18,7 @@ function ENT:Initialize()
 
 	self.NextShoot = 0
 	self.Firing = false
-	self.BulletTable = {Num = 1, Spread = Vector(0, 0, 0), Tracer = 1, TracerName = "Tracer", Force = 0, Damage = 0, Inflictor = self }
+	self.BulletTable = { Num = 1, Spread = Vector(0, 0, 0), Tracer = 1, TracerName = "Tracer", Force = 0, Damage = 0, Inflictor = self }
 	self.BulletCallback = function(attacker, trace, dmg) WireLib.TriggerOutput(self, "Bullet", trace) WireLib.TriggerOutput(self, "HitEntity", trace.Entity) end
 
 	-- Not all entities have an 1 attachment

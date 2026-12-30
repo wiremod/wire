@@ -199,7 +199,7 @@ e2function number string:unicodeLength()
 	local length = 0
 	local i = 1
 	while i <= #this do
-		local byte = string_byte (this, i)
+		local byte = string_byte(this, i)
 		if byte >= 240 then
 			i = i + 4
 		elseif byte >= 224 then
@@ -310,16 +310,16 @@ __e2setcost(2)
 
 --- Splits the string into an array, along the boundaries formed by the string <pattern>. See also [[string.Explode]]
 e2function array string:explode(string delim)
-	local ret = string_Explode( delim, this )
+	local ret = string_Explode(delim, this)
 	self.prf = self.prf + #ret * 0.3 + #this * 0.1
 	return ret
 end
 
 __e2setcost(5)
 
-e2function array string:explodeRE( string delim )
+e2function array string:explodeRE(string delim)
 	self.prf = self.prf + #this * 0.1
-	local ok, ret = pcall(function() WireLib.CheckRegex(this, delim) return string_Explode( delim, this, true ) end)
+	local ok, ret = pcall(function() WireLib.CheckRegex(this, delim) return string_Explode(delim, this, true) end)
 	if not ok then
 		return self:throw(ret, {})
 	end
@@ -358,22 +358,22 @@ __e2setcost(10)
 
 --- runs [[string.match]](<this>, <pattern>) and returns the sub-captures as an array. Prints malformed pattern errors to the chat area.
 e2function array string:match(string pattern)
-	local args = {pcall(function() WireLib.CheckRegex(this, pattern) return string_match(this, pattern) end)}
+	local args = { pcall(function() WireLib.CheckRegex(this, pattern) return string_match(this, pattern) end) }
 	if not args[1] then
 		return self:throw(args[2], {})
 	else
-		table_remove( args, 1) -- Remove "OK" boolean
+		table_remove(args, 1) -- Remove "OK" boolean
 		return args or {}
 	end
 end
 
 --- runs [[string.match]](<this>, <pattern>, <position>) and returns the sub-captures as an array. Prints malformed pattern errors to the chat area.
 e2function array string:match(string pattern, position)
-	local args = {pcall(function() WireLib.CheckRegex(this, pattern) return string_match(this, pattern, position) end)}
+	local args = { pcall(function() WireLib.CheckRegex(this, pattern) return string_match(this, pattern, position) end) }
 	if not args[1] then
 		return self:throw(args[2], {})
 	else
-		table_remove( args, 1 ) -- Remove "OK" boolean
+		table_remove(args, 1) -- Remove "OK" boolean
 		return args or {}
 	end
 end
@@ -382,13 +382,13 @@ end
 -- (By Divran)
 local newE2Table = E2Lib.newE2Table
 
-local function gmatch( self, this, pattern )
+local function gmatch(self, this, pattern)
 	local ret = newE2Table()
 	local num = 0
-	local iter = string_gmatch( this, pattern )
+	local iter = string_gmatch(this, pattern)
 	local v
 	while true do
-		v = {iter()}
+		v = { iter() }
 		if not v or #v == 0 then break end
 		num = num + 1
 		ret.n[num] = v
@@ -415,7 +415,7 @@ end
 --- runs [[string.gmatch]](<this>, <pattern>, <position>) and returns the captures in an array in a table. Prints malformed pattern errors to the chat area.
 -- (By Divran)
 e2function table string:gmatch(string pattern, position)
-	this = this:Right( -position-1 )
+	this = this:Right(-position - 1)
 	local ok, ret = pcall(function() WireLib.CheckRegex(this, pattern) return gmatch(self, this, pattern) end)
 	if not ok then
 		return self:throw(ret, newE2Table())

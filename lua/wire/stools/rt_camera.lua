@@ -6,11 +6,11 @@ if CLIENT then
 	language.Add("tool.wire_rt_camera.desc", "Provides a live camera feed for RT Screens")
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 
-	WireToolSetup.setToolMenuIcon( "icon16/camera.png" )
+	WireToolSetup.setToolMenuIcon("icon16/camera.png")
 end
 
 WireToolSetup.BaseLang()
-WireToolSetup.SetupMax( 20 )
+WireToolSetup.SetupMax(20)
 
 TOOL.ClientConVar = {
 	default_fov = "80",
@@ -54,7 +54,7 @@ function TOOL.BuildCPanel(panel)
 
 	panel:Button("Apply player-specific changes", "wire_rt_camera_recreate")
 	panel:NumSlider("Rendering slowdown", "wire_rt_camera_skip_frame_per_camera", 0, 3, 2)
-	panel:Help("The greater this value, the greater your FPS is and the lesser FPS of the cameras is.\n"..
-		"Technically, it is amount of camera renders to skip per one rendered camera.\n"..
+	panel:Help("The greater this value, the greater your FPS is and the lesser FPS of the cameras is.\n" ..
+		"Technically, it is amount of camera renders to skip per one rendered camera.\n" ..
 		"Fractional values work too. Set to 0 to disable.")
 end

@@ -5,17 +5,17 @@ ENT.PrintName = "Improved RT Camera"
 ENT.WireDebugName = "Improved RT Camera"
 
 function ENT:Initialize()
-	if ( SERVER ) then
-		self:PhysicsInit( SOLID_VPHYSICS )
-		self:SetMoveType( MOVETYPE_VPHYSICS )
-		self:SetSolid( SOLID_VPHYSICS )
-		self:DrawShadow( false )
+	if (SERVER) then
+		self:PhysicsInit(SOLID_VPHYSICS)
+		self:SetMoveType(MOVETYPE_VPHYSICS)
+		self:SetSolid(SOLID_VPHYSICS)
+		self:DrawShadow(false)
 
 		-- Don't collide with the player
-		self:SetCollisionGroup( COLLISION_GROUP_WEAPON )
+		self:SetCollisionGroup(COLLISION_GROUP_WEAPON)
 
 		--self.health = rtcam.cameraHealth
-		self.Inputs = Wire_CreateInputs( self, {"Active", "FOV"} )
+		self.Inputs = Wire_CreateInputs(self, { "Active", "FOV" })
 	end
 
 	self.IsObserved = false
@@ -41,9 +41,9 @@ function ENT:SetupDataTables()
 	end
 end
 
-function ENT:TriggerInput( name, value )
+function ENT:TriggerInput(name, value)
 	if name == "FOV" then
-		self:SetCamFOV( math.Clamp( value, 10, 120 ) )
+		self:SetCamFOV(math.Clamp(value, 10, 120))
 	elseif name == "Active" then
 		self:SetActive(value ~= 0)
 	end
@@ -121,8 +121,8 @@ if CLIENT then
 	end
 
 	local function CreateRTName(index)
-		return "improvedrtcamera_rt_"..tostring(index).."_"..cvar_filtering:GetString().."_"
-			..cvar_resolution_h:GetString().."x"..cvar_resolution_w:GetString()..
+		return "improvedrtcamera_rt_" .. tostring(index) .. "_" .. cvar_filtering:GetString() .. "_"
+			.. cvar_resolution_h:GetString() .. "x" .. cvar_resolution_w:GetString() ..
 			(cvar_hdr:GetInt() and "_hdr" or "_ldr")
 	end
 

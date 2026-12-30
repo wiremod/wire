@@ -2,49 +2,49 @@ if not E2Helper then return end
 
 local name, short, type, typeid
 timer.Simple(0.1, function()
-	for k, v in pairs( wire_expression_types ) do
+	for k, v in pairs(wire_expression_types) do
 		if k == "NORMAL" then k = "NUMBER" end
 
-		name = k:sub(1,1) .. k:sub(2):lower()
+		name = k:sub(1, 1) .. k:sub(2):lower()
 		short = name:Left(3)
 		type = name:lower()
 		typeid = v[1]
 		-- tables
-		E2Helper.Descriptions["insert"..name.."(t:n"..typeid..")"] = "Inserts the variable at the specified position. Moves all other indexes up one step to compensate"
-		E2Helper.Descriptions["remove"..name.."(t:n)"] = "Removes the variable at the specified numerical index, with the specified type, and returns it. All sequential keys will be moved down to fill the gap"
-		E2Helper.Descriptions["remove"..name.."(t:s)"] = "Removes the variable at the specified string index, with the specified type, and returns it"
-		E2Helper.Descriptions["pop"..name.."(t:)"] = "Removes and returns the last variable"
-		E2Helper.Descriptions["push"..name.."(t:"..typeid..")"] = "Adds the variable to the end of the table"
-		E2Helper.Descriptions["unshift"..name.."(t:"..typeid..")"] = "Adds the data to the beginning of the table. Will move all other entries up one step to compensate"
+		E2Helper.Descriptions["insert" .. name .. "(t:n" .. typeid .. ")"] = "Inserts the variable at the specified position. Moves all other indexes up one step to compensate"
+		E2Helper.Descriptions["remove" .. name .. "(t:n)"] = "Removes the variable at the specified numerical index, with the specified type, and returns it. All sequential keys will be moved down to fill the gap"
+		E2Helper.Descriptions["remove" .. name .. "(t:s)"] = "Removes the variable at the specified string index, with the specified type, and returns it"
+		E2Helper.Descriptions["pop" .. name .. "(t:)"] = "Removes and returns the last variable"
+		E2Helper.Descriptions["push" .. name .. "(t:" .. typeid .. ")"] = "Adds the variable to the end of the table"
+		E2Helper.Descriptions["unshift" .. name .. "(t:" .. typeid .. ")"] = "Adds the data to the beginning of the table. Will move all other entries up one step to compensate"
 		-- arrays
-		E2Helper.Descriptions["insert"..name.."(r:n"..typeid..")"] = "Inserts the variable at the specified position. Moves all other indexes up one step to compensate"
-		E2Helper.Descriptions["set"..name.."(r:n"..typeid..")"] = "Sets a variable at specified index. Deprecated, use R[N,"..type.."] = X instead"
-		E2Helper.Descriptions[type.."(r:n)"] = "Returns the "..type.." stored in the array under specified index. Deprecated, use R[N,"..type.."] instead"
-		E2Helper.Descriptions["pop"..name.."(r:)"] = "Deletes and returns the last entry in the array. Be sure not to use popNumber() on a vector or similar, as the data may be lost"
-		E2Helper.Descriptions["push"..name.."(r:"..typeid..")"] = "Saves the data at the end of the array"
-		E2Helper.Descriptions["unshift"..name.."(r:"..typeid..")"] = "Adds the data to the beginning of the array. Will move all other entries up one address"
-		E2Helper.Descriptions["shift"..name.."(r:)"] = "Deletes and returns the first element of the array, moving other entries down one address to compensate"
-		E2Helper.Descriptions["remove"..name.."(r:n)"] = "Deletes and returns the specified entry, moving subsequent entries down to compensate"
+		E2Helper.Descriptions["insert" .. name .. "(r:n" .. typeid .. ")"] = "Inserts the variable at the specified position. Moves all other indexes up one step to compensate"
+		E2Helper.Descriptions["set" .. name .. "(r:n" .. typeid .. ")"] = "Sets a variable at specified index. Deprecated, use R[N," .. type .. "] = X instead"
+		E2Helper.Descriptions[type .. "(r:n)"] = "Returns the " .. type .. " stored in the array under specified index. Deprecated, use R[N," .. type .. "] instead"
+		E2Helper.Descriptions["pop" .. name .. "(r:)"] = "Deletes and returns the last entry in the array. Be sure not to use popNumber() on a vector or similar, as the data may be lost"
+		E2Helper.Descriptions["push" .. name .. "(r:" .. typeid .. ")"] = "Saves the data at the end of the array"
+		E2Helper.Descriptions["unshift" .. name .. "(r:" .. typeid .. ")"] = "Adds the data to the beginning of the array. Will move all other entries up one address"
+		E2Helper.Descriptions["shift" .. name .. "(r:)"] = "Deletes and returns the first element of the array, moving other entries down one address to compensate"
+		E2Helper.Descriptions["remove" .. name .. "(r:n)"] = "Deletes and returns the specified entry, moving subsequent entries down to compensate"
 		-- gvars
-		E2Helper.Descriptions["gRemoveAll"..name.."s()"] = "Removes all variables of the "..type.." type in your non-shared table"
-		E2Helper.Descriptions["gRemoveAll"..name.."s(s)"] = "Removes all variables of the "..type.." type in your non-shared table in group S"
-		E2Helper.Descriptions["gDeleteAll"..short.."()"] = "Exactly the same as gRemoveAll"..name.."s(S) (Except it removes in the group set by gSetGroup instead of using the group as an argument)"
-		E2Helper.Descriptions["gDelete"..short.."(s)"] = "Removes and returns the variable of the "..type.." type at the index S in the current group"
-		E2Helper.Descriptions["gDelete"..short.."(n)"] = "Exactly the same as gDelete"..short.."(N:toString())"
-		E2Helper.Descriptions["gGet"..short.."(s)"] = "Gets a variable of the "..type.." type from index S in the current group"
-		E2Helper.Descriptions["gGet"..short.."(n)"] = "Exactly the same as gGet"..short.."(N:toString())"
-		E2Helper.Descriptions["gSet"..short.."(s"..typeid..")"] = "Sets a variable of the "..type.." type at index S in the current group"
-		E2Helper.Descriptions["gSet"..short.."(n"..typeid..")"] = "Exactly the same as gSet"..short.."(N:toString(),"..type..")"
-		E2Helper.Descriptions["remove"..name.."(xgt:s)"] = "Removes and returns the variable of the "..type.." type at the index S"
+		E2Helper.Descriptions["gRemoveAll" .. name .. "s()"] = "Removes all variables of the " .. type .. " type in your non-shared table"
+		E2Helper.Descriptions["gRemoveAll" .. name .. "s(s)"] = "Removes all variables of the " .. type .. " type in your non-shared table in group S"
+		E2Helper.Descriptions["gDeleteAll" .. short .. "()"] = "Exactly the same as gRemoveAll" .. name .. "s(S) (Except it removes in the group set by gSetGroup instead of using the group as an argument)"
+		E2Helper.Descriptions["gDelete" .. short .. "(s)"] = "Removes and returns the variable of the " .. type .. " type at the index S in the current group"
+		E2Helper.Descriptions["gDelete" .. short .. "(n)"] = "Exactly the same as gDelete" .. short .. "(N:toString())"
+		E2Helper.Descriptions["gGet" .. short .. "(s)"] = "Gets a variable of the " .. type .. " type from index S in the current group"
+		E2Helper.Descriptions["gGet" .. short .. "(n)"] = "Exactly the same as gGet" .. short .. "(N:toString())"
+		E2Helper.Descriptions["gSet" .. short .. "(s" .. typeid .. ")"] = "Sets a variable of the " .. type .. " type at index S in the current group"
+		E2Helper.Descriptions["gSet" .. short .. "(n" .. typeid .. ")"] = "Exactly the same as gSet" .. short .. "(N:toString()," .. type .. ")"
+		E2Helper.Descriptions["remove" .. name .. "(xgt:s)"] = "Removes and returns the variable of the " .. type .. " type at the index S"
 		-- self-aware
-		E2Helper.Descriptions["ioGetInput"..name.."(s)"] = "Get the value of the input S of the E2"
-		E2Helper.Descriptions["ioSetOutput(s"..typeid..")"] = "Trigger the output S of the E2 with the "..type.." value"
-		E2Helper.Descriptions["select(n"..typeid.."...)"] = "Returns the Nth value given after the index, "..type.."'s zero element otherwise. If you mix types, the behaviour is undefined"
+		E2Helper.Descriptions["ioGetInput" .. name .. "(s)"] = "Get the value of the input S of the E2"
+		E2Helper.Descriptions["ioSetOutput(s" .. typeid .. ")"] = "Trigger the output S of the E2 with the " .. type .. " value"
+		E2Helper.Descriptions["select(n" .. typeid .. "...)"] = "Returns the Nth value given after the index, " .. type .. "'s zero element otherwise. If you mix types, the behaviour is undefined"
 		-- datasignals
-		E2Helper.Descriptions["dsGet"..name.."()"] = "Returns the received "..type
+		E2Helper.Descriptions["dsGet" .. name .. "()"] = "Returns the received " .. type
 		-- wirelink
-		E2Helper.Descriptions[type.."(xwl:s)"] = "Returns the "..type.." from the specified address of linked component. Deprecated, use XWL[S,"..type.."] instead"
-		E2Helper.Descriptions["set"..name.."(xwl:s"..typeid..")"] = "Sets the component's input of the specified name equal to specified "..type..". Deprecated, use XWL[S,"..type.."] = X instead"
+		E2Helper.Descriptions[type .. "(xwl:s)"] = "Returns the " .. type .. " from the specified address of linked component. Deprecated, use XWL[S," .. type .. "] instead"
+		E2Helper.Descriptions["set" .. name .. "(xwl:s" .. typeid .. ")"] = "Sets the component's input of the specified name equal to specified " .. type .. ". Deprecated, use XWL[S," .. type .. "] = X instead"
 	end
 end)
 
@@ -1878,7 +1878,7 @@ E2Helper.Descriptions["effectCanPlay(s)"] = "Same as effectCanPlay(), but also c
 
 -- Interpolations
 
-for _, v in ipairs {"OutElastic","OutCirc","InOutQuint","InCubic","InOutCubic","InOutBounce","InOutSine","OutQuad","InOutCirc","InElastic","OutBack","InQuint","InSine","InBounce","InQuart","OutSine","OutExpo","InOutExpo","InQuad","InOutElastic","InOutQuart","InExpo","OutCubic","OutQuint","OutBounce","InCirc","InBack","InOutQuad","OutQuart","InOutBack"} do
+for _, v in ipairs { "OutElastic", "OutCirc", "InOutQuint", "InCubic", "InOutCubic", "InOutBounce", "InOutSine", "OutQuad", "InOutCirc", "InElastic", "OutBack", "InQuint", "InSine", "InBounce", "InQuart", "OutSine", "OutExpo", "InOutExpo", "InQuad", "InOutElastic", "InOutQuart", "InExpo", "OutCubic", "OutQuint", "OutBounce", "InCirc", "InBack", "InOutQuad", "OutQuart", "InOutBack" } do
 	E2Helper.Descriptions["ease" .. v .. "(n)"] = "Performs " .. v .. " interpolation on the argument. You can see how all of these interpolation functions look here: https://imgur.com/XZPgymK"
 end
 

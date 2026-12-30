@@ -26,7 +26,7 @@ local invalid_filename_chars = {
 -- overwritten commands
 function Editor:Init()
 	-- don't use any of the default DFrame UI components
-	for _, v in pairs(self:GetChildren()) do v:Remove()	end
+	for _, v in pairs(self:GetChildren()) do v:Remove() end
 	self.Title = ""
 	self.subTitle = ""
 	self.LastClick = 0
@@ -571,9 +571,9 @@ function Editor:InitComponents()
 
 	-- addComponent( panel, x, y, w, h )
 	-- if x, y, w, h is minus, it will stay relative to right or buttom border
-	self.C.Close = self:addComponent(vgui.Create("DButton", self), -45-4, 0, 45, 22) -- Close button
-	self.C.Inf = self:addComponent(vgui.CreateFromTable(DMenuButton, self), -45-4-26, 0, 24, 22) -- Info button
-	self.C.ConBut = self:addComponent(vgui.CreateFromTable(DMenuButton, self), -45-4-24-26, 0, 24, 22) -- Control panel open/close
+	self.C.Close = self:addComponent(vgui.Create("DButton", self), -45 - 4, 0, 45, 22) -- Close button
+	self.C.Inf = self:addComponent(vgui.CreateFromTable(DMenuButton, self), -45 - 4 - 26, 0, 24, 22) -- Info button
+	self.C.ConBut = self:addComponent(vgui.CreateFromTable(DMenuButton, self), -45 - 4 - 24 - 26, 0, 24, 22) -- Control panel open/close
 
 	self.C.Divider = vgui.Create("DHorizontalDivider", self)
 
@@ -623,7 +623,7 @@ function Editor:InitComponents()
 	self.C.TabHolder:SetPadding(1)
 
 	self.C.Menu:SetHeight(24)
-	self.C.Menu:DockPadding(2,2,2,2)
+	self.C.Menu:DockPadding(2, 2, 2, 2)
 
 	self.C.SaE:SetSize(80, 20)
 	self.C.SaE:Dock(RIGHT)
@@ -651,18 +651,18 @@ function Editor:InitComponents()
 
 	self.C.Sav:SetImage("icon16/disk.png")
 	self.C.Sav.DoClick = function(button) self:SaveFile(self:GetChosenFile()) end
-	self.C.Sav:SetTooltip( "Save" )
+	self.C.Sav:SetTooltip("Save")
 
 	self.C.NewTab:SetImage("icon16/page_white_add.png")
 	self.C.NewTab.DoClick = function(button) self:NewTab() end
-	self.C.NewTab:SetTooltip( "New tab" )
+	self.C.NewTab:SetTooltip("New tab")
 
 	self.C.CloseTab:SetImage("icon16/page_white_delete.png")
 	self.C.CloseTab.DoClick = function(button) self:CloseTab() end
-	self.C.CloseTab:SetTooltip( "Close tab" )
+	self.C.CloseTab:SetTooltip("Close tab")
 
 	self.C.Reload:SetImage("icon16/page_refresh.png")
-	self.C.Reload:SetTooltip( "Refresh file" )
+	self.C.Reload:SetTooltip("Refresh file")
 	self.C.Reload.DoClick = function(button)
 		self:LoadFile(self:GetChosenFile(), false)
 		self:UpdateActiveTabTitle()
@@ -683,7 +683,7 @@ function Editor:InitComponents()
 	self.C.Helper:SetVisible(false)
 	self.C.Helper:SetTitle("FPGA Help")
 	self.C.Helper:SetScreenLock(true)
-	local html = vgui.Create("DHTML" , self.C.Helper)
+	local html = vgui.Create("DHTML", self.C.Helper)
 	html:Dock(FILL)
 	html:OpenURL("https://wiremod.github.io/Miscellaneous/fpgahelp.html")
 	html:SetAllowLua(false)
@@ -691,7 +691,7 @@ function Editor:InitComponents()
 	self.C.Help = vgui.Create("Button", self.C.Menu)
 	self.C.Help:SetSize(80, 20)
 	self.C.Help:Dock(RIGHT)
-	self.C.Help:DockMargin(0,0,20,0)
+	self.C.Help:DockMargin(0, 0, 20, 0)
 	self.C.Help:SetText("Help")
 	self.C.Help.DoClick = function()
 		self.C.Helper:SetVisible(true)
@@ -757,7 +757,7 @@ function Editor:AddControlPanelTab(label, icon, tooltip)
 	local ret = frame.TabHolder:AddSheet(label, panel, icon, false, false, tooltip)
 	local old = ret.Tab.OnMousePressed
 	function ret.Tab.OnMousePressed(...)
-		timer.Simple(0.1,function() frame:ResizeAll() end) -- timers solve everything
+		timer.Simple(0.1, function() frame:ResizeAll() end) -- timers solve everything
 		old(...)
 	end
 
@@ -937,7 +937,7 @@ end
 function Editor:SaveTabs()
 	local strtabs = ""
 	local tabs = {}
-	for i=1, self:GetNumTabs() do
+	for i = 1, self:GetNumTabs() do
 		local chosenfile = self:GetEditor(i).chosenfile
 		if chosenfile and chosenfile ~= "" and not tabs[chosenfile] then
 			strtabs = strtabs .. chosenfile .. ";"
@@ -1044,9 +1044,9 @@ end
 
 function Editor:GetCopyData()
 	if self.copyBuffer then
-		return {self.copyBuffer, self.copyOffset}
+		return { self.copyBuffer, self.copyOffset }
 	else
-		return {nil, nil}
+		return { nil, nil }
 	end
 end
 

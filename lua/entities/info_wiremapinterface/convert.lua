@@ -104,7 +104,7 @@ local g_supportedTypesById = {
 		wireType = "VECTOR2",
 
 		toHammer = function(_, wireValue)
-			wireValue = wireValue or {0, 0}
+			wireValue = wireValue or { 0, 0 }
 
 			local x = tonumber(wireValue[1] or 0) or 0
 			local y = tonumber(wireValue[2] or 0) or 0
@@ -118,7 +118,7 @@ local g_supportedTypesById = {
 			x = tonumber(x or 0) or 0
 			y = tonumber(y or 0) or 0
 
-			return {x, y}
+			return { x, y }
 		end,
 
 		wireIsEqual = isEqualList,
@@ -154,7 +154,7 @@ local g_supportedTypesById = {
 		wireType = "VECTOR4",
 
 		toHammer = function(_, wireValue)
-			local val = wireValue or {0, 0, 0, 0}
+			local val = wireValue or { 0, 0, 0, 0 }
 
 			local x = tonumber(val[1] or 0) or 0
 			local y = tonumber(val[2] or 0) or 0
@@ -172,7 +172,7 @@ local g_supportedTypesById = {
 			z = tonumber(z or 0) or 0
 			w = tonumber(w or 0) or 0
 
-			return {x, y, z, w}
+			return { x, y, z, w }
 		end,
 
 		wireIsEqual = isEqualList,
@@ -278,4 +278,3 @@ function ENT:GetWireTypenameByTypeId(typeId)
 
 	return typeData.wireType
 end
-

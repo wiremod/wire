@@ -1,16 +1,16 @@
-WireToolSetup.setCategory( "Memory" )
-WireToolSetup.open( "cd_ray", "CD Ray", "gmod_wire_cd_ray", nil, "CD Rays" )
+WireToolSetup.setCategory("Memory")
+WireToolSetup.open("cd_ray", "CD Ray", "gmod_wire_cd_ray", nil, "CD Rays")
 
-if ( CLIENT ) then
-	language.Add( "Tool.wire_cd_ray.name", "CD Ray Tool (Wire)" )
-	language.Add( "Tool.wire_cd_ray.desc", "Reads or writes data where the beam hits a CD Disk" )
-	language.Add( "sboxlimit_wire_cd_rays", "You've hit CD Rays limit!" )
+if (CLIENT) then
+	language.Add("Tool.wire_cd_ray.name", "CD Ray Tool (Wire)")
+	language.Add("Tool.wire_cd_ray.desc", "Reads or writes data where the beam hits a CD Disk")
+	language.Add("sboxlimit_wire_cd_rays", "You've hit CD Rays limit!")
 	TOOL.Information = {
 		{ name = "left", text = "Create/Update " .. TOOL.Name },
 		{ name = "right", text = "Create CD lock (to keep CD in same spot)" },
 	}
 
-	WireToolSetup.setToolMenuIcon( "icon16/cd_burn.png" )
+	WireToolSetup.setToolMenuIcon("icon16/cd_burn.png")
 end
 
 WireToolSetup.BaseLang()
@@ -20,10 +20,10 @@ if (SERVER) then
 	CreateConVar('sbox_maxwire_cd_locks', 20)
 end
 
-TOOL.ClientConVar[ "model" ] = "models/jaanus/wiretool/wiretool_beamcaster.mdl"
-TOOL.ClientConVar[ "lockmodel" ] = "models/venompapa/wirecdlock.mdl"
-TOOL.ClientConVar[ "Range" ] = "64"
-TOOL.ClientConVar[ "DefaultZero" ] = "0"
+TOOL.ClientConVar["model"] = "models/jaanus/wiretool/wiretool_beamcaster.mdl"
+TOOL.ClientConVar["lockmodel"] = "models/venompapa/wirecdlock.mdl"
+TOOL.ClientConVar["Range"] = "64"
+TOOL.ClientConVar["DefaultZero"] = "0"
 
 if SERVER then
 	function TOOL:GetConVars()
@@ -37,15 +37,15 @@ end
 function TOOL:RightClick(trace)
 	if (not trace.HitPos) then return false end
 	if (trace.Entity:IsPlayer()) then return false end
-	if ( CLIENT ) then return true end
+	if (CLIENT) then return true end
 
 	local ply = self:GetOwner()
 
-	if ( trace.Entity:IsValid() and trace.Entity:GetClass() == "gmod_wire_cd_lock" ) then
+	if (trace.Entity:IsValid() and trace.Entity:GetClass() == "gmod_wire_cd_lock") then
 		return true
 	end
 
-	if ( not self:GetSWEP():CheckLimit( "wire_cd_locks" ) ) then return false end
+	if (not self:GetSWEP():CheckLimit("wire_cd_locks")) then return false end
 
 	local Ang = trace.HitNormal:Angle()
 	Ang.pitch = Ang.pitch + 90
@@ -54,28 +54,28 @@ function TOOL:RightClick(trace)
 	local defZero = (self:GetClientNumber("DefaultZero") ~= 0)
 	local model = self:GetClientInfo("lockmodel")
 
-	if not util.IsValidModel( model ) or not util.IsValidProp( model ) then return end
+	if not util.IsValidModel(model) or not util.IsValidProp(model) then return end
 
-	local wire_cd_lock = WireLib.MakeWireEnt(ply, {Class = "gmod_wire_cd_lock", Pos=trace.HitPos, Angle=Ang, Model=model})
+	local wire_cd_lock = WireLib.MakeWireEnt(ply, { Class = "gmod_wire_cd_lock", Pos = trace.HitPos, Angle = Ang, Model = model })
 
 	local min = wire_cd_lock:OBBMins()
-	wire_cd_lock:SetPos( trace.HitPos - trace.HitNormal * min.z )
+	wire_cd_lock:SetPos(trace.HitPos - trace.HitNormal * min.z)
 
 	local const = WireLib.Weld(wire_cd_lock, trace.Entity, trace.PhysicsBone, true)
 
 	undo.Create("Wire Data CD Locky")
-		undo.AddEntity( wire_cd_lock )
-		undo.AddEntity( const )
-		undo.SetPlayer( ply )
+		undo.AddEntity(wire_cd_lock)
+		undo.AddEntity(const)
+		undo.SetPlayer(ply)
 	undo.Finish()
 
-	ply:AddCleanup( "wire_cd_locks", wire_cd_lock )
-	ply:AddCleanup( "wire_cd_locks", const )
+	ply:AddCleanup("wire_cd_locks", wire_cd_lock)
+	ply:AddCleanup("wire_cd_locks", const)
 
 	return true
 end
 
 function TOOL.BuildCPanel(panel)
-	WireDermaExts.ModelSelect(panel, "wire_cd_ray_Model", list.Get( "Wire_Laser_Tools_Models" ), 1)
-	panel:NumSlider("Range","wire_cd_ray_Range",1,512,2)
+	WireDermaExts.ModelSelect(panel, "wire_cd_ray_Model", list.Get("Wire_Laser_Tools_Models"), 1)
+	panel:NumSlider("Range", "wire_cd_ray_Range", 1, 512, 2)
 end

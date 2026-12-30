@@ -1,6 +1,6 @@
 AddCSLuaFile()
-DEFINE_BASECLASS( "base_wire_entity" )
-ENT.PrintName		= "Wire CD Disk"
+DEFINE_BASECLASS("base_wire_entity")
+ENT.PrintName = "Wire CD Disk"
 ENT.WireDebugName = "CD"
 
 if CLIENT then return end -- No more client
@@ -29,11 +29,11 @@ function ENT:BuildDupeInfo()
 	info["DiskMemory"] = {}
 
 	local dataptr = 0
-	for k,v in pairs(self.DiskMemory) do
+	for k, v in pairs(self.DiskMemory) do
 		info["DiskMemory"][k] = dataptr
-		info["DiskData"..dataptr] = {}
-		for k2,v2 in pairs(self.DiskMemory[k]) do
-			info["DiskData"..dataptr][k2] = isnumber(v2) and v2 or 0
+		info["DiskData" .. dataptr] = {}
+		for k2, v2 in pairs(self.DiskMemory[k]) do
+			info["DiskData" .. dataptr][k2] = isnumber(v2) and v2 or 0
 		end
 		dataptr = dataptr + 1
 	end
@@ -50,10 +50,10 @@ function ENT:ApplyDupeInfo(ply, ent, info, GetEntByID)
 	self:SetSkin(info.Skin or 0)
 	self.DiskMemory = {}
 
-	for k,v in pairs(info["DiskMemory"]) do
+	for k, v in pairs(info["DiskMemory"]) do
 		local dataptr = info["DiskMemory"][k]
 			self.DiskMemory[k] = {}
-		for k2,v2 in pairs(info["DiskData"..dataptr]) do
+		for k2, v2 in pairs(info["DiskData" .. dataptr]) do
 			self.DiskMemory[k][k2] = isnumber(v2) and v2 or 0
 		end
 	end
@@ -65,26 +65,26 @@ function ENT:Setup(precision, iradius, skin)
 	local min = self:OBBMins()
 	local max = self:OBBMaxs()
 
-	if precision then self.Precision = math.floor(math.Clamp(precision,1,64)) end
-	if iradius then self.IRadius = math.max(iradius,0) end
+	if precision then self.Precision = math.floor(math.Clamp(precision, 1, 64)) end
+	if iradius then self.IRadius = math.max(iradius, 0) end
 	if skin then self.Skin = skin self:SetSkin(skin) end
 
 	self.StackStartHeight = -min.z
 
-	self.DiskStacks = math.max(1,math.floor((max.z - min.z) / self.Precision)+1)
-	self.DiskTracks = math.floor(0.5*math.min(max.x - min.x,max.y - min.y) / self.Precision)
+	self.DiskStacks = math.max(1, math.floor((max.z - min.z) / self.Precision) + 1)
+	self.DiskTracks = math.floor(0.5 * math.min(max.x - min.x, max.y - min.y) / self.Precision)
 
 	self.DiskSectors = 0
 	self.TrackSectors = {}
 	self.FirstTrack = math.floor((self.IRadius) / self.Precision)
-	for i=self.FirstTrack,self.DiskTracks-1 do
+	for i = self.FirstTrack, self.DiskTracks - 1 do
 		self.TrackSectors[i] = self.DiskSectors
-		self.DiskSectors = self.DiskSectors + math.floor(2*3.1415926*i) + 1
+		self.DiskSectors = self.DiskSectors + math.floor(2 * 3.1415926 * i) + 1
 	end
 
-	self.DiskVolume = self.DiskSectors*self.DiskStacks
+	self.DiskVolume = self.DiskSectors * self.DiskStacks
 	self.BytesPerBlock = 512--*self.Precision
-	self.DiskSize = self.DiskSectors*self.BytesPerBlock
+	self.DiskSize = self.DiskSectors * self.BytesPerBlock
 
 --	print("Precision: "..(self.Precision))
 --	print("H: "..(max.z - min.z))
@@ -98,8 +98,8 @@ function ENT:Setup(precision, iradius, skin)
 end
 
 function ENT:ShowOutput()
-	self:SetOverlayText("Effective size (per stack): "..self.DiskSize.." bytes ("..math.floor(self.DiskSize/1024).." kb)\n"..
-		"Tracks: "..self.DiskTracks.."\nSectors: "..self.DiskSectors.."\nStacks: "..self.DiskStacks)
+	self:SetOverlayText("Effective size (per stack): " .. self.DiskSize .. " bytes (" .. math.floor(self.DiskSize / 1024) .. " kb)\n" ..
+		"Tracks: " .. self.DiskTracks .. "\nSectors: " .. self.DiskSectors .. "\nStacks: " .. self.DiskStacks)
 end
 
 duplicator.RegisterEntityClass("gmod_wire_cd_disk", WireLib.MakeWireEnt, "Data", "Precision", "IRadius", "Skin")

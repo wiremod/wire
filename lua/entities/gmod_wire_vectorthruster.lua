@@ -1,55 +1,55 @@
 AddCSLuaFile()
-DEFINE_BASECLASS( "base_wire_entity" )
-ENT.PrintName       = "Wire Vector Thruster"
+DEFINE_BASECLASS("base_wire_entity")
+ENT.PrintName = "Wire Vector Thruster"
 ENT.WantsTranslucency = true
-ENT.WireDebugName	= "Vector Thruster"
+ENT.WireDebugName = "Vector Thruster"
 
-function ENT:SetEffect( name )
-	self:SetNWString( "Effect", name )
-	self.neteffect = WireLib.ThrusterNetEffects[ name ]
+function ENT:SetEffect(name)
+	self:SetNWString("Effect", name)
+	self.neteffect = WireLib.ThrusterNetEffects[name]
 end
 function ENT:GetEffect()
-	return self:GetNWString( "Effect" )
+	return self:GetNWString("Effect")
 end
 
-function ENT:SetOn( boolon )
+function ENT:SetOn(boolon)
 	if (self:IsOn() ~= boolon) then
 		if (boolon) then
 			if self.soundname then
-				self:StopSound( self.soundname )
-				self:EmitSound( self.soundname )
+				self:StopSound(self.soundname)
+				self:EmitSound(self.soundname)
 			end
 		else
 			if self.soundname then
-				self:StopSound( self.soundname )
+				self:StopSound(self.soundname)
 			end
 		end
-		self:SetNWBool( "vecon", boolon, true )
+		self:SetNWBool("vecon", boolon, true)
 	end
 end
 function ENT:IsOn()
-	return self:GetNWBool( "vecon" )
+	return self:GetNWBool("vecon")
 end
 
-function ENT:SetMode( v )
-	self:SetNWInt( "vecmode", v, true )
+function ENT:SetMode(v)
+	self:SetNWInt("vecmode", v, true)
 end
 function ENT:GetMode()
-	return self:GetNWInt( "vecmode" )
+	return self:GetNWInt("vecmode")
 end
 
-function ENT:SetOffset( v )
-	self:SetNWVector( "Offset", v, true )
+function ENT:SetOffset(v)
+	self:SetNWVector("Offset", v, true)
 end
-function ENT:GetOffset( name )
-	return self:GetNWVector( "Offset" )
+function ENT:GetOffset(name)
+	return self:GetNWVector("Offset")
 end
 
-function ENT:SetNormal( v )
-	self:SetNWVector( "vec", v )
+function ENT:SetNormal(v)
+	self:SetNWVector("vec", v)
 end
 function ENT:GetNormal()
-	return self:GetNWVector( "vec" )
+	return self:GetNWVector("vec")
 end
 
 if CLIENT then
@@ -58,7 +58,7 @@ if CLIENT then
 		self.EffectAvg = 0
 
 		local mx, mn = self:GetRenderBounds()
-		self:SetRenderBounds(mn + Vector(0,0,128), mx, 0)
+		self:SetRenderBounds(mn + Vector(0, 0, 128), mx, 0)
 	end
 
 	function ENT:DrawTranslucent(flags)
@@ -90,11 +90,11 @@ end
 -- Server
 
 function ENT:Initialize()
-	self:PhysicsInit( SOLID_VPHYSICS )
-	self:SetMoveType( MOVETYPE_VPHYSICS )
-	self:SetSolid( SOLID_VPHYSICS )
+	self:PhysicsInit(SOLID_VPHYSICS)
+	self:SetMoveType(MOVETYPE_VPHYSICS)
+	self:SetSolid(SOLID_VPHYSICS)
 
-	self:DrawShadow( false )
+	self:DrawShadow(false)
 
 	self.X = 0
 	self.Y = 0
@@ -109,7 +109,7 @@ function ENT:Initialize()
 	self.ForceAngular = vector_origin
 
 	local max = self:OBBMaxs()
-	self.ThrustOffset = Vector( 0, 0, max.z )
+	self.ThrustOffset = Vector(0, 0, max.z)
 
 	local phys = self:GetPhysicsObject()
 	if (phys:IsValid()) then
@@ -147,12 +147,12 @@ function ENT:CalcForce(phys)
 		self.Z = math.cos(self.pitch) * math.sin(self.yaw)
 	end
 
-	local ThrusterWorldForce = Vector( -self.X, -self.Y, -self.Z )
+	local ThrusterWorldForce = Vector(-self.X, -self.Y, -self.Z)
 
 	if (self.mode == 0) then
-		ThrusterWorldForce = phys:LocalToWorldVector( ThrusterWorldForce )
+		ThrusterWorldForce = phys:LocalToWorldVector(ThrusterWorldForce)
 	elseif (self.mode == 2) then
-		ThrusterWorldForce = phys:LocalToWorldVector( ThrusterWorldForce )
+		ThrusterWorldForce = phys:LocalToWorldVector(ThrusterWorldForce)
 		ThrusterWorldForce.z = -self.Z
 	end
 
@@ -163,17 +163,17 @@ function ENT:CalcForce(phys)
 	end
 
 	local LinearForceLength
-	if ThrustLen>0 then
-		local ThrustNormal = ThrusterWorldForce/ThrustLen
-		self:SetNormal( -ThrustNormal )
-		self.ForceLinear, self.ForceAngular = phys:CalculateVelocityOffset( ThrustNormal * ( math.min( self.force * self.mul, self.force_max ) * 50 ), phys:LocalToWorld( self.ThrustOffset ) )
+	if ThrustLen > 0 then
+		local ThrustNormal = ThrusterWorldForce / ThrustLen
+		self:SetNormal(-ThrustNormal)
+		self.ForceLinear, self.ForceAngular = phys:CalculateVelocityOffset(ThrustNormal * (math.min(self.force * self.mul, self.force_max) * 50), phys:LocalToWorld(self.ThrustOffset))
 
 		self.ForceLinear = WireLib.clampForce(self.ForceLinear)
 		self.ForceAngular = WireLib.clampForce(self.ForceAngular)
 
 		LinearForceLength = self.ForceLinear:Length()
 	else
-		self:SetNormal( vector_origin )
+		self:SetNormal(vector_origin)
 		self.ForceLinear, self.ForceAngular = vector_origin, vector_origin
 		LinearForceLength = 0
 	end
@@ -203,18 +203,18 @@ function ENT:Setup(force, force_min, force_max, oweffect, uweffect, owater, uwat
 			self:StopSound(self.soundname)
 		end
 	else
-		self:StopSound( self.soundname or "" )
+		self:StopSound(self.soundname or "")
 		self.soundname = nil
 	end
 
 	self.mode = mode or 0
-	self:SetMode( self.mode )
+	self:SetMode(self.mode)
 	self:ShowOutput()
 
 	if (angleinputs) then
-		WireLib.AdjustInputs(self, {"Mul", "Pitch", "Yaw"})
+		WireLib.AdjustInputs(self, { "Mul", "Pitch", "Yaw" })
 	else
-		WireLib.AdjustInputs(self, {"Mul", "X", "Y", "Z", "Vector [VECTOR]"})
+		WireLib.AdjustInputs(self, { "Mul", "X", "Y", "Z", "Vector [VECTOR]" })
 	end
 end
 
@@ -232,9 +232,9 @@ function ENT:TriggerInput(iname, value)
 		self.Y = value.y
 		self.Z = value.z
 	elseif (iname == "Yaw") then
-		self.yaw = math.rad( value )
+		self.yaw = math.rad(value)
 	elseif (iname == "Pitch") then
-		self.pitch = math.rad( value )
+		self.pitch = math.rad(value)
 	end
 
 	local phys = self:GetPhysicsObject()
@@ -249,12 +249,12 @@ function ENT:TriggerInput(iname, value)
 	if self.lengthismul then
 		self:SetOn(true)
 	else
-		self:SetOn(self.mul ~= 0 and ( self.bidir and (math.abs(self.mul) > 0.01) and (math.abs(self.mul) > self.force_min) ) or ( (self.mul > 0.01) and (self.mul > self.force_min) ))
+		self:SetOn(self.mul ~= 0 and (self.bidir and (math.abs(self.mul) > 0.01) and (math.abs(self.mul) > self.force_min)) or ((self.mul > 0.01) and (self.mul > self.force_min)))
 	end
 		self:ShowOutput()
 end
 
-function ENT:PhysicsSimulate( phys, deltatime )
+function ENT:PhysicsSimulate(phys, deltatime)
 	if (not self:IsOn()) then return SIM_NOTHING end
 	if (self:IsPlayerHolding()) then return SIM_NOTHING end
 
@@ -288,7 +288,7 @@ function ENT:ShowOutput()
 	self:SetOverlayText(string.format("Force Mul: %.2f\nInput: %.2f\nForce Applied: %.2f\nMode: %s",
 		self.force,
 		self.mul,
-		self:IsOn() and math.min( self.force * self.mul, self.force_max ) or 0,
+		self:IsOn() and math.min(self.force * self.mul, self.force_max) or 0,
 		(mode == 0 and "XYZ Local") or (mode == 1 and "XYZ World") or (mode == 2 and "XY Local, Z World")
 	))
 end

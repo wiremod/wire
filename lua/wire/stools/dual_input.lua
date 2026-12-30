@@ -1,20 +1,20 @@
-WireToolSetup.setCategory( "Input, Output/Keyboard Interaction" )
-WireToolSetup.open( "dual_input", "Dual Input", "gmod_wire_dual_input", nil, "Dual Inputs" )
+WireToolSetup.setCategory("Input, Output/Keyboard Interaction")
+WireToolSetup.open("dual_input", "Dual Input", "gmod_wire_dual_input", nil, "Dual Inputs")
 
 if CLIENT then
-	language.Add( "tool.wire_dual_input.name", "Dual Input Tool (Wire)" )
-	language.Add( "tool.wire_dual_input.desc", "Maps two keys to different values on a single output" )
+	language.Add("tool.wire_dual_input.name", "Dual Input Tool (Wire)")
+	language.Add("tool.wire_dual_input.desc", "Maps two keys to different values on a single output")
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 
 	WireToolSetup.setToolMenuIcon("icon16/calculator.png")
 end
 WireToolSetup.BaseLang()
-WireToolSetup.SetupMax( 20 )
+WireToolSetup.SetupMax(20)
 
 if SERVER then
 	function TOOL:GetConVars()
-		return self:GetClientNumber( "keygroup" ), self:GetClientNumber( "keygroup2" ), self:GetClientNumber( "toggle" ),
-			self:GetClientNumber( "value_off" ), self:GetClientNumber( "value_on" ), self:GetClientNumber( "value_on2" )
+		return self:GetClientNumber("keygroup"), self:GetClientNumber("keygroup2"), self:GetClientNumber("toggle"),
+			self:GetClientNumber("value_off"), self:GetClientNumber("value_on"), self:GetClientNumber("value_on2")
 	end
 
 	-- Uses default WireToolObj:MakeEnt's WireLib.MakeWireEnt function

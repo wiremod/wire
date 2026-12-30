@@ -10,7 +10,7 @@ local dtextheight = draw.GetFontHeight("Default")
 -- So we don't need to calculate this every frame w/ Percent Bar style
 local pbarheight = dtextheight + 16
 -- Y Offset constants
-local offsety = {32, 32, 32, 92 + dtextheight, 60 + dtextheight}
+local offsety = { 32, 32, 32, 92 + dtextheight, 60 + dtextheight }
 -- Texture IDs for Full/Semi-Circle styles
 local fullcircletexid = surface.GetTextureID("hudindicator/hi_fullcircle")
 local semicircletexid = surface.GetTextureID("hudindicator/hi_semicircle")
@@ -29,7 +29,7 @@ end
 -- and for those that aren't pod-only registers
 function HUDIndicator_GetCurrentRegistered()
 	local registered = {}
-	for eindex,_ in pairs(hudindicators) do
+	for eindex, _ in pairs(hudindicators) do
 		local ent = ents.GetByIndex(eindex)
 		if IsValid(ent) then
 			if (ent:ClientCheckRegister()) then
@@ -125,17 +125,17 @@ local function DrawHUDIndicators()
 end
 hook.Add("HUDPaint", "DrawHUDIndicators", DrawHUDIndicators)
 
-local function HUDFormatDescription( eindex )
+local function HUDFormatDescription(eindex)
 	-- This is placed here so we don't have to update
 	-- the description more often than is necessary
 	local indinfo = hudindicators[eindex]
 	if (indinfo.ShowValue == 0) then -- No Value
 		hudindicators[eindex].FullText = indinfo.Description
 	elseif (indinfo.ShowValue == 1) then -- Percent
-		hudindicators[eindex].FullText = indinfo.Description.." ("..string.format("%.1f", ((indinfo.Factor or 0) * 100)).."%)"
+		hudindicators[eindex].FullText = indinfo.Description .. " (" .. string.format("%.1f", ((indinfo.Factor or 0) * 100)) .. "%)"
 	elseif (indinfo.ShowValue == 2) then -- Value
 		-- Round to up to 2 places
-		hudindicators[eindex].FullText = indinfo.Description.." ("..string.format("%g", math.Round((indinfo.Value or 0) * 100) / 100)..")"
+		hudindicators[eindex].FullText = indinfo.Description .. " (" .. string.format("%g", math.Round((indinfo.Value or 0) * 100) / 100) .. ")"
 	end
 
 	-- Do any extra processing for certain HUD styles
@@ -186,7 +186,7 @@ local function CheckHITableElement(eindex)
 end
 
 -- UserMessage stuff
-local function HUDIndicatorRegister( um )
+local function HUDIndicatorRegister(um)
 	local eindex = um:ReadShort()
 	CheckHITableElement(eindex)
 
@@ -204,27 +204,27 @@ local function HUDIndicatorRegister( um )
 		hudindicators[eindex].HideHUD = false
 		hudindicators[eindex].BoxWidth = 100
 	end
-	HUDFormatDescription( eindex )
+	HUDFormatDescription(eindex)
 end
 usermessage.Hook("HUDIndicatorRegister", HUDIndicatorRegister)
 
-local function HUDIndicatorUnRegister( um )
+local function HUDIndicatorUnRegister(um)
 	local eindex = um:ReadShort()
 	hudindicators[eindex] = nil
 end
 usermessage.Hook("HUDIndicatorUnRegister", HUDIndicatorUnRegister)
 
-local function HUDIndicatorFactor( um )
+local function HUDIndicatorFactor(um)
 	local eindex = um:ReadShort()
 	CheckHITableElement(eindex)
 
 	hudindicators[eindex].Factor = um:ReadFloat()
 	hudindicators[eindex].Value = um:ReadFloat()
-	HUDFormatDescription( eindex )
+	HUDFormatDescription(eindex)
 end
 usermessage.Hook("HUDIndicatorFactor", HUDIndicatorFactor)
 
-local function HUDIndicatorHideHUD( um )
+local function HUDIndicatorHideHUD(um)
 	local eindex = um:ReadShort()
 	CheckHITableElement(eindex)
 
@@ -232,23 +232,23 @@ local function HUDIndicatorHideHUD( um )
 end
 usermessage.Hook("HUDIndicatorHideHUD", HUDIndicatorHideHUD)
 
-local function HUDIndicatorStylePercent( um )
+local function HUDIndicatorStylePercent(um)
 	local eindex = um:ReadShort()
 	local ainfo = string.Explode("|", um:ReadString())
 	local binfo = string.Explode("|", um:ReadString())
 	CheckHITableElement(eindex)
 
-	hudindicators[eindex].AColor = { r = ainfo[1], g = ainfo[2], b = ainfo[3]}
-	hudindicators[eindex].BColor = { r = binfo[1], g = binfo[2], b = binfo[3]}
+	hudindicators[eindex].AColor = { r = ainfo[1], g = ainfo[2], b = ainfo[3] }
+	hudindicators[eindex].BColor = { r = binfo[1], g = binfo[2], b = binfo[3] }
 end
 usermessage.Hook("HUDIndicatorStylePercent", HUDIndicatorStylePercent)
 
-local function HUDIndicatorStyleFullCircle( um )
+local function HUDIndicatorStyleFullCircle(um)
 	local eindex = um:ReadShort()
 	CheckHITableElement(eindex)
 
 	hudindicators[eindex].FullCircleAngle = um:ReadFloat()
-	HUDFormatDescription( eindex ) -- So the gauge updates with FullCircleAngle factored in
+	HUDFormatDescription(eindex) -- So the gauge updates with FullCircleAngle factored in
 end
 usermessage.Hook("HUDIndicatorStyleFullCircle", HUDIndicatorStyleFullCircle)
 
@@ -262,7 +262,7 @@ local function HUDIndicatorCheck()
 	hudy = math.Clamp(GetConVarNumber("wire_hudindicator_hudy") or 200, 0, ScrH() - 100)
 
 	-- Now check readiness
-	for eindex,indinfo in pairs(hudindicators) do
+	for eindex, indinfo in pairs(hudindicators) do
 		if not indinfo.Ready then
 			if (indinfo.Style == 0) then -- Basic
 				hudindicators[eindex].Ready = true -- Don't need to do any additional checks

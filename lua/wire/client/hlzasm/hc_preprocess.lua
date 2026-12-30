@@ -9,12 +9,12 @@
 --------------------------------------------------------------------------------
 -- Load file
 function HCOMP:LoadFile(filename)
-	return file.Read("data/"..self.Location.."/"..filename, "GAME") -- So we also get /addons/wire/data/
+	return file.Read("data/" .. self.Location .. "/" .. filename, "GAME") -- So we also get /addons/wire/data/
 end
 
 -- Save file
-function HCOMP:SaveFile(filename,text)
-	file.Write(self.Location.."/"..filename,text)
+function HCOMP:SaveFile(filename, text)
+	file.Write(self.Location .. "/" .. filename, text)
 end
 
 -- Trim spaces at string sides
@@ -27,21 +27,21 @@ end
 
 --------------------------------------------------------------------------------
 -- Handle preprocessor macro
-function HCOMP:ParsePreprocessMacro(lineText,macroPosition)
+function HCOMP:ParsePreprocessMacro(lineText, macroPosition)
 	-- Trim spaces
 	local macroLine = trimString(lineText)
 
 	-- Find out macro name and parameters
-	local macroNameEnd = (string.find(macroLine," ") or 0)
-	local macroName = trimString(string.sub(macroLine,2,macroNameEnd-1))
-	local macroParameters = trimString(string.sub(macroLine,macroNameEnd+1))
+	local macroNameEnd = (string.find(macroLine, " ") or 0)
+	local macroName = trimString(string.sub(macroLine, 2, macroNameEnd - 1))
+	local macroParameters = trimString(string.sub(macroLine, macroNameEnd + 1))
 
 	-- Stop parsing macros inside of a failed ifdef/ifndef
 	if self.SkipToEndIf then
 		if macroName == "else" then
 			if self.EndIfsToSkip == 0 then
 				self.SkipToEndIf = false
-				return self:ParsePreprocessMacro(lineText,macroPosition) -- Rerun function to parse else correctly
+				return self:ParsePreprocessMacro(lineText, macroPosition) -- Rerun function to parse else correctly
 			end
 		end
 		if macroName == "endif" then
@@ -49,7 +49,7 @@ function HCOMP:ParsePreprocessMacro(lineText,macroPosition)
 				self.EndIfsToSkip = self.EndIfsToSkip - 1
 			else
 				self.SkipToEndIf = false
-				return self:ParsePreprocessMacro(lineText,macroPosition) -- Rerun function to parse endif correctly
+				return self:ParsePreprocessMacro(lineText, macroPosition) -- Rerun function to parse endif correctly
 			end
 		end
 		if macroName == "ifdef" or macroName == "ifndef" then
@@ -82,12 +82,12 @@ function HCOMP:ParsePreprocessMacro(lineText,macroPosition)
 	end
 
 	if macroName == "pragma" then
-		local pragmaName = string.lower(trimString(string.sub(macroParameters,1,(string.find(macroParameters," ") or 0)-1)))
-		local pragmaCommand = trimString(string.sub(macroParameters,(string.find(macroParameters," ") or 0)+1))
+		local pragmaName = string.lower(trimString(string.sub(macroParameters, 1, (string.find(macroParameters, " ") or 0) - 1)))
+		local pragmaCommand = trimString(string.sub(macroParameters, (string.find(macroParameters, " ") or 0) + 1))
 
 		if pragmaName == "set" then
-			local entryName = trimString(string.sub(pragmaCommand,1,(string.find(pragmaCommand," ") or 0)-1))
-			local entryValue = trimString(string.sub(pragmaCommand,(string.find(pragmaCommand," ") or 0)+1))
+			local entryName = trimString(string.sub(pragmaCommand, 1, (string.find(pragmaCommand, " ") or 0) - 1))
+			local entryValue = trimString(string.sub(pragmaCommand, (string.find(pragmaCommand, " ") or 0) + 1))
 
 			if entryValue == "true" then
 				self.Settings[entryName] = true
@@ -100,21 +100,21 @@ function HCOMP:ParsePreprocessMacro(lineText,macroPosition)
 			if string.lower(pragmaCommand) == "hlzasm" then self.Settings.CurrentLanguage = "HLZASM" end
 			if string.lower(pragmaCommand) == "zasm"   then self.Settings.CurrentLanguage = "ZASM"   end
 		elseif pragmaName == "crt" then
-			local crtFilename = "lib\\"..string.lower(pragmaCommand).."\\init.txt"
+			local crtFilename = "lib\\" .. string.lower(pragmaCommand) .. "\\init.txt"
 			local fileText = self:LoadFile(crtFilename)
 			if fileText then
 				table.insert(self.Code, 1, { Text = fileText, Line = 1, Col = 1, File = crtFilename, ParentFile = macroPosition.File, NextCharPos = 1 })
 			else
-				self:Error("Unable to include CRT library "..pragmaCommand,
-					macroPosition.Line,macroPosition.Col,macroPosition.File)
+				self:Error("Unable to include CRT library " .. pragmaCommand,
+					macroPosition.Line, macroPosition.Col, macroPosition.File)
 			end
 
 			self.Defines[string.upper(pragmaCommand)] = ""
-			table.insert(self.SearchPaths,"lib\\"..string.lower(pragmaCommand))
+			table.insert(self.SearchPaths, "lib\\" .. string.lower(pragmaCommand))
 		elseif pragmaName == "cpuname" then
 			CPULib.CPUName = pragmaCommand
 		elseif pragmaName == "searchpath" then
-			table.insert(self.SearchPaths,pragmaCommand)
+			table.insert(self.SearchPaths, pragmaCommand)
 		elseif pragmaName == "silence" or pragmaName == "mute" then
 				if pragmaCommand == "self" then
 					self.SilencedFiles[macroPosition.File] = { Silenced = true, FromParent = false }
@@ -128,10 +128,10 @@ function HCOMP:ParsePreprocessMacro(lineText,macroPosition)
 		local StartRegister, EndRegister = string.match(macroParameters, "([^,%s]+)%s*,%s*([^,%s]+)")
 		if StartRegister == nil then
 			self:Error("Missing register range argument",
-					macroPosition.Line,macroPosition.Col,macroPosition.File)
+					macroPosition.Line, macroPosition.Col, macroPosition.File)
 		end
-		local StartInd,EndInd = -1,-1
-		for ind,reg in ipairs(self.RegisterName) do
+		local StartInd, EndInd = -1, -1
+		for ind, reg in ipairs(self.RegisterName) do
 			if reg == StartRegister then
 				StartInd = ind
 			end
@@ -141,10 +141,10 @@ function HCOMP:ParsePreprocessMacro(lineText,macroPosition)
 			end
 		end
 		if StartInd ~= -1 and EndInd ~= -1 then
-			table.insert(self.Settings.AutoBusyRegisterRanges,{false,StartInd,EndInd})
+			table.insert(self.Settings.AutoBusyRegisterRanges, { false, StartInd, EndInd })
 		else
 			self:Error(StartRegister .. " to " .. EndRegister .. " is an invalid range!",
-					macroPosition.Line,macroPosition.Col,macroPosition.File)
+					macroPosition.Line, macroPosition.Col, macroPosition.File)
 		end
 		elseif pragmaName == "disallow" or pragmaName == "preserve" then
 		if not self.Settings.AutoBusyRegisters then
@@ -153,10 +153,10 @@ function HCOMP:ParsePreprocessMacro(lineText,macroPosition)
 		local StartRegister, EndRegister = string.match(macroParameters, "([^,%s]+)%s*,%s*([^,%s]+)")
 		if StartRegister == nil then
 			self:Error("Missing register range argument",
-					macroPosition.Line,macroPosition.Col,macroPosition.File)
+					macroPosition.Line, macroPosition.Col, macroPosition.File)
 		end
-		local StartInd,EndInd = -1,-1
-		for ind,reg in ipairs(self.RegisterName) do
+		local StartInd, EndInd = -1, -1
+		for ind, reg in ipairs(self.RegisterName) do
 			if reg == StartRegister then
 				StartInd = ind
 			end
@@ -166,95 +166,95 @@ function HCOMP:ParsePreprocessMacro(lineText,macroPosition)
 			end
 		end
 			if StartInd ~= -1 and EndInd ~= -1 then
-				table.insert(self.Settings.AutoBusyRegisterRanges,{true,StartInd,EndInd})
+				table.insert(self.Settings.AutoBusyRegisterRanges, { true, StartInd, EndInd })
 			else
 				self:Error(StartRegister .. " to " .. EndRegister .. " is an invalid range!",
-				macroPosition.Line,macroPosition.Col,macroPosition.File)
+				macroPosition.Line, macroPosition.Col, macroPosition.File)
 			end
 		end
 	elseif macroName == "define" then -- #define
-		local defineName = trimString(string.sub(macroParameters,1,(string.find(macroParameters," ") or 0)-1))
-		local defineValue = string.sub(macroParameters,(string.find(macroParameters," ") or 0)+1)
+		local defineName = trimString(string.sub(macroParameters, 1, (string.find(macroParameters, " ") or 0) - 1))
+		local defineValue = string.sub(macroParameters, (string.find(macroParameters, " ") or 0) + 1)
 		if tonumber(defineName) then
 			self:Error("Bad idea to redefine numbers",
-				macroPosition.Line,macroPosition.Col,macroPosition.File)
+				macroPosition.Line, macroPosition.Col, macroPosition.File)
 		end
 		self.Defines[defineName] = defineValue
 	elseif macroName == "undef" then -- #undef
-		local defineName = trimString(string.sub(macroParameters,1,(string.find(macroParameters," ") or 0)-1))
+		local defineName = trimString(string.sub(macroParameters, 1, (string.find(macroParameters, " ") or 0) - 1))
 		if tonumber(defineName) then
 			self:Error("Bad idea to undefine numbers",
-				macroPosition.Line,macroPosition.Col,macroPosition.File)
+				macroPosition.Line, macroPosition.Col, macroPosition.File)
 		end
 	self.Defines[defineName] = nil
 	elseif macroName == "ifdef" then -- #ifdef
-		local defineName = trimString(string.sub(macroParameters,1,(string.find(macroParameters," ") or 0)-1))
+		local defineName = trimString(string.sub(macroParameters, 1, (string.find(macroParameters, " ") or 0) - 1))
 		if self.Defines[defineName] then
-			self.IFDEFLevel[#self.IFDEFLevel+1] = false
+			self.IFDEFLevel[#self.IFDEFLevel + 1] = false
 		else
 			if self.Settings.NewIfDefs then
 				self.SkipToEndIf = true
 				self.EndIfsToSkip = 0
 			end
-			self.IFDEFLevel[#self.IFDEFLevel+1] = true
+			self.IFDEFLevel[#self.IFDEFLevel + 1] = true
 		end
 	elseif macroName == "ifndef" then -- #ifndef
-		local defineName = trimString(string.sub(macroParameters,1,(string.find(macroParameters," ") or 0)-1))
+		local defineName = trimString(string.sub(macroParameters, 1, (string.find(macroParameters, " ") or 0) - 1))
 		if not self.Defines[defineName] then
-			self.IFDEFLevel[#self.IFDEFLevel+1] = false
+			self.IFDEFLevel[#self.IFDEFLevel + 1] = false
 		else
 			if self.Settings.NewIfDefs then
 				self.SkipToEndIf = true
 				self.EndIfsToSkip = 0
 			end
-			self.IFDEFLevel[#self.IFDEFLevel+1] = true
+			self.IFDEFLevel[#self.IFDEFLevel + 1] = true
 		end
 	elseif macroName == "else" then -- #else
 		if #self.IFDEFLevel == 0 then
 			self:Error("Unexpected #else macro",
-				macroPosition.Line,macroPosition.Col,macroPosition.File)
+				macroPosition.Line, macroPosition.Col, macroPosition.File)
 		end
 
 		self.IFDEFLevel[#self.IFDEFLevel] = not self.IFDEFLevel[#self.IFDEFLevel]
 	elseif macroName == "endif" then -- #endif
 		if #self.IFDEFLevel == 0 then
 			self:Error("Unexpected #endif macro",
-				macroPosition.Line,macroPosition.Col,macroPosition.File)
+				macroPosition.Line, macroPosition.Col, macroPosition.File)
 		end
 
 		self.IFDEFLevel[#self.IFDEFLevel] = nil
 	elseif (macroName == "include") or
 		(macroName == "#include##") then -- #include or ZASM2 compatible ##include##
-		local symL,symR
+		local symL, symR
 		local fileName
 
 		-- ZASM2 compatibility syntax support
 		if macroName == "#include##" then
-			symL,symR = "<",">"
-			fileName = trimString(string.sub(macroParameters,1,-1))
+			symL, symR = "<", ">"
+			fileName = trimString(string.sub(macroParameters, 1, -1))
 		else
-			symL,symR = string.sub(macroParameters,1,1),string.sub(macroParameters,-1,-1)
-			fileName = trimString(string.sub(macroParameters,2,-2))
+			symL, symR = string.sub(macroParameters, 1, 1), string.sub(macroParameters, -1, -1)
+			fileName = trimString(string.sub(macroParameters, 2, -2))
 		end
 
 		-- Full file name including the path to file
 		local fullFileName
 		if (symL == "\"") and (symR == "\"") then -- File relative to current one
-			fullFileName = self.WorkingDir..fileName
+			fullFileName = self.WorkingDir .. fileName
 		elseif (symL == "<") and (symR == ">") then -- File relative to root directory
 			fullFileName = fileName
 		else
 			self:Error("Invalid syntax for #include macro (wrong brackets)",
-				macroPosition.Line,macroPosition.Col,macroPosition.File)
+				macroPosition.Line, macroPosition.Col, macroPosition.File)
 		end
 
 		-- Search for file on search paths
 		local fileText = self:LoadFile(fullFileName)
 		if (symL == "<") and (symR == ">") and (not fileText) then
-			for _,searchPath in pairs(self.SearchPaths) do
+			for _, searchPath in pairs(self.SearchPaths) do
 				if not fileText then
-					fileText = self:LoadFile(searchPath.."\\"..fullFileName)
-					fileName = searchPath.."\\"..fullFileName
+					fileText = self:LoadFile(searchPath .. "\\" .. fullFileName)
+					fileName = searchPath .. "\\" .. fullFileName
 				end
 			end
 		end
@@ -263,11 +263,11 @@ function HCOMP:ParsePreprocessMacro(lineText,macroPosition)
 		if fileText then
 			table.insert(self.Code, 1, { Text = fileText, Line = 1, Col = 1, File = fileName, ParentFile = macroPosition.File, NextCharPos = 1 })
 		else
-			self:Error("Cannot open file: "..fileName,
-				macroPosition.Line,macroPosition.Col,macroPosition.File)
+			self:Error("Cannot open file: " .. fileName,
+				macroPosition.Line, macroPosition.Col, macroPosition.File)
 		end
 	else
-		self:Error("Invalid macro: #"..macroName,
-			macroPosition.Line,macroPosition.Col,macroPosition.File)
+		self:Error("Invalid macro: #" .. macroName,
+			macroPosition.Line, macroPosition.Col, macroPosition.File)
 	end
 end

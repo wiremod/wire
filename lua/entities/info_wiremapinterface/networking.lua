@@ -97,4 +97,3 @@ function ENT:NetworkWireEntities()
 
 	self.NetworkRecipients = nil
 end
-

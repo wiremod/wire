@@ -185,4 +185,3 @@ function ENT:PostEntityPaste(ply, ent, createdEntities)
 		end
 	end
 end
-

@@ -198,8 +198,8 @@ local function GetInfoTable(relativePath)
 		valid = valid,
 	}
 
-	infoTable.Duration = {strduration or "n/a", nduration and nduration .. " sec"}
-	infoTable.Size = {strsize or "n/a", nsizeB and nsizeB .. " Bytes"}
+	infoTable.Duration = { strduration or "n/a", nduration and nduration .. " sec" }
+	infoTable.Size = { strsize or "n/a", nsizeB and nsizeB .. " Bytes" }
 	infoTable.Format = strformat
 	infoTable.IsFile = true
 
@@ -554,7 +554,7 @@ local function Sendmenu(strSound, SoundEmitter, nSoundVolume, nSoundPitch) -- Op
 					MenuItem:SetTextColor(Disabled_Gray) -- custom disabling
 					MenuItem.DoClick = function() end
 
-					MenuItem:SetTooltip("The favourites list is Full! It can't hold more than "..max_item_count.." items!")
+					MenuItem:SetTooltip("The favourites list is Full! It can't hold more than " .. max_item_count .. " items!")
 				end
 
 		end
@@ -568,7 +568,7 @@ local function Sendmenu(strSound, SoundEmitter, nSoundVolume, nSoundPitch) -- Op
 			local ply = LocalPlayer()
 			if not IsValid(ply) then return end
 
-			ply:PrintMessage( HUD_PRINTTALK, strSound)
+			ply:PrintMessage(HUD_PRINTTALK, strSound)
 		end)
 		MenuItem:SetImage("icon16/monitor_go.png")
 
@@ -584,7 +584,7 @@ local function Sendmenu(strSound, SoundEmitter, nSoundVolume, nSoundPitch) -- Op
 			MenuItem:SetTextColor(Disabled_Gray) -- custom disabling
 			MenuItem.DoClick = function() end
 
-			MenuItem:SetTooltip("The filepath ("..len.." chars) is too long to print in chat. It should be shorter than "..max_char_chat_count.." chars!")
+			MenuItem:SetTooltip("The filepath (" .. len .. " chars) is too long to print in chat. It should be shorter than " .. max_char_chat_count .. " chars!")
 		end
 
 	Menu:AddSpacer()
@@ -633,7 +633,7 @@ local function Infomenu(parent, node, SoundEmitter, nSoundVolume, nSoundPitch)
 			local ply = LocalPlayer()
 			if not IsValid(ply) then return end
 
-			ply:PrintMessage( HUD_PRINTTALK, strNodeName)
+			ply:PrintMessage(HUD_PRINTTALK, strNodeName)
 		end)
 		MenuItem:SetImage("icon16/monitor_go.png")
 
@@ -649,7 +649,7 @@ local function Infomenu(parent, node, SoundEmitter, nSoundVolume, nSoundPitch)
 			MenuItem:SetTextColor(Disabled_Gray) -- custom disabling
 			MenuItem.DoClick = function() end
 
-			MenuItem:SetTooltip("The filepath ("..len.." chars) is too long to print in chat. It should be shorter than "..max_char_chat_count.." chars!")
+			MenuItem:SetTooltip("The filepath (" .. len .. " chars) is too long to print in chat. It should be shorter than " .. max_char_chat_count .. " chars!")
 		end
 
 	Menu:Open()
@@ -678,7 +678,7 @@ local function CreateSoundBrowser(path, se)
 	if IsValid(SoundInfoTreeRoot) then SoundInfoTreeRoot:Remove() end
 
 	SoundBrowserPanel = vgui.Create("DFrame") -- The main frame.
-	SoundBrowserPanel:SetPos(50,25)
+	SoundBrowserPanel:SetPos(50, 25)
 	SoundBrowserPanel:SetSize(1000, 700)
 	SoundBrowserPanel:Center()
 
@@ -686,10 +686,10 @@ local function CreateSoundBrowser(path, se)
 	SoundBrowserPanel:SetMinHeight(400)
 
 	SoundBrowserPanel:SetSizable(true)
-	SoundBrowserPanel:SetDeleteOnClose( false )
+	SoundBrowserPanel:SetDeleteOnClose(false)
 	SoundBrowserPanel:SetTitle("Sound Browser")
 	SoundBrowserPanel:SetVisible(false)
-	SoundBrowserPanel:SetCookieName( "wire_sound_browser" )
+	SoundBrowserPanel:SetCookieName("wire_sound_browser")
 
 	TabFileBrowser = vgui.Create("wire_filebrowser") -- The file tree browser.
 	TabSoundPropertyList = vgui.Create("wire_soundpropertylist") -- The sound property browser.
@@ -713,7 +713,7 @@ local function CreateSoundBrowser(path, se)
 	SoundInfoTree = vgui.Create("DTree") -- The info tree.
 	SoundInfoTree:SetClickOnDragHover(false)
 	local oldClicktime = CurTime()
-	SoundInfoTree.DoClick = function( parent, node )
+	SoundInfoTree.DoClick = function(parent, node)
 		if not IsValid(parent) then return end
 		if not IsValid(node) then return end
 		parent:SetSelectedItem(node)
@@ -728,7 +728,7 @@ local function CreateSoundBrowser(path, se)
 		PlaySound(file, nSoundVolume, nSoundPitch)
 		PlaySoundNoEffect()
 	end
-	SoundInfoTree.DoRightClick = function( parent, node )
+	SoundInfoTree.DoRightClick = function(parent, node)
 		if not IsValid(parent) then return end
 		if not IsValid(node) then return end
 
@@ -736,7 +736,7 @@ local function CreateSoundBrowser(path, se)
 		Infomenu(parent, node, SoundEmitter, nSoundVolume, nSoundPitch)
 	end
 
-	SoundInfoTree.OnNodeSelected = function( parent, node )
+	SoundInfoTree.OnNodeSelected = function(parent, node)
 		if not IsValid(parent) then return end
 		if not IsValid(node) then return end
 
@@ -756,7 +756,7 @@ local function CreateSoundBrowser(path, se)
 		node:SetExpanded(not node.m_bExpanded)
 	end
 
-	local SplitPanel = SoundBrowserPanel:Add( "DHorizontalDivider" )
+	local SplitPanel = SoundBrowserPanel:Add("DHorizontalDivider")
 	SplitPanel:Dock(FILL)
 	SplitPanel:SetLeft(BrowserTabs)
 	SplitPanel:SetRight(SoundInfoTree)
@@ -768,7 +768,7 @@ local function CreateSoundBrowser(path, se)
 	TabFileBrowser:SetRootName("sound")
 	TabFileBrowser:SetRootPath("sound")
 	TabFileBrowser:SetWildCard("GAME")
-	TabFileBrowser:SetFileTyps({"*.mp3","*.wav","*.ogg"})
+	TabFileBrowser:SetFileTyps({ "*.mp3", "*.wav", "*.ogg" })
 
 	--TabFileBrowser:AddColumns("Type", "Size", "Length") --getting the duration is very slow.
 	local Columns = TabFileBrowser:AddColumns("Format", "Size")
@@ -785,7 +785,7 @@ local function CreateSoundBrowser(path, se)
 
 		local _, strsize = FormatSize(nsize, nduration)
 
-		return {strformat, strsize or "n/a"}
+		return { strformat, strsize or "n/a" }
 	end
 
 	TabFileBrowser.OnLineAdded = function(self, id, line, relativePath, ...)
@@ -843,7 +843,7 @@ local function CreateSoundBrowser(path, se)
 	TabFavourites:SetRootPath("soundlists")
 
 	TabFavourites.DoClick = function(parent, item, data)
-		if file.Exists("sound/"..item, "GAME") then
+		if file.Exists("sound/" .. item, "GAME") then
 			TabFileBrowser:SetOpenFile(item)
 		end
 
@@ -852,7 +852,7 @@ local function CreateSoundBrowser(path, se)
 	end
 
 	TabFavourites.DoDoubleClick = function(parent, item, data)
-		if file.Exists("sound/"..item, "GAME") then
+		if file.Exists("sound/" .. item, "GAME") then
 			TabFileBrowser:SetOpenFile(item)
 		end
 
@@ -862,7 +862,7 @@ local function CreateSoundBrowser(path, se)
 	end
 
 	TabFavourites.DoRightClick = function(parent, item, data)
-		if file.Exists("sound/"..item, "GAME") then
+		if file.Exists("sound/" .. item, "GAME") then
 			TabFileBrowser:SetOpenFile(item)
 		end
 

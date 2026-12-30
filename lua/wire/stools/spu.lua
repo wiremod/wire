@@ -1,5 +1,5 @@
-WireToolSetup.setCategory( "Chips, Gates", "Other/Sound", "Advanced" )
-WireToolSetup.open( "spu", "SPU", "gmod_wire_spu", nil, "SPUs" )
+WireToolSetup.setCategory("Chips, Gates", "Other/Sound", "Advanced")
+WireToolSetup.open("spu", "SPU", "gmod_wire_spu", nil, "SPUs")
 
 if CLIENT then
 	language.Add("Tool.wire_spu.name", "SPU Tool (Wire)")
@@ -12,12 +12,12 @@ if CLIENT then
 	WireToolSetup.setToolMenuIcon("icon16/ipod_sound.png")
 end
 WireToolSetup.BaseLang()
-WireToolSetup.SetupMax( 7 )
+WireToolSetup.SetupMax(7)
 
 TOOL.ClientConVar = {
-	model             = "models/cheeze/wires/cpu.mdl",
-	filename          = "",
-	extensions        = ""
+	model = "models/cheeze/wires/cpu.mdl",
+	filename = "",
+	extensions = ""
 }
 
 if CLIENT then
@@ -56,7 +56,7 @@ if SERVER then
 		net.Start("ZSPU_RequestCode") net.Send(self:GetOwner())
 	end
 	function TOOL:MakeEnt(ply, model, Ang, trace)
-		local ent = WireLib.MakeWireEnt(ply, {Class = self.WireClass, Pos=trace.HitPos, Angle=Ang, Model=model})
+		local ent = WireLib.MakeWireEnt(ply, { Class = self.WireClass, Pos = trace.HitPos, Angle = Ang, Model = model })
 		ent:SetMemoryModel(self:GetClientInfo("memorymodel"))
 		ent:SetExtensionLoadOrder(self:GetClientInfo("extensions"))
 		self:LeftClick_Update(trace)
@@ -80,7 +80,7 @@ if CLIENT then
 	end
 
 	local function compile_error(errorText)
-		GAMEMODE:AddNotify(errorText,NOTIFY_GENERIC,7)
+		GAMEMODE:AddNotify(errorText, NOTIFY_GENERIC, 7)
 	end
 
 
@@ -90,7 +90,7 @@ if CLIENT then
 	function ZSPU_RequestCode()
 		if ZSPU_Editor then
 			CPULib.Debugger.SourceTab = ZSPU_Editor:GetActiveTab()
-			CPULib.Compile(ZSPU_Editor:GetCode(),ZSPU_Editor:GetChosenFile(),compile_success,compile_error,"SPU",ZSPU_Editor.Location)
+			CPULib.Compile(ZSPU_Editor:GetCode(), ZSPU_Editor:GetChosenFile(), compile_success, compile_error, "SPU", ZSPU_Editor.Location)
 		end
 	end
 	net.Receive("ZSPU_RequestCode", ZSPU_RequestCode)
@@ -101,7 +101,7 @@ if CLIENT then
 	function ZSPU_OpenEditor()
 		if not ZSPU_Editor then
 			ZSPU_Editor = vgui.Create("Expression2EditorFrame")
-			CPULib.SetupEditor(ZSPU_Editor,"ZSPU Editor", "spuchip", "SPU")
+			CPULib.SetupEditor(ZSPU_Editor, "ZSPU Editor", "spuchip", "SPU")
 		end
 		ZSPU_Editor:Open()
 	end
@@ -111,12 +111,12 @@ if CLIENT then
 	-- Build tool control panel
 	------------------------------------------------------------------------------
 	function TOOL.BuildCPanel(panel)
-		local Button = vgui.Create("DButton" , panel)
+		local Button = vgui.Create("DButton", panel)
 		panel:AddPanel(Button)
 		Button:SetText("Online ZSPU documentation")
 		Button.DoClick = function(button) CPULib.ShowDocumentation("ZSPU") end
 
-		local Button = vgui.Create("DButton" , panel)
+		local Button = vgui.Create("DButton", panel)
 		panel:AddPanel(Button)
 		Button:SetText("Open Sound Browser")
 		Button.DoClick = function()
@@ -126,21 +126,21 @@ if CLIENT then
 
 		----------------------------------------------------------------------------
 		local currentDirectory
-		local FileBrowser = vgui.Create("wire_expression2_browser" , panel)
+		local FileBrowser = vgui.Create("wire_expression2_browser", panel)
 		panel:AddPanel(FileBrowser)
 		FileBrowser:Setup("spuchip")
-		FileBrowser:SetSize(235,400)
+		FileBrowser:SetSize(235, 400)
 	function FileBrowser:OnFileOpen(filepath, newtab)
 			if not ZSPU_Editor then
 				ZSPU_Editor = vgui.Create("Expression2EditorFrame")
-				CPULib.SetupEditor(ZSPU_Editor,"ZSPU Editor", "spuchip", "SPU")
+				CPULib.SetupEditor(ZSPU_Editor, "ZSPU Editor", "spuchip", "SPU")
 			end
 			ZSPU_Editor:Open(filepath, nil, newtab)
 		end
 
 
 		----------------------------------------------------------------------------
-		local New = vgui.Create("DButton" , panel)
+		local New = vgui.Create("DButton", panel)
 		panel:AddPanel(New)
 		New:SetText("New file")
 		New.DoClick = function(button)
@@ -148,7 +148,7 @@ if CLIENT then
 			ZSPU_Editor:AutoSave()
 			ZSPU_Editor:NewScript(false)
 		end
-		panel:AddControl("Label", {Text = ""})
+		panel:AddControl("Label", { Text = "" })
 
 		----------------------------------------------------------------------------
 		local OpenEditor = vgui.Create("DButton", panel)
@@ -159,15 +159,15 @@ if CLIENT then
 
 		----------------------------------------------------------------------------
 		WireDermaExts.ModelSelect(panel, "wire_spu_model", list.Get("Wire_gate_Models"), 2)
-		panel:AddControl("Label", {Text = ""})
+		panel:AddControl("Label", { Text = "" })
 
 		local enabledExtensionOrder = {}
 		local enabledExtensionLookup = {}
 		local extensionConvar = GetConVar("wire_spu_extensions")
-		for ext in string.gmatch(extensionConvar:GetString() or "","([^;]*);") do
+		for ext in string.gmatch(extensionConvar:GetString() or "", "([^;]*);") do
 			if CPULib.Extensions["SPU"] and CPULib.Extensions["SPU"][ext] then
 				enabledExtensionLookup[ext] = true
-				table.insert(enabledExtensionOrder,ext)
+				table.insert(enabledExtensionOrder, ext)
 			end
 		end
 
@@ -175,10 +175,10 @@ if CLIENT then
 		local DisabledExtensionPanel = vgui.Create("DListView")
 		ExtensionPanel:AddColumn("Enabled Extensions")
 		DisabledExtensionPanel:AddColumn("Disabled Extensions")
-		ExtensionPanel:SetSize(235,200)
-		DisabledExtensionPanel:SetSize(235,200)
+		ExtensionPanel:SetSize(235, 200)
+		DisabledExtensionPanel:SetSize(235, 200)
 		if CPULib.Extensions["SPU"] then
-			for k,_ in pairs(CPULib.Extensions["SPU"]) do
+			for k, _ in pairs(CPULib.Extensions["SPU"]) do
 				if enabledExtensionLookup[k] then
 					ExtensionPanel:AddLine(k)
 				else
@@ -189,20 +189,20 @@ if CLIENT then
 
 		local function ReloadExtensions()
 			local extensions = {}
-			for _,line in pairs(ExtensionPanel:GetLines()) do
-				table.insert(extensions,line:GetValue(1))
+			for _, line in pairs(ExtensionPanel:GetLines()) do
+				table.insert(extensions, line:GetValue(1))
 			end
 			extensionConvar:SetString(CPULib:ToExtensionString(extensions))
-			CPULib:LoadExtensionOrder(extensions,"SPU")
+			CPULib:LoadExtensionOrder(extensions, "SPU")
 		end
 
-		function ExtensionPanel:OnRowSelected(rIndex,row)
+		function ExtensionPanel:OnRowSelected(rIndex, row)
 			DisabledExtensionPanel:AddLine(row:GetValue(1))
 			self:RemoveLine(rIndex)
 			ReloadExtensions()
 		end
 
-		function DisabledExtensionPanel:OnRowSelected(rIndex,row)
+		function DisabledExtensionPanel:OnRowSelected(rIndex, row)
 			ExtensionPanel:AddLine(row:GetValue(1))
 			self:RemoveLine(rIndex)
 			ReloadExtensions()
@@ -220,6 +220,6 @@ if CLIENT then
 	-- Tool screen
 	------------------------------------------------------------------------------
 	function TOOL:DrawToolScreen(width, height)
-			CPULib.RenderCPUTool(1,"ZSPU")
+			CPULib.RenderCPUTool(1, "ZSPU")
 	end
 end

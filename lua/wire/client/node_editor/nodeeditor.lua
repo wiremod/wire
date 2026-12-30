@@ -118,7 +118,7 @@ function Editor:GetParent()
 	return self.ParentPanel
 end
 
-surface.CreateFont( "FPGAText", {
+surface.CreateFont("FPGAText", {
 	font = "Tahoma",
 	extended = false,
 	size = 16,
@@ -135,7 +135,7 @@ surface.CreateFont( "FPGAText", {
 	additive = false,
 	outline = false,
 })
-surface.CreateFont( "FPGAIO", {
+surface.CreateFont("FPGAIO", {
 	font = "Tahoma",
 	extended = false,
 	size = 12,
@@ -152,7 +152,7 @@ surface.CreateFont( "FPGAIO", {
 	additive = false,
 	outline = false,
 })
-surface.CreateFont( "FPGATextBig", {
+surface.CreateFont("FPGATextBig", {
 	font = "Tahoma",
 	extended = false,
 	size = 20,
@@ -169,7 +169,7 @@ surface.CreateFont( "FPGATextBig", {
 	additive = false,
 	outline = false,
 })
-surface.CreateFont( "FPGAIOBig", {
+surface.CreateFont("FPGAIOBig", {
 	font = "Tahoma",
 	extended = false,
 	size = 18,
@@ -186,7 +186,7 @@ surface.CreateFont( "FPGAIOBig", {
 	additive = false,
 	outline = false,
 })
-surface.CreateFont( "FPGALabel", {
+surface.CreateFont("FPGALabel", {
 	font = "Bahnschrift",
 	extended = false,
 	size = 25,
@@ -229,7 +229,7 @@ function Editor:InitComponents()
 	self.C.Name:SetSize(140, 15)
 	self.C.Name:SetPos(x - 2, 18)
 
-	self.C.Name.OnLoseFocus = function (pnl)
+	self.C.Name.OnLoseFocus = function(pnl)
 		if string.len(pnl:GetValue()) == 0 then
 			pnl:SetText("gate")
 		end
@@ -256,7 +256,7 @@ function Editor:InitComponents()
 	self.C.ExecutionInterval:SetSize(40, 15)
 	self.C.ExecutionInterval:SetPos(x + 31, 18)
 
-	self.C.ExecutionInterval.OnLoseFocus = function (pnl)
+	self.C.ExecutionInterval.OnLoseFocus = function(pnl)
 		this:RequestFocus()
 	end
 	x = x + 110
@@ -652,7 +652,7 @@ function Editor:DrawBezierCurve(x1, y1, x2, y2, color, segments, flipStart, flip
 	segments = segments or 20
 
 	-- Calculate control points for smooth curve
-	local distance = math.sqrt((x2 - x1)^2 + (y2 - y1)^2)
+	local distance = math.sqrt((x2 - x1) ^ 2 + (y2 - y1) ^ 2)
 	local offsetX = math.min(distance * 0.5, 100)
 
 	local cx1 = x1 + (flipStart and -offsetX or offsetX)
@@ -668,8 +668,8 @@ function Editor:DrawBezierCurve(x1, y1, x2, y2, color, segments, flipStart, flip
 		local it = 1 - t
 
 		-- Cubic Bezier formula
-		local x = it^3 * x1 + 3 * it^2 * t * cx1 + 3 * it * t^2 * cx2 + t^3 * x2
-		local y = it^3 * y1 + 3 * it^2 * t * cy1 + 3 * it * t^2 * cy2 + t^3 * y2
+		local x = it ^ 3 * x1 + 3 * it ^ 2 * t * cx1 + 3 * it * t ^ 2 * cx2 + t ^ 3 * x2
+		local y = it ^ 3 * y1 + 3 * it ^ 2 * t * cy1 + 3 * it * t ^ 2 * cy2 + t ^ 3 * y2
 
 		surface.DrawLine(prevX, prevY, x, y)
 		prevX, prevY = x, y
@@ -716,7 +716,7 @@ function Editor:SaveState(description)
 	-- Deep copy current state
 	local state = {
 		Nodes = table.Copy(self.Nodes),
-		Position = {self.Position[1], self.Position[2]},
+		Position = { self.Position[1], self.Position[2] },
 		Zoom = self.Zoom,
 		InputNameCounter = self.InputNameCounter,
 		OutputNameCounter = self.OutputNameCounter,
@@ -755,7 +755,7 @@ function Editor:Undo()
 	-- Save current state to redo stack
 	local currentState = {
 		Nodes = table.Copy(self.Nodes),
-		Position = {self.Position[1], self.Position[2]},
+		Position = { self.Position[1], self.Position[2] },
 		Zoom = self.Zoom,
 		InputNameCounter = self.InputNameCounter,
 		OutputNameCounter = self.OutputNameCounter
@@ -789,7 +789,7 @@ function Editor:Redo()
 	-- Save current state to undo stack
 	local currentState = {
 		Nodes = table.Copy(self.Nodes),
-		Position = {self.Position[1], self.Position[2]},
+		Position = { self.Position[1], self.Position[2] },
 		Zoom = self.Zoom,
 		InputNameCounter = self.InputNameCounter,
 		OutputNameCounter = self.OutputNameCounter
@@ -819,7 +819,7 @@ end
 
 function Editor:RestoreState(state)
 	self.Nodes = table.Copy(state.Nodes)
-	self.Position = {state.Position[1], state.Position[2]}
+	self.Position = { state.Position[1], state.Position[2] }
 	self.Zoom = state.Zoom
 	self.InputNameCounter = state.InputNameCounter or 0
 	self.OutputNameCounter = state.OutputNameCounter or 0
@@ -1006,7 +1006,7 @@ end
 function Editor:ClosestPointOnBezier(gx, gy, x1, y1, x2, y2, flipStart, flipEnd, samples)
 	samples = samples or 100
 
-	local distance = math.sqrt((x2 - x1)^2 + (y2 - y1)^2)
+	local distance = math.sqrt((x2 - x1) ^ 2 + (y2 - y1) ^ 2)
 	local offsetX = math.min(distance * 0.5, 100 / self.Zoom)
 
 	local cx1 = x1 + (flipStart and -offsetX or offsetX)
@@ -1021,8 +1021,8 @@ function Editor:ClosestPointOnBezier(gx, gy, x1, y1, x2, y2, flipStart, flipEnd,
 		local t = i / samples
 		local it = 1 - t
 
-		local bx = it^3 * x1 + 3 * it^2 * t * cx1 + 3 * it * t^2 * cx2 + t^3 * x2
-		local by = it^3 * y1 + 3 * it^2 * t * cy1 + 3 * it * t^2 * cy2 + t^3 * y2
+		local bx = it ^ 3 * x1 + 3 * it ^ 2 * t * cx1 + 3 * it * t ^ 2 * cx2 + t ^ 3 * x2
+		local by = it ^ 3 * y1 + 3 * it ^ 2 * t * cy1 + 3 * it * t ^ 2 * cy2 + t ^ 3 * y2
 
 		local dx = gx - bx
 		local dy = gy - by
@@ -1052,15 +1052,15 @@ function Editor:GetConnectionSegmentAt(x, y)
 			if not outputNode then continue end
 
 			local points = {}
-			points[1] = {self:NodeOutputPos(outputNode, outputNum)}
+			points[1] = { self:NodeOutputPos(outputNode, outputNum) }
 
 			if connectedTo.waypoints then
 				for _, wp in ipairs(connectedTo.waypoints) do
-					points[#points + 1] = {wp[1], wp[2]}
+					points[#points + 1] = { wp[1], wp[2] }
 				end
 			end
 
-			points[#points + 1] = {self:NodeInputPos(node, inputNum)}
+			points[#points + 1] = { self:NodeInputPos(node, inputNum) }
 
 			local hasWaypoints = #points > 2
 			local lastFlipped
@@ -1069,7 +1069,7 @@ function Editor:GetConnectionSegmentAt(x, y)
 				local flipStart, flipEnd
 
 				if hasWaypoints then
-					local goingLeft = points[i+1][1] < points[i][1]
+					local goingLeft = points[i + 1][1] < points[i][1]
 
 					if i == 1 then
 						flipStart = false
@@ -1084,7 +1084,7 @@ function Editor:GetConnectionSegmentAt(x, y)
 				local px, py, dist = self:ClosestPointOnBezier(
 					gx, gy,
 					points[i][1], points[i][2],
-					points[i+1][1], points[i+1][2],
+					points[i + 1][1], points[i + 1][2],
 					flipStart, flipEnd
 				)
 
@@ -1106,16 +1106,16 @@ function Editor:PaintConnection(nodeFrom, output, nodeTo, input, type)
 	local connectedTo = nodeTo.connections[input]
 	local x1, y1 = self:NodeOutputPos(nodeFrom, output)
 	local sx1, sy1 = self:PosToScr(x1, y1)
-	local points = {{sx1, sy1}}
+	local points = { { sx1, sy1 } }
 
 	if connectedTo and connectedTo.waypoints then
 		for _, wp in ipairs(connectedTo.waypoints) do
-			points[#points + 1] = {self:PosToScr(wp[1], wp[2])}
+			points[#points + 1] = { self:PosToScr(wp[1], wp[2]) }
 		end
 	end
 
 	local x2, y2 = self:NodeInputPos(nodeTo, input)
-	points[#points + 1] = {self:PosToScr(x2, y2)}
+	points[#points + 1] = { self:PosToScr(x2, y2) }
 
 	local color = FPGATypeColor[type]
 	local hasWaypoints = #points > 2
@@ -1126,7 +1126,7 @@ function Editor:PaintConnection(nodeFrom, output, nodeTo, input, type)
 		local flipStart, flipEnd
 
 		if hasWaypoints then
-			local goingLeft = points[i+1][1] < points[i][1]
+			local goingLeft = points[i + 1][1] < points[i][1]
 
 			if i == 1 then
 				flipStart = false
@@ -1140,7 +1140,7 @@ function Editor:PaintConnection(nodeFrom, output, nodeTo, input, type)
 
 		self:DrawBezierCurve(
 			points[i][1], points[i][2],
-			points[i+1][1], points[i+1][2],
+			points[i + 1][1], points[i + 1][2],
 			color, nil, flipStart, flipEnd
 		)
 	end
@@ -1229,7 +1229,7 @@ function Editor:PaintGate(nodeId, node, gate)
 		for inputNum, inputName in pairs(gate.inputs) do
 			if inputNum > amountOfInputs then break end
 			local nx = x - size / 2 - ioSize
-			local ny = y - ioSize / 2 + (inputNum-1) * size
+			local ny = y - ioSize / 2 + (inputNum - 1) * size
 
 			self:PaintInput(nx, ny, getInputType(gate, inputNum), inputName, ioSize)
 		end
@@ -1479,15 +1479,15 @@ function Editor:PaintMinimap()
 
 			-- Draw connection with waypoints
 			local points = {}
-			points[1] = {x + 10 + (outputNode.x - minX + 100) * scale, y + 10 + (outputNode.y - minY + 100) * scale}
+			points[1] = { x + 10 + (outputNode.x - minX + 100) * scale, y + 10 + (outputNode.y - minY + 100) * scale }
 
 			if connectedTo.waypoints then
 				for _, wp in ipairs(connectedTo.waypoints) do
-					points[#points + 1] = {x + 10 + (wp[1] - minX + 100) * scale, y + 10 + (wp[2] - minY + 100) * scale}
+					points[#points + 1] = { x + 10 + (wp[1] - minX + 100) * scale, y + 10 + (wp[2] - minY + 100) * scale }
 				end
 			end
 
-			points[#points + 1] = {x + 10 + (node.x - minX + 100) * scale, y + 10 + (node.y - minY + 100) * scale}
+			points[#points + 1] = { x + 10 + (node.x - minX + 100) * scale, y + 10 + (node.y - minY + 100) * scale }
 
 			local hasWaypoints = #points > 2
 			local lastFlipped
@@ -1496,7 +1496,7 @@ function Editor:PaintMinimap()
 				local flipStart, flipEnd
 
 				if hasWaypoints then
-					local goingLeft = points[i+1][1] < points[i][1]
+					local goingLeft = points[i + 1][1] < points[i][1]
 
 					if i == 1 then
 						flipStart = false
@@ -1510,7 +1510,7 @@ function Editor:PaintMinimap()
 
 				self:DrawBezierCurve(
 					points[i][1], points[i][2],
-					points[i+1][1], points[i+1][2],
+					points[i + 1][1], points[i + 1][2],
 					color, 8, flipStart, flipEnd
 				)
 			end
@@ -1527,18 +1527,18 @@ function Editor:PaintMinimap()
 		if node.visual == "label" then
 			surface.SetFont("FPGAIO")
 			local szx, szy = surface.GetTextSize(node.value)
-			surface.SetTextPos(nx - szx/2, ny - szy)
+			surface.SetTextPos(nx - szx / 2, ny - szy)
 			surface.DrawText(node.value)
 		else
-			surface.DrawRect(nx - nodeSize/2, ny - nodeSize/2, nodeSize, nodeSize)
+			surface.DrawRect(nx - nodeSize / 2, ny - nodeSize / 2, nodeSize, nodeSize)
 		end
 	end
 
 	-- Draw viewport rectangle with clipping
 	local viewW = (self:GetWide() - 300) / self.Zoom
 	local viewH = self:GetTall() / self.Zoom
-	local vx = x + 10 + (self.Position[1] - minX + 100 - viewW/2) * scale
-	local vy = y + 10 + (self.Position[2] - minY + 100 - viewH/2) * scale
+	local vx = x + 10 + (self.Position[1] - minX + 100 - viewW / 2) * scale
+	local vy = y + 10 + (self.Position[2] - minY + 100 - viewH / 2) * scale
 	local vw = viewW * scale
 	local vh = viewH * scale
 
@@ -1595,7 +1595,7 @@ function Editor:Animate(key, targetValue, speed)
 	speed = speed or 10
 
 	if not self.Animations[key] then
-		self.Animations[key] = {value = 0, target = targetValue}
+		self.Animations[key] = { value = 0, target = targetValue }
 	end
 
 	local anim = self.Animations[key]
@@ -1639,7 +1639,7 @@ function Editor:Paint()
 		self.HoveringWaypoint = nil
 		local key, wpIndex = self:GetWaypointAt(x, y)
 		if key then
-			self.HoveringWaypoint = {key, wpIndex}
+			self.HoveringWaypoint = { key, wpIndex }
 		end
 	end
 
@@ -1702,10 +1702,10 @@ function Editor:Paint()
 							-- Move waypoint if it's selected OR if both ends are moving
 							if self.SelectedWaypoints[wpSelKey] then
 								-- Selected waypoint: move it by delta
-								connection.waypoints[i] = {wp[1] + dx, wp[2] + dy}
+								connection.waypoints[i] = { wp[1] + dx, wp[2] + dy }
 							elseif inputMoved and outputMoved then
 								-- Both ends moving but waypoint not selected: move it too
-								connection.waypoints[i] = {wp[1] + dx, wp[2] + dy}
+								connection.waypoints[i] = { wp[1] + dx, wp[2] + dy }
 							end
 						end
 					end
@@ -1735,7 +1735,7 @@ function Editor:Paint()
 			for inputNum, connectedTo in pairs(node.connections) do
 				local testKey = self:GetConnectionKey(nodeId, inputNum)
 				if testKey == key and connectedTo.waypoints and connectedTo.waypoints[wpIndex] then
-					originalPos = {connectedTo.waypoints[wpIndex][1], connectedTo.waypoints[wpIndex][2]}
+					originalPos = { connectedTo.waypoints[wpIndex][1], connectedTo.waypoints[wpIndex][2] }
 					break
 				end
 			end
@@ -2074,7 +2074,7 @@ function Editor:PasteNodes(x, y)
 				local offsetY = y - copyOffset[2]
 
 				for i, wp in ipairs(connection.waypoints) do
-					waypointsCopy[i] = {wp[1] + offsetX, wp[2] + offsetY}
+					waypointsCopy[i] = { wp[1] + offsetX, wp[2] + offsetY }
 				end
 			end
 
@@ -2249,7 +2249,7 @@ function Editor:OnKeyCodePressed(code)
 							if not connectedTo.waypoints then
 								connectedTo.waypoints = {}
 							end
-							table.insert(connectedTo.waypoints, segmentIndex, {px, py})
+							table.insert(connectedTo.waypoints, segmentIndex, { px, py })
 							break
 						end
 					end
@@ -2326,7 +2326,7 @@ function Editor:OnMousePressed(code)
 					self.SelectedWaypoints[wpSelectionKey] = nil
 					self.SelectedWaypointCount = self.SelectedWaypointCount - 1
 				else
-					self.SelectedWaypoints[wpSelectionKey] = {key = wpKey, index = wpIndex}
+					self.SelectedWaypoints[wpSelectionKey] = { key = wpKey, index = wpIndex }
 					self.SelectedWaypointCount = self.SelectedWaypointCount + 1
 				end
 				return
@@ -2334,13 +2334,13 @@ function Editor:OnMousePressed(code)
 				-- Click on unselected waypoint: clear selection and select this one
 				self.SelectedWaypoints = {}
 				self.SelectedWaypointCount = 0
-				self.SelectedWaypoints[wpSelectionKey] = {key = wpKey, index = wpIndex}
+				self.SelectedWaypoints[wpSelectionKey] = { key = wpKey, index = wpIndex }
 				self.SelectedWaypointCount = 1
 			end
 
 			-- Start dragging selected waypoint(s)
 			self:SaveState("Move Waypoint(s)")
-			self.DraggingWaypoint = {wpKey, wpIndex}
+			self.DraggingWaypoint = { wpKey, wpIndex }
 			return
 		end
 
@@ -2473,7 +2473,7 @@ function Editor:OnDrawSelectionFinished(x, y)
 					if wp[1] >= lx and wp[1] <= ux and wp[2] >= ly and wp[2] <= uy then
 						local wpSelKey = self:GetWaypointSelectionKey(key, i)
 						if not self.SelectedWaypoints[wpSelKey] then
-							self.SelectedWaypoints[wpSelKey] = {key = key, index = i}
+							self.SelectedWaypoints[wpSelKey] = { key = key, index = i }
 							self.SelectedWaypointCount = self.SelectedWaypointCount + 1
 						end
 					end
@@ -2611,14 +2611,14 @@ function Editor:OpenNamingWindow(node, x, y)
 
 	local inputField = self.NamingNameEntry
 	local this = self
-	inputField.OnLoseFocus = function (pnl)
-		timer.Simple(0, function () if not pnl:GetParent():HasFocus() and this.EditingNode then pnl:OnEnter() end end)
+	inputField.OnLoseFocus = function(pnl)
+		timer.Simple(0, function() if not pnl:GetParent():HasFocus() and this.EditingNode then pnl:OnEnter() end end)
 		pnl:GetParent():MoveToFront()
 	end
 
-	self.NamingWindow.OnFocusChanged = function (pnl, gained)
+	self.NamingWindow.OnFocusChanged = function(pnl, gained)
 		if not gained then
-			timer.Simple(0, function () if not inputField:HasFocus() and this.EditingNode then inputField:OnEnter() end end)
+			timer.Simple(0, function() if not inputField:HasFocus() and this.EditingNode then inputField:OnEnter() end end)
 			pnl:MoveToFront()
 		end
 	end
@@ -2657,17 +2657,17 @@ function Editor:CreateConstantSetWindow()
 end
 
 local function validateVector(string)
-	local x,y,z = string.match(string, "^ *([^%s,]+) *, *([^%s,]+) *, *([^%s,]+) *$")
+	local x, y, z = string.match(string, "^ *([^%s,]+) *, *([^%s,]+) *, *([^%s,]+) *$")
 	return tonumber(x) ~= nil and tonumber(y) ~= nil and tonumber(z) ~= nil, x, y, z
 end
 
 function Editor:OpenConstantSetWindow(node, x, y, type)
 	if not self.ConstantSetWindow then self:CreateConstantSetWindow() end
 	self.ConstantSetNormal:SetVisible(false)
-	self.ConstantSetNormal.OnEnter = function () end
+	self.ConstantSetNormal.OnEnter = function() end
 	self.ConstantSetString:SetVisible(false)
-	self.ConstantSetString.OnEnter = function () end
-	self.ConstantSetString.OnChange = function () end
+	self.ConstantSetString.OnEnter = function() end
+	self.ConstantSetString.OnChange = function() end
 	self.ConstantSetString:SetValue("")
 	self.ConstantSetWindow:SetVisible(true)
 	self.ConstantSetWindow:MakePopup() -- This will move it above the FPGA editor if it is behind it.
@@ -2741,14 +2741,14 @@ function Editor:OpenConstantSetWindow(node, x, y, type)
 	end
 
 	local this = self
-	inputField.OnLoseFocus = function (pnl)
-		timer.Simple(0, function () if not pnl:GetParent():HasFocus() and this.EditingNode then pnl:OnEnter() end end)
+	inputField.OnLoseFocus = function(pnl)
+		timer.Simple(0, function() if not pnl:GetParent():HasFocus() and this.EditingNode then pnl:OnEnter() end end)
 		pnl:GetParent():MoveToFront()
 	end
 
-	self.ConstantSetWindow.OnFocusChanged = function (pnl, gained)
+	self.ConstantSetWindow.OnFocusChanged = function(pnl, gained)
 		if not gained then
-			timer.Simple(0, function () if not inputField:HasFocus() and this.EditingNode then inputField:OnEnter() end end)
+			timer.Simple(0, function() if not inputField:HasFocus() and this.EditingNode then inputField:OnEnter() end end)
 			pnl:MoveToFront()
 		end
 	end

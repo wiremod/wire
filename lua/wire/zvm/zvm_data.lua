@@ -10,7 +10,7 @@
 --------------------------------------------------------------------------------
 -- Internal registers mapped to names
 ZVM.InternalRegister = {}
-ZVM.InternalLimits = {IPREC = {1, 128}}
+ZVM.InternalLimits = { IPREC = { 1, 128 } }
 ZVM.ReadOnlyRegister = {}
 ZVM.IntegerOnlyRegister = {}
 
@@ -91,7 +91,7 @@ ZVM.InternalRegister[72] = "PreqOperand2"
 ZVM.InternalRegister[73] = "PreqReturn"
 ZVM.InternalRegister[74] = "PreqHandled"
 ----------------------------------
-for reg=0,31 do ZVM.InternalRegister[96+reg] = "R"..reg end
+for reg = 0, 31 do ZVM.InternalRegister[96 + reg] = "R" .. reg end
 
 
 
@@ -135,7 +135,7 @@ ZVM.SegmentLookup[13] = "ESI"
 ZVM.SegmentLookup[14] = "EDI"
 ZVM.SegmentLookup[15] = "ESP"
 ZVM.SegmentLookup[16] = "EBP"
-for reg=0,31 do ZVM.SegmentLookup[17+reg] = "R"..reg end
+for reg = 0, 31 do ZVM.SegmentLookup[17 + reg] = "R" .. reg end
 
 
 
@@ -205,13 +205,13 @@ ZVM.OperandReadFunctions[49] = "(VM.EBP+$BYTE)"
 -- Constant plus segment
 ZVM.OperandReadFunctions[50] = "($BYTE+$SEG)"
 -- Ports
-for i=1000,2023 do ZVM.OperandReadFunctions[i] = "(VM:ReadPort("..(i-1000)..") or 0)" end
+for i = 1000, 2023 do ZVM.OperandReadFunctions[i] = "(VM:ReadPort(" .. (i - 1000) .. ") or 0)" end
 -- Extended registers
-for reg=0,31 do ZVM.OperandReadFunctions[2048+reg] = "VM.R"..reg end
-for reg=0,31 do ZVM.OperandReadFunctions[2080+reg] = "(VM:ReadCell(VM.R"..reg.."+$SEG) or 0)" end
-for reg=0,31 do ZVM.OperandReadFunctions[2112+reg] = "(VM.R"..reg.."+$SEG)" end
-for reg=0,31 do ZVM.OperandReadFunctions[2144+reg] = "(VM:ReadCell(VM.R"..reg.."+$BYTE) or 0)" end
-for reg=0,31 do ZVM.OperandReadFunctions[2176+reg] = "(VM.R"..reg.."+$BYTE)" end
+for reg = 0, 31 do ZVM.OperandReadFunctions[2048 + reg] = "VM.R" .. reg end
+for reg = 0, 31 do ZVM.OperandReadFunctions[2080 + reg] = "(VM:ReadCell(VM.R" .. reg .. "+$SEG) or 0)" end
+for reg = 0, 31 do ZVM.OperandReadFunctions[2112 + reg] = "(VM.R" .. reg .. "+$SEG)" end
+for reg = 0, 31 do ZVM.OperandReadFunctions[2144 + reg] = "(VM:ReadCell(VM.R" .. reg .. "+$BYTE) or 0)" end
+for reg = 0, 31 do ZVM.OperandReadFunctions[2176 + reg] = "(VM.R" .. reg .. "+$BYTE)" end
 
 
 
@@ -219,17 +219,17 @@ for reg=0,31 do ZVM.OperandReadFunctions[2176+reg] = "(VM.R"..reg.."+$BYTE)" end
 --------------------------------------------------------------------------------
 -- Registers required by read operation
 ZVM.ReadInvolvedRegisterLookup = {}
-for i= 1, 8 do ZVM.ReadInvolvedRegisterLookup[i] = i- 1+ 1 end
+for i = 1, 8 do ZVM.ReadInvolvedRegisterLookup[i] = i - 1 + 1 end
 --for i= 9,16 do ZVM.ReadInvolvedRegisterLookup[i] = i- 9+16 end
-for i=17,24 do ZVM.ReadInvolvedRegisterLookup[i] = i-17+ 1 end
-for i=26,33 do ZVM.ReadInvolvedRegisterLookup[i] = i-26+ 1 end
-for i=34,41 do ZVM.ReadInvolvedRegisterLookup[i] = i-34+ 1 end
-for i=42,49 do ZVM.ReadInvolvedRegisterLookup[i] = i-42+ 1 end
-for i=2048,2079 do ZVM.ReadInvolvedRegisterLookup[i] = i-2048+96 end
-for i=2080,2111 do ZVM.ReadInvolvedRegisterLookup[i] = i-2080+96 end
-for i=2112,2143 do ZVM.ReadInvolvedRegisterLookup[i] = i-2112+96 end
-for i=2144,2175 do ZVM.ReadInvolvedRegisterLookup[i] = i-2144+96 end
-for i=2176,2207 do ZVM.ReadInvolvedRegisterLookup[i] = i-2176+96 end
+for i = 17, 24 do ZVM.ReadInvolvedRegisterLookup[i] = i - 17 + 1 end
+for i = 26, 33 do ZVM.ReadInvolvedRegisterLookup[i] = i - 26 + 1 end
+for i = 34, 41 do ZVM.ReadInvolvedRegisterLookup[i] = i - 34 + 1 end
+for i = 42, 49 do ZVM.ReadInvolvedRegisterLookup[i] = i - 42 + 1 end
+for i = 2048, 2079 do ZVM.ReadInvolvedRegisterLookup[i] = i - 2048 + 96 end
+for i = 2080, 2111 do ZVM.ReadInvolvedRegisterLookup[i] = i - 2080 + 96 end
+for i = 2112, 2143 do ZVM.ReadInvolvedRegisterLookup[i] = i - 2112 + 96 end
+for i = 2144, 2175 do ZVM.ReadInvolvedRegisterLookup[i] = i - 2144 + 96 end
+for i = 2176, 2207 do ZVM.ReadInvolvedRegisterLookup[i] = i - 2176 + 96 end
 
 
 
@@ -277,11 +277,11 @@ ZVM.OperandWriteFunctions[39] = "VM:WriteCell(VM.EDI+$BYTE,$EXPR)"
 ZVM.OperandWriteFunctions[40] = "VM:WriteCell(VM.ESP+$BYTE,$EXPR)"
 ZVM.OperandWriteFunctions[41] = "VM:WriteCell(VM.EBP+$BYTE,$EXPR)"
 -- Ports
-for i=1000,2023 do ZVM.OperandWriteFunctions[i] = "VM:WritePort("..(i-1000)..",$EXPR)" end
+for i = 1000, 2023 do ZVM.OperandWriteFunctions[i] = "VM:WritePort(" .. (i - 1000) .. ",$EXPR)" end
 -- Extended registers
-for reg=0,31 do ZVM.OperandWriteFunctions[2048+reg] = "VM.R"..reg.." = $EXPR" end
-for reg=0,31 do ZVM.OperandWriteFunctions[2080+reg] = "VM:WriteCell(VM.R"..reg.."+$SEG,$EXPR)" end
-for reg=0,31 do ZVM.OperandWriteFunctions[2144+reg] = "VM:WriteCell(VM.R"..reg.."+$BYTE,$EXPR)" end
+for reg = 0, 31 do ZVM.OperandWriteFunctions[2048 + reg] = "VM.R" .. reg .. " = $EXPR" end
+for reg = 0, 31 do ZVM.OperandWriteFunctions[2080 + reg] = "VM:WriteCell(VM.R" .. reg .. "+$SEG,$EXPR)" end
+for reg = 0, 31 do ZVM.OperandWriteFunctions[2144 + reg] = "VM:WriteCell(VM.R" .. reg .. "+$BYTE,$EXPR)" end
 
 
 
@@ -290,8 +290,8 @@ for reg=0,31 do ZVM.OperandWriteFunctions[2144+reg] = "VM:WriteCell(VM.R"..reg..
 --------------------------------------------------------------------------------
 -- Registers changed by writeback
 ZVM.WriteInvolvedRegisterLookup = {}
-for i= 1, 8 do ZVM.WriteInvolvedRegisterLookup[i] = i end
-for i=2048,2079 do ZVM.WriteInvolvedRegisterLookup[i] = i-2048+96 end
+for i = 1, 8 do ZVM.WriteInvolvedRegisterLookup[i] = i end
+for i = 2048, 2079 do ZVM.WriteInvolvedRegisterLookup[i] = i - 2048 + 96 end
 
 
 
@@ -299,10 +299,10 @@ for i=2048,2079 do ZVM.WriteInvolvedRegisterLookup[i] = i-2048+96 end
 --------------------------------------------------------------------------------
 -- Registers required by write operation
 ZVM.WriteRequiredRegisterLookup = {}
-for i=17,24 do ZVM.WriteRequiredRegisterLookup[i] = i-17+ 1 end
-for i=34,41 do ZVM.WriteRequiredRegisterLookup[i] = i-34+ 1 end
-for i=2080,2111 do ZVM.WriteRequiredRegisterLookup[i] = i-2080+96 end
-for i=2144,2175 do ZVM.WriteRequiredRegisterLookup[i] = i-2144+96 end
+for i = 17, 24 do ZVM.WriteRequiredRegisterLookup[i] = i - 17 + 1 end
+for i = 34, 41 do ZVM.WriteRequiredRegisterLookup[i] = i - 34 + 1 end
+for i = 2080, 2111 do ZVM.WriteRequiredRegisterLookup[i] = i - 2080 + 96 end
+for i = 2144, 2175 do ZVM.WriteRequiredRegisterLookup[i] = i - 2144 + 96 end
 
 
 
@@ -340,9 +340,9 @@ ZVM.OperandFastWriteFunctions[39] = "VM:WriteCell(EDI+$BYTE,$EXPR)"
 ZVM.OperandFastWriteFunctions[40] = "VM:WriteCell(ESP+$BYTE,$EXPR)"
 ZVM.OperandFastWriteFunctions[41] = "VM:WriteCell(EBP+$BYTE,$EXPR)"
 -- Extended registers
-for reg=0,31 do ZVM.OperandFastWriteFunctions[2048+reg] = "R"..reg.." = $EXPR" end
-for reg=0,31 do ZVM.OperandFastWriteFunctions[2080+reg] = "VM:WriteCell(R"..reg.."+$SEG,$EXPR)" end
-for reg=0,31 do ZVM.OperandFastWriteFunctions[2144+reg] = "VM:WriteCell(R"..reg.."+$BYTE,$EXPR)" end
+for reg = 0, 31 do ZVM.OperandFastWriteFunctions[2048 + reg] = "R" .. reg .. " = $EXPR" end
+for reg = 0, 31 do ZVM.OperandFastWriteFunctions[2080 + reg] = "VM:WriteCell(R" .. reg .. "+$SEG,$EXPR)" end
+for reg = 0, 31 do ZVM.OperandFastWriteFunctions[2144 + reg] = "VM:WriteCell(R" .. reg .. "+$BYTE,$EXPR)" end
 
 
 
@@ -398,11 +398,11 @@ ZVM.OperandFastReadFunctions[47] = "(EDI+$BYTE)"
 ZVM.OperandFastReadFunctions[48] = "(ESP+$BYTE)"
 ZVM.OperandFastReadFunctions[49] = "(EBP+$BYTE)"
 -- Extended registers
-for reg=0,31 do ZVM.OperandFastReadFunctions[2048+reg] = "R"..reg end
-for reg=0,31 do ZVM.OperandFastReadFunctions[2080+reg] = "(VM:ReadCell(R"..reg.."+$SEG) or 0)" end
-for reg=0,31 do ZVM.OperandFastReadFunctions[2112+reg] = "(R"..reg.."+$SEG)" end
-for reg=0,31 do ZVM.OperandFastReadFunctions[2144+reg] = "(VM:ReadCell(R"..reg.."+$BYTE) or 0)" end
-for reg=0,31 do ZVM.OperandFastReadFunctions[2176+reg] = "(R"..reg.."+$BYTE)" end
+for reg = 0, 31 do ZVM.OperandFastReadFunctions[2048 + reg] = "R" .. reg end
+for reg = 0, 31 do ZVM.OperandFastReadFunctions[2080 + reg] = "(VM:ReadCell(R" .. reg .. "+$SEG) or 0)" end
+for reg = 0, 31 do ZVM.OperandFastReadFunctions[2112 + reg] = "(R" .. reg .. "+$SEG)" end
+for reg = 0, 31 do ZVM.OperandFastReadFunctions[2144 + reg] = "(VM:ReadCell(R" .. reg .. "+$BYTE) or 0)" end
+for reg = 0, 31 do ZVM.OperandFastReadFunctions[2176 + reg] = "(R" .. reg .. "+$BYTE)" end
 
 
 
@@ -410,7 +410,7 @@ for reg=0,31 do ZVM.OperandFastReadFunctions[2176+reg] = "(R"..reg.."+$BYTE)" en
 --------------------------------------------------------------------------------
 -- Is byte fetch required for the RM
 ZVM.NeedFetchByteLookup = {}
-ZVM.NeedFetchByteLookup[0]  = true
+ZVM.NeedFetchByteLookup[0] = true
 ZVM.NeedFetchByteLookup[25] = true
 ZVM.NeedFetchByteLookup[34] = true
 ZVM.NeedFetchByteLookup[35] = true
@@ -450,9 +450,9 @@ ZVM.NeedInterruptCheck[39] = true
 ZVM.NeedInterruptCheck[40] = true
 ZVM.NeedInterruptCheck[41] = true
 -- Ports section
-for i=1000,2023 do ZVM.NeedInterruptCheck[i] = true end
+for i = 1000, 2023 do ZVM.NeedInterruptCheck[i] = true end
 -- Starts just after R31, so these ones past that are going to be the memory access modifiers.
-for i=2048+32,2207 do ZVM.NeedInterruptCheck[i] = true end
+for i = 2048 + 32, 2207 do ZVM.NeedInterruptCheck[i] = true end
 
 -- Register lookup table   FIXME: add segments
 ZVM.NeedRegisterLookup = {}
@@ -464,7 +464,7 @@ ZVM.NeedRegisterLookup["ESI"] = 5
 ZVM.NeedRegisterLookup["EDI"] = 6
 ZVM.NeedRegisterLookup["ESP"] = 7
 ZVM.NeedRegisterLookup["EBP"] = 8
-for reg=0,31 do ZVM.NeedRegisterLookup["R"..reg] = reg+96 end
+for reg = 0, 31 do ZVM.NeedRegisterLookup["R" .. reg] = reg + 96 end
 
 
 
@@ -493,7 +493,7 @@ ZVM.OperandEffectiveAddress[39] = "(VM.EDI+$BYTE)"
 ZVM.OperandEffectiveAddress[40] = "(VM.ESP+$BYTE)"
 ZVM.OperandEffectiveAddress[41] = "(VM.EBP+$BYTE)"
 -- Ports
-for i=1000,2024 do ZVM.OperandEffectiveAddress[i] = -i+1000-1 end
+for i = 1000, 2024 do ZVM.OperandEffectiveAddress[i] = -i + 1000 - 1 end
 -- Extended registers
-for reg=0,31 do ZVM.OperandEffectiveAddress[2080+reg] = "(VM.R"..reg.."+$SEG)" end
-for reg=0,31 do ZVM.OperandEffectiveAddress[2144+reg] = "(VM.R"..reg.."+$BYTE)" end
+for reg = 0, 31 do ZVM.OperandEffectiveAddress[2080 + reg] = "(VM.R" .. reg .. "+$SEG)" end
+for reg = 0, 31 do ZVM.OperandEffectiveAddress[2144 + reg] = "(VM.R" .. reg .. "+$BYTE)" end

@@ -1,7 +1,7 @@
 AddCSLuaFile()
-DEFINE_BASECLASS( "base_wire_entity" )
-ENT.PrintName       = "Wire Analog Lever"
-ENT.WireDebugName	= "Lever"
+DEFINE_BASECLASS("base_wire_entity")
+ENT.PrintName = "Wire Analog Lever"
+ENT.WireDebugName = "Lever"
 
 function ENT:CalcAngle(shootPos, shootDir)
 	local myPos = self:GetPos()
@@ -9,33 +9,33 @@ function ENT:CalcAngle(shootPos, shootDir)
 
 	local planeHitPos = self:WorldToLocal(shootPos + shootDir * ((myPos - shootPos):Dot(right) / shootDir:Dot(right)))
 
-	self.Ang = math.Clamp( math.deg( math.atan2( planeHitPos[1], planeHitPos[3] ) ), -45, 45 )
+	self.Ang = math.Clamp(math.deg(math.atan2(planeHitPos[1], planeHitPos[3])), -45, 45)
 end
 
 if CLIENT then
 
 	function ENT:Initialize()
 		self.RBMin, self.RBMax = self:GetRenderBounds()
-		self.RBMin:Add(Vector(-30,0,0))
-		self.RBMax:Add(Vector(30,0,60))
+		self.RBMin:Add(Vector(-30, 0, 0))
+		self.RBMax:Add(Vector(30, 0, 60))
 	end
 
 	function ENT:Draw()
 		if not IsValid(self.csmodel) then
-			self.csmodel = ClientsideModel("models/props_wasteland/tram_lever01.mdl",RENDERGROUP_BOTH)
+			self.csmodel = ClientsideModel("models/props_wasteland/tram_lever01.mdl", RENDERGROUP_BOTH)
 			self.csmodel:SetParent(self)
 			self.NextRBUpdate = 0
 		end
 
 		-- If user, calculate clientside, otherwise get server value
-		self.User = self:GetNWEntity("User",NULL)
+		self.User = self:GetNWEntity("User", NULL)
 		if IsValid(self.User) then
 			self:CalcAngle(self.User:GetShootPos(), self.User:GetAimVector())
 		else
-			self.Ang = self:GetNWFloat("Ang",0) -- get networked ang
+			self.Ang = self:GetNWFloat("Ang", 0) -- get networked ang
 		end
 
-		local lever_ang = Angle(self.Ang,0,0)
+		local lever_ang = Angle(self.Ang, 0, 0)
 		local ang = self:LocalToWorldAngles(lever_ang)
 		local pos = self:LocalToWorld(lever_ang:Up() * 21)
 
@@ -57,14 +57,14 @@ if CLIENT then
 		local isClicking = LocalPlayer():KeyDown(IN_USE) or LocalPlayer():KeyDown(IN_ATTACK)
 		if isClicking and not self.wasClicking and IsValid(self.csmodel) then
 			local aimPos = LocalPlayer():GetShootPos()
-			if aimPos:DistToSqr(self:GetPos())<100^2 then
+			if aimPos:DistToSqr(self:GetPos()) < 100 ^ 2 then
 				local rayPos = util.IntersectRayWithOBB(
 					aimPos,
 					LocalPlayer():GetAimVector() * 100,
 					self.csmodel:GetPos(),
 					self.csmodel:GetAngles(),
-					self.csmodel:OBBMins() - Vector(2,2,2),
-					self.csmodel:OBBMaxs() + Vector(2,2,2)
+					self.csmodel:OBBMins() - Vector(2, 2, 2),
+					self.csmodel:OBBMaxs() + Vector(2, 2, 2)
 				)
 				if rayPos then
 					net.Start("wire_lever_activate")
@@ -78,20 +78,20 @@ if CLIENT then
 		-- Don't call baseclass think or else renderbounds will be overwritten
 	end
 else
-	util.PrecacheModel( "models/props_wasteland/tram_lever01.mdl" )
+	util.PrecacheModel("models/props_wasteland/tram_lever01.mdl")
 
 	function ENT:Initialize()
-		self:PhysicsInit( SOLID_VPHYSICS )
-		self:SetMoveType( MOVETYPE_VPHYSICS )
-		self:SetSolid( SOLID_VPHYSICS )
-		self:SetUseType( SIMPLE_USE )
+		self:PhysicsInit(SOLID_VPHYSICS)
+		self:SetMoveType(MOVETYPE_VPHYSICS)
+		self:SetSolid(SOLID_VPHYSICS)
+		self:SetUseType(SIMPLE_USE)
 
 		self.Ang = 0
 		self.Value = 0
 		self:Setup(0, 1)
 
-		self.Inputs = WireLib.CreateInputs(self, {"SetValue", "Min", "Max"})
-		self.Outputs = WireLib.CreateOutputs(self, {"Value", "Entity [ENTITY]"})
+		self.Inputs = WireLib.CreateInputs(self, { "SetValue", "Min", "Max" })
+		self.Outputs = WireLib.CreateOutputs(self, { "Value", "Entity [ENTITY]" })
 	end
 
 	function ENT:Setup(min, max)
@@ -103,7 +103,7 @@ else
 
 	function ENT:TriggerInput(iname, value)
 		if iname == "SetValue" then
-			self.Ang = (math.Clamp(value, self.Min, self.Max) - self.Min)/(self.Max - self.Min) * 90 - 45
+			self.Ang = (math.Clamp(value, self.Min, self.Max) - self.Min) / (self.Max - self.Min) * 90 - 45
 		elseif (iname == "Min") then
 			self.Min = value
 		elseif (iname == "Max") then
@@ -111,11 +111,11 @@ else
 		end
 	end
 
-	function ENT:Use( ply )
+	function ENT:Use(ply)
 		if not IsValid(ply) or not ply:IsPlayer() or IsValid(self.User) then return end
 		self.User = ply
-		WireLib.TriggerOutput( self, "Entity", ply)
-		self:SetNWEntity("User",self.User)
+		WireLib.TriggerOutput(self, "Entity", ply)
+		self:SetNWEntity("User", self.User)
 	end
 
 	util.AddNetworkString("wire_lever_activate")
@@ -124,7 +124,7 @@ else
 		if not IsValid(ply) or not IsValid(ent) or not ent.Use or ent:GetClass() ~= "gmod_wire_lever" then return end
 		if IsValid(ent.User) then return end
 
-		if ply:GetShootPos():DistToSqr(ent:GetPos()) < 100^2 then
+		if ply:GetShootPos():DistToSqr(ent:GetPos()) < 100 ^ 2 then
 			ent:Use(ply, ply, USE_ON, 1)
 		end
 	end)
@@ -134,13 +134,13 @@ else
 
 		if IsValid(self.User) then
 			local shootPos = self.User:GetShootPos()
-			if shootPos:DistToSqr(self:GetPos()) < 100^2 and (self.User:KeyDown(IN_USE) or self.User:KeyDown(IN_ATTACK)) then
+			if shootPos:DistToSqr(self:GetPos()) < 100 ^ 2 and (self.User:KeyDown(IN_USE) or self.User:KeyDown(IN_ATTACK)) then
 				local shootDir = self.User:GetAimVector()
 				self:CalcAngle(shootPos, shootDir)
 			else
 				self.User = NULL
-				WireLib.TriggerOutput( self, "Entity", NULL)
-				self:SetNWEntity("User",self.User)
+				WireLib.TriggerOutput(self, "Entity", NULL)
+				self:SetNWEntity("User", self.User)
 			end
 		end
 
@@ -149,7 +149,7 @@ else
 		if self.Value ~= oldvalue then
 			WireLib.TriggerOutput(self, "Value", self.Value)
 			self:ShowOutput()
-			self:SetNWFloat("Ang",self.Ang)
+			self:SetNWFloat("Ang", self.Ang)
 		end
 
 		self:NextThink(CurTime())
@@ -174,11 +174,11 @@ else
 
 		-- change model and move into new position
 		self:SetModel("models/props_wasteland/tram_leverbase01.mdl")
-		self:PhysicsInit( SOLID_VPHYSICS )
+		self:PhysicsInit(SOLID_VPHYSICS)
 		self:SetPos(base:GetPos())
 		self:SetAngles(base:GetAngles())
 
-		timer.Simple(0,function() -- give the setpos time to be applied
+		timer.Simple(0, function() -- give the setpos time to be applied
 			if not IsValid(self) then return end
 
 			-- make copies of welds and nocollides and
@@ -186,7 +186,7 @@ else
 			-- we're only doing welds and nocollides to avoid any strange
 			-- issues, I think it's good enough :tm:
 			if base.Constraints then
-				for _, con in pairs( base.Constraints ) do
+				for _, con in pairs(base.Constraints) do
 					local Ent1 = con.Ent1
 					local Ent2 = con.Ent2
 					local Bone1 = con.Bone1
@@ -201,9 +201,9 @@ else
 						local NoCollide = con.nocollide
 						local DeleteOnBreak = false -- can't be copied easily, so we'll assume it's false to save us the trouble
 
-						constraint.Weld(Ent1,Ent2,Bone1,Bone2,ForceLimit,NoCollide,DeleteOnBreak)
+						constraint.Weld(Ent1, Ent2, Bone1, Bone2, ForceLimit, NoCollide, DeleteOnBreak)
 					elseif con.Type == "NoCollide" then
-						constraint.NoCollide(Ent1,Ent2,Bone1,Bone2)
+						constraint.NoCollide(Ent1, Ent2, Bone1, Bone2)
 					end
 				end
 			end
@@ -218,13 +218,13 @@ else
 		end)
 	end
 
-	local fix_after_dupe = setmetatable({},{__mode="kv"})
-	hook.Add("AdvDupe_FinishPasting","LeverFixOldDupe",function(data)
+	local fix_after_dupe = setmetatable({}, { __mode = "kv" })
+	hook.Add("AdvDupe_FinishPasting", "LeverFixOldDupe", function(data)
 		if next(fix_after_dupe) == nil then return end
 
 		local levers = {}
-		for __, ent in pairs( data[1].CreatedEntities ) do
-			if ent:GetClass()=="gmod_wire_lever" then
+		for __, ent in pairs(data[1].CreatedEntities) do
+			if ent:GetClass() == "gmod_wire_lever" then
 				levers[ent] = true
 			end
 		end
@@ -265,6 +265,6 @@ else
 
 	end
 
-	duplicator.RegisterEntityClass("gmod_wire_lever", WireLib.MakeWireEnt, "Data", "Min", "Max" )
+	duplicator.RegisterEntityClass("gmod_wire_lever", WireLib.MakeWireEnt, "Data", "Min", "Max")
 
 end

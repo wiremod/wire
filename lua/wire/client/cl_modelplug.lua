@@ -37,22 +37,22 @@ end
 
 -- These models are not packaged as part of Wire or base Garry's Mod, so they need special handling:
 local externalModels = {
-	{"WireScreenModels",			"models/props/cs_office/tv_plasma.mdl"},
-	{"WireScreenModels",			"models/props/cs_office/computer_monitor.mdl"},
-	{"WireScreenModels",			"models/props/cs_assault/Billboard.mdl"},
-	{"WireScreenModels",			"models/props/cs_militia/reload_bullet_tray.mdl"},
-	{"WireScreenModels",			"models/props_mining/billboard001.mdl"},
-	{"WireScreenModels",			"models/props_mining/billboard002.mdl"},
-	{"WireNoGPULibScreenModels",	"models/props/cs_office/tv_plasma.mdl"},
-	{"WireNoGPULibScreenModels",	"models/props/cs_office/computer_monitor.mdl"},
-	{"Wire_button_Models",			"models/props/switch001.mdl"},
-	{"Wire_button_Models",			"models/props_mining/control_lever01.mdl"},
-	{"Wire_button_Models",			"models/props_mining/freightelevatorbutton01.mdl"},
-	{"Wire_button_Models",			"models/props_mining/freightelevatorbutton02.mdl"},
-	{"Wire_button_Models",			"models/props_mining/switch01.mdl"},
-	{"Wire_button_Models",			"models/props_mining/switch_updown01.mdl"},
-	{"WireTeleporterModels",		"models/props_c17/pottery03a.mdl"},
-	{"Wire_Keyboard_Models",		"models/props/kb_mouse/keyboard.mdl"},
+	{ "WireScreenModels", "models/props/cs_office/tv_plasma.mdl" },
+	{ "WireScreenModels", "models/props/cs_office/computer_monitor.mdl" },
+	{ "WireScreenModels", "models/props/cs_assault/Billboard.mdl" },
+	{ "WireScreenModels", "models/props/cs_militia/reload_bullet_tray.mdl" },
+	{ "WireScreenModels", "models/props_mining/billboard001.mdl" },
+	{ "WireScreenModels", "models/props_mining/billboard002.mdl" },
+	{ "WireNoGPULibScreenModels", "models/props/cs_office/tv_plasma.mdl" },
+	{ "WireNoGPULibScreenModels", "models/props/cs_office/computer_monitor.mdl" },
+	{ "Wire_button_Models", "models/props/switch001.mdl" },
+	{ "Wire_button_Models", "models/props_mining/control_lever01.mdl" },
+	{ "Wire_button_Models", "models/props_mining/freightelevatorbutton01.mdl" },
+	{ "Wire_button_Models", "models/props_mining/freightelevatorbutton02.mdl" },
+	{ "Wire_button_Models", "models/props_mining/switch01.mdl" },
+	{ "Wire_button_Models", "models/props_mining/switch_updown01.mdl" },
+	{ "WireTeleporterModels", "models/props_c17/pottery03a.mdl" },
+	{ "Wire_Keyboard_Models", "models/props/kb_mouse/keyboard.mdl" },
 }
 for k, v in ipairs(externalModels) do
 	if file.Exists(v[2], "GAME") then
@@ -63,8 +63,8 @@ end
 -- Everything else can just be added without checking if it exists
 
 -- first we'll handle these weird singleton lists
-list.Set("Wire_waypoint_Models","models/jaanus/wiretool/wiretool_waypoint.mdl")
-list.Set("Wire_control_Models","models/jaanus/wiretool/wiretool_controlchip.mdl")
+list.Set("Wire_waypoint_Models", "models/jaanus/wiretool/wiretool_waypoint.mdl")
+list.Set("Wire_control_Models", "models/jaanus/wiretool/wiretool_controlchip.mdl")
 list.Set("Wire_beamcasting_Models", "models/jaanus/wiretool/wiretool_beamcaster.mdl")
 
 --screens with a GPULib setup
@@ -368,23 +368,23 @@ ModelPlug.ListAddModels("Wire_Light_Models", {
 	"models/jaanus/wiretool/wiretool_siren.mdl",
 	"models/MaxOfS2D/light_tubular.mdl",
 	"models/fasteroid/led_mini.mdl"
-,	"models/fasteroid/led_nano.mdl"
+, "models/fasteroid/led_nano.mdl"
 })
 
-ModelPlug.ListAddModels("Wire_Keyboard_Models",{
+ModelPlug.ListAddModels("Wire_Keyboard_Models", {
 	"models/beer/wiremod/keyboard.mdl",
 	"models/jaanus/wiretool/wiretool_input.mdl",
 	"models/props_c17/computer01_keyboard.mdl",
 	"models/props/cs_office/computer_keyboard.mdl"
 })
 
-ModelPlug.ListAddModels("Wire_Hydraulic_Models",{
+ModelPlug.ListAddModels("Wire_Hydraulic_Models", {
 	"models/beer/wiremod/hydraulic.mdl",
 	"models/jaanus/wiretool/wiretool_siren.mdl",
 	"models/xqm/hydcontrolbox.mdl"
 })
 
-ModelPlug.ListAddModels("Wire_GPS_Models",{
+ModelPlug.ListAddModels("Wire_GPS_Models", {
 	"models/beer/wiremod/gps.mdl",
 	"models/jaanus/wiretool/wiretool_speed.mdl"
 })
@@ -527,7 +527,7 @@ ModelPlug.ListAddModels("Wire_chip_Models", {
 	"models/fasteroid/inductor.mdl"
 })
 
-ModelPlug.ListAddModels("Wire_detonator_Models",{
+ModelPlug.ListAddModels("Wire_detonator_Models", {
 	"models/jaanus/wiretool/wiretool_detonator.mdl",
 	"models/props_combine/breenclock.mdl"
 })
@@ -603,7 +603,7 @@ ModelPlug.ListAddModels("Wire_gate_Models", {
 	"models/fasteroid/inductor.mdl"
 })
 
-ModelPlug.ListAddModels("Wire_gyroscope_Models",{
+ModelPlug.ListAddModels("Wire_gyroscope_Models", {
 	"models/bull/various/gyroscope.mdl",
 	"models/cheeze/wires/gyroscope.mdl"
 })
@@ -625,7 +625,7 @@ ModelPlug.ListAddModels("Wire_indicator_Models", {
 	"models/segment.mdl",
 	"models/segment2.mdl",
 	"models/fasteroid/led_mini.mdl"
-,	"models/fasteroid/led_nano.mdl"
+, "models/fasteroid/led_nano.mdl"
 })
 
 ModelPlug.ListAddModels("Wire_pixel_Models", {
@@ -640,7 +640,7 @@ ModelPlug.ListAddModels("Wire_pixel_Models", {
 	"models/segment.mdl",
 	"models/segment2.mdl",
 	"models/fasteroid/led_mini.mdl"
-,	"models/fasteroid/led_nano.mdl"
+, "models/fasteroid/led_nano.mdl"
 })
 
 ModelPlug.ListAddModels("Wire_radio_Models", {
@@ -652,7 +652,7 @@ ModelPlug.ListAddModels("Wire_radio_Models", {
 	"models/props_lab/reciever01c.mdl"
 })
 
-ModelPlug.ListAddModels("Wire_speaker_Models",{
+ModelPlug.ListAddModels("Wire_speaker_Models", {
 	"models/bull/various/speaker.mdl",
 	"models/bull/various/subwoofer.mdl",
 	"models/cheeze/wires/speaker.mdl",
@@ -687,20 +687,20 @@ ModelPlug.ListAddModels("Wire_InteractiveProp_Models", {
 local WireDynamicButtonMaterials = {
 	["No Material"] = "",
 	["Clean"] = "bull/dynamic_button_clean",
-	["0"]     = "bull/dynamic_button_0",
-	["1"]     = "bull/dynamic_button_1",
-	["2"]     = "bull/dynamic_button_2",
-	["3"]     = "bull/dynamic_button_3",
-	["4"]     = "bull/dynamic_button_4",
-	["5"]     = "bull/dynamic_button_5",
-	["6"]     = "bull/dynamic_button_6",
-	["7"]     = "bull/dynamic_button_7",
-	["8"]     = "bull/dynamic_button_8",
-	["9"]     = "bull/dynamic_button_9"
+	["0"] = "bull/dynamic_button_0",
+	["1"] = "bull/dynamic_button_1",
+	["2"] = "bull/dynamic_button_2",
+	["3"] = "bull/dynamic_button_3",
+	["4"] = "bull/dynamic_button_4",
+	["5"] = "bull/dynamic_button_5",
+	["6"] = "bull/dynamic_button_6",
+	["7"] = "bull/dynamic_button_7",
+	["8"] = "bull/dynamic_button_8",
+	["9"] = "bull/dynamic_button_9"
 }
-for k,v in pairs(WireDynamicButtonMaterials) do
-	list.Set("WireDynamicButtonMaterialsOn" ,k,{wire_dynamic_button_material_on =v});
-	list.Set("WireDynamicButtonMaterialsOff",k,{wire_dynamic_button_material_off=v});
+for k, v in pairs(WireDynamicButtonMaterials) do
+	list.Set("WireDynamicButtonMaterialsOn", k, { wire_dynamic_button_material_on = v });
+	list.Set("WireDynamicButtonMaterialsOff", k, { wire_dynamic_button_material_off = v });
 end
 
 --Cheeze's Buttons Pack
@@ -717,9 +717,9 @@ local CheezesButtons = {
 	"models/cheeze/buttons/button_start.mdl",
 	"models/cheeze/buttons/button_stop.mdl",
 }
-for k,v in ipairs(CheezesButtons) do
-	list.Set( "ButtonModels", v, {} )
-	list.Set( "Wire_button_Models", v, true )
+for k, v in ipairs(CheezesButtons) do
+	list.Set("ButtonModels", v, {})
+	list.Set("Wire_button_Models", v, true)
 end
 
 local CheezesSmallButtons = {
@@ -734,7 +734,7 @@ local CheezesSmallButtons = {
 	"models/cheeze/buttons/button_8.mdl",
 	"models/cheeze/buttons/button_9.mdl",
 }
-for k,v in ipairs(CheezesSmallButtons) do
-	list.Set( "ButtonModels", v, {} )
-	list.Set( "Wire_button_small_Models", v, true )
+for k, v in ipairs(CheezesSmallButtons) do
+	list.Set("ButtonModels", v, {})
+	list.Set("Wire_button_small_Models", v, true)
 end

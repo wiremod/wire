@@ -1,15 +1,15 @@
 AddCSLuaFile()
-DEFINE_BASECLASS( "base_wire_entity" )
-ENT.PrintName       = "Wire Holo Grid"
-ENT.Author          = "Chad 'Jinto'"
+DEFINE_BASECLASS("base_wire_entity")
+ENT.PrintName = "Wire Holo Grid"
+ENT.Author = "Chad 'Jinto'"
 ENT.WireDebugName = "Holo Grid"
 
 if CLIENT then return end -- No more client
 
 function ENT:Initialize()
-	self:PhysicsInit( SOLID_VPHYSICS );
-	self:SetMoveType( MOVETYPE_VPHYSICS );
-	self:SetSolid( SOLID_VPHYSICS );
+	self:PhysicsInit(SOLID_VPHYSICS);
+	self:SetMoveType(MOVETYPE_VPHYSICS);
+	self:SetSolid(SOLID_VPHYSICS);
 	self:SetUseType(SIMPLE_USE)
 
 	self:Setup(false)
@@ -22,16 +22,16 @@ end
 function ENT:Setup(UseGPS)
 	if UseGPS then
 		self.usesgps = true
-		self:SetNWEntity( "reference", ents.GetByIndex(-1) )
-		self:SetOverlayText( "(GPS)" )
+		self:SetNWEntity("reference", ents.GetByIndex(-1))
+		self:SetOverlayText("(GPS)")
 	else
 		self.usesgps = false
-		self:SetNWEntity( "reference", self.reference )
-		self:SetOverlayText( "(Local)" )
+		self:SetNWEntity("reference", self.reference)
+		self:SetOverlayText("(Local)")
 	end
 end
 
-function ENT:TriggerInput( inputname, value )
+function ENT:TriggerInput(inputname, value)
 	-- store values.
 	if inputname == "UseGPS" then
 		self:Setup(value ~= 0)
@@ -45,7 +45,7 @@ function ENT:TriggerInput( inputname, value )
 	end
 end
 
-function ENT:Use( activator, caller )
+function ENT:Use(activator, caller)
 	if caller:IsPlayer() then self:Setup(not self.usesgps) end
 end
 

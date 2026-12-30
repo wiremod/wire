@@ -101,4 +101,4 @@ function ENT:TriggerInput(name, value)
 	end
 end
 
-duplicator.RegisterEntityClass("gmod_wire_trigger", WireLib.MakeWireEnt, "Data", "filter", "owneronly", "sizex", "sizey", "sizez", "offsetx", "offsety", "offsetz" )
+duplicator.RegisterEntityClass("gmod_wire_trigger", WireLib.MakeWireEnt, "Data", "filter", "owneronly", "sizex", "sizey", "sizez", "offsetx", "offsety", "offsetz")

@@ -13,21 +13,21 @@ local allowed_directories = { --prefix with >(allowed directory)/file.txt for fi
 	["spushared"] = "spuchip/e2shared",
 }
 
-local function process_filepath( filepath )
-	if string.find( filepath, "..", 1, true ) then
+local function process_filepath(filepath)
+	if string.find(filepath, "..", 1, true) then
 		return "e2files/", "noname.txt"
 	end
 
 	local fullpath = ""
 
-	if string.Left( filepath, 1 ) == ">" then
-		local diresc = string.find( filepath, "/" )
+	if string.Left(filepath, 1) == ">" then
+		local diresc = string.find(filepath, "/")
 
 		if diresc then
-			local extdir = string.sub( filepath, 2, diresc - 1 )
+			local extdir = string.sub(filepath, 2, diresc - 1)
 			local dir = (allowed_directories[extdir] or "e2files") .. "/"
 
-			fullpath = dir .. string.sub( filepath, diresc + 1, string.len( filepath ) )
+			fullpath = dir .. string.sub(filepath, diresc + 1, string.len(filepath))
 		else
 			fullpath = "e2files/" .. filepath
 		end
@@ -35,16 +35,16 @@ local function process_filepath( filepath )
 		fullpath = "e2files/" .. filepath
 	end
 
-	return string.GetPathFromFilename( fullpath ) or "e2files/", string.GetFileFromFilename( fullpath ) or "noname.txt"
+	return string.GetPathFromFilename(fullpath) or "e2files/", string.GetFileFromFilename(fullpath) or "noname.txt"
 end
 
 --- File Read ---
 
 net.Receive("wire_expression2_request_file", function()
-	local fpath,fname = process_filepath(net.ReadString())
+	local fpath, fname = process_filepath(net.ReadString())
 	local fullpath = fpath .. fname
 
-	if file.Exists( fullpath,"DATA" ) and file.Size( fullpath, "DATA" ) <= (cv_max_transfer_size:GetInt() * 1024) then
+	if file.Exists(fullpath, "DATA") and file.Size(fullpath, "DATA") <= (cv_max_transfer_size:GetInt() * 1024) then
 		local data = file.Read(fullpath, "DATA") or ""
 		net.Start("wire_expression2_file_upload")
 			net.WriteBool(true)
@@ -85,9 +85,9 @@ end)
 
 --- File List ---
 
-net.Receive( "wire_expression2_request_list", function()
+net.Receive("wire_expression2_request_list", function()
 	local directory = process_filepath(net.ReadString())
-	local files, folders = file.Find(directory .. "*","DATA")
+	local files, folders = file.Find(directory .. "*", "DATA")
 
 	net.Start("wire_expression2_file_list")
 

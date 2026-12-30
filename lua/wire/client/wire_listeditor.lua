@@ -5,14 +5,14 @@
 
 local PANEL = {}
 
-AccessorFunc( PANEL, "m_strRootPath", 		"RootPath" ) -- path of the root Root
-AccessorFunc( PANEL, "m_strList", 			"List" ) -- List file
-AccessorFunc( PANEL, "m_strFile", 			"File" ) -- sounds listed in list files
-AccessorFunc( PANEL, "m_bUnsaved", 			"Unsaved" ) -- edited list file Saved?
-AccessorFunc( PANEL, "m_strSelectedList", 	"SelectedList" ) -- Selected list file
+AccessorFunc(PANEL, "m_strRootPath", "RootPath") -- path of the root Root
+AccessorFunc(PANEL, "m_strList", "List") -- List file
+AccessorFunc(PANEL, "m_strFile", "File") -- sounds listed in list files
+AccessorFunc(PANEL, "m_bUnsaved", "Unsaved") -- edited list file Saved?
+AccessorFunc(PANEL, "m_strSelectedList", "SelectedList") -- Selected list file
 
-AccessorFunc( PANEL, "m_nListSpeed", 			"ListSpeed" ) -- how many items to list an once
-AccessorFunc( PANEL, "m_nMaxItems",				"MaxItems" ) -- how may items at maximum
+AccessorFunc(PANEL, "m_nListSpeed", "ListSpeed") -- how many items to list an once
+AccessorFunc(PANEL, "m_nMaxItems", "MaxItems") -- how may items at maximum
 
 local max_char_count = 200 -- File length limit
 
@@ -42,7 +42,7 @@ local function ConnectPathes(path1, path2)
 	if (isstring(path1) and path1 ~= "") then
 		path = path1
 		if (isstring(path2) and path2 ~= "") then
-			path = path1.."/"..path2
+			path = path1 .. "/" .. path2
 		end
 	else
 		if (isstring(path2) and path2 ~= "") then
@@ -61,11 +61,11 @@ local function ReadLine(filedata)
 	local comment = false
 	local count = 0
 
-	for i=1, 32 do -- skip 32 lines at maximum
+	for i = 1, 32 do -- skip 32 lines at maximum
 		local line = ""
 		local fileend = false
 
-		for i=1, max_char_count+56 do -- maximum chars per line
+		for i = 1, max_char_count + 56 do -- maximum chars per line
 			local byte = filedata:ReadByte()
 			fileend = not byte
 
@@ -113,7 +113,7 @@ end
 
 local function SaveTo(self, func, ...)
 	if (not IsValid(self)) then return end
-	local args = {...}
+	local args = { ... }
 
 	local path = self.FileBrowser:GetFileName() or self.m_strList or ""
 
@@ -122,16 +122,16 @@ local function SaveTo(self, func, ...)
 		"",
 		string.sub(fileName(path), 0, -5), -- remove .txt at the end
 
-		function( strTextOut )
+		function(strTextOut)
 			if (not IsValid(self)) then return end
 
 			strTextOut = string.gsub(strTextOut, ".", invalid_filename_chars)
 			if (strTextOut == "") then return end
 
 			local filepath = string.GetPathFromFilename(path)
-			if (not filepath or filepath == "") then filepath = self.m_strRootPath.."/" end
+			if (not filepath or filepath == "") then filepath = self.m_strRootPath .. "/" end
 
-			local saved = self:SaveList(filepath..strTextOut..".txt")
+			local saved = self:SaveList(filepath .. strTextOut .. ".txt")
 			if (saved and func) then
 				func(self, unpack(args))
 			end
@@ -148,7 +148,7 @@ local function AsForOverride(self, func, filename, ...)
 	if (filename == self.m_strList) then func(self, filename, ...) return end
 	if (not file.Exists(filename, "DATA")) then func(self, filename, ...) return end
 
-	local args = {...}
+	local args = { ... }
 
 	Derma_Query(
 		"Overwrite this file?",
@@ -172,9 +172,9 @@ local function AsForSave(self, func, ...)
 	if (not func) then return end
 	if (not self.m_bUnsaved) then func(self, ...) return end
 
-	local args = {...}
+	local args = { ... }
 
-	Derma_Query( "Would you like to save the changes?",
+	Derma_Query("Would you like to save the changes?",
 		"Unsaved List!",
 
 		"Yes", -- Save and resume.
@@ -227,7 +227,7 @@ function PANEL:Init()
 		self:OpenList(listfile)
 	end
 	self.FileBrowser:RemoveRightClick("Open in New Tab") -- we don't need tabs.
-	self.FileBrowser:AddRightClick(self.FileBrowser.filemenu,4,"Save To..", function()
+	self.FileBrowser:AddRightClick(self.FileBrowser.filemenu, 4, "Save To..", function()
 		self:SaveList(self.FileBrowser:GetFileName())
 	end)
 	self.FileBrowser.Update:Remove() -- it's replaced
@@ -335,8 +335,8 @@ function PANEL:Init()
 	self.ListNameLabel:DockMargin(12, 0, 0, 0)
 	self.ListNameLabel:SetDark(true)
 
-	self.SplitPanel = self:Add( "DHorizontalDivider" )
-	self.SplitPanel:Dock( FILL )
+	self.SplitPanel = self:Add("DHorizontalDivider")
+	self.SplitPanel:Dock(FILL)
 	self.SplitPanel:SetLeft(self.ListsPanel)
 	self.SplitPanel:SetRight(self.FilesPanel)
 	self.SplitPanel:SetLeftWidth(200)
@@ -365,7 +365,7 @@ end
 function PANEL:UpdateListNameLabel()
 	if (not IsValid(self.ListNameLabel)) then return end
 
-	self.ListNameLabel:SetText((self.m_bUnsaved and "*" or "")..(self.m_strList or ""))
+	self.ListNameLabel:SetText((self.m_bUnsaved and "*" or "") .. (self.m_strList or ""))
 end
 
 
@@ -405,13 +405,13 @@ function PANEL:Think()
 		self:InvalidateLayout()
 	end
 
-	if ( not self.bSetup ) then
+	if (not self.bSetup) then
 		self.bSetup = self:Setup()
 	end
 end
 
 function PANEL:AddItem(...)
-	local itemtable = {...}
+	local itemtable = { ... }
 	local item = itemtable[1]
 
 	if (not isstring(item) or item == "") then return end
@@ -481,8 +481,8 @@ function PANEL:OpenList(strfile)
 		self.Tabfile = {}
 		self.TabfileCount = 0
 
-		local counttab={}
-		for i=1, self.m_nMaxItems do
+		local counttab = {}
+		for i = 1, self.m_nMaxItems do
 			counttab[i] = true
 		end
 
@@ -534,7 +534,7 @@ function PANEL:SaveList(strfile)
 	AsForOverride(self, function(self, strfile)
 		local filedata = file.Open(strfile, "w", "DATA")
 		if (not filedata) then
-			Derma_Query( "File could not be saved!",
+			Derma_Query("File could not be saved!",
 				"Error!",
 				"OK"
 			)
@@ -545,9 +545,9 @@ function PANEL:SaveList(strfile)
 		for key, itemtable in SortedPairs(self.Tabfile) do
 			local item = key
 			for k, supitem in ipairs(itemtable) do
-				item = item.." | "..supitem
+				item = item .. " | " .. supitem
 			end
-			filedata:Write(item.."\n")
+			filedata:Write(item .. "\n")
 		end
 
 		filedata:Close()

@@ -1,18 +1,18 @@
 AddCSLuaFile()
-DEFINE_BASECLASS( "base_wire_entity" )
-ENT.PrintName       = "Wire GPS"
-ENT.WireDebugName	= "GPS"
+DEFINE_BASECLASS("base_wire_entity")
+ENT.PrintName = "Wire GPS"
+ENT.WireDebugName = "GPS"
 
 if CLIENT then
 	function ENT:Think()
 		BaseClass.Think(self)
 
 		local pos = self:GetPos()
-		local txt = string.format( "Position = %0.3f, %0.3f, %0.3f", math.Round(pos.x,3),math.Round(pos.y,3),math.Round(pos.z,3) )
+		local txt = string.format("Position = %0.3f, %0.3f, %0.3f", math.Round(pos.x, 3), math.Round(pos.y, 3), math.Round(pos.z, 3))
 
-		self:SetOverlayText( txt )
+		self:SetOverlayText(txt)
 
-		self:NextThink(CurTime()+0.04)
+		self:NextThink(CurTime() + 0.04)
 		return true
 	end
 
@@ -22,15 +22,15 @@ end
 -- Server
 
 function ENT:Initialize()
-	self:PhysicsInit( SOLID_VPHYSICS )
-	self:SetMoveType( MOVETYPE_VPHYSICS )
-	self:SetSolid( SOLID_VPHYSICS )
+	self:PhysicsInit(SOLID_VPHYSICS)
+	self:SetMoveType(MOVETYPE_VPHYSICS)
+	self:SetSolid(SOLID_VPHYSICS)
 
 	self.storedpositions = {};
 	self.arrayindex = 0;
 
-	self.Inputs = Wire_CreateInputs(self, { "Store/Save Pos", "Next", "Remove Save Position"})
-	self.Outputs = WireLib.CreateSpecialOutputs( self, { "X", "Y", "Z", "Vector", "Recall X", "Recall Y", "Recall Z", "Recall Vector", "Current Memory"}, { "NORMAL", "NORMAL", "NORMAL", "VECTOR", "NORMAL", "NORMAL", "NORMAL", "VECTOR", "NORMAL"})
+	self.Inputs = Wire_CreateInputs(self, { "Store/Save Pos", "Next", "Remove Save Position" })
+	self.Outputs = WireLib.CreateSpecialOutputs(self, { "X", "Y", "Z", "Vector", "Recall X", "Recall Y", "Recall Z", "Recall Vector", "Current Memory" }, { "NORMAL", "NORMAL", "NORMAL", "VECTOR", "NORMAL", "NORMAL", "NORMAL", "VECTOR", "NORMAL" })
 end
 
 function ENT:Setup()
@@ -41,11 +41,11 @@ function ENT:Setup()
 	Wire_TriggerOutput(self, "X", 0)
 	Wire_TriggerOutput(self, "Y", 0)
 	Wire_TriggerOutput(self, "Z", 0)
-	Wire_TriggerOutput(self, "Vector", Vector(0,0,0))
+	Wire_TriggerOutput(self, "Vector", Vector(0, 0, 0))
 	Wire_TriggerOutput(self, "Recall X", 0)
 	Wire_TriggerOutput(self, "Recall Y", 0)
 	Wire_TriggerOutput(self, "Recall Z", 0)
-	Wire_TriggerOutput(self, "Recall Vector", Vector(0,0,0))
+	Wire_TriggerOutput(self, "Recall Vector", Vector(0, 0, 0))
 	Wire_TriggerOutput(self, "Current Memory", 0)
 end
 
@@ -69,10 +69,10 @@ function ENT:Think()
 		Wire_TriggerOutput(self, "Recall X", 0)
 		Wire_TriggerOutput(self, "Recall Y", 0)
 		Wire_TriggerOutput(self, "Recall Z", 0)
-		Wire_TriggerOutput(self, "Recall Vector", Vector(0,0,0))
+		Wire_TriggerOutput(self, "Recall Vector", Vector(0, 0, 0))
 	end
 
-	self:NextThink(CurTime()+0.04)
+	self:NextThink(CurTime() + 0.04)
 	return true
 end
 
@@ -81,13 +81,13 @@ function ENT:TriggerInput(iname, value)
 		if (value ~= 0) then
 			local curpos = self:GetPos()
 			table.insert(self.storedpositions, curpos)
-			self.arrayindex = self.arrayindex+1
+			self.arrayindex = self.arrayindex + 1
 		end
 	elseif (iname == "Next") then
 		if (value ~= 0) then
-			if # self.storedpositions > 0 then
+			if #self.storedpositions > 0 then
 				if self.arrayindex < #self.storedpositions then
-					self.arrayindex = self.arrayindex+1;
+					self.arrayindex = self.arrayindex + 1;
 				else
 					self.arrayindex = 1; --loop back
 				end
@@ -98,11 +98,11 @@ function ENT:TriggerInput(iname, value)
 			if self.arrayindex ~= 0 then
 				table.remove(self.storedpositions, self.arrayindex)
 			end
-			if (self.arrayindex == 1) and (# self.storedpositions == 0) then
+			if (self.arrayindex == 1) and (#self.storedpositions == 0) then
 				self.arrayindex = 0
 			end
-			if (self.arrayindex == (# self.storedpositions+1)) then
-				self.arrayindex = self.arrayindex-1
+			if (self.arrayindex == (#self.storedpositions + 1)) then
+				self.arrayindex = self.arrayindex - 1
 			end
 		end
 	end

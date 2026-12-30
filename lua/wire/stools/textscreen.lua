@@ -1,10 +1,10 @@
-WireToolSetup.setCategory( "Visuals/Screens" )
+WireToolSetup.setCategory("Visuals/Screens")
 --Originally by http://forums.facepunchstudios.com/greenarrow
-WireToolSetup.open( "textscreen", "Text Screen", "gmod_wire_textscreen", nil, "Text Screens" )
+WireToolSetup.open("textscreen", "Text Screen", "gmod_wire_textscreen", nil, "Text Screens")
 
 if CLIENT then
-	language.Add("tool.wire_textscreen.name", "Text Screen Tool (Wire)" )
-	language.Add("tool.wire_textscreen.desc", "Displays text with a custom font and colors" )
+	language.Add("tool.wire_textscreen.name", "Text Screen Tool (Wire)")
+	language.Add("tool.wire_textscreen.desc", "Displays text with a custom font and colors")
 
 	TOOL.Information = {
 		{ name = "left", text = "Create/Update " .. TOOL.Name },
@@ -15,7 +15,7 @@ if CLIENT then
 end
 WireToolSetup.BaseLang()
 
-WireToolSetup.SetupMax( 20 )
+WireToolSetup.SetupMax(20)
 
 if SERVER then
 	function TOOL:GetConVars()
@@ -41,23 +41,23 @@ if SERVER then
 end
 
 TOOL.ClientConVar = {
-	model       = "models/kobilica/wiremonitorbig.mdl",
-	tsize       = 10,
-	tjust       = 1,
-	valign      = 0,
-	tfont       = "Arial",
-	tred        = 255,
-	tblue       = 255,
-	tgreen      = 255,
-	tbgred        = 0,
-	tbgblue       = 0,
-	tbggreen      = 0,
-	ninputs     = 3,
-	createflat  = 1,
-	text        = "",
+	model = "models/kobilica/wiremonitorbig.mdl",
+	tsize = 10,
+	tjust = 1,
+	valign = 0,
+	tfont = "Arial",
+	tred = 255,
+	tblue = 255,
+	tgreen = 255,
+	tbgred = 0,
+	tbgblue = 0,
+	tbggreen = 0,
+	ninputs = 3,
+	createflat = 1,
+	text = "",
 }
 
-function TOOL:RightClick( trace )
+function TOOL:RightClick(trace)
 	if not trace.HitPos then return false end
 	local ent = trace.Entity
 	if ent:IsPlayer() then return false end
@@ -102,7 +102,7 @@ function TOOL.BuildCPanel(panel)
 		"HL2MP"
 	}
 	local Options = {}
-	for k,v in ipairs(Fonts) do Options[v] = { wire_textscreen_tfont = v } end
+	for k, v in ipairs(Fonts) do Options[v] = { wire_textscreen_tfont = v } end
 
 	WireToolHelpers.MakePresetControl(panel, "wire_textscreen")
 	panel:TextEntry("Default text:", "wire_textscreen_text")
@@ -134,5 +134,5 @@ function TOOL.BuildCPanel(panel)
 		ShowRGB = "1",
 		Multiplier = "255"
 	})
-	WireDermaExts.ModelSelect(panel, "wire_textscreen_model", list.Get( "WireScreenModels" ), 5)
+	WireDermaExts.ModelSelect(panel, "wire_textscreen_model", list.Get("WireScreenModels"), 5)
 end

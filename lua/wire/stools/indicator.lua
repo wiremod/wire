@@ -1,54 +1,54 @@
-WireToolSetup.setCategory( "Visuals/Indicators" )
-WireToolSetup.open( "indicator", "Indicator", "gmod_wire_indicator", nil, "Indicators" )
+WireToolSetup.setCategory("Visuals/Indicators")
+WireToolSetup.open("indicator", "Indicator", "gmod_wire_indicator", nil, "Indicators")
 
 if CLIENT then
-	language.Add( "tool.wire_indicator.name", "Indicator Tool (Wire)" )
-	language.Add( "tool.wire_indicator.desc", "Fades between two colors as the input value changes" )
+	language.Add("tool.wire_indicator.name", "Indicator Tool (Wire)")
+	language.Add("tool.wire_indicator.desc", "Fades between two colors as the input value changes")
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 
-	WireToolSetup.setToolMenuIcon( "icon16/lightbulb_add.png" )
+	WireToolSetup.setToolMenuIcon("icon16/lightbulb_add.png")
 end
 WireToolSetup.BaseLang()
 
-WireToolSetup.SetupMax( 21 )
+WireToolSetup.SetupMax(21)
 
 if SERVER then
 	function TOOL:GetConVars()
 		return self:GetClientNumber("a"),
-		math.Clamp(self:GetClientNumber("ar"),0,255),
-		math.Clamp(self:GetClientNumber("ag"),0,255),
-		math.Clamp(self:GetClientNumber("ab"),0,255),
-		math.Clamp(self:GetClientNumber("aa"),0,255),
+		math.Clamp(self:GetClientNumber("ar"), 0, 255),
+		math.Clamp(self:GetClientNumber("ag"), 0, 255),
+		math.Clamp(self:GetClientNumber("ab"), 0, 255),
+		math.Clamp(self:GetClientNumber("aa"), 0, 255),
 		self:GetClientNumber("b"),
-		math.Clamp(self:GetClientNumber("br"),0,255),
-		math.Clamp(self:GetClientNumber("bg"),0,255),
-		math.Clamp(self:GetClientNumber("bb"),0,255),
-		math.Clamp(self:GetClientNumber("ba"),0,255)
+		math.Clamp(self:GetClientNumber("br"), 0, 255),
+		math.Clamp(self:GetClientNumber("bg"), 0, 255),
+		math.Clamp(self:GetClientNumber("bb"), 0, 255),
+		math.Clamp(self:GetClientNumber("ba"), 0, 255)
 	end
 
 	function TOOL:PostMake(ent)
-		duplicator.StoreEntityModifier( ent, "material", { MaterialOverride = self:GetClientInfo("material") } )
+		duplicator.StoreEntityModifier(ent, "material", { MaterialOverride = self:GetClientInfo("material") })
 	end
 end
 
 TOOL.ClientConVar = {
-	model    = "models/jaanus/wiretool/wiretool_siren.mdl",
-	a        = 0,
-	ar       = 255,
-	ag       = 0,
-	ab       = 0,
-	aa       = 255,
-	b        = 1,
-	br       = 0,
-	bg       = 255,
-	bb       = 0,
-	ba       = 255,
+	model = "models/jaanus/wiretool/wiretool_siren.mdl",
+	a = 0,
+	ar = 255,
+	ag = 0,
+	ab = 0,
+	aa = 255,
+	b = 1,
+	br = 0,
+	bg = 255,
+	bb = 0,
+	ba = 255,
 	material = "models/debug/debugwhite",
 	rotate90 = 0,
 }
 
 --function TOOL:GetGhostAngle( Ang )
-function TOOL:GetAngle( trace )
+function TOOL:GetAngle(trace)
 	local Ang = trace.HitNormal:Angle()
 	local Model = self:GetModel()
 	--these models get mounted differently
@@ -61,7 +61,7 @@ function TOOL:GetAngle( trace )
 	return Ang
 end
 
-function TOOL:GetGhostMin( min )
+function TOOL:GetGhostMin(min)
 	local Model = self:GetModel()
 	--these models are different
 	if Model == "models/props_trainstation/trainstation_clock001.mdl" or Model == "models/segment.mdl" or Model == "models/segment2.mdl" then
@@ -105,9 +105,9 @@ function TOOL.BuildCPanel(panel)
 	panel:AddControl("ComboBox", {
 		Label = "Material:",
 		Options = {
-			["Matte"]	= { wire_indicator_material = "models/debug/debugwhite" },
-			["Shiny"]	= { wire_indicator_material = "models/shiny" },
-			["Metal"]	= { wire_indicator_material = "models/props_c17/metalladder003" }
+			["Matte"] = { wire_indicator_material = "models/debug/debugwhite" },
+			["Shiny"] = { wire_indicator_material = "models/shiny" },
+			["Metal"] = { wire_indicator_material = "models/props_c17/metalladder003" }
 		}
 	})
 

@@ -40,11 +40,11 @@ local function checkSignals()
 	signal_queue = WireLib.containers.autocleanup:new(2)
 
 	-- loop through all queued signal groups
-	for group,signals in pairs_ac(queue) do
+	for group, signals in pairs_ac(queue) do
 		-- loop through all queued signals in the group
-		for name,receivers in pairs_ac(signals) do
+		for name, receivers in pairs_ac(signals) do
 			-- ... and all receivers
-			for receiverid,signaldata in pairs_ac(receivers) do
+			for receiverid, signaldata in pairs_ac(receivers) do
 				-- and trigger all signals on the queue
 				triggerSignal(receiverid, signaldata)
 			end
@@ -83,7 +83,7 @@ local function broadcastSignal(group, name, scope, sender, filter_player)
 
 	local senderid = sender:EntIndex()
 
-	for receiverid,_ in pairs_ac(contexts) do
+	for receiverid, _ in pairs_ac(contexts) do
 		local receiver_player = Entity(receiverid).uid
 		if (not filter_player or receiver_player == filter_player) and (scope ~= 2 or receiver_player ~= sender_player) then
 			postSignal(receiverid, group, name, scope, sender, senderid)
@@ -244,16 +244,16 @@ end
 
 --[[************************************************************************]]--
 
-registerCallback("construct",function(self)
+registerCallback("construct", function(self)
 	-- set a default group
 	setGroup(self, "default")
 end)
 
-registerCallback("destruct",function(self)
+registerCallback("destruct", function(self)
 	local receiverid = self.entity:EntIndex()
 
 	-- loop through all scopes, ...
-	for scope,groups in pairs_ac(scopes) do
+	for scope, groups in pairs_ac(scopes) do
 		-- ... all groups ...
 		for group, signals in pairs_ac(groups) do
 			-- ... and all signals ...

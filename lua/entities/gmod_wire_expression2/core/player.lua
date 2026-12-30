@@ -213,8 +213,8 @@ __e2setcost(10)
 
 e2function array teams()
 	local team_indexes = {}
-	for index,_ in pairs(team.GetAllTeams()) do
-		team_indexes[#team_indexes+1] = index
+	for index, _ in pairs(team.GetAllTeams()) do
+		team_indexes[#team_indexes + 1] = index
 	end
 	table.sort(team_indexes)
 	return team_indexes
@@ -290,7 +290,7 @@ e2function number entity:keyPressed(string char)
 		local key = _G["KEY_" .. string.upper(char)] or "no_key"
 		if this.keystate[key] then return 1 end
 
-		key = _G[string.match(string.upper(char),"^(MOUSE_.+)$") or ""] or "no_key"
+		key = _G[string.match(string.upper(char), "^(MOUSE_.+)$") or ""] or "no_key"
 		if this.keystate[key] then return 1 end
 	end
 
@@ -304,13 +304,13 @@ local keys_lookup = {}
 local number_of_keys = 0
 local sub = string.sub
 local lower = string.lower
-for k,v in pairs( _G ) do
-	if sub(k,1,4) == "KEY_" then
-		keys_lookup[v] = lower(sub(k,5))
+for k, v in pairs(_G) do
+	if sub(k, 1, 4) == "KEY_" then
+		keys_lookup[v] = lower(sub(k, 5))
 		number_of_keys = number_of_keys + 1
 	end
 
-	if sub(k,1,3) == "IN_" then
+	if sub(k, 1, 3) == "IN_" then
 		number_of_keys = number_of_keys + 1
 	end
 end
@@ -355,26 +355,26 @@ local function UpdateKeys(ply, bind, key, state)
 	end
 end
 
-local function triggerKey(ply,bind,key,state)
+local function triggerKey(ply, bind, key, state)
 	-- delay these 1 tick with timers, otherwise ply:keyPressed(str) doesn't work properly, in case old E2s uses that function
 	-- It is recommended to use keyClkPressed() instead to get which key was pressed.
-	timer.Simple(0,function()
+	timer.Simple(0, function()
 		if not IsValid(ply) then return end -- if the player disconnected during this time, abort
-		UpdateKeys(ply,bind,key,state)
+		UpdateKeys(ply, bind, key, state)
 	end)
 end
 
 hook.Add("PlayerBindDown", "Exp2KeyReceivingDown", function(ply, binding, button)
-	triggerKey(ply,binding,button,true)
-	E2Lib.triggerEvent("keyPressed", {ply, keys_lookup[button], 1, binding or ""})
+	triggerKey(ply, binding, button, true)
+	E2Lib.triggerEvent("keyPressed", { ply, keys_lookup[button], 1, binding or "" })
 end)
 
 hook.Add("PlayerBindUp", "Exp2KeyReceivingUp", function(ply, binding, button)
-	triggerKey(ply,binding,button,false)
-	E2Lib.triggerEvent("keyPressed", {ply, keys_lookup[button], 0, binding or ""})
+	triggerKey(ply, binding, button, false)
+	E2Lib.triggerEvent("keyPressed", { ply, keys_lookup[button], 0, binding or "" })
 end)
 
-local function toggleRunOnKeys(self,ply,on,filter)
+local function toggleRunOnKeys(self, ply, on, filter)
 	if not IsValid(ply) or not ply:IsPlayer() then return self:throw("Invalid player for runOnKeys!", nil) end
 
 	local ent = self.entity
@@ -389,7 +389,7 @@ local function toggleRunOnKeys(self,ply,on,filter)
 		elseif istable(filter) then
 			-- invert the filter
 			local inverted = {}
-			for i=1,math.min(number_of_keys,#filter) do
+			for i = 1, math.min(number_of_keys, #filter) do
 				inverted[filter[i]] = true
 			end
 			filter = inverted
@@ -416,13 +416,13 @@ e2function void runOnKeys(entity ply, on, array filter)
 end
 
 e2function void runOnKeys(array plys, on)
-	for i=1,#plys do
+	for i = 1, #plys do
 		toggleRunOnKeys(self, plys[i], on)
 	end
 end
 
 e2function void runOnKeys(array plys, on, array filter)
-	for i=1,#plys do
+	for i = 1, #plys do
 		toggleRunOnKeys(self, plys[i], on, filter)
 	end
 end
@@ -475,8 +475,8 @@ __e2setcost(50)
 [nodiscard, deprecated = "Use the chipUsed event instead"]
 e2function void runOnUse(value)
 	if value ~= 0 then
-		self.entity:SetUseType( SIMPLE_USE )
-		self.entity.Use = function(selfEnt,activator)
+		self.entity:SetUseType(SIMPLE_USE)
+		self.entity.Use = function(selfEnt, activator)
 			self.data.runByUse = activator
 			selfEnt:Execute()
 			self.data.runByUse = NULL
@@ -661,12 +661,12 @@ __e2setcost(15)
 e2function array entity:steamFriends()
 	if not IsValid(this) then return self:throw("Invalid entity!", {}) end
 	if not this:IsPlayer() then return self:throw("Expected a Player but got Entity", {}) end
-	if this~=self.player then return {} end
+	if this ~= self.player then return {} end
 
 	-- make a copy
 	local ret = {}
 	for friend in pairs(steamfriends[this]) do
-		ret[#ret+1] = friend
+		ret[#ret + 1] = friend
 	end
 
 	return ret
@@ -676,7 +676,7 @@ end
 e2function number entity:isSteamFriend(entity friend)
 	if not IsValid(this) then return self:throw("Invalid entity!", 0) end
 	if not this:IsPlayer() then return self:throw("Expected a Player but got Entity", 0) end
-	if this~=self.player then return 0 end
+	if this ~= self.player then return 0 end
 
 	local friends = steamfriends[this]
 	if not friends then return 0 end
@@ -797,11 +797,11 @@ end
 
 --[[--------------------------------------------------------------------------------------------]]--
 
-hook.Add("PlayerInitialSpawn","Exp2RunOnJoin", function(ply)
+hook.Add("PlayerInitialSpawn", "Exp2RunOnJoin", function(ply)
 	lastJoined = ply
 	E2Lib.triggerEvent("playerConnected", { ply })
 
-	for e,_ in pairs(spawnAlert) do
+	for e, _ in pairs(spawnAlert) do
 		if IsValid(e) then
 			e.context.data.runBySpawn = true
 			e:Execute()
@@ -812,11 +812,11 @@ hook.Add("PlayerInitialSpawn","Exp2RunOnJoin", function(ply)
 	end
 end)
 
-hook.Add("PlayerDisconnected","Exp2RunOnLeave", function(ply)
+hook.Add("PlayerDisconnected", "Exp2RunOnLeave", function(ply)
 	lastLeft = ply
 	E2Lib.triggerEvent("playerDisconnected", { ply })
 
-	for e,_ in pairs(leaveAlert) do
+	for e, _ in pairs(leaveAlert) do
 		if IsValid(e) then
 			e.context.data.runByLeave = true
 			e:Execute()
@@ -891,7 +891,7 @@ RespawnList.last = {
 	ply = NULL
 }
 
-hook.Add("PlayerDeath","Exp2PlayerDetDead",function(victim,inflictor,attacker)
+hook.Add("PlayerDeath", "Exp2PlayerDetDead", function(victim, inflictor, attacker)
 	local entry = {
 		inflictor = inflictor,
 		timestamp = CurTime(),
@@ -902,7 +902,7 @@ hook.Add("PlayerDeath","Exp2PlayerDetDead",function(victim,inflictor,attacker)
 	DeathList.last = entry -- the most recent death's table is stored here for later use.
 
 	E2Lib.triggerEvent("playerDeath", { victim, inflictor, attacker })
-	for e2 in next,DeathAlert do
+	for e2 in next, DeathAlert do
 		if IsValid(e2) then
 			e2.context.data.runByDeath = true
 			e2:Execute()
@@ -913,7 +913,7 @@ hook.Add("PlayerDeath","Exp2PlayerDetDead",function(victim,inflictor,attacker)
 	end
 end)
 
-hook.Add("PlayerSpawn","Exp2PlayerDetRespn",function(player)
+hook.Add("PlayerSpawn", "Exp2PlayerDetRespn", function(player)
 	local entry = {
 		timestamp = CurTime(),
 		ply = player
@@ -922,7 +922,7 @@ hook.Add("PlayerSpawn","Exp2PlayerDetRespn",function(player)
 	RespawnList.last = entry
 
 	E2Lib.triggerEvent("playerSpawn", { player })
-	for e2 in next,RespawnAlert do
+	for e2 in next, RespawnAlert do
 		if IsValid(e2) then
 			e2.context.data.runByRespawned = true
 			e2:Execute()
@@ -937,7 +937,7 @@ __e2setcost(5)
 
 [deprecated = "Use the playerDeath event instead"]
 e2function void runOnDeath(number active)
-	DeathAlert[self.entity] = active~=0 and true or nil
+	DeathAlert[self.entity] = active ~= 0 and true or nil
 end
 
 [nodiscard, deprecated = "Use the playerDeath event instead"]
@@ -969,7 +969,7 @@ end
 
 [nodiscard, deprecated = "Use the playerDeath event instead"]
 e2function number lastDeathTime(entity ply) -- When the player provided last died.
-	return getDeathEntry(self, ply,"timestamp") or 0
+	return getDeathEntry(self, ply, "timestamp") or 0
 end
 
 [nodiscard, deprecated = "Use the playerDeath event instead"]
@@ -984,7 +984,7 @@ end
 
 [nodiscard, deprecated = "Use the playerDeath event instead"]
 e2function entity lastDeathInflictor(entity ply)
-	return getDeathEntry(self, ply,"inflictor") or NULL
+	return getDeathEntry(self, ply, "inflictor") or NULL
 end
 
 [nodiscard, deprecated = "Use the playerDeath event instead"]
@@ -994,7 +994,7 @@ end
 
 [nodiscard, deprecated = "Use the playerDeath event instead"]
 e2function entity lastDeathAttacker(entity ply)
-	return getDeathEntry(self, ply,"attacker") or NULL
+	return getDeathEntry(self, ply, "attacker") or NULL
 end
 
 -- Respawn Functions
@@ -1005,7 +1005,7 @@ end
 
 [deprecated = "Use the playerSpawn event instead"]
 e2function void runOnSpawn(number activate) -- If 1, make the chip run on a player respawning. Not joining.
-	RespawnAlert[self.entity] = activate~=0 and true or nil
+	RespawnAlert[self.entity] = activate ~= 0 and true or nil
 end
 
 [nodiscard, deprecated = "Use the playerSpawn event instead"]
@@ -1015,7 +1015,7 @@ end
 
 [nodiscard, deprecated = "Use the playerSpawn event instead"]
 e2function number lastSpawnTime(entity ply)
-	return getRespawnEntry(self, ply,"timestamp") or 0
+	return getRespawnEntry(self, ply, "timestamp") or 0
 end
 
 [nodiscard, deprecated = "Use the playerSpawn event instead"]
@@ -1116,7 +1116,7 @@ E2Lib.registerEvent("playerMove", {
 -- Moved down here to avoid memory leak with Death/Respawn alerts
 
 -- Maybe another E2Lib / WireLib function could be made for this to be automated?
-registerCallback("destruct",function(self)
+registerCallback("destruct", function(self)
 	KeyAlert[self.entity] = nil
 	spawnAlert[self.entity] = nil
 	leaveAlert[self.entity] = nil

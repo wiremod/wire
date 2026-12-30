@@ -8,8 +8,8 @@ if CLIENT then return end
 
 function ENT:Initialize()
 	self:PhysicsInit(SOLID_VPHYSICS)
-	WireLib.CreateInputs(self, {"Hold", "Ignore [ARRAY]"})
-	WireLib.CreateSpecialOutputs(self, {"Out"}, {"ENTITY"})
+	WireLib.CreateInputs(self, { "Hold", "Ignore [ARRAY]" })
+	WireLib.CreateSpecialOutputs(self, { "Out" }, { "ENTITY" })
 end
 
 local MaxBogeys = GetConVar("wire_target_finders_maxbogeys")

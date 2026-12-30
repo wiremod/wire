@@ -1,9 +1,9 @@
-WireToolSetup.setCategory( "Physics" )
-WireToolSetup.open( "teleporter", "Teleporter", "gmod_wire_teleporter", nil, "Teleporters" )
+WireToolSetup.setCategory("Physics")
+WireToolSetup.open("teleporter", "Teleporter", "gmod_wire_teleporter", nil, "Teleporters")
 
-if ( CLIENT ) then
-	language.Add( "Tool.wire_teleporter.name", "Teleporter Tool" )
-	language.Add( "Tool.wire_teleporter.desc", "Moves an entire contraption to a target position and angle" )
+if (CLIENT) then
+	language.Add("Tool.wire_teleporter.name", "Teleporter Tool")
+	language.Add("Tool.wire_teleporter.desc", "Moves an entire contraption to a target position and angle")
 	TOOL.Information = {
 		{ name = "left", text = "Create/Update " .. TOOL.Name },
 		{ name = "reload", text = "Copy model" },
@@ -24,13 +24,13 @@ if (SERVER) then
 	end
 else
 	function TOOL.BuildCPanel(panel)
-		WireDermaExts.ModelSelect(panel, "wire_teleporter_model", list.Get( "WireTeleporterModels" ), 4)
-		panel:CheckBox("Toggle effects","wire_teleporter_effects")
-		panel:CheckBox("Toggle sounds (Also has an input)","wire_teleporter_sounds")
+		WireDermaExts.ModelSelect(panel, "wire_teleporter_model", list.Get("WireTeleporterModels"), 4)
+		panel:CheckBox("Toggle effects", "wire_teleporter_effects")
+		panel:CheckBox("Toggle sounds (Also has an input)", "wire_teleporter_sounds")
 	end
 end
 
-function TOOL:Reload( trace )
+function TOOL:Reload(trace)
 	if not IsValid(trace.Entity) then return end
 	if CLIENT then
 		RunConsoleCommand("wire_teleporter_model", trace.Entity:GetModel())

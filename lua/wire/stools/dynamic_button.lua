@@ -1,22 +1,22 @@
-WireToolSetup.setCategory( "Input, Output" )
-WireToolSetup.open( "dynamic_button", "Dynamic Button", "gmod_wire_dynamic_button", nil, "Dynamic Buttons" )
+WireToolSetup.setCategory("Input, Output")
+WireToolSetup.open("dynamic_button", "Dynamic Button", "gmod_wire_dynamic_button", nil, "Dynamic Buttons")
 
 if CLIENT then
-	language.Add( "tool.wire_dynamic_button.name", "Dynamic Button Tool (Wire)" )
-	language.Add( "tool.wire_dynamic_button.desc", "Changes its output, color and material when pressed or toggled" )
+	language.Add("tool.wire_dynamic_button.name", "Dynamic Button Tool (Wire)")
+	language.Add("tool.wire_dynamic_button.desc", "Changes its output, color and material when pressed or toggled")
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 
-	WireToolSetup.setToolMenuIcon( "icon16/add.png" )
+	WireToolSetup.setToolMenuIcon("icon16/add.png")
 end
 WireToolSetup.BaseLang()
-WireToolSetup.SetupMax( 20 )
+WireToolSetup.SetupMax(20)
 
 if SERVER then
 	function TOOL:GetConVars()
-		return self:GetClientNumber( "toggle" ) ~= 0, self:GetClientNumber( "value_on" ), self:GetClientNumber( "value_off" ),
-			self:GetClientInfo( "description" ), self:GetClientNumber( "entityout" ) ~= 0, self:GetClientInfo( "material_on" ), self:GetClientInfo( "material_off" ),
-			self:GetClientNumber( "on_r" ), self:GetClientNumber( "on_g" ), self:GetClientNumber( "on_b" ),
-			self:GetClientNumber( "off_r" ), self:GetClientNumber( "off_g" ), self:GetClientNumber( "off_b" )
+		return self:GetClientNumber("toggle") ~= 0, self:GetClientNumber("value_on"), self:GetClientNumber("value_off"),
+			self:GetClientInfo("description"), self:GetClientNumber("entityout") ~= 0, self:GetClientInfo("material_on"), self:GetClientInfo("material_off"),
+			self:GetClientNumber("on_r"), self:GetClientNumber("on_g"), self:GetClientNumber("on_b"),
+			self:GetClientNumber("off_r"), self:GetClientNumber("off_g"), self:GetClientNumber("off_b")
 	end
 
 	-- Uses default WireToolObj:MakeEnt's WireLib.MakeWireEnt function
@@ -30,7 +30,7 @@ TOOL.ClientConVar = {
 	value_on = "1",
 	description = "",
 	entityout = "0",
-	material_on  = "bull/dynamic_button_1",
+	material_on = "bull/dynamic_button_1",
 	material_off = "bull/dynamic_button_0",
 	on_r = 0,
 	on_g = 255,
@@ -45,7 +45,7 @@ function TOOL.BuildCPanel(panel)
 
 	ModelPlug_AddToCPanel_Multi(
 		panel,
-		{	dynamic_button = "Normal",
+		{ dynamic_button = "Normal",
 			dynamic_button_small = "Small"
 		},
 		"wire_dynamic_button", "Model:", 1.3
@@ -54,8 +54,8 @@ function TOOL.BuildCPanel(panel)
 	panel:NumSlider("Value On:", "wire_dynamic_button_value_on", -10, 10, 1)
 	panel:AddControl("ListBox", {
 		Label = "Material On:",
-		Options = list.Get( "WireDynamicButtonMaterialsOn" )
-	} )
+		Options = list.Get("WireDynamicButtonMaterialsOn")
+	})
 
 	panel:AddControl("Color", {
 		Label = "Color On:",
@@ -67,8 +67,8 @@ function TOOL.BuildCPanel(panel)
 	panel:NumSlider("Value Off:", "wire_dynamic_button_value_off", -10, 10, 1)
 	panel:AddControl("ListBox", {
 		Label = "Material Off:",
-		Options = list.Get( "WireDynamicButtonMaterialsOff" )
-	} )
+		Options = list.Get("WireDynamicButtonMaterialsOff")
+	})
 
 	panel:AddControl("Color", {
 		Label = "Color Off:",

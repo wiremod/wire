@@ -1,15 +1,15 @@
-TOOL.Category		= "Tools"
-TOOL.Name			= "Debugger"
-TOOL.Command		= nil
-TOOL.ConfigName		= ""
-TOOL.Tab			= "Wire"
+TOOL.Category = "Tools"
+TOOL.Name = "Debugger"
+TOOL.Command = nil
+TOOL.ConfigName = ""
+TOOL.Tab = "Wire"
 
-if ( CLIENT ) then
-	language.Add( "Tool.wire_debugger.name", "Debugging Tool" )
-	language.Add( "Tool.wire_debugger.desc", "Shows the input and output values of selected components on the HUD" )
-	language.Add( "Tool.wire_debugger.left", "Add component to HUD" )
-	language.Add( "Tool.wire_debugger.right", "Remove component from HUD" )
-	language.Add( "Tool.wire_debugger.reload", "Clear HUD" )
+if (CLIENT) then
+	language.Add("Tool.wire_debugger.name", "Debugging Tool")
+	language.Add("Tool.wire_debugger.desc", "Shows the input and output values of selected components on the HUD")
+	language.Add("Tool.wire_debugger.left", "Add component to HUD")
+	language.Add("Tool.wire_debugger.right", "Remove component from HUD")
+	language.Add("Tool.wire_debugger.reload", "Clear HUD")
 	TOOL.Information = { "left", "right", "reload" }
 
 	WireToolSetup.setToolMenuIcon("icon16/script_code.png")
@@ -19,8 +19,8 @@ if SERVER then
 	util.AddNetworkString("WireDbg")
 end
 
-TOOL.ClientConVar[ "showports" ] = "1"
-TOOL.ClientConVar[ "orientvertical" ] = "1"
+TOOL.ClientConVar["showports"] = "1"
+TOOL.ClientConVar["orientvertical"] = "1"
 
 local Components = {}
 local UpdateLineCount
@@ -34,7 +34,7 @@ local function IsWire(entity) --try to find out if the entity is wire
 end
 
 local function stopDebuggingEntity(ply, ent)
-	for k,cmp in ipairs(Components[ply]) do
+	for k, cmp in ipairs(Components[ply]) do
 		if (cmp == ent) then
 			table.remove(Components[ply], k)
 			if SERVER then
@@ -53,10 +53,10 @@ end
 
 properties.Add("wire_debugger_start", {
 	MenuLabel = "Debug",
-	MenuIcon  = "icon16/bug.png",
+	MenuIcon = "icon16/bug.png",
 	Order = 500,
 
-	Filter = function(self,ent,ply)
+	Filter = function(self, ent, ply)
 		if not IsValid(ent) then return false end
 		if not IsWire(ent) then return false end
 		if Components[ply] then
@@ -67,7 +67,7 @@ properties.Add("wire_debugger_start", {
 		return true
 	end,
 
-	Action = function(self,ent)
+	Action = function(self, ent)
 		self:MsgStart()
 			net.WriteEntity(ent)
 		self:MsgEnd()
@@ -76,9 +76,9 @@ properties.Add("wire_debugger_start", {
 		table.insert(Components[ply], ent)
 	end,
 
-	Receive = function(self,len,ply)
+	Receive = function(self, len, ply)
 		local ent = net.ReadEntity()
-		if not self:Filter(ent,ply) then return end
+		if not self:Filter(ent, ply) then return end
 
 		Components[ply] = Components[ply] or {}
 		table.insert(Components[ply], ent)
@@ -86,10 +86,10 @@ properties.Add("wire_debugger_start", {
 })
 properties.Add("wire_debugger_stop", {
 	MenuLabel = "Stop Debugging",
-	MenuIcon  = "icon16/bug.png",
+	MenuIcon = "icon16/bug.png",
 	Order = 500,
 
-	Filter = function(self,ent,ply)
+	Filter = function(self, ent, ply)
 		if not IsValid(ent) then return false end
 		if not IsWire(ent) then return false end
 		if Components[ply] then
@@ -100,7 +100,7 @@ properties.Add("wire_debugger_stop", {
 		return false
 	end,
 
-	Action = function(self,ent)
+	Action = function(self, ent)
 		self:MsgStart()
 		net.WriteEntity(ent)
 		self:MsgEnd()
@@ -108,9 +108,9 @@ properties.Add("wire_debugger_stop", {
 		stopDebuggingEntity(ply, ent)
 	end,
 
-	Receive = function(self,len,ply)
+	Receive = function(self, len, ply)
 		local ent = net.ReadEntity()
-		if not self:Filter(ent,ply) then return end
+		if not self:Filter(ent, ply) then return end
 
 		stopDebuggingEntity(ply, ent)
 	end,
@@ -137,7 +137,7 @@ if SERVER then
 	function UpdateLineCount(ply, count)
 		if dbg_linecount_cache[ply] ~= count then
 			dbg_linecount_cache[ply] = count
-			net.Start("WireDbgCount") net.WriteUInt(count,16) net.Send(ply)
+			net.Start("WireDbgCount") net.WriteUInt(count, 16) net.Send(ply)
 		end
 	end
 end
@@ -163,26 +163,26 @@ if CLIENT then
 
 		if inputs and #inputs ~= 0 then
 			surface.SetFont("Trebuchet24")
-			local boxh, boxw = 0,0
+			local boxh, boxw = 0, 0
 			for _, port in ipairs(inputs) do
 				local name, tp = unpack(port)
 				local text = tp == "NORMAL" and name or string.format("%s [%s]", name, tp)
 				port.text = text
 				port.y = boxh
-				local textw,texth = surface.GetTextSize(text)
+				local textw, texth = surface.GetTextSize(text)
 				if textw > boxw then boxw = textw end
 				boxh = boxh + texth
 			end
 
-			local boxx, boxy = ScrW()/2-boxw-32, ScrH()/2-boxh/2
+			local boxx, boxy = ScrW() / 2 - boxw - 32, ScrH() / 2 - boxh / 2
 			draw.RoundedBox(8,
-				boxx-8, boxy-8,
-				boxw+16, boxh+16,
-				Color(109,146,129,192)
+				boxx - 8, boxy - 8,
+				boxw + 16, boxh + 16,
+				Color(109, 146, 129, 192)
 			)
 
 			for _, port in ipairs(inputs) do
-				surface.SetTextPos(boxx,boxy+port.y)
+				surface.SetTextPos(boxx, boxy + port.y)
 				if port[4] then
 					surface.SetTextColor(255, 0, 0)
 				else
@@ -196,26 +196,26 @@ if CLIENT then
 
 		if outputs and #outputs ~= 0 then
 			surface.SetFont("Trebuchet24")
-			local boxh, boxw = 0,0
+			local boxh, boxw = 0, 0
 			for _, port in ipairs(outputs) do
 				local name, tp = unpack(port)
 				local text = tp == "NORMAL" and name or string.format("%s [%s]", name, tp)
 				port.text = text
 				port.y = boxh
-				local textw,texth = surface.GetTextSize(text)
+				local textw, texth = surface.GetTextSize(text)
 				if textw > boxw then boxw = textw end
 				boxh = boxh + texth
 			end
 
-			local boxx, boxy = ScrW()/2+32, ScrH()/2-boxh/2
+			local boxx, boxy = ScrW() / 2 + 32, ScrH() / 2 - boxh / 2
 			draw.RoundedBox(8,
-				boxx-8, boxy-8,
-				boxw+16, boxh+16,
-				Color(109,146,129,192)
+				boxx - 8, boxy - 8,
+				boxw + 16, boxh + 16,
+				Color(109, 146, 129, 192)
 			)
 
 			for _, port in ipairs(outputs) do
-				surface.SetTextPos(boxx,boxy+port.y)
+				surface.SetTextPos(boxx, boxy + port.y)
 				surface.SetTextColor(255, 255, 255)
 				surface.DrawText(port.text)
 				port.text = nil
@@ -255,12 +255,12 @@ if (SERVER) then
 
 		if #cmps == 0 then Components[ply] = nil return end
 
-		for l,cmp in ipairs(cmps) do
+		for l, cmp in ipairs(cmps) do
 			local dbginfo = cmp.WireDebugName
 			if not dbginfo or dbginfo == "No Name" then
 				dbginfo = cmp:GetClass()
 			end
-			dbginfo = dbginfo .. " (" ..cmp:EntIndex() .. ") - "
+			dbginfo = dbginfo .. " (" .. cmp:EntIndex() .. ") - "
 
 			if (cmp.Inputs and not table.IsEmpty(cmp.Inputs)) then
 				if OrientVertical then
@@ -283,7 +283,7 @@ if (SERVER) then
 			end
 
 			if (cmp.Outputs and not table.IsEmpty(cmp.Outputs)) then
-				if(cmp.Inputs and not table.IsEmpty(cmp.Inputs)) then
+				if (cmp.Inputs and not table.IsEmpty(cmp.Inputs)) then
 					dbginfo = dbginfo .. "\n "
 				end
 				if not cmp.Inputs and OrientVertical then
@@ -314,7 +314,7 @@ if (SERVER) then
 				--split the message up into managable chuncks and send them
 				net.Start("WireDbg")
 					net.WriteBit(OrientVertical)
-					net.WriteUInt(l,16)
+					net.WriteUInt(l, 16)
 					net.WriteString(dbginfo)
 				net.Send(ply)
 
@@ -324,7 +324,7 @@ if (SERVER) then
 	end
 
 	local function Wire_DebuggerThink()
-		for ply,cmps in pairs(Components) do
+		for ply, cmps in pairs(Components) do
 			updateForPlayer(ply, cmps)
 		end
 	end
@@ -362,17 +362,17 @@ if (CLIENT) then
 				if WireLib.Trim(ExplodeLine) ~= "" then
 
 					local XPos = 0
-					if(Index > 1) then
+					if (Index > 1) then
 						if dgb_orient_vert then --if the string is not the first and it is vertical, line it up acordingly
-							if(WireLib.Trim(ExplodeLine) == "OUT:" or WireLib.Trim(ExplodeLine) == "IN:") then
+							if (WireLib.Trim(ExplodeLine) == "OUT:" or WireLib.Trim(ExplodeLine) == "IN:") then
 								XPos = 17
 							else
 								XPos = 42
 							end
 						else --if the string is not the first and it is not vertical, line it up with the IN on the first line
-							if(CurEntry.Lines[1].LineText and string.find(CurEntry.Lines[1].LineText,"IN:")) then
-								local TextPos = string.find(CurEntry.Lines[1].LineText,"IN:")-1
-								XPos = surface.GetTextSize( string.Left(CurEntry.Lines[1].LineText, TextPos) )
+							if (CurEntry.Lines[1].LineText and string.find(CurEntry.Lines[1].LineText, "IN:")) then
+								local TextPos = string.find(CurEntry.Lines[1].LineText, "IN:") - 1
+								XPos = surface.GetTextSize(string.Left(CurEntry.Lines[1].LineText, TextPos))
 							end
 						end
 
@@ -380,52 +380,52 @@ if (CLIENT) then
 
 					local TrimLine = {
 						LineText = WireLib.Trim(ExplodeLine),
-						OffsetPos = { XPos, Line_Count*14 } --move the next text down some for each line
+						OffsetPos = { XPos, Line_Count * 14 } --move the next text down some for each line
 					}
-					table.insert(CurEntry.Lines, TrimLine )
-					Line_Count = Line_Count+1
+					table.insert(CurEntry.Lines, TrimLine)
+					Line_Count = Line_Count + 1
 
 				end
 			end
 
 			--set the color
-			if(ColorType == 0) then
-				CurEntry.TextColor = Color(255,255,255)
+			if (ColorType == 0) then
+				CurEntry.TextColor = Color(255, 255, 255)
 			else
-				CurEntry.TextColor = Color(130,255,158)
+				CurEntry.TextColor = Color(130, 255, 158)
 			end
 
 			--put it in the table
 			table.insert(Entries, CurEntry)
 
 			--switch the color
-			ColorType = 1-ColorType
+			ColorType = 1 - ColorType
 		end
 
 
 
 		--determine the box width every second
-		if(LastBoxUpdate < CurTime()) then
+		if (LastBoxUpdate < CurTime()) then
 			local LongestWidth = 0
 			local TextWidth
 			for _, Entry in ipairs(Entries) do
 				for _, Line in ipairs(Entry.Lines) do
 					TextWidth = surface.GetTextSize(WireLib.Trim(Line.LineText))
-					TextWidth = TextWidth+Line.OffsetPos[1] --offset it with the text's offset
+					TextWidth = TextWidth + Line.OffsetPos[1] --offset it with the text's offset
 
-					if(TextWidth > LongestWidth) then
+					if (TextWidth > LongestWidth) then
 						LongestWidth = TextWidth
 					end
 				end
 			end
-			BoxWidth = LongestWidth+16
-			LastBoxUpdate = CurTime()+1
+			BoxWidth = LongestWidth + 16
+			LastBoxUpdate = CurTime() + 1
 		end
 
 
 		--move the box down if the active weapon is the tool gun
 		local MoveBox = 0
-		if(LocalPlayer():IsValid() and LocalPlayer():IsPlayer()) then
+		if (LocalPlayer():IsValid() and LocalPlayer():IsPlayer()) then
 			if IsValid(LocalPlayer():GetActiveWeapon()) and LocalPlayer():GetActiveWeapon():GetClass() == "gmod_tool" then
 				MoveBox = 1
 			end
@@ -436,7 +436,7 @@ if (CLIENT) then
 
 		-- TODO: account for larger usage info boxes.
 		--draw the box
-		draw.RoundedBox(8, 2, 2+250*MoveBox, BoxWidth, Line_Count*14+16, Color(50, 50, 50, 128))
+		draw.RoundedBox(8, 2, 2 + 250 * MoveBox, BoxWidth, Line_Count * 14 + 16, Color(50, 50, 50, 128))
 
 		--step through all of the entries and their text to print them
 		for _, Entry in ipairs(Entries) do
@@ -444,7 +444,7 @@ if (CLIENT) then
 				draw.Text({
 					text = WireLib.Trim(Line.LineText) or "",
 					font = "Default",
-					pos = { Line.OffsetPos[1]+10, 250*MoveBox+10+Line.OffsetPos[2] },
+					pos = { Line.OffsetPos[1] + 10, 250 * MoveBox + 10 + Line.OffsetPos[2] },
 					color = Entry.TextColor
 					})
 
@@ -455,7 +455,7 @@ if (CLIENT) then
 	hook.Add("HUDPaint", "DebuggerDrawHUD", DebuggerDrawHUD)
 
 	net.Receive("WireDbgCount", function(netlen)
-		for k=net.ReadUInt(16)+1, #dbg_lines do
+		for k = net.ReadUInt(16) + 1, #dbg_lines do
 			dbg_lines[k] = nil
 		end
 	end)

@@ -6,7 +6,7 @@ if CLIENT then
 	language.Add("tool.wire_user.desc", "Activates the entity in front of it as if a player pressed Use")
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 
-	WireToolSetup.setToolMenuIcon( "icon16/user_add.png" )
+	WireToolSetup.setToolMenuIcon("icon16/user_add.png")
 end
 
 WireToolSetup.BaseLang()

@@ -5,8 +5,8 @@ FPGAGateActions["normal-constant"] = {
 	order = i,
 	name = "Constant Normal",
 	inputs = {},
-	outputs = {"Out"},
-	outputtypes = {"NORMAL"},
+	outputs = { "Out" },
+	outputtypes = { "NORMAL" },
 	isConstant = true
 }
 
@@ -15,8 +15,8 @@ FPGAGateActions["vector-constant"] = {
 	order = i,
 	name = "Constant Vector",
 	inputs = {},
-	outputs = {"Out"},
-	outputtypes = {"VECTOR"},
+	outputs = { "Out" },
+	outputtypes = { "VECTOR" },
 	isConstant = true
 }
 
@@ -25,8 +25,8 @@ FPGAGateActions["angle-constant"] = {
 	order = i,
 	name = "Constant Angle",
 	inputs = {},
-	outputs = {"Out"},
-	outputtypes = {"ANGLE"},
+	outputs = { "Out" },
+	outputtypes = { "ANGLE" },
 	isConstant = true
 }
 
@@ -35,8 +35,8 @@ FPGAGateActions["string-constant"] = {
 	order = i,
 	name = "Constant String",
 	inputs = {},
-	outputs = {"Out"},
-	outputtypes = {"STRING"},
+	outputs = { "Out" },
+	outputtypes = { "STRING" },
 	isConstant = true
 }
 
@@ -46,8 +46,8 @@ FPGAGateActions["entity-self"] = {
 	name = "Self",
 	description = "Gets this FPGA",
 	inputs = {},
-	outputs = {"Out"},
-	outputtypes = {"ENTITY"},
+	outputs = { "Out" },
+	outputtypes = { "ENTITY" },
 	specialFunctions = true,
 	output = function(gate)
 		return gate:GetSelf()
@@ -60,8 +60,8 @@ FPGAGateActions["entity-owner"] = {
 	name = "Owner",
 	description = "Gets you!",
 	inputs = {},
-	outputs = {"Out"},
-	outputtypes = {"ENTITY"},
+	outputs = { "Out" },
+	outputtypes = { "ENTITY" },
 	output = function(gate)
 		return gate:GetPlayer()
 	end
@@ -73,8 +73,8 @@ FPGAGateActions["server-tickrate"] = {
 	name = "Tickrate",
 	description = "Gets the server tickrate",
 	inputs = {},
-	outputs = {"Out"},
-	outputtypes = {"NORMAL"},
+	outputs = { "Out" },
+	outputtypes = { "NORMAL" },
 	output = function(gate)
 		return 1 / FrameTime()
 	end

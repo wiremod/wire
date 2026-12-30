@@ -4,8 +4,8 @@ local function table_IsEmpty(t) return not next(t) end
 
 local filterList = E2Lib.filterList
 
-local function replace_match(a,b)
-	return string.match( string.Replace(a,"-","__"), string.Replace(b,"-","__") )
+local function replace_match(a, b)
+	return string.match(string.Replace(a, "-", "__"), string.Replace(b, "-", "__"))
 end
 
 -- String used to check regex complexities
@@ -124,7 +124,7 @@ local function filter_binary_predicate_match_none(lookup, func, binary_predicate
 
 	return function(a)
 		a = func(a)
-		for b,_ in pairs(lookup) do
+		for b, _ in pairs(lookup) do
 			if binary_predicate(a, b) then return false end
 		end
 		return true
@@ -137,7 +137,7 @@ local function filter_binary_predicate_match_one(lookup, func, binary_predicate)
 
 	return function(a)
 		a = func(a)
-		for b,_ in pairs(lookup) do
+		for b, _ in pairs(lookup) do
 			if binary_predicate(a, b) then return true end
 		end
 		return false
@@ -150,17 +150,17 @@ end
 local _filter_and = {
 	[0] = function() return filter_all end,
 	function(f1)                   return f1 end,
-	function(f1,f2)                return function(v) return f1(v) and f2(v) end end,
-	function(f1,f2,f3)             return function(v) return f1(v) and f2(v) and f3(v) end end,
-	function(f1,f2,f3,f4)          return function(v) return f1(v) and f2(v) and f3(v) and f4(v) end end,
-	function(f1,f2,f3,f4,f5)       return function(v) return f1(v) and f2(v) and f3(v) and f4(v) and f5(v) end end,
-	function(f1,f2,f3,f4,f5,f6)    return function(v) return f1(v) and f2(v) and f3(v) and f4(v) and f5(v) and f6(v) end end,
-	function(f1,f2,f3,f4,f5,f6,f7) return function(v) return f1(v) and f2(v) and f3(v) and f4(v) and f5(v) and f6(v) and f7(v) end end,
+	function(f1, f2)                return function(v) return f1(v) and f2(v) end end,
+	function(f1, f2, f3)             return function(v) return f1(v) and f2(v) and f3(v) end end,
+	function(f1, f2, f3, f4)          return function(v) return f1(v) and f2(v) and f3(v) and f4(v) end end,
+	function(f1, f2, f3, f4, f5)       return function(v) return f1(v) and f2(v) and f3(v) and f4(v) and f5(v) end end,
+	function(f1, f2, f3, f4, f5, f6)    return function(v) return f1(v) and f2(v) and f3(v) and f4(v) and f5(v) and f6(v) end end,
+	function(f1, f2, f3, f4, f5, f6, f7) return function(v) return f1(v) and f2(v) and f3(v) and f4(v) and f5(v) and f6(v) and f7(v) end end,
 }
 
 -- Usage: filter = filter_and(filter1, filter2, filter3)
 local function filter_and(...)
-	local args = {...}
+	local args = { ... }
 
 	-- filter out all filter_all entries
 	filterList(args, function(f)
@@ -178,17 +178,17 @@ end
 local _filter_or = {
 	[0] = function() return filter_none end,
 	function(f1)                   return f1 end,
-	function(f1,f2)                return function(v) return f1(v) or f2(v) end end,
-	function(f1,f2,f3)             return function(v) return f1(v) or f2(v) or f3(v) end end,
-	function(f1,f2,f3,f4)          return function(v) return f1(v) or f2(v) or f3(v) or f4(v) end end,
-	function(f1,f2,f3,f4,f5)       return function(v) return f1(v) or f2(v) or f3(v) or f4(v) or f5(v) end end,
-	function(f1,f2,f3,f4,f5,f6)    return function(v) return f1(v) or f2(v) or f3(v) or f4(v) or f5(v) or f6(v) end end,
-	function(f1,f2,f3,f4,f5,f6,f7) return function(v) return f1(v) or f2(v) or f3(v) or f4(v) or f5(v) or f6(v) or f7(v) end end,
+	function(f1, f2)                return function(v) return f1(v) or f2(v) end end,
+	function(f1, f2, f3)             return function(v) return f1(v) or f2(v) or f3(v) end end,
+	function(f1, f2, f3, f4)          return function(v) return f1(v) or f2(v) or f3(v) or f4(v) end end,
+	function(f1, f2, f3, f4, f5)       return function(v) return f1(v) or f2(v) or f3(v) or f4(v) or f5(v) end end,
+	function(f1, f2, f3, f4, f5, f6)    return function(v) return f1(v) or f2(v) or f3(v) or f4(v) or f5(v) or f6(v) end end,
+	function(f1, f2, f3, f4, f5, f6, f7) return function(v) return f1(v) or f2(v) or f3(v) or f4(v) or f5(v) or f6(v) or f7(v) end end,
 }
 
 -- Usage: filter = filter_or(filter1, filter2, filter3)
 local function filter_or(...)
-	local args = {...}
+	local args = { ... }
 
 	-- filter out all filter_none entries
 	filterList(args, function(f)
@@ -221,7 +221,7 @@ local function update_filters(self)
 	-- blacklist for single entities
 	local bl_entity_filter = filter_not_in_lookup(find.bl_entity)
 	-- blacklist for a player's props
-	local bl_owner_filter = filter_function_result_not_in_lookup(find.bl_owner, function(ent) return getOwner(self,ent) end)
+	local bl_owner_filter = filter_function_result_not_in_lookup(find.bl_owner, function(ent) return getOwner(self, ent) end)
 
 	-- blacklist for models
 	local bl_model_filter = filter_binary_predicate_match_none(find.bl_model, function(ent) return string.lower(ent:GetModel() or "") end, replace_match)
@@ -244,7 +244,7 @@ local function update_filters(self)
 		-- blacklist for single entities
 		local wl_entity_filter = filter_in_lookup(find.wl_entity)
 		-- blacklist for a player's props
-		local wl_owner_filter = filter_function_result_in_lookup(find.wl_owner, function(ent) return getOwner(self,ent) end)
+		local wl_owner_filter = filter_function_result_in_lookup(find.wl_owner, function(ent) return getOwner(self, ent) end)
 
 		-- blacklist for models
 		local wl_model_filter = filter_binary_predicate_match_one(find.wl_model, function(ent) return string.lower(ent:GetModel() or "") end, replace_match)
@@ -276,8 +276,8 @@ end
 --[[************************************************************************]]--
 
 
-local _findrate = CreateConVar("wire_expression2_find_rate", 0.05,{FCVAR_ARCHIVE,FCVAR_NOTIFY})
-local _maxfinds = CreateConVar("wire_expression2_find_max",10,{FCVAR_ARCHIVE,FCVAR_NOTIFY})
+local _findrate = CreateConVar("wire_expression2_find_rate", 0.05, { FCVAR_ARCHIVE, FCVAR_NOTIFY })
+local _maxfinds = CreateConVar("wire_expression2_find_max", 10, { FCVAR_ARCHIVE, FCVAR_NOTIFY })
 local function findrate() return _findrate:GetFloat() end
 local function maxfinds() return _maxfinds:GetInt() end
 
@@ -308,7 +308,7 @@ registerCallback("destruct", function(self)
 end)
 
 hook.Add("EntityRemoved", "wire_expression2_find_EntityRemoved", function(ent)
-	for chip,_ in pairs(chiplist) do
+	for chip, _ in pairs(chiplist) do
 		local find = chip.find
 		find.bl_entity[ent] = nil
 		find.bl_owner[ent] = nil
@@ -340,13 +340,13 @@ local function addcount()
 	if (delay > CurTime()) then return end
 	delay = CurTime() + findrate()
 
-	for v,_ in pairs( chiplist ) do
+	for v, _ in pairs(chiplist) do
 		if (v and v.findcount and v.findcount < maxfinds()) then
 			v.findcount = v.findcount + 1
 		end
 	end
 end
-hook.Add("Think","Wire_Expression2_Find_AddCount",addcount)
+hook.Add("Think", "Wire_Expression2_Find_AddCount", addcount)
 
 __e2setcost(2)
 
@@ -388,7 +388,7 @@ e2function number findInSphere(vector center, radius)
 	if query_blocked(self, 1) then return 0 end
 	center = Vector(center[1], center[2], center[3])
 
-	return applyFindList(self,ents.FindInSphere(center, radius))
+	return applyFindList(self, ents.FindInSphere(center, radius))
 end
 
 --- Like findInSphere but with a [[http://mathworld.wolfram.com/SphericalCone.html Spherical cone]], arguments are for position, direction, length, and degrees (works now)
@@ -446,7 +446,7 @@ end
 
 local function findPlayer(name)
 	name = string.lower(name)
-	return filterList(player.GetAll(), function(ent) return string.find(string.lower(ent:GetName()), name,1,true) end)[1]
+	return filterList(player.GetAll(), function(ent) return string.find(string.lower(ent:GetName()), name, 1, true) end)[1]
 end
 
 --- Returns the player with the given name, this is an exception to the rule
@@ -478,7 +478,7 @@ e2function void findExcludeEntities(array arr)
 	local bl_entity = self.data.find.bl_entity
 	local IsValid = IsValid
 
-	for _,ent in ipairs(arr) do
+	for _, ent in ipairs(arr) do
 		if not IsValid(ent) then return end
 		bl_entity[ent] = true
 	end
@@ -538,7 +538,7 @@ e2function void findAllowEntities(array arr)
 	local bl_entity = self.data.find.bl_entity
 	local IsValid = IsValid
 
-	for _,ent in ipairs(arr) do
+	for _, ent in ipairs(arr) do
 		if not IsValid(ent) then return end
 		bl_entity[ent] = nil
 	end
@@ -598,7 +598,7 @@ e2function void findIncludeEntities(array arr)
 	local wl_entity = self.data.find.wl_entity
 	local IsValid = IsValid
 
-	for _,ent in ipairs(arr) do
+	for _, ent in ipairs(arr) do
 		if not IsValid(ent) then return end
 		wl_entity[ent] = true
 	end
@@ -658,7 +658,7 @@ e2function void findDisallowEntities(array arr)
 	local wl_entity = self.data.find.wl_entity
 	local IsValid = IsValid
 
-	for _,ent in ipairs(arr) do
+	for _, ent in ipairs(arr) do
 		if not IsValid(ent) then return end
 		wl_entity[ent] = nil
 	end
@@ -827,7 +827,7 @@ end
 [nodiscard]
 e2function array findToArray()
 	local tmp = {}
-	for k,v in ipairs(self.data.findlist) do
+	for k, v in ipairs(self.data.findlist) do
 		tmp[k] = v
 	end
 	self.prf = self.prf + #tmp / 3
@@ -850,7 +850,7 @@ e2function number findSortByDistance(vector position)
 	self.prf = self.prf + #findlist * 12
 
 	local d = {}
-	for i=1, #findlist do
+	for i = 1, #findlist do
 		local v = findlist[i]
 		if v:IsValid() then
 			d[v] = (position - v:GetPos()):LengthSqr()
@@ -961,7 +961,7 @@ e2function number findClipToRegion(vector origin, vector perpendicular)
 end
 
 -- inrange used in findClip*Box (below)
-local function inrange( vec1, vecmin, vecmax )
+local function inrange(vec1, vecmin, vecmax)
 	if (vec1.x < vecmin.x) then return false end
 	if (vec1.y < vecmin.y) then return false end
 	if (vec1.z < vecmin.z) then return false end
@@ -974,8 +974,8 @@ local function inrange( vec1, vecmin, vecmax )
 end
 
 -- If vecmin is greater than vecmax, flip it
-local function sanitize( vecmin, vecmax )
-	for I=1, 3 do
+local function sanitize(vecmin, vecmax)
+	for I = 1, 3 do
 		if (vecmin[I] > vecmax[I]) then
 			local temp = vecmin[I]
 			vecmin[I] = vecmax[I]
@@ -986,85 +986,85 @@ local function sanitize( vecmin, vecmax )
 end
 
 -- Filters the list of entities by removing all entities within the specified box
-e2function number findClipFromBox( vector min, vector max )
+e2function number findClipFromBox(vector min, vector max)
 
-	min, max = sanitize( min, max )
+	min, max = sanitize(min, max)
 
 	min = Vector(min[1], min[2], min[3])
 	max = Vector(max[1], max[2], max[3])
 
-	return applyClip( self, function(ent)
-		return not inrange(ent:GetPos(),min,max)
+	return applyClip(self, function(ent)
+		return not inrange(ent:GetPos(), min, max)
 	end)
 end
 
 -- Filters the list of entities by removing all entities not within the specified box
-e2function number findClipToBox( vector min, vector max )
+e2function number findClipToBox(vector min, vector max)
 
-	min, max = sanitize( min, max )
+	min, max = sanitize(min, max)
 
 	min = Vector(min[1], min[2], min[3])
 	max = Vector(max[1], max[2], max[3])
 
-	return applyClip( self, function(ent)
-		return inrange(ent:GetPos(),min,max)
+	return applyClip(self, function(ent)
+		return inrange(ent:GetPos(), min, max)
 	end)
 end
 
 -- Filters the list of entities by removing all entities equal to this entity
-e2function number findClipFromEntity( entity ent )
-	if not IsValid( ent ) then return -1 end
-	return applyClip( self, function( ent2 )
+e2function number findClipFromEntity(entity ent)
+	if not IsValid(ent) then return -1 end
+	return applyClip(self, function(ent2)
 		if not IsValid(ent2) then return false end
 		return ent ~= ent2
 	end)
 end
 
 -- Filters the list of entities by removing all entities equal to one of these entities
-e2function number findClipFromEntities( array entities )
+e2function number findClipFromEntities(array entities)
 	local lookup = {}
 	self.prf = self.prf + #entities / 3
-	for k,v in ipairs( entities ) do lookup[v] = true end
-	return applyClip( self, function( ent )
+	for k, v in ipairs(entities) do lookup[v] = true end
+	return applyClip(self, function(ent)
 		if not IsValid(ent) then return false end
 		return not lookup[ent]
 	end)
 end
 
 -- Filters the list of entities by removing all entities not equal to this entity
-e2function number findClipToEntity( entity ent )
-	if not IsValid( ent ) then return -1 end
-	return applyClip( self, function( ent2 )
+e2function number findClipToEntity(entity ent)
+	if not IsValid(ent) then return -1 end
+	return applyClip(self, function(ent2)
 		if not IsValid(ent2) then return false end
 		return ent == ent2
 	end)
 end
 
 -- Filters the list of entities by removing all entities not equal to one of these entities
-e2function number findClipToEntities( array entities )
+e2function number findClipToEntities(array entities)
 	local lookup = {}
 	self.prf = self.prf + #entities / 3
-	for k,v in ipairs( entities ) do lookup[v] = true end
-	return applyClip( self, function( ent )
+	for k, v in ipairs(entities) do lookup[v] = true end
+	return applyClip(self, function(ent)
 		if not IsValid(ent) then return false end
 		return lookup[ent]
 	end)
 end
 
 -- Filters the list of entities by removing all props not owned by this player
-e2function number findClipToPlayerProps( entity ply )
+e2function number findClipToPlayerProps(entity ply)
 	if not IsValid(ply) then return -1 end
-	return applyClip( self, function( ent )
+	return applyClip(self, function(ent)
 		if not IsValid(ent) then return false end
-		return getOwner(self,ent) == ply
+		return getOwner(self, ent) == ply
 	end)
 end
 
 -- Filters the list of entities by removing all props owned by this player
-e2function number findClipFromPlayerProps( entity ply )
+e2function number findClipFromPlayerProps(entity ply)
 	if not IsValid(ply) then return -1 end
-	return applyClip( self, function( ent )
+	return applyClip(self, function(ent)
 		if not IsValid(ent) then return false end
-		return getOwner(self,ent) ~= ply
+		return getOwner(self, ent) ~= ply
 	end)
 end

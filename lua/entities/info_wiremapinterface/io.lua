@@ -938,4 +938,3 @@ function ENT:UnWirelinkAllWireInputs()
 		end
 	end
 end
-

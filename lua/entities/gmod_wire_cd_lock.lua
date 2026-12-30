@@ -1,6 +1,6 @@
 AddCSLuaFile()
-DEFINE_BASECLASS( "base_wire_entity" )
-ENT.PrintName		= "Wire CD Lock"
+DEFINE_BASECLASS("base_wire_entity")
+ENT.PrintName = "Wire CD Lock"
 ENT.WireDebugName = "CD Lock"
 
 if CLIENT then return end -- No more client
@@ -47,7 +47,7 @@ end
 function ENT:Think()
 	BaseClass.Think(self)
 	if self.DoNextThink then
-		self:NextThink( self.DoNextThink )
+		self:NextThink(self.DoNextThink)
 		self.DoNextThink = nil
 		return true
 	end
@@ -95,7 +95,7 @@ function ENT:AttachDisk(disk)
 		return
 	end
 
-	self.Const:CallOnRemove("wire_cd_remove_on_weld",function()
+	self.Const:CallOnRemove("wire_cd_remove_on_weld", function()
 		if not self:IsValid() then return end
 		self.Const = nil
 		if IsValid(self.Disk) then

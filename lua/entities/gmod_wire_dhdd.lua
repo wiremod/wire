@@ -1,8 +1,8 @@
 AddCSLuaFile()
-DEFINE_BASECLASS( "base_wire_entity" )
-ENT.PrintName		= "Wire Dupeable Hard Drive"
-ENT.Author      	= "Divran"
-ENT.WireDebugName 	= "Dupeable HDD"
+DEFINE_BASECLASS("base_wire_entity")
+ENT.PrintName = "Wire Dupeable Hard Drive"
+ENT.Author = "Divran"
+ENT.WireDebugName = "Dupeable HDD"
 
 if CLIENT then return end -- No more client
 
@@ -11,8 +11,8 @@ function ENT:Initialize()
 	self:SetMoveType(MOVETYPE_VPHYSICS)
 	self:SetSolid(SOLID_VPHYSICS)
 
-	self.Outputs = WireLib.CreateOutputs( self, { "Memory [ARRAY]", "Size" } )
-	self.Inputs = WireLib.CreateInputs( self, { "Data [ARRAY]", "Clear", "AllowWrite" } )
+	self.Outputs = WireLib.CreateOutputs(self, { "Memory [ARRAY]", "Size" })
+	self.Inputs = WireLib.CreateInputs(self, { "Data [ARRAY]", "Clear", "AllowWrite" })
 
 	self.Memory = {}
 	self.Size = 0
@@ -23,7 +23,7 @@ function ENT:Initialize()
 end
 
 -- Read cell
-function ENT:ReadCell( Address )
+function ENT:ReadCell(Address)
 	-- 256 KiB limit
 	if Address < 0 or Address >= 262144 then return 0 end
 	Address = math.floor(Address)
@@ -33,7 +33,7 @@ function ENT:ReadCell( Address )
 end
 
 -- Write cell
-function ENT:WriteCell( Address, value )
+function ENT:WriteCell(Address, value)
 	-- 256 KiB limit
 	if Address < 0 or Address >= 262144 then return false end
 	Address = math.floor(Address)
@@ -48,7 +48,7 @@ function ENT:WriteCell( Address, value )
 end
 
 function ENT:Think()
-	self.BaseClass.Think( self )
+	self.BaseClass.Think(self)
 
 	--[[
 		The workaround using WantsUpdate should not be required.
@@ -65,16 +65,16 @@ function ENT:Think()
 end
 
 function ENT:ShowOutputs()
-	WireLib.TriggerOutput( self, "Memory", self.Memory )
-	WireLib.TriggerOutput( self, "Size", self.Size )
+	WireLib.TriggerOutput(self, "Memory", self.Memory)
+	WireLib.TriggerOutput(self, "Size", self.Size)
 	if not self.ROM then
-		self:SetOverlayText("DHDD\nSize: " .. self.Size .." bytes" )
+		self:SetOverlayText("DHDD\nSize: " .. self.Size .. " bytes")
 	else
-		self:SetOverlayText("ROM\nSize: " .. self.Size .." bytes" )
+		self:SetOverlayText("ROM\nSize: " .. self.Size .. " bytes")
 	end
 end
 
-function ENT:TriggerInput( name, value )
+function ENT:TriggerInput(name, value)
 	if (name == "Data") then
 		if not value then return end -- if the value is invalid, abort
 		if not self.AllowWrite then return end -- if we don't allow writing, abort
@@ -104,15 +104,15 @@ function ENT:TriggerInput( name, value )
 end
 
 function ENT:BuildDupeInfo()
-	local info = BaseClass.BuildDupeInfo( self ) or {}
+	local info = BaseClass.BuildDupeInfo(self) or {}
 
 	info.DHDD = {}
 	info.ROM = self.ROM
 	local n = 0
 	info.DHDD.Memory = {}
-	for k,v in pairs( self.Memory ) do -- Only save the first 512^2 values
+	for k, v in pairs(self.Memory) do -- Only save the first 512^2 values
 		n = n + 1
-		if (n > 512*512) then break end
+		if (n > 512 * 512) then break end
 		info.DHDD.Memory[k] = v
 	end
 
@@ -141,4 +141,4 @@ function ENT:ApplyDupeInfo(ply, ent, info, GetEntByID)
 	BaseClass.ApplyDupeInfo(self, ply, ent, info, GetEntByID)
 end
 
-duplicator.RegisterEntityClass( "gmod_wire_dhdd", WireLib.MakeWireEnt, "Data" )
+duplicator.RegisterEntityClass("gmod_wire_dhdd", WireLib.MakeWireEnt, "Data")

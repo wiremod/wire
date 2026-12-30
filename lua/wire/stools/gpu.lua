@@ -1,5 +1,5 @@
-WireToolSetup.setCategory( "Chips, Gates", "Visuals/Screens", "Advanced" )
-WireToolSetup.open( "gpu", "GPU", "gmod_wire_gpu", nil, "GPUs" )
+WireToolSetup.setCategory("Chips, Gates", "Visuals/Screens", "Advanced")
+WireToolSetup.open("gpu", "GPU", "gmod_wire_gpu", nil, "GPUs")
 
 if CLIENT then
 	language.Add("Tool.wire_gpu.name", "GPU Tool (Wire)")
@@ -13,13 +13,13 @@ if CLIENT then
 	WireToolSetup.setToolMenuIcon("icon16/monitor.png")
 end
 WireToolSetup.BaseLang()
-WireToolSetup.SetupMax( 7 )
+WireToolSetup.SetupMax(7)
 
 TOOL.ClientConVar = {
-	model             = "models/cheeze/wires/cpu.mdl",
-	filename          = "",
-	memorymodel       = "64k",
-	extensions        = ""
+	model = "models/cheeze/wires/cpu.mdl",
+	filename = "",
+	memorymodel = "64k",
+	extensions = ""
 }
 
 if CLIENT then
@@ -57,7 +57,7 @@ if SERVER then
 		net.Start("ZGPU_RequestCode") net.Send(self:GetOwner())
 	end
 	function TOOL:MakeEnt(ply, model, Ang, trace)
-		local ent = WireLib.MakeWireEnt(ply, {Class = self.WireClass, Pos=trace.HitPos, Angle=Ang, Model=model})
+		local ent = WireLib.MakeWireEnt(ply, { Class = self.WireClass, Pos = trace.HitPos, Angle = Ang, Model = model })
 		ent:SetMemoryModel(self:GetClientInfo("memorymodel"))
 		ent:SetExtensionLoadOrder(self:GetClientInfo("extensions"))
 		self:LeftClick_Update(trace)
@@ -82,7 +82,7 @@ if CLIENT then
 
 	local function compile_error(errorText)
 		print(errorText)
-		GAMEMODE:AddNotify(errorText,NOTIFY_GENERIC,7)
+		GAMEMODE:AddNotify(errorText, NOTIFY_GENERIC, 7)
 	end
 
 
@@ -92,7 +92,7 @@ if CLIENT then
 	function ZGPU_RequestCode()
 		if ZGPU_Editor then
 			CPULib.Debugger.SourceTab = ZGPU_Editor:GetActiveTab()
-			CPULib.Compile(ZGPU_Editor:GetCode(),ZGPU_Editor:GetChosenFile(),compile_success,compile_error,"GPU",ZGPU_Editor.Location)
+			CPULib.Compile(ZGPU_Editor:GetCode(), ZGPU_Editor:GetChosenFile(), compile_success, compile_error, "GPU", ZGPU_Editor.Location)
 		end
 	end
 	net.Receive("ZGPU_RequestCode", ZGPU_RequestCode)
@@ -103,7 +103,7 @@ if CLIENT then
 	function ZGPU_OpenEditor()
 		if not ZGPU_Editor then
 			ZGPU_Editor = vgui.Create("Expression2EditorFrame")
-			CPULib.SetupEditor(ZGPU_Editor,"ZGPU Editor", "gpuchip", "GPU")
+			CPULib.SetupEditor(ZGPU_Editor, "ZGPU Editor", "gpuchip", "GPU")
 		end
 		ZGPU_Editor:Open()
 	end
@@ -113,7 +113,7 @@ if CLIENT then
 	-- Build tool control panel
 	------------------------------------------------------------------------------
 	function TOOL.BuildCPanel(panel)
-		local Button = vgui.Create("DButton" , panel)
+		local Button = vgui.Create("DButton", panel)
 		panel:AddPanel(Button)
 		Button:SetText("Online ZGPU documentation")
 		Button.DoClick = function(button) CPULib.ShowDocumentation("ZGPU") end
@@ -121,21 +121,21 @@ if CLIENT then
 
 		----------------------------------------------------------------------------
 		local currentDirectory
-		local FileBrowser = vgui.Create("wire_expression2_browser" , panel)
+		local FileBrowser = vgui.Create("wire_expression2_browser", panel)
 		panel:AddPanel(FileBrowser)
 		FileBrowser:Setup("GPUChip")
-		FileBrowser:SetSize(235,400)
+		FileBrowser:SetSize(235, 400)
 		function FileBrowser:OnFileOpen(filepath, newtab)
 			if not ZGPU_Editor then
 				ZGPU_Editor = vgui.Create("Expression2EditorFrame")
-				CPULib.SetupEditor(ZGPU_Editor,"ZGPU Editor", "gpuchip", "GPU")
+				CPULib.SetupEditor(ZGPU_Editor, "ZGPU Editor", "gpuchip", "GPU")
 			end
 			ZGPU_Editor:Open(filepath, nil, newtab)
 		end
 
 
 		----------------------------------------------------------------------------
-		local New = vgui.Create("DButton" , panel)
+		local New = vgui.Create("DButton", panel)
 		panel:AddPanel(New)
 		New:SetText("New file")
 		New.DoClick = function(button)
@@ -143,7 +143,7 @@ if CLIENT then
 			ZGPU_Editor:AutoSave()
 			ZGPU_Editor:NewScript(false)
 		end
-		panel:AddControl("Label", {Text = ""})
+		panel:AddControl("Label", { Text = "" })
 
 		----------------------------------------------------------------------------
 		local OpenEditor = vgui.Create("DButton", panel)
@@ -154,38 +154,38 @@ if CLIENT then
 
 		----------------------------------------------------------------------------
 		local modelPanel = WireDermaExts.ModelSelect(panel, "wire_gpu_model", list.Get("WireScreenModels"), 3)
-		modelPanel:SetModelList(list.Get("Wire_gate_Models"),"wire_gpu_model")
-		panel:AddControl("Label", {Text = ""})
+		modelPanel:SetModelList(list.Get("Wire_gate_Models"), "wire_gpu_model")
+		panel:AddControl("Label", { Text = "" })
 
 
 		----------------------------------------------------------------------------
 		panel:AddControl("ComboBox", {
 			Label = "Memory model",
 			Options = {
-				["128K"]                      = {wire_gpu_memorymodel = "128k"},
-				["128K chip"]                 = {wire_gpu_memorymodel = "128kc"},
-				["256K"]                      = {wire_gpu_memorymodel = "256k"},
-				["256K chip"]                 = {wire_gpu_memorymodel = "256kc"},
-				["512K"]                      = {wire_gpu_memorymodel = "512k"},
-				["512K chip"]                 = {wire_gpu_memorymodel = "512kc"},
-				["1024K"]                     = {wire_gpu_memorymodel = "1024k"},
-				["1024K chip"]                = {wire_gpu_memorymodel = "1024kc"},
-				["2048K"]                     = {wire_gpu_memorymodel = "2048k"},
-				["2048K chip"]                = {wire_gpu_memorymodel = "2048kc"},
+				["128K"] = { wire_gpu_memorymodel = "128k" },
+				["128K chip"] = { wire_gpu_memorymodel = "128kc" },
+				["256K"] = { wire_gpu_memorymodel = "256k" },
+				["256K chip"] = { wire_gpu_memorymodel = "256kc" },
+				["512K"] = { wire_gpu_memorymodel = "512k" },
+				["512K chip"] = { wire_gpu_memorymodel = "512kc" },
+				["1024K"] = { wire_gpu_memorymodel = "1024k" },
+				["1024K chip"] = { wire_gpu_memorymodel = "1024kc" },
+				["2048K"] = { wire_gpu_memorymodel = "2048k" },
+				["2048K chip"] = { wire_gpu_memorymodel = "2048kc" },
 
-				["64K (compatibility mode)"]  = {wire_gpu_memorymodel = "64k"},
-				["64K chip"]                  = {wire_gpu_memorymodel = "64kc"},
+				["64K (compatibility mode)"] = { wire_gpu_memorymodel = "64k" },
+				["64K chip"] = { wire_gpu_memorymodel = "64kc" },
 			}
 		})
-		panel:AddControl("Label", {Text = "Memory model selects GPU memory size and its operation mode"})
+		panel:AddControl("Label", { Text = "Memory model selects GPU memory size and its operation mode" })
 
 		local enabledExtensionOrder = {}
 		local enabledExtensionLookup = {}
 		local extensionConvar = GetConVar("wire_gpu_extensions")
-		for ext in string.gmatch(extensionConvar:GetString() or "","([^;]*);") do
+		for ext in string.gmatch(extensionConvar:GetString() or "", "([^;]*);") do
 			if CPULib.Extensions["GPU"] and CPULib.Extensions["GPU"][ext] then
 				enabledExtensionLookup[ext] = true
-				table.insert(enabledExtensionOrder,ext)
+				table.insert(enabledExtensionOrder, ext)
 			end
 		end
 
@@ -193,10 +193,10 @@ if CLIENT then
 		local DisabledExtensionPanel = vgui.Create("DListView")
 		ExtensionPanel:AddColumn("Enabled Extensions")
 		DisabledExtensionPanel:AddColumn("Disabled Extensions")
-		ExtensionPanel:SetSize(235,200)
-		DisabledExtensionPanel:SetSize(235,200)
+		ExtensionPanel:SetSize(235, 200)
+		DisabledExtensionPanel:SetSize(235, 200)
 		if CPULib.Extensions["GPU"] then
-			for k,_ in pairs(CPULib.Extensions["GPU"]) do
+			for k, _ in pairs(CPULib.Extensions["GPU"]) do
 				if enabledExtensionLookup[k] then
 					ExtensionPanel:AddLine(k)
 				else
@@ -207,20 +207,20 @@ if CLIENT then
 
 		local function ReloadExtensions()
 			local extensions = {}
-			for _,line in pairs(ExtensionPanel:GetLines()) do
-				table.insert(extensions,line:GetValue(1))
+			for _, line in pairs(ExtensionPanel:GetLines()) do
+				table.insert(extensions, line:GetValue(1))
 			end
 			extensionConvar:SetString(CPULib:ToExtensionString(extensions))
-			CPULib:LoadExtensionOrder(extensions,"GPU")
+			CPULib:LoadExtensionOrder(extensions, "GPU")
 		end
 
-		function ExtensionPanel:OnRowSelected(rIndex,row)
+		function ExtensionPanel:OnRowSelected(rIndex, row)
 			DisabledExtensionPanel:AddLine(row:GetValue(1))
 			self:RemoveLine(rIndex)
 			ReloadExtensions()
 		end
 
-		function DisabledExtensionPanel:OnRowSelected(rIndex,row)
+		function DisabledExtensionPanel:OnRowSelected(rIndex, row)
 			ExtensionPanel:AddLine(row:GetValue(1))
 			self:RemoveLine(rIndex)
 			ReloadExtensions()
@@ -238,6 +238,6 @@ if CLIENT then
 	-- Tool screen
 	------------------------------------------------------------------------------
 	function TOOL:DrawToolScreen(width, height)
-			CPULib.RenderCPUTool(1,"ZGPU")
+			CPULib.RenderCPUTool(1, "ZGPU")
 	end
 end

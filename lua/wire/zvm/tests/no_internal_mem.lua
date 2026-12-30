@@ -1,7 +1,7 @@
 local Test = {}
 
 
-function Test.Run(CPU,TestSuite)
+function Test.Run(CPU, TestSuite)
 	TestSuite.Compile("MOV R0,1", "internal", nil, Test.CompileError)
 	local buff = TestSuite.GetCompileBuffer()
 	local bus = TestSuite.CreateVirtualMemBus(#buff) -- get external ram device large enough to hold program

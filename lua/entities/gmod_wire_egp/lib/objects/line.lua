@@ -9,31 +9,31 @@ Obj.verticesindex = { { "x", "y" }, { "x2", "y2" } }
 
 local clamp = math.Clamp
 
-Obj.Draw = function( self )
-	if (self.a>0) then
-		surface.SetDrawColor( self.r, self.g, self.b, self.a )
-		EGP:DrawLine( self.x, self.y, self.x2, self.y2, self.size )
+Obj.Draw = function(self)
+	if (self.a > 0) then
+		surface.SetDrawColor(self.r, self.g, self.b, self.a)
+		EGP:DrawLine(self.x, self.y, self.x2, self.y2, self.size)
 	end
 end
-Obj.Transmit = function( self )
+Obj.Transmit = function(self)
 	EGP.SendPosAng(self)
-	net.WriteInt( self.x2, 16 )
-	net.WriteInt( self.y2, 16 )
-	net.WriteInt( self.size, 16 )
-	net.WriteInt( self.parent, 16 )
-	EGP:SendColor( self )
+	net.WriteInt(self.x2, 16)
+	net.WriteInt(self.y2, 16)
+	net.WriteInt(self.size, 16)
+	net.WriteInt(self.parent, 16)
+	EGP:SendColor(self)
 end
-Obj.Receive = function( self )
+Obj.Receive = function(self)
 	local tbl = {}
 	EGP.ReceivePosAng(tbl)
 	tbl.x2 = net.ReadInt(16)
 	tbl.y2 = net.ReadInt(16)
 	tbl.size = net.ReadInt(16)
 	tbl.parent = net.ReadInt(16)
-	EGP:ReceiveColor( tbl, self )
+	EGP:ReceiveColor(tbl, self)
 	return tbl
 end
-Obj.DataStreamInfo = function( self )
+Obj.DataStreamInfo = function(self)
 	return { x = self.x, y = self.y, x2 = self.x2, y2 = self.y2, angle = self.angle, r = self.r, g = self.g, b = self.b, a = self.a, size = self.size, parent = self.parent }
 end
 

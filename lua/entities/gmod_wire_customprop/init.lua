@@ -40,7 +40,7 @@ function ENT:Initialize()
 		teleportdistance = 1000,
 	}
 
-	self:AddEFlags( EFL_FORCE_CHECK_TRANSMIT )
+	self:AddEFlags(EFL_FORCE_CHECK_TRANSMIT)
 end
 
 function ENT:EnableCustomPhysics(mode)
@@ -81,13 +81,13 @@ end
 function ENT:TransmitData(recip)
 	net.Start(shared.classname)
 	shared.writeReliableEntity(self)
-	local stream = net.WriteStream(self.wiremeshdata, nil, true, recip and {recip} or nil)
+	local stream = net.WriteStream(self.wiremeshdata, nil, true, recip and { recip } or nil)
 
 	if recip then net.Send(recip) else net.Broadcast() end
 	return stream
 end
 
-hook.Add("PlayerInitialSpawn","CustomProp_SpawnFunc",function(ply)
+hook.Add("PlayerInitialSpawn", "CustomProp_SpawnFunc", function(ply)
 	for k, v in ipairs(ents.FindByClass(shared.classname)) do
 		v:TransmitData(ply)
 	end
@@ -153,7 +153,7 @@ local function checkMesh(ply, meshConvexes)
 	local maxVerticesPerConvex = wire_customprops_vertices_max:GetInt()
 
 	assert(#meshConvexes > 0, "Invalid number of convexes (" .. #meshConvexes .. ")")
-	assert(#meshConvexes <= maxConvexesPerProp, "Exceeded the max convexes per prop (max: " .. maxConvexesPerProp .. ", got: ".. #meshConvexes .. ")")
+	assert(#meshConvexes <= maxConvexesPerProp, "Exceeded the max convexes per prop (max: " .. maxConvexesPerProp .. ", got: " .. #meshConvexes .. ")")
 
 	for _, convex in ipairs(meshConvexes) do
 		assert(#convex <= maxVerticesPerConvex, "Exceeded the max vertices per convex (max: " .. maxVerticesPerConvex .. ", got: " .. #convex .. ")")

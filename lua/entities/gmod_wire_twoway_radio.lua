@@ -1,14 +1,14 @@
 AddCSLuaFile()
-DEFINE_BASECLASS( "base_wire_entity" )
-ENT.PrintName       = "Wire Two-way Radio"
+DEFINE_BASECLASS("base_wire_entity")
+ENT.PrintName = "Wire Two-way Radio"
 ENT.WireDebugName = "2W Radio"
 
 if CLIENT then return end -- No more client
 
 function ENT:Initialize()
-	self:PhysicsInit( SOLID_VPHYSICS )
-	self:SetMoveType( MOVETYPE_VPHYSICS )
-	self:SetSolid( SOLID_VPHYSICS )
+	self:PhysicsInit(SOLID_VPHYSICS)
+	self:SetMoveType(MOVETYPE_VPHYSICS)
+	self:SetSolid(SOLID_VPHYSICS)
 
 	self.Inputs = Wire_CreateInputs(self, { "A", "B", "C", "D" })
 	self.Outputs = Wire_CreateOutputs(self, { "A", "B", "C", "D" })
@@ -80,7 +80,7 @@ function ENT:RadioLink(other, id)
 	self:ShowOutput("update", 1)
 end
 
-function ENT:LinkEnt( other )
+function ENT:LinkEnt(other)
 	if not IsRadio(other) then return false, "Must link to another Two-Way Radio" end
 	if other == self then return false, "Cannot link Two-Way Radio to itself" end
 	-- If it's already linked...
@@ -95,7 +95,7 @@ function ENT:LinkEnt( other )
 	self:RadioLink(other, id)
 	other:RadioLink(self, id)
 	WireLib.AddNotify(self:GetPlayer(), "The Radios are now paired. Pair ID is " .. tostring(id) .. ".", NOTIFY_GENERIC, 7)
-	WireLib.SendMarks(self, {other})
+	WireLib.SendMarks(self, { other })
 	return true
 end
 function ENT:UnlinkEnt()
@@ -135,9 +135,9 @@ function ENT:ShowOutput(iname, value)
 	end
 	if (changed) then
 		if self.PairID == nil then
-			self:SetOverlayText( "(Not Paired) Transmit: 0, 0, 0, 0" )
+			self:SetOverlayText("(Not Paired) Transmit: 0, 0, 0, 0")
 		else
-			self:SetOverlayText( "(Pair ID: " .. self.PairID .. ")\nTransmit A: " .. (self.Inputs.A.Value or 0) .. " B: " .. (self.Inputs.B.Value or 0) ..  " C: " .. (self.Inputs.C.Value or 0) ..  " D: " .. (self.Inputs.D.Value or 0) .. "\nReceive A: " .. (self.Outputs.A.Value or 0) .. " B: " .. (self.Outputs.B.Value or 0) ..  " C: " .. (self.Outputs.C.Value or 0) ..  " D: " .. (self.Outputs.D.Value or 0) )
+			self:SetOverlayText("(Pair ID: " .. self.PairID .. ")\nTransmit A: " .. (self.Inputs.A.Value or 0) .. " B: " .. (self.Inputs.B.Value or 0) .. " C: " .. (self.Inputs.C.Value or 0) .. " D: " .. (self.Inputs.D.Value or 0) .. "\nReceive A: " .. (self.Outputs.A.Value or 0) .. " B: " .. (self.Outputs.B.Value or 0) .. " C: " .. (self.Outputs.C.Value or 0) .. " D: " .. (self.Outputs.D.Value or 0))
 		end
 
 	end

@@ -9,14 +9,14 @@ EGP.HookPostInit(function()
 end)
 
 if (SERVER) then
-	util.AddNetworkString( "EGP_Transmit_Data" )
+	util.AddNetworkString("EGP_Transmit_Data")
 
 	----------------------------
 	-- Umsgs per second check
 	----------------------------
 	EGP.IntervalCheck = WireLib.RegisterPlayerTable()
 
-	function EGP:CheckInterval( ply )
+	function EGP:CheckInterval(ply)
 		if not self.IntervalCheck[ply] then self.IntervalCheck[ply] = { bytes = 0, time = 0 } end
 
 		local maxcount = self.ConVars.MaxPerSec:GetInt()
@@ -31,220 +31,220 @@ if (SERVER) then
 	-- Queue functions
 	----------------------------
 
-	util.AddNetworkString( "ClearScreen" )
-	local function ClearScreen( Ent, ply )
+	util.AddNetworkString("ClearScreen")
+	local function ClearScreen(Ent, ply)
 		if not IsValid(ply) or not ply:IsPlayer() then return end
-		if (EGP:CheckInterval( ply ) == false) then
-			EGP:InsertQueue( Ent, ply, ClearScreen, "ClearScreen" )
+		if (EGP:CheckInterval(ply) == false) then
+			EGP:InsertQueue(Ent, ply, ClearScreen, "ClearScreen")
 			return
 		end
 
-		if not EGP.umsg.Start( "EGP_Transmit_Data", ply ) then return end
-			net.WriteEntity( Ent )
-			net.WriteString( "ClearScreen" )
-		EGP.umsg.End( Ent )
+		if not EGP.umsg.Start("EGP_Transmit_Data", ply) then return end
+			net.WriteEntity(Ent)
+			net.WriteString("ClearScreen")
+		EGP.umsg.End(Ent)
 
-		EGP:SendQueueItem( ply )
+		EGP:SendQueueItem(ply)
 	end
 
-	util.AddNetworkString( "SaveFrame" )
-	local function SaveFrame( Ent, ply, FrameName )
+	util.AddNetworkString("SaveFrame")
+	local function SaveFrame(Ent, ply, FrameName)
 		if not IsValid(ply) or not ply:IsPlayer() then return end
-		if (EGP:CheckInterval( ply ) == false) then
-			EGP:InsertQueue( Ent, ply, SaveFrame, "SaveFrame", FrameName )
+		if (EGP:CheckInterval(ply) == false) then
+			EGP:InsertQueue(Ent, ply, SaveFrame, "SaveFrame", FrameName)
 			return
 		end
 
-		util.AddNetworkString( FrameName )
-		if not EGP.umsg.Start( "EGP_Transmit_Data", ply ) then return end
-			net.WriteEntity( Ent )
-			net.WriteString( "SaveFrame" )
-			net.WriteEntity( ply )
-			net.WriteString( FrameName )
-		EGP.umsg.End( Ent )
+		util.AddNetworkString(FrameName)
+		if not EGP.umsg.Start("EGP_Transmit_Data", ply) then return end
+			net.WriteEntity(Ent)
+			net.WriteString("SaveFrame")
+			net.WriteEntity(ply)
+			net.WriteString(FrameName)
+		EGP.umsg.End(Ent)
 
-		EGP:SendQueueItem( ply )
+		EGP:SendQueueItem(ply)
 	end
 
-	util.AddNetworkString( "LoadFrame" )
-	local function LoadFrame( Ent, ply, FrameName )
+	util.AddNetworkString("LoadFrame")
+	local function LoadFrame(Ent, ply, FrameName)
 		if not IsValid(ply) or not ply:IsPlayer() then return end
-		if (EGP:CheckInterval( ply ) == false) then
-			EGP:InsertQueue( Ent, ply, LoadFrame, "LoadFrame", FrameName )
+		if (EGP:CheckInterval(ply) == false) then
+			EGP:InsertQueue(Ent, ply, LoadFrame, "LoadFrame", FrameName)
 			return
 		end
 
-		local bool, _ = EGP:LoadFrame( ply, Ent, FrameName )
+		local bool, _ = EGP:LoadFrame(ply, Ent, FrameName)
 		if not bool then return end
 
-		if not EGP.umsg.Start( "EGP_Transmit_Data", ply ) then return end
-			net.WriteEntity( Ent )
-			net.WriteString( "LoadFrame" )
-			net.WriteEntity( ply )
-			net.WriteString( FrameName )
-		EGP.umsg.End( Ent )
+		if not EGP.umsg.Start("EGP_Transmit_Data", ply) then return end
+			net.WriteEntity(Ent)
+			net.WriteString("LoadFrame")
+			net.WriteEntity(ply)
+			net.WriteString(FrameName)
+		EGP.umsg.End(Ent)
 
-		EGP:SendQueueItem( ply )
+		EGP:SendQueueItem(ply)
 	end
 
 	-- Extra Add Poly queue item, used by poly objects with a lot of vertices in them
-	util.AddNetworkString( "AddVertex" )
-	local function AddVertex( Ent, ply, index, vertices )
+	util.AddNetworkString("AddVertex")
+	local function AddVertex(Ent, ply, index, vertices)
 		if not IsValid(ply) or not ply:IsPlayer() then return end
-		if (EGP:CheckInterval( ply ) == false) then
-			EGP:InsertQueue( Ent, ply, AddVertex, "AddVertex", index, vertices )
+		if (EGP:CheckInterval(ply) == false) then
+			EGP:InsertQueue(Ent, ply, AddVertex, "AddVertex", index, vertices)
 			return
 		end
 
 		local bool, _, v = hasObject(Ent, index)
 		if (bool) then
 			if not EGP.umsg.Start("EGP_Transmit_Data", ply) then return end
-				net.WriteEntity( Ent )
-				net.WriteString( "AddVertex" )
-				net.WriteInt( index, 16 )
-				net.WriteUInt( #vertices, 8 )
-				for i=1,#vertices do
+				net.WriteEntity(Ent)
+				net.WriteString("AddVertex")
+				net.WriteInt(index, 16)
+				net.WriteUInt(#vertices, 8)
+				for i = 1, #vertices do
 					local vert = vertices[i]
-					net.WriteInt( vert.x, 16 )
-					net.WriteInt( vert.y, 16 )
+					net.WriteInt(vert.x, 16)
+					net.WriteInt(vert.y, 16)
 					if (v.HasUV) then
-						net.WriteFloat( vert.u or 0 )
-						net.WriteFloat( vert.v or 0 )
+						net.WriteFloat(vert.u or 0)
+						net.WriteFloat(vert.v or 0)
 					end
 				end
-			EGP.umsg.End( Ent )
+			EGP.umsg.End(Ent)
 		end
 
-		EGP:SendQueueItem( ply )
+		EGP:SendQueueItem(ply)
 	end
 
 	-- Extra Set Poly queue item, used by poly objects with a lot of vertices in them
-	util.AddNetworkString( "SetVertex" )
-	function EGP._SetVertex( Ent, ply, index, vertices, skiptoadd )
+	util.AddNetworkString("SetVertex")
+	function EGP._SetVertex(Ent, ply, index, vertices, skiptoadd)
 
 		if not IsValid(ply) or not ply:IsPlayer() then return end
-		if (EGP:CheckInterval( ply ) == false) then
-			EGP:InsertQueue( Ent, ply, EGP._SetVertex, "SetVertex", index, vertices, skiptoadd )
+		if (EGP:CheckInterval(ply) == false) then
+			EGP:InsertQueue(Ent, ply, EGP._SetVertex, "SetVertex", index, vertices, skiptoadd)
 			return
 		end
 
 		local bool, _, v = hasObject(Ent, index)
 		if (bool) then
 			if not EGP.umsg.Start("EGP_Transmit_Data", ply) then return end
-				net.WriteEntity( Ent )
-				net.WriteString( "SetVertex" )
-				net.WriteInt( index, 16 )
-				net.WriteUInt( #vertices, 8 )
-				for i=1,#vertices do
+				net.WriteEntity(Ent)
+				net.WriteString("SetVertex")
+				net.WriteInt(index, 16)
+				net.WriteUInt(#vertices, 8)
+				for i = 1, #vertices do
 					local vert = vertices[i]
-					net.WriteInt( vert.x, 16 )
-					net.WriteInt( vert.y, 16 )
+					net.WriteInt(vert.x, 16)
+					net.WriteInt(vert.y, 16)
 					if (v.HasUV) then
-						net.WriteFloat( vert.u or 0 )
-						net.WriteFloat( vert.v or 0 )
+						net.WriteFloat(vert.u or 0)
+						net.WriteFloat(vert.v or 0)
 					end
 				end
-			EGP.umsg.End( Ent )
+			EGP.umsg.End(Ent)
 		end
 
-		EGP:SendQueueItem( ply )
+		EGP:SendQueueItem(ply)
 	end
 
 	-- Extra Add Text queue item, used by text objects with a lot of text in them
-	util.AddNetworkString( "AddText" )
-	local function AddText( Ent, ply, index, text )
+	util.AddNetworkString("AddText")
+	local function AddText(Ent, ply, index, text)
 		if not IsValid(ply) or not ply:IsPlayer() then return end
-		if EGP:CheckInterval( ply ) == false then
-			EGP:InsertQueue( Ent, ply, AddText, "AddText", index, text )
+		if EGP:CheckInterval(ply) == false then
+			EGP:InsertQueue(Ent, ply, AddText, "AddText", index, text)
 			return
 		end
 
 		if hasObject(Ent, index) then
 			if not EGP.umsg.Start("EGP_Transmit_Data", ply) then return end
-				net.WriteEntity( Ent )
-				net.WriteString( "AddText" )
-				net.WriteInt( index, 16 )
-				net.WriteString( text )
-			EGP.umsg.End( Ent )
+				net.WriteEntity(Ent)
+				net.WriteString("AddText")
+				net.WriteInt(index, 16)
+				net.WriteString(text)
+			EGP.umsg.End(Ent)
 		end
 
-		EGP:SendQueueItem( ply )
+		EGP:SendQueueItem(ply)
 	end
 
 	-- Extra Set Text queue item, used by text objects with a lot of text in them
-	util.AddNetworkString( "SetText" )
-	function EGP._SetText( Ent, ply, index, text )
+	util.AddNetworkString("SetText")
+	function EGP._SetText(Ent, ply, index, text)
 		if not IsValid(ply) or not ply:IsPlayer() then return end
-		if (EGP:CheckInterval( ply ) == false) then
-			EGP:InsertQueue( Ent, ply, EGP._SetText, "SetText", index, text )
+		if (EGP:CheckInterval(ply) == false) then
+			EGP:InsertQueue(Ent, ply, EGP._SetText, "SetText", index, text)
 			return
 		end
 
 		if hasObject(Ent, index) then
 			if not EGP.umsg.Start("EGP_Transmit_Data", ply) then return end
-				net.WriteEntity( Ent )
-				net.WriteString( "SetText" )
-				net.WriteInt( index, 16 )
-				net.WriteString( text )
-			EGP.umsg.End( Ent )
+				net.WriteEntity(Ent)
+				net.WriteString("SetText")
+				net.WriteInt(index, 16)
+				net.WriteString(text)
+			EGP.umsg.End(Ent)
 		end
 
-		EGP:SendQueueItem( ply )
+		EGP:SendQueueItem(ply)
 	end
 
-	local function SetScale( ent, ply, x, y )
-		EGP:SetScale( ent, x, y )
-		EGP:SendQueueItem( ply )
+	local function SetScale(ent, ply, x, y)
+		EGP:SetScale(ent, x, y)
+		EGP:SendQueueItem(ply)
 	end
 
-	local function MoveTopLeft( ent, ply, bool )
+	local function MoveTopLeft(ent, ply, bool)
 		ent.TopLeft = bool
-		EGP:SendQueueItem( ply )
+		EGP:SendQueueItem(ply)
 	end
 
-	util.AddNetworkString( "EditFiltering" )
-	local function EditFiltering( Ent, ply, filtering )
+	util.AddNetworkString("EditFiltering")
+	local function EditFiltering(Ent, ply, filtering)
 		if not IsValid(ply) or not ply:IsPlayer() then return end
-		if (EGP:CheckInterval( ply ) == false) then
-			EGP:InsertQueue( Ent, ply, EditFiltering, "EditFiltering", filtering )
+		if (EGP:CheckInterval(ply) == false) then
+			EGP:InsertQueue(Ent, ply, EditFiltering, "EditFiltering", filtering)
 			return
 		end
 		if not EGP.umsg.Start("EGP_Transmit_Data", ply) then return end
-			net.WriteEntity( Ent )
-			net.WriteString( "EditFiltering" )
-			net.WriteUInt( filtering, 2 )
-		EGP.umsg.End( Ent )
+			net.WriteEntity(Ent)
+			net.WriteString("EditFiltering")
+			net.WriteUInt(filtering, 2)
+		EGP.umsg.End(Ent)
 
-		EGP:SendQueueItem( ply )
+		EGP:SendQueueItem(ply)
 	end
 
-	util.AddNetworkString( "ReceiveObjects" )
-	local function SendObjects( Ent, ply, DataToSend )
+	util.AddNetworkString("ReceiveObjects")
+	local function SendObjects(Ent, ply, DataToSend)
 		if not Ent or not Ent:IsValid() or not ply or not ply:IsValid() or not DataToSend then return end
 
 		-- Check duped
 		if (Ent.EGP_Duplicated) then
-			EGP:InsertQueueObjects( Ent, ply, SendObjects, DataToSend )
+			EGP:InsertQueueObjects(Ent, ply, SendObjects, DataToSend)
 			return
 		end
 
 		-- Check interval
 		if not IsValid(ply) or not ply:IsPlayer() then return end
-		if (EGP:CheckInterval( ply ) == false) then
-			EGP:InsertQueueObjects( Ent, ply, SendObjects, DataToSend )
+		if (EGP:CheckInterval(ply) == false) then
+			EGP:InsertQueueObjects(Ent, ply, SendObjects, DataToSend)
 			return
 		end
 
 		local order_was_changed = false
 
-		if not EGP.umsg.Start( "EGP_Transmit_Data", ply ) then return end
-			net.WriteEntity( Ent )
-			net.WriteString( "ReceiveObjects" )
+		if not EGP.umsg.Start("EGP_Transmit_Data", ply) then return end
+			net.WriteEntity(Ent)
+			net.WriteString("ReceiveObjects")
 
-			net.WriteUInt( #DataToSend, 16 ) -- Send estimated number of objects to be sent
-			for k,v in ipairs( DataToSend ) do
+			net.WriteUInt(#DataToSend, 16) -- Send estimated number of objects to be sent
+			for k, v in ipairs(DataToSend) do
 
-				net.WriteInt( v.index, 16 ) -- Send index of object
+				net.WriteInt(v.index, 16) -- Send index of object
 
 				if (v.remove == true) then
 					net.WriteUInt(0, 8) -- Object is to be removed, send a 0
@@ -259,42 +259,42 @@ if (SERVER) then
 
 					-- Scale the positions and size
 					if (Ent.Scaling) then
-						EGP:ScaleObject( Ent, v )
+						EGP:ScaleObject(Ent, v)
 					end
 
 					-- Move the object to draw from the top left
 					if (Ent.TopLeft) then
-						EGP.MoveTopLeft( Ent, v )
+						EGP.MoveTopLeft(Ent, v)
 					end
 
 					if v.ChangeOrder then -- We want to change the order of this object, send the index to where we wish to move it
-						net.WriteInt( v.ChangeOrder.target, 16 )
-						net.WriteInt( v.ChangeOrder.dir, 3 )
+						net.WriteInt(v.ChangeOrder.target, 16)
+						net.WriteInt(v.ChangeOrder.dir, 3)
 						order_was_changed = true
 					else
-						net.WriteInt( 0, 16 ) -- Don't change order
+						net.WriteInt(0, 16) -- Don't change order
 					end
 
-					v:Transmit( Ent, ply )
+					v:Transmit(Ent, ply)
 				end
 			end
-		EGP.umsg.End( Ent )
+		EGP.umsg.End(Ent)
 
 		-- Change order now
 		if order_was_changed then
 			EGP.PerformReorder(Ent)
 		end
 
-		EGP:SendQueueItem( ply )
+		EGP:SendQueueItem(ply)
 	end
 
 	----------------------------
 	-- DoAction
 	----------------------------
 
-	function EGP:DoAction( Ent, E2, Action, ... )
+	function EGP:DoAction(Ent, E2, Action, ...)
 		if (Action == "SendObject") then
-			local Data = {...}
+			local Data = { ... }
 			local obj = Data[1]
 			if not obj or obj._nodraw then return end
 
@@ -302,9 +302,9 @@ if (SERVER) then
 				E2.prf = E2.prf + 30
 			end
 
-			self:AddQueueObject( Ent, E2.player, SendObjects, obj)
+			self:AddQueueObject(Ent, E2.player, SendObjects, obj)
 		elseif (Action == "RemoveObject") then
-			local Data = {...}
+			local Data = { ... }
 			local obj = Data[1]
 
 			local remove_index
@@ -321,7 +321,7 @@ if (SERVER) then
 				table.remove(Ent.RenderTable, remove_index)
 			end
 
-			self:AddQueueObject( Ent, E2.player, SendObjects, { index = Data[1], remove = true } )
+			self:AddQueueObject(Ent, E2.player, SendObjects, { index = Data[1], remove = true })
 		elseif (Action == "ClearScreen") then
 			if (E2 and E2.entity and E2.entity:IsValid()) then
 				E2.prf = E2.prf + 20
@@ -330,7 +330,7 @@ if (SERVER) then
 			-- Remove all queued actions for this screen
 			local queue = self.Queue[E2.player] or {}
 			local i = 1
-			while i<=#queue do
+			while i <= #queue do
 				if queue[i].Ent == Ent then
 					E2.prf = E2.prf + 0.3
 					table.remove(queue, i)
@@ -341,45 +341,45 @@ if (SERVER) then
 
 			Ent.RenderTable = {}
 
-			self:AddQueue( Ent, E2.player, ClearScreen, "ClearScreen" )
+			self:AddQueue(Ent, E2.player, ClearScreen, "ClearScreen")
 		elseif (Action == "SaveFrame") then
-			local Data = {...}
+			local Data = { ... }
 			if not Data[1] then return end
 
 			if (E2 and E2.entity and E2.entity:IsValid()) then
 				E2.prf = E2.prf + 10
 			end
 
-			if EGP:SaveFrame( E2.player, Ent, Data[1] ) then
-				self:AddQueue( Ent, E2.player, SaveFrame, "SaveFrame", Data[1] )
+			if EGP:SaveFrame(E2.player, Ent, Data[1]) then
+				self:AddQueue(Ent, E2.player, SaveFrame, "SaveFrame", Data[1])
 			end
 		elseif (Action == "LoadFrame") then
-			local Data = {...}
+			local Data = { ... }
 			if not Data[1] then return end
 
 			if (E2 and E2.entity and E2.entity:IsValid()) then
 				E2.prf = E2.prf + 10
 			end
 
-			local bool, frame = EGP:LoadFrame( E2.player, Ent, Data[1] )
+			local bool, frame = EGP:LoadFrame(E2.player, Ent, Data[1])
 			if (bool) then
 				Ent.RenderTable = frame
 			end
 
-			self:AddQueue( Ent, E2.player, LoadFrame, "LoadFrame", Data[1] )
+			self:AddQueue(Ent, E2.player, LoadFrame, "LoadFrame", Data[1])
 		elseif (Action == "SetScale") then
-			local Data = {...}
-			self:AddQueue( Ent, E2.player, SetScale, "SetScale", Data[1], Data[2] )
+			local Data = { ... }
+			self:AddQueue(Ent, E2.player, SetScale, "SetScale", Data[1], Data[2])
 		elseif (Action == "MoveTopLeft") then
-			local Data = {...}
-			self:AddQueue( Ent, E2.player, MoveTopLeft, "MoveTopLeft", Data[1] )
+			local Data = { ... }
+			self:AddQueue(Ent, E2.player, MoveTopLeft, "MoveTopLeft", Data[1])
 		elseif (Action == "EditFiltering") then
-			local Data = {...}
-			self:AddQueue( Ent, E2.player, EditFiltering, "EditFiltering", Data[1] )
+			local Data = { ... }
+			self:AddQueue(Ent, E2.player, EditFiltering, "EditFiltering", Data[1])
 		end
 	end
 else -- SERVER/CLIENT
-	function EGP:Receive( netlen )
+	function EGP:Receive(netlen)
 		local Ent = net.ReadEntity()
 		if not self:ValidEGP(Ent) or not Ent.RenderTable then return end
 
@@ -390,23 +390,23 @@ else -- SERVER/CLIENT
 		elseif (Action == "SaveFrame") then
 			local ply = net.ReadEntity()
 			local FrameName = net.ReadString()
-			EGP:SaveFrame( ply, Ent, FrameName )
+			EGP:SaveFrame(ply, Ent, FrameName)
 		elseif (Action == "LoadFrame") then
 			local ply = net.ReadEntity()
 			local FrameName = net.ReadString()
-			EGP:LoadFrame( ply, Ent, FrameName )
+			EGP:LoadFrame(ply, Ent, FrameName)
 			Ent:EGP_Update()
 		elseif (Action == "SetText") then
 			local index = net.ReadInt(16)
 			local text = net.ReadString()
-			local bool,_,v = hasObject(Ent, index)
+			local bool, _, v = hasObject(Ent, index)
 			if (bool) then
 				if v:Set("text", text) then Ent:EGP_Update() end
 			end
 		elseif (Action == "AddText") then
 			local index = net.ReadInt(16)
 			local text = net.ReadString()
-			local bool,_,v = hasObject(Ent, index)
+			local bool, _, v = hasObject(Ent, index)
 			if (bool) then
 				if v:Set("text", v.text .. text) then Ent:EGP_Update() end
 			end
@@ -417,14 +417,14 @@ else -- SERVER/CLIENT
 				local vertices = {}
 
 				if (v.HasUV) then
-					for i=1,net.ReadUInt(8) do
+					for i = 1, net.ReadUInt(8) do
 						local x, y, u, _v = net.ReadInt(16), net.ReadInt(16), net.ReadFloat(), net.ReadFloat()
-						vertices[i] = { x=x, y=y, u=u, v=_v }
+						vertices[i] = { x = x, y = y, u = u, v = _v }
 					end
 				else
-					for i=1,net.ReadUInt(8) do
+					for i = 1, net.ReadUInt(8) do
 						local x, y = net.ReadInt(16), net.ReadInt(16)
-						vertices[i] = { x=x, y=y }
+						vertices[i] = { x = x, y = y }
 					end
 				end
 
@@ -437,14 +437,14 @@ else -- SERVER/CLIENT
 				local vertices = table.Copy(v.vertices)
 
 				if (v.HasUV) then
-					for i=1,net.ReadUInt(8) do
+					for i = 1, net.ReadUInt(8) do
 						local x, y, u, _v = net.ReadInt(16), net.ReadInt(16), net.ReadFloat(), net.ReadFloat()
-						vertices[#vertices+1] = { x=x, y=y, u=u, v=_v }
+						vertices[#vertices + 1] = { x = x, y = y, u = u, v = _v }
 					end
 				else
-					for i=1,net.ReadUInt(8) do
+					for i = 1, net.ReadUInt(8) do
 						local x, y = net.ReadInt(16), net.ReadInt(16)
-						vertices[#vertices+1] = { x=x, y=y }
+						vertices[#vertices + 1] = { x = x, y = y }
 					end
 				end
 
@@ -457,7 +457,7 @@ else -- SERVER/CLIENT
 		elseif (Action == "ReceiveObjects") then
 			local order_was_changed = false
 
-			for i=1,net.ReadUInt(16) do
+			for i = 1, net.ReadUInt(16) do
 				local index = net.ReadInt(16)
 				if (index == 0) then break end -- In case the umsg had to abort early
 
@@ -469,13 +469,13 @@ else -- SERVER/CLIENT
 						if (v.OnRemove) then v:OnRemove() end
 
 						-- Unparent all objects parented to this object
-						for k2,v2 in pairs( Ent.RenderTable ) do
+						for k2, v2 in pairs(Ent.RenderTable) do
 							if (v2.parent and v.index and v2.parent == v.index) then
-								EGP:UnParent( Ent, v2 )
+								EGP:UnParent(Ent, v2)
 							end
 						end
 
-						table.remove( Ent.RenderTable, k )
+						table.remove(Ent.RenderTable, k)
 					end
 				else
 
@@ -504,7 +504,7 @@ else -- SERVER/CLIENT
 
 							-- If parented, reset the parent indexes
 							if (v.parent and v.parent ~= 0) then
-								EGP:AddParentIndexes( v )
+								EGP:AddParentIndexes(v)
 							end
 
 							current_obj = v
@@ -516,7 +516,7 @@ else -- SERVER/CLIENT
 						Obj:Initialize(Obj:Receive())
 						Obj.index = index
 						if (Obj.OnCreate) then Obj:OnCreate() end
-						Ent.RenderTable[#Ent.RenderTable+1] = Obj--table.insert( Ent.RenderTable, Obj )
+						Ent.RenderTable[#Ent.RenderTable + 1] = Obj--table.insert( Ent.RenderTable, Obj )
 
 						current_obj = Obj
 					end
@@ -524,7 +524,7 @@ else -- SERVER/CLIENT
 					-- Change Order (later)
 					if ChangeOrder_To ~= 0 then
 						order_was_changed = true
-						current_obj.ChangeOrder = {target=ChangeOrder_To,dir=ChangeOrder_Dir}
+						current_obj.ChangeOrder = { target = ChangeOrder_To, dir = ChangeOrder_Dir }
 					end
 				end
 			end
@@ -538,7 +538,7 @@ else -- SERVER/CLIENT
 			Ent:EGP_Update()
 		end
 	end
-	net.Receive( "EGP_Transmit_Data", function(netlen) EGP:Receive( netlen ) end )
+	net.Receive("EGP_Transmit_Data", function(netlen) EGP:Receive(netlen) end)
 
 end
 
@@ -547,7 +547,7 @@ if (SERVER) then
 
 	EGP.DataStream = {}
 
-	concommand.Add("EGP_Request_Reload",function(ply,cmd,args)
+	concommand.Add("EGP_Request_Reload", function(ply, cmd, args)
 		if not EGP.DataStream[ply] then EGP.DataStream[ply] = {} end
 		local tbl = EGP.DataStream[ply]
 		if not tbl.SingleTime then tbl.SingleTime = 0 end
@@ -558,7 +558,7 @@ if (SERVER) then
 			else
 				tbl.SingleTime = CurTime() + 10
 				ply:ChatPrint("[EGP] Request accepted for single screen. Sending...")
-				EGP:SendDataStream( ply, args[1] )
+				EGP:SendDataStream(ply, args[1])
 			end
 		else
 			if (tbl.AllTime > CurTime()) then
@@ -566,20 +566,20 @@ if (SERVER) then
 			else
 				tbl.AllTime = CurTime() + 30
 				ply:ChatPrint("[EGP] Request accepted for all screens. Sending...")
-				local bool, msg = EGP:SendDataStream( ply, args[1] )
+				local bool, msg = EGP:SendDataStream(ply, args[1])
 				if (bool == false) then
-					ply:ChatPrint("[EGP] " .. msg )
+					ply:ChatPrint("[EGP] " .. msg)
 				end
 			end
 		end
 	end)
 
-	function EGP:SendDataStream( ply, entid, silent )
+	function EGP:SendDataStream(ply, entid, silent)
 		if not ply or not ply:IsValid() then return false, "ERROR: Invalid ply." end
 		local targets
 		if (entid) then
 			local tempent = Entity(entid)
-			if (self:ValidEGP( tempent )) then
+			if (self:ValidEGP(tempent)) then
 				targets = { tempent }
 			else
 				return false, "ERROR: Invalid screen."
@@ -587,16 +587,16 @@ if (SERVER) then
 		end
 		if not targets then
 			targets = ents.FindByClass("gmod_wire_egp")
-			table.Add( targets, ents.FindByClass("gmod_wire_egp_emitter") )
+			table.Add(targets, ents.FindByClass("gmod_wire_egp_emitter"))
 
 			if (#targets == 0) then return false, "There are no EGP screens on the map." end
 		end
 
 		local sent
-		for k,v in ipairs( targets ) do
-			if (v.RenderTable and #v.RenderTable>0) then
+		for k, v in ipairs(targets) do
+			if (v.RenderTable and #v.RenderTable > 0) then
 				local DataToSend = {}
-				for k2, v2 in pairs( v.RenderTable ) do
+				for k2, v2 in pairs(v.RenderTable) do
 					local obj = v2
 
 					if (v.Scaling or v.TopLeft) then
@@ -607,18 +607,18 @@ if (SERVER) then
 
 					-- Scale the positions and size
 					if (v.Scaling) then
-						EGP:ScaleObject( v, obj )
+						EGP:ScaleObject(v, obj)
 					end
 
 					-- Move the object to draw from the top left
 					if (v.TopLeft) then
-						EGP.MoveTopLeft( v, obj )
+						EGP.MoveTopLeft(v, obj)
 					end
 
-					DataToSend[#DataToSend+1] = { ID = obj.ID, index = obj.index, Settings = obj:DataStreamInfo() }
+					DataToSend[#DataToSend + 1] = { ID = obj.ID, index = obj.index, Settings = obj:DataStreamInfo() }
 				end
 
-				timer.Simple( k - 1, function() -- send 1 second apart, send the first one instantly
+				timer.Simple(k - 1, function() -- send 1 second apart, send the first one instantly
 					local isLastScreen = ((k == #targets) and #targets or nil)
 					if silent then
 						isLastScreen = nil
@@ -633,7 +633,7 @@ if (SERVER) then
 
 					local von = WireLib.von.serialize(data)
 					if #von > 60000 then
-						ply:ChatPrint("[EGP] Error: Data too large to send to client. (" .. math.Round( #von / 1024, 2 ) .. " kb)")
+						ply:ChatPrint("[EGP] Error: Data too large to send to client. (" .. math.Round(#von / 1024, 2) .. " kb)")
 						return
 					end
 
@@ -641,13 +641,13 @@ if (SERVER) then
 					local compressedLength = #compressed
 
 					if compressedLength > 60000 then
-						ply:ChatPrint("[EGP] Error: Compressed data too large to send to client. (" .. math.Round( compressedLength / 1024, 2 ) .. " kb)")
+						ply:ChatPrint("[EGP] Error: Compressed data too large to send to client. (" .. math.Round(compressedLength / 1024, 2) .. " kb)")
 						return
 					end
 
 					net.Start("EGP_Request_Transmit")
-					net.WriteUInt( compressedLength, 16 )
-					net.WriteData( compressed, compressedLength )
+					net.WriteUInt(compressedLength, 16)
+					net.WriteData(compressed, compressedLength)
 					net.Send(ply)
 				end)
 				sent = true
@@ -661,9 +661,9 @@ if (SERVER) then
 	end
 
 	local function initspawn(ply)
-		timer.Simple(10,function()
+		timer.Simple(10, function()
 			if (ply and ply:IsValid()) then
-				local bool, msg = EGP:SendDataStream( ply )
+				local bool, msg = EGP:SendDataStream(ply)
 				if (bool == true) then
 					ply:ChatPrint("[EGP] " .. tostring(msg) .. " EGP Screens found on the server. Sending objects now...")
 				end
@@ -671,26 +671,26 @@ if (SERVER) then
 		end)
 	end
 
-	hook.Add("PlayerInitialSpawn","EGP_SpawnFunc",initspawn)
+	hook.Add("PlayerInitialSpawn", "EGP_SpawnFunc", initspawn)
 else
-	function EGP:ReceiveDataStream( decoded )
+	function EGP:ReceiveDataStream(decoded)
 		local Ent = decoded.Ent
 		local Objects = decoded.Objects
 
-		if (self:ValidEGP( Ent )) then
+		if (self:ValidEGP(Ent)) then
 			Ent.RenderTable = {}
 			if Ent.GPU then -- Only Screens use GPULib
 				Ent.GPU.texture_filtering = decoded.Filtering or TEXFILTER.ANISOTROPIC
 			end
-			for _,v in pairs( Objects ) do
+			for _, v in pairs(Objects) do
 				local Obj = table.Copy(EGP.Objects[v.ID])
 				Obj:Initialize(v.Settings)
 				-- If parented, reset the parent indexes
 				if (Obj.parent and Obj.parent ~= 0) then
-					self:AddParentIndexes( Obj )
+					self:AddParentIndexes(Obj)
 				end
 				Obj.index = v.index
-				table.insert( Ent.RenderTable, Obj )
+				table.insert(Ent.RenderTable, Obj)
 			end
 			Ent:EGP_Update()
 		end
@@ -700,7 +700,7 @@ else
 		end
 	end
 
-	net.Receive("EGP_Request_Transmit", function(len,ply)
+	net.Receive("EGP_Request_Transmit", function(len, ply)
 		local amount = net.ReadUInt(16)
 		local data = net.ReadData(amount)
 		local tbl = WireLib.von.deserialize(util.Decompress(data, 60000))

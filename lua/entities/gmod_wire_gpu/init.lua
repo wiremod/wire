@@ -24,14 +24,14 @@ function ENT:Initialize()
 	self.Clk = 1
 	self.MemBusScanAddress = 65536
 	self.SerialNo = CPULib.GenerateSN("GPU")
-	self:SetMemoryModel("64k",true)
+	self:SetMemoryModel("64k", true)
 
 	-- Create serverside memory and cache
 	self.Memory = {}
 	self.Cache = GPUCacheManager(self)
 
 	-- Connected monitors
-	self.Monitors = { }
+	self.Monitors = {}
 	self:UpdateClientMonitorState()
 end
 
@@ -39,7 +39,7 @@ function ENT:UpdateClientMonitorState()
 	umsg.Start("wire_gpu_monitorstate")
 		umsg.Long(self:EntIndex())
 		umsg.Short(#self.Monitors)
-		for idx=1,#self.Monitors do
+		for idx = 1, #self.Monitors do
 			umsg.Long(self.Monitors[idx])
 		end
 	umsg.End()
@@ -47,27 +47,27 @@ end
 --------------------------------------------------------------------------------
 -- Set processor
 --------------------------------------------------------------------------------
-function ENT:SetMemoryModel(model,initial)
+function ENT:SetMemoryModel(model, initial)
 	if model then
-		for i=6,11 do
-			if model == (2^i).."k" then
-				self.RAMSize = (2^i)*1024
+		for i = 6, 11 do
+			if model == (2 ^ i) .. "k" then
+				self.RAMSize = (2 ^ i) * 1024
 				self.ChipType = 0
-			elseif model == (2^i).."kc" then
-				self.RAMSize = (2^i)*1024
+			elseif model == (2 ^ i) .. "kc" then
+				self.RAMSize = (2 ^ i) * 1024
 				self.ChipType = 1
 			end
 		end
 	end
 
 	if not initial then
-		timer.Simple(0.1+math.random()*0.3,
+		timer.Simple(0.1 + math.random() * 0.3,
 			function()
 				if not self:IsValid() then return end
 
 				umsg.Start("wire_gpu_memorymodel")
 					umsg.Long(self:EntIndex())
-					umsg.Long (self.RAMSize)
+					umsg.Long(self.RAMSize)
 					umsg.Float(self.SerialNo)
 					umsg.Short(self.ChipType)
 				umsg.End()
@@ -77,7 +77,7 @@ end
 
 function ENT:SetExtensionLoadOrder(extstr)
 	self.ZVMExtensions = extstr
-	timer.Simple(0.1+math.random()*0.3,
+	timer.Simple(0.1 + math.random() * 0.3,
 	function()
 		if not self:IsValid() then return end
 
@@ -92,23 +92,23 @@ end
 -- Resend all GPU cache to newly spawned player
 --------------------------------------------------------------------------------
 function ENT:ResendCache(player)
-	timer.Simple(0.4+math.random()*1.2,
+	timer.Simple(0.4 + math.random() * 1.2,
 		function()
 			if not self:IsValid() then return end
 
 			self.Cache:Flush()
-			for address,value in pairs(self.Memory) do
-				self:WriteCell(address,value,player)
+			for address, value in pairs(self.Memory) do
+				self:WriteCell(address, value, player)
 			end
 			self.Cache:Flush(player)
 
-			self:WriteCell(65534,1,player) -- Reset GPU
-			self:WriteCell(65535,self.Clk,player) -- Update Clk
+			self:WriteCell(65534, 1, player) -- Reset GPU
+			self:WriteCell(65535, self.Clk, player) -- Update Clk
 		end)
 end
 
 local function GPU_PlayerRespawn(player)
-	for _,Entity in ipairs(ents.FindByClass("gmod_wire_gpu")) do
+	for _, Entity in ipairs(ents.FindByClass("gmod_wire_gpu")) do
 		Entity:ResendCache(player)
 	end
 end
@@ -132,7 +132,7 @@ function ENT:ReadCell(Address)
 	Address = math.floor(Address)
 	-- Check if address is valid
 	if not isValidAddress(Address) then
-		self:Interrupt(15,Address)
+		self:Interrupt(15, Address)
 		return
 	end
 
@@ -161,11 +161,11 @@ function ENT:WriteCell(Address, Value, Player)
 			self.Memory[Address] = Value
 
 			-- Add address to cache if cache is not big enough yet
-			self.Cache:Write(Address,Value,Player)
+			self.Cache:Write(Address, Value, Player)
 			return true
 		else
 			self.Cache:Flush(Player)
-			self.Cache:WriteNow(Address,Value,Player)
+			self.Cache:WriteNow(Address, Value, Player)
 		end
 		return true
 	end
@@ -193,7 +193,7 @@ function ENT:BuildDupeInfo()
 	info.Memory = {}
 	info.ZVMExtensions = self.ZVMExtensions
 
-	for address = 0,self.RAMSize-1 do
+	for address = 0, self.RAMSize - 1 do
 		if self.Memory[address] and (self.Memory[address] ~= 0) then info.Memory[address] = self.Memory[address] end
 	end
 
@@ -208,12 +208,12 @@ function ENT:ApplyDupeInfo(ply, ent, info, GetEntByID)
 	BaseClass.ApplyDupeInfo(self, ply, ent, info, GetEntByID)
 
 	self.SerialNo = info.SerialNo or 999999
-	self.RAMSize  = math.Clamp(info.RAMSize or 65536, 0, 2097152)
+	self.RAMSize = math.Clamp(info.RAMSize or 65536, 0, 2097152)
 	self.ChipType = info.ChipType or 0
 	self.Memory = {}
 	self:SetExtensionLoadOrder(info.ZVMExtensions)
 
-	for address = 0,self.RAMSize-1 do
+	for address = 0, self.RAMSize - 1 do
 		if info.Memory[address] then self.Memory[address] = tonumber(info.Memory[address]) or 0 end
 	end
 
@@ -228,9 +228,9 @@ end
 function ENT:TriggerInput(iname, value)
 	if iname == "Clk" then
 		self.Clk = (value >= 1 and 1 or 0)
-		self:WriteCell(65535,self.Clk)
+		self:WriteCell(65535, self.Clk)
 	elseif iname == "Reset" then
-		if value >= 1.0 then self:WriteCell(65534,1) end
+		if value >= 1.0 then self:WriteCell(65534, 1) end
 	end
 end
 
@@ -244,13 +244,13 @@ function ENT:QueryMonitors(entity)
 	if (not entity) or (not entity:IsValid()) then return end
 
 	if entity:GetClass() == "gmod_wire_gpu" then -- VideoOut connected to a GPU
-		table.insert(self.QueryResult,entity:EntIndex())
+		table.insert(self.QueryResult, entity:EntIndex())
 	elseif entity.Socket then -- VideoOut connected to a plug
 		self:QueryMonitors(entity.Socket.Inputs.Memory.Src)
 	elseif entity.Plug then -- VideoOut connected to a socket
 		self:QueryMonitors(entity.Plug.Inputs.Memory.Src)
 	elseif entity.Ply and entity.Ply:IsValid() then -- VideoOut connected to pod
-		table.insert(self.QueryResult,entity.Ply:EntIndex())
+		table.insert(self.QueryResult, entity.Ply:EntIndex())
 	elseif entity:GetClass() == "gmod_wire_addressbus" then -- VideoOut connected to address bus
 		self:QueryMonitors(entity.Inputs.Memory1.Src)
 		self:QueryMonitors(entity.Inputs.Memory2.Src)
@@ -279,12 +279,12 @@ function ENT:Think()
 		local DataUpdated = false
 
 		-- Update any cells that must be updated
-		for port = 0,1023 do
+		for port = 0, 1023 do
 			if self.Inputs.IOBus.Src.ReadCell then
 				local var = self.Inputs.IOBus.Src:ReadCell(port)
 				if var then
-					if self:ReadCell(port+63488) ~= var then
-						self:WriteCell(port+63488,var)
+					if self:ReadCell(port + 63488) ~= var then
+						self:WriteCell(port + 63488, var)
 						DataUpdated = true
 					end
 				end
@@ -297,11 +297,11 @@ function ENT:Think()
 
 	-- Update MemBus
 	if self.Inputs.MemBus.Src then
-		for address=self.MemBusScanAddress,self.MemBusScanAddress+1023 do
-			local var = self.Inputs.MemBus.Src:ReadCell(address-65536)
+		for address = self.MemBusScanAddress, self.MemBusScanAddress + 1023 do
+			local var = self.Inputs.MemBus.Src:ReadCell(address - 65536)
 			if var then
 				if self:ReadCell(address) ~= var then
-					self:WriteCell(address,var)
+					self:WriteCell(address, var)
 				end
 			end
 		end
@@ -317,12 +317,12 @@ function ENT:Think()
 	-- Update video output, and send any changes to client
 	if self.Inputs.VideoOut.Src then
 		self.QueryRecurseCounter = 0
-		self.QueryResult = { }
+		self.QueryResult = {}
 		self:QueryMonitors(self.Inputs.VideoOut.Src)
 
 		-- Check if monitors setup has changed
 		local monitorsChanged = false
-		for k,v in pairs(self.QueryResult) do
+		for k, v in pairs(self.QueryResult) do
 			if self.Monitors[k] ~= v then
 				monitorsChanged = true
 				break
@@ -330,7 +330,7 @@ function ENT:Think()
 		end
 
 		if not monitorsChanged then
-			for k,v in pairs(self.Monitors) do
+			for k, v in pairs(self.Monitors) do
 				if self.QueryResult[k] ~= v then
 					monitorsChanged = true
 					break
@@ -356,20 +356,20 @@ function ENT:Think()
 	local ang = self:LocalToWorldAngles(monitor.rot)
 	local pos = self:LocalToWorld(monitor.offset)
 
-	for _,player in pairs(player.GetAll()) do
+	for _, player in pairs(player.GetAll()) do
 		local trace = player:GetEyeTraceNoCursor()
 		local ent = trace.Entity
 		if ent:IsValid() then
-			local dist = trace.Normal:Dot(trace.HitNormal)*trace.Fraction*(-32768)
-			dist = math.max(dist, trace.Fraction*32768-ent:BoundingRadius())
+			local dist = trace.Normal:Dot(trace.HitNormal) * trace.Fraction * (-32768)
+			dist = math.max(dist, trace.Fraction * 32768 - ent:BoundingRadius())
 
 			if dist < 64 and ent == self then
 				if player:KeyDown(IN_ATTACK) or player:KeyDown(IN_USE) then
-					self:WriteCell(65502,1)
+					self:WriteCell(65502, 1)
 				end
 				local cpos = WorldToLocal(trace.HitPos, Angle(), pos, ang)
-				local cx = 0.5+cpos.x/(monitor.RS*(512/monitor.RatioX))
-				local cy = 0.5-cpos.y/(monitor.RS*(512))
+				local cx = 0.5 + cpos.x / (monitor.RS * (512 / monitor.RatioX))
+				local cy = 0.5 - cpos.y / (monitor.RS * (512))
 
 				self.Memory[65505] = cx
 				self.Memory[65504] = cy
@@ -377,7 +377,7 @@ function ENT:Think()
 		end
 	end
 
-	self:NextThink(CurTime()+0.05)
+	self:NextThink(CurTime() + 0.05)
 	return true
 end
 
@@ -399,7 +399,7 @@ concommand.Add("wgm", function(player, command, args)
 
 	-- Perform external write
 	if GPU.Inputs.MemBus.Src then
-		GPU.Inputs.MemBus.Src:WriteCell(Address-65536,Value)
+		GPU.Inputs.MemBus.Src:WriteCell(Address - 65536, Value)
 	end
 end)
 

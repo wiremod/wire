@@ -81,7 +81,7 @@ if SERVER then
 	AddCSLuaFile("wire/zvm/zvm_opcodes.lua")
 	AddCSLuaFile("wire/zvm/zvm_data.lua")
 
-	for _, filename in ipairs(file.Find("wire/client/text_editor/modes/*.lua","LUA")) do
+	for _, filename in ipairs(file.Find("wire/client/text_editor/modes/*.lua", "LUA")) do
 		AddCSLuaFile("wire/client/text_editor/modes/" .. filename)
 	end
 end

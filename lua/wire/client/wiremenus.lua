@@ -12,15 +12,15 @@ local Categories = {
 	"Options",
 }
 
-hook.Add( "AddToolMenuCategories", "WireCategories", function()
-	for i=1,#Categories do
+hook.Add("AddToolMenuCategories", "WireCategories", function()
+	for i = 1, #Categories do
 		local Category = Categories[i]
 		spawnmenu.AddToolCategory("Wire", Category, Category)
 	end
 end)
 
 local function WireTab()
-	spawnmenu.AddToolTab( "Wire", "Wire" )
+	spawnmenu.AddToolTab("Wire", "Wire")
 
 	--start: UGLY HACK, BAD BAD BAD D:
 	local oldspawnmenuAddToolMenuOption = spawnmenu.AddToolMenuOption
@@ -30,7 +30,7 @@ local function WireTab()
 	end
 	--end: UGLY HACK, BAD BAD BAD D:
 end
-hook.Add( "AddToolMenuTabs", "WireTab", WireTab)
+hook.Add("AddToolMenuTabs", "WireTab", WireTab)
 
 local devs = {}
 function AddWireAdminMaxDevice(pluralname, dev)
@@ -38,8 +38,8 @@ function AddWireAdminMaxDevice(pluralname, dev)
 end
 
 local function BuildAdminControlPanel(Panel)
-	for name,dev in pairs(devs) do
-		local slider = Panel:NumSlider(name, "sbox_max"..dev, 0, 999, 0)
+	for name, dev in pairs(devs) do
+		local slider = Panel:NumSlider(name, "sbox_max" .. dev, 0, 999, 0)
 	end
 end
 

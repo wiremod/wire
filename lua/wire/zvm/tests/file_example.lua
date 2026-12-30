@@ -9,10 +9,10 @@ JMP x
 	]]
 }
 
-function Test.Run(CPU,TestSuite)
+function Test.Run(CPU, TestSuite)
 	-- Use the suite to load the file from our provided files table
 	local code = TestSuite:LoadFile("file_example.txt")
-	TestSuite:Deploy(CPU,code,Test.CompileError)
+	TestSuite:Deploy(CPU, code, Test.CompileError)
 	CPU.Clk = 1
 	-- Run the VM for 4096 cycles
 	for i = 0, 4096 do

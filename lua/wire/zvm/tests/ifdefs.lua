@@ -43,17 +43,17 @@ ALLOC 8
 -- x and y = 11, name "Test X and Y"
 -- x and not y = 1, name "Test X"
 
-Test.ExpectedVariations1 = {"X", "Y", "X and Y", "Y", "Y", "Y"} -- CPU Name vars
-Test.ExpectedVariations2 = {1, 12, 11, 1, 14, 11}
+Test.ExpectedVariations1 = { "X", "Y", "X and Y", "Y", "Y", "Y" } -- CPU Name vars
+Test.ExpectedVariations2 = { 1, 12, 11, 1, 14, 11 }
 Test.ResultVariations1 = {}
 Test.ResultVariations2 = {}
 
-Test.Variations1 = {"true", "false"}
-Test.Variations2 = {"#define x\n", "#define y\n", "#define x\n#define y\n"}
+Test.Variations1 = { "true", "false" }
+Test.Variations2 = { "#define x\n", "#define y\n", "#define x\n#define y\n" }
 Test.Variation1Index = 1
 Test.Variation2Index = 1
 
-function Test.Run(CPU,TestSuite)
+function Test.Run(CPU, TestSuite)
 	Test.TestSuite = TestSuite
 	Test.Src = TestSuite:LoadFile("ifdefs.txt")
 	Test.CompileNext()
@@ -68,7 +68,7 @@ function Test.CompileNext()
 	end
 	if Test.Variation2Index <= #Test.Variations2 then
 		cursrc = cursrc .. Test.Variations2[Test.Variation2Index] .. "\n" .. Test.Src
-		Test.TestSuite.Compile(cursrc,nil,Test.LogResults,Test.CompileError)
+		Test.TestSuite.Compile(cursrc, nil, Test.LogResults, Test.CompileError)
 	else
 		Test.Variation1Index = Test.Variation1Index + 1
 		Test.Variation2Index = 1
@@ -77,8 +77,8 @@ function Test.CompileNext()
 end
 
 function Test.LogResults()
-	Test.ResultVariations1[Test.Variation2Index + #Test.Variations2*(Test.Variation1Index-1)] = Test.TestSuite.GetCPUName() or "ERROR"
-	Test.ResultVariations2[Test.Variation2Index + #Test.Variations2*(Test.Variation1Index-1)] = #Test.TestSuite.GetCompileBuffer() + 1 or "ERROR"
+	Test.ResultVariations1[Test.Variation2Index + #Test.Variations2 * (Test.Variation1Index - 1)] = Test.TestSuite.GetCPUName() or "ERROR"
+	Test.ResultVariations2[Test.Variation2Index + #Test.Variations2 * (Test.Variation1Index - 1)] = #Test.TestSuite.GetCompileBuffer() + 1 or "ERROR"
 	Test.Variation2Index = Test.Variation2Index + 1
 	Test.CompileNext()
 end
@@ -102,7 +102,7 @@ function Test.CompareResults()
 		end
 	end
 	if fail then
-		PrintTable({Test.ResultVariations1, results1, Test.ResultVariations2, results2})
+		PrintTable({ Test.ResultVariations1, results1, Test.ResultVariations2, results2 })
 		assert(false, "Unexpected Test Results!")
 	end
 	return

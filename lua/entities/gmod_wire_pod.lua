@@ -1,7 +1,7 @@
 AddCSLuaFile()
 DEFINE_BASECLASS("base_wire_entity")
-ENT.PrintName       = "Wire Pod Controller"
-ENT.WireDebugName	= "Pod Controller"
+ENT.PrintName = "Wire Pod Controller"
+ENT.WireDebugName = "Pod Controller"
 
 if CLIENT then
 	local hideHUD = 0
@@ -48,7 +48,7 @@ if CLIENT then
 				if hideHUD > 0 then
 					if ply:InVehicle() then
 						-- Allow crosshair (it can be hidden using the other input) and CHudGMod (for the EGP HUDPaint to pass through). Hide the chat if the input is higher than 1
-						if name ~= "CHudCrosshair" and name ~= "CHudGMod" and (hideHUD > 1 and name == "CHudChat" or name ~= "CHudChat")  then return false end
+						if name ~= "CHudCrosshair" and name ~= "CHudGMod" and (hideHUD > 1 and name == "CHudChat" or name ~= "CHudChat") then return false end
 					else
 						hideHUD = 0
 					end
@@ -63,7 +63,7 @@ if CLIENT then
 
 					-- Restore HUDPaints and other HUD elements
 					local hooks = hook.GetTable()["HUDPaint"]
-					for k,v in pairs(hooks) do
+					for k, v in pairs(hooks) do
 						if v == blank and savedHooks ~= nil and savedHooks[k] ~= nil then
 							hook.Add("HUDPaint", k, savedHooks[k])
 						end
@@ -126,7 +126,7 @@ function ENT:Initialize()
 		hook.Add("PlayerBindUp", "gmod_wire_pod", PlayerBindUpHook)
 		hook.Add("PlayerEnteredVehicle", "Wire_Pod_EnterVehicle", Wire_Pod_EnterVehicle)
 		hook.Add("PlayerLeaveVehicle", "Wire_Pod_ExitVehicle", Wire_Pod_ExitVehicle)
-		hook.Add("CanExitVehicle","Wire_Pod_CanExitVehicle", Wire_Pod_CanExitVehicle)
+		hook.Add("CanExitVehicle", "Wire_Pod_CanExitVehicle", Wire_Pod_CanExitVehicle)
 	end
 
 	local outputs = {
@@ -266,7 +266,7 @@ function ENT:OnRemove()
 		hook.Remove("PlayerBindUp", "gmod_wire_pod")
 		hook.Remove("PlayerEnteredVehicle", "Wire_Pod_EnterVehicle")
 		hook.Remove("PlayerLeaveVehicle", "Wire_Pod_ExitVehicle")
-		hook.Remove("CanExitVehicle","Wire_Pod_CanExitVehicle")
+		hook.Remove("CanExitVehicle", "Wire_Pod_CanExitVehicle")
 	end
 	BaseClass.OnRemove(self)
 end
@@ -467,19 +467,19 @@ function ENT:TriggerInput(name, value)
 	elseif name == "Hide Player" then
 		self:SetHidePlayer(value ~= 0)
 	elseif name == "Hide HUD" then
-		self:SetHideHUD( value )
+		self:SetHideHUD(value)
 	elseif name == "Show Cursor" then
 		self:SetShowCursor(value)
 	elseif name == "Vehicle" then
-		if( TypeID(value) ~= TYPE_ENTITY ) then return end
-		if( not IsValid(value) ) then return end
+		if (TypeID(value) ~= TYPE_ENTITY) then return end
+		if (not IsValid(value)) then return end
 
 		self:LinkEnt(value)
 	elseif name == "Vehicles" then
-		for k, v in ipairs( value ) do
-			if( TypeID(v) ~= TYPE_ENTITY ) then continue end
-			if( not IsValid(v) ) then continue end
-			self:LinkEnt( v )
+		for k, v in ipairs(value) do
+			if (TypeID(v) ~= TYPE_ENTITY) then continue end
+			if (not IsValid(v)) then continue end
+			self:LinkEnt(v)
 		end
 	end
 end
@@ -701,7 +701,7 @@ function ENT:ApplyDupeInfo(ply, ent, info, GetEntByID)
 	end
 end
 
-function ENT:Use( User, caller )
+function ENT:Use(User, caller)
 	if User ~= self:GetPlayer() then return end
 	if not hook.Run("PlayerGiveSWEP", User, "remotecontroller", weapons.Get("remotecontroller")) then return end
 	User:PrintMessage(HUD_PRINTTALK, "Hold down your use key for 2 seconds to get and link a Remote Controller.")

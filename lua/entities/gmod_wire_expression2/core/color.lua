@@ -6,8 +6,8 @@ local Clamp = math.Clamp
 local floor = math.floor
 local Round = math.Round
 
-local function RGBClamp(r,g,b)
-	return Clamp(r,0,255), Clamp(g,0,255), Clamp(b,0,255)
+local function RGBClamp(r, g, b)
+	return Clamp(r, 0, 255), Clamp(g, 0, 255), Clamp(b, 0, 255)
 end
 
 --[[****************************************************************************]]
@@ -22,9 +22,9 @@ e2function vector entity:getColor()
 end
 
 e2function vector4 entity:getColor4()
-	if not IsValid(this) then return self:throw("Invalid entity!", {0, 0, 0, 0}) end
+	if not IsValid(this) then return self:throw("Invalid entity!", { 0, 0, 0, 0 }) end
 	local c = this:GetColor()
-	return {c.r, c.g, c.b, c.a}
+	return { c.r, c.g, c.b, c.a }
 end
 
 e2function number entity:getAlpha()
@@ -32,7 +32,7 @@ e2function number entity:getAlpha()
 	return this:GetColor().a
 end
 
-e2function void entity:setColor(r,g,b)
+e2function void entity:setColor(r, g, b)
 	if not IsValid(this) then return self:throw("Invalid entity!", 0) end
 	if not isOwner(self, this) then return self:throw("You do not own this entity!", nil) end
 
@@ -42,7 +42,7 @@ e2function void entity:setColor(r,g,b)
 	WireLib.SetColor(this, color)
 end
 
-e2function void entity:setColor(r,g,b,a)
+e2function void entity:setColor(r, g, b, a)
 	if not IsValid(this) then return self:throw("Invalid entity!", 0) end
 	if not isOwner(self, this) then return self:throw("You do not own this entity!", nil) end
 
@@ -169,7 +169,7 @@ e2function void entity:setWeaponColor(vector c)
 	if not this:IsPlayer() then return self:throw("You cannot set the weapon color of non-players!", nil) end
 
 	local r, g, b = RGBClamp(c[1], c[2], c[3])
-	this:SetWeaponColor( Vector(r / 255, g / 255, b / 255) )
+	this:SetWeaponColor(Vector(r / 255, g / 255, b / 255))
 end
 
 e2function void entity:setPlayerColor(vector c)
@@ -178,7 +178,7 @@ e2function void entity:setPlayerColor(vector c)
 	if not this:IsPlayer() then return self:throw("You cannot set the player color of non-players!", nil) end
 
 	local r, g, b = RGBClamp(c[1], c[2], c[3])
-	this:SetPlayerColor( Vector(r / 255, g / 255, b / 255) )
+	this:SetPlayerColor(Vector(r / 255, g / 255, b / 255))
 end
 
 --- HSV
@@ -208,9 +208,9 @@ end
 local function Convert_hue2rgb(p, q, t)
 	if t < 0 then t = t + 1 end
 	if t > 1 then t = t - 1 end
-	if t < 1/6 then return p + (q - p) * 6 * t end
-	if t < 1/2 then return q end
-	if t < 2/3 then return p + (q - p) * (2/3 - t) * 6 end
+	if t < 1 / 6 then return p + (q - p) * 6 * t end
+	if t < 1 / 2 then return q end
+	if t < 2 / 3 then return p + (q - p) * (2 / 3 - t) * 6 end
 	return p
 end
 
@@ -227,9 +227,9 @@ local function Convert_hsl2rgb(h, s, l)
 		local q = l + s - l * s
 		if l < 0.5 then q = l * (1 + s) end
 		local p = 2 * l - q
-		r = Convert_hue2rgb(p, q, h + 1/3)
+		r = Convert_hue2rgb(p, q, h + 1 / 3)
 		g = Convert_hue2rgb(p, q, h)
-		b = Convert_hue2rgb(p, q, h - 1/3)
+		b = Convert_hue2rgb(p, q, h - 1 / 3)
 	end
 
 	return floor(r * 255), floor(g * 255), floor(b * 255)
@@ -250,7 +250,7 @@ local function Convert_rgb2hsl(r, g, b)
 		s = 0
 	else
 		local d = max - min
-		s =  d / (max + min)
+		s = d / (max + min)
 		if l > 0.5 then s = d / (2 - max - min) end
 		if max == r then
 			if g < b then
@@ -280,12 +280,12 @@ end
 
 --- Converts <rgb> RGB color space to HSL color space
 e2function vector rgb2hsl(vector rgb)
-	local h,s,l = Convert_rgb2hsl(RGBClamp(rgb[1], rgb[2], rgb[3]))
+	local h, s, l = Convert_rgb2hsl(RGBClamp(rgb[1], rgb[2], rgb[3]))
 	return Vector(floor(h * 360), s, l)
 end
 
 e2function vector rgb2hsl(r, g, b)
-	local h,s,l = Convert_rgb2hsl(RGBClamp(r, g, b))
+	local h, s, l = Convert_rgb2hsl(RGBClamp(r, g, b))
 	return Vector(floor(h * 360), s, l)
 end
 
@@ -293,18 +293,18 @@ end
 
 local converters = {}
 converters[0] = function(r, g, b)
-	local r = Clamp(floor(r/28),0,9)
-	local g = Clamp(floor(g/28),0,9)
-	local b = Clamp(floor(b/28),0,9)
+	local r = Clamp(floor(r / 28), 0, 9)
+	local g = Clamp(floor(g / 28), 0, 9)
+	local b = Clamp(floor(b / 28), 0, 9)
 
-	return r*100000+g*10000+b*1000
+	return r * 100000 + g * 10000 + b * 1000
 end
 converters[1] = false
 converters[2] = function(r, g, b)
-	return floor(r)*65536+floor(g)*256+floor(b)
+	return floor(r) * 65536 + floor(g) * 256 + floor(b)
 end
 converters[3] = function(r, g, b)
-	return floor(r)*1000000+floor(g)*1000+floor(b)
+	return floor(r) * 1000000 + floor(g) * 1000 + floor(b)
 end
 
 --- Converts an RGB vector <rgb> to a number in digital screen format. <mode> Specifies a mode, either 0, 2 or 3, corresponding to Digital Screen color modes.

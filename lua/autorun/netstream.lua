@@ -8,7 +8,7 @@ net.Stream.Timeout = 30 --How long to wait for client response before cleaning u
 net.Stream.MaxWriteStreams = 1024 --The maximum number of write data items to store
 net.Stream.MaxReadStreams = 128 --The maximum number of queued read data items to store
 net.Stream.MaxChunks = 3200 --Maximum number of pieces the stream can send to the server. 64 MB
-net.Stream.MaxSize = net.Stream.SendSize*net.Stream.MaxChunks
+net.Stream.MaxSize = net.Stream.SendSize * net.Stream.MaxChunks
 net.Stream.MaxTries = 3 --Maximum times the client may retry downloading the whole data
 
 local WriteStreamQueue = {
@@ -26,8 +26,8 @@ local WriteStreamQueue = {
 			end
 			self.curidentifier = identifier % net.Stream.MaxWriteStreams + 1
 
-			if next(self.queue)==nil then
-				self.activitytimeout = CurTime()+net.Stream.Timeout
+			if next(self.queue) == nil then
+				self.activitytimeout = CurTime() + net.Stream.Timeout
 				timer.Create("netstream_queueclean", 5, 0, function() self:Clean() end)
 			end
 			self.queue[identifier] = stream
@@ -42,8 +42,8 @@ local WriteStreamQueue = {
 			--print("Got request", identifier, chunkidx, stream)
 			if stream then
 				if stream:Write(ply, chunkidx) then
-					self.activitytimeout = CurTime()+net.Stream.Timeout
-					stream.timeout = CurTime()+net.Stream.Timeout
+					self.activitytimeout = CurTime() + net.Stream.Timeout
+					stream.timeout = CurTime() + net.Stream.Timeout
 				end
 			else
 				-- Tell them the stream doesn't exist
@@ -57,12 +57,12 @@ local WriteStreamQueue = {
 		Clean = function(self)
 			local t = CurTime()
 			for k, stream in pairs(self.queue) do
-				if (next(stream.clients)~=nil and t >= stream.timeout) or t >= self.activitytimeout then
+				if (next(stream.clients) ~= nil and t >= stream.timeout) or t >= self.activitytimeout then
 					stream:Remove()
 					self.queue[k] = nil
 				end
 			end
-			if next(self.queue)==nil then
+			if next(self.queue) == nil then
 				timer.Remove("netstream_queueclean")
 			end
 		end,
@@ -75,14 +75,14 @@ local WriteStreamQueue = {
 					break
 				end
 			end
-			if next(self.queue)==nil then
+			if next(self.queue) == nil then
 				timer.Remove("netstream_queueclean")
 			end
 		end,
 	},
 	__call = function(t)
 		return setmetatable({
-			activitytimeout = CurTime()+net.Stream.Timeout,
+			activitytimeout = CurTime() + net.Stream.Timeout,
 			curidentifier = 1,
 			queue = {}
 		}, t)
@@ -108,7 +108,7 @@ local ReadStreamQueue = {
 				end
 			end
 
-			queue[#queue+1] = stream
+			queue[#queue + 1] = stream
 			if #queue == 1 then
 				stream:Request()
 			end
@@ -147,7 +147,7 @@ local ReadStreamQueue = {
 	},
 	__call = function(t)
 		return setmetatable({
-			queues = setmetatable({}, {__index = function(t,k) local r={} t[k]=r return r end})
+			queues = setmetatable({}, { __index = function(t, k) local r = {} t[k] = r return r end })
 		}, t)
 	end
 }
@@ -159,10 +159,10 @@ local WritingDataItem = {
 	__index = {
 		Write = function(self, ply, chunkidx)
 			local client = self.clients[ply]
-			if client==nil or client.finished then return false end
-			if chunkidx == #self.chunks+1 then self:Finished(ply) return true end
+			if client == nil or client.finished then return false end
+			if chunkidx == #self.chunks + 1 then self:Finished(ply) return true end
 
-			if client.downloads+#self.chunks-client.progress >= net.Stream.MaxTries * #self.chunks then self:Finished(ply) return false end
+			if client.downloads + #self.chunks - client.progress >= net.Stream.MaxTries * #self.chunks then self:Finished(ply) return false end
 			client.downloads = client.downloads + 1
 
 			local chunk = self.chunks[chunkidx]
@@ -208,11 +208,11 @@ local WritingDataItem = {
 			for ply, client in pairs(self.clients) do
 				if not client.finished then
 					client.finished = true
-					if CLIENT or ply:IsValid() then sendTo[#sendTo+1] = ply end
+					if CLIENT or ply:IsValid() then sendTo[#sendTo + 1] = ply end
 				end
 			end
 
-			if next(sendTo)~=nil then
+			if next(sendTo) ~= nil then
 				--print("Sending", "NetStreamRead", self.identifier, 0)
 				net.Start("NetStreamRead")
 				net.WriteUInt(self.identifier, 32)
@@ -224,7 +224,7 @@ local WritingDataItem = {
 	},
 	__call = function(t, data, callback, recipients)
 		local chunks = {}
-		for i=1, math.ceil(#data / net.Stream.SendSize) do
+		for i = 1, math.ceil(#data / net.Stream.SendSize) do
 			local datachunk = string.sub(data, (i - 1) * net.Stream.SendSize + 1, i * net.Stream.SendSize)
 			chunks[i] = { data = datachunk, crc = util.CRC(datachunk) }
 		end
@@ -241,18 +241,18 @@ local WritingDataItem = {
 			end
 			protected = true
 		else
-			clients = setmetatable({},{__index = function(t,k)
+			clients = setmetatable({}, { __index = function(t, k)
 				local r = {
 					finished = false,
 					downloads = 0,
 					progress = 0,
-				} t[k]=r return r
-			end})
+				} t[k] = r return r
+			end })
 			protected = false
 		end
 
 		return setmetatable({
-			timeout = CurTime()+net.Stream.Timeout,
+			timeout = CurTime() + net.Stream.Timeout,
 			chunks = chunks,
 			callback = callback,
 			lasttouched = 0,
@@ -266,9 +266,9 @@ setmetatable(WritingDataItem, WritingDataItem)
 local ReadingDataItem = {
 	__index = {
 		Request = function(self)
-			if self.downloads+self.numchunks-#self.chunks >= net.Stream.MaxTries*self.numchunks then self:Remove() return end
+			if self.downloads + self.numchunks - #self.chunks >= net.Stream.MaxTries * self.numchunks then self:Remove() return end
 			self.downloads = self.downloads + 1
-			timer.Create("NetStreamReadTimeout" .. self.identifier, net.Stream.Timeout*0.5, 1, function() self:Request() end)
+			timer.Create("NetStreamReadTimeout" .. self.identifier, net.Stream.Timeout * 0.5, 1, function() self:Request() end)
 			self:WriteRequest()
 		end,
 
@@ -276,7 +276,7 @@ local ReadingDataItem = {
 			--print("Requesting", self.identifier, #self.chunks)
 			net.Start("NetStreamWrite")
 			net.WriteUInt(self.identifier, 32)
-			net.WriteUInt(#self.chunks+1, 32)
+			net.WriteUInt(#self.chunks + 1, 32)
 			if CLIENT then net.SendToServer() else net.Send(self.player) end
 		end,
 
@@ -287,7 +287,7 @@ local ReadingDataItem = {
 			if size == 0 then self:Remove() return end
 
 			local chunkidx = net.ReadUInt(32)
-			if chunkidx ~= #self.chunks+1 then self:Request() return end
+			if chunkidx ~= #self.chunks + 1 then self:Request() return end
 
 			local crc = net.ReadString()
 			local data = net.ReadData(size)
@@ -301,7 +301,7 @@ local ReadingDataItem = {
 		end,
 
 		GetProgress = function(self)
-			return #self.chunks/self.numchunks
+			return #self.chunks / self.numchunks
 		end,
 
 		Remove = function(self, finished)
@@ -352,9 +352,9 @@ function net.WriteStream(data, callback, dontcompress, recipients)
 	if recipients ~= nil then
 		if not istable(recipients) then error("bad argument #4 to 'WriteStream' (table expected, got " .. type(recipients) .. ")", 2) end
 		if CLIENT then error("recipients argument can't be used in clientside!", 2) end
-		if #recipients==0 then error("recipients argument is empty!", 2) end
+		if #recipients == 0 then error("recipients argument is empty!", 2) end
 		for k, v in ipairs(recipients) do
-			if not v:IsPlayer() then error("recipients contains non-player entry in key ("..k..")!", 2) end
+			if not v:IsPlayer() then error("recipients contains non-player entry in key (" .. k .. ")!", 2) end
 		end
 	end
 
@@ -364,7 +364,7 @@ function net.WriteStream(data, callback, dontcompress, recipients)
 	end
 
 	if #data > net.Stream.MaxSize then
-		ErrorNoHalt("net.WriteStream request is too large! ", #data/1048576, "MiB")
+		ErrorNoHalt("net.WriteStream request is too large! ", #data / 1048576, "MiB")
 		net.WriteUInt(0, 32)
 		return
 	end

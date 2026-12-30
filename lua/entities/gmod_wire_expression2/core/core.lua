@@ -67,8 +67,8 @@ E2Lib.registerEvent("removed", {
 -- dupefinished()
 -- Made by Divran
 
-local function dupefinished( TimedPasteData, TimedPasteDataCurrent )
-	for k,v in pairs( TimedPasteData[TimedPasteDataCurrent].CreatedEntities ) do
+local function dupefinished(TimedPasteData, TimedPasteDataCurrent)
+	for k, v in pairs(TimedPasteData[TimedPasteDataCurrent].CreatedEntities) do
 		if (isentity(v) and v:IsValid() and v:GetClass() == "gmod_wire_expression2") then
 			v.dupefinished = true
 			v:Execute()
@@ -76,7 +76,7 @@ local function dupefinished( TimedPasteData, TimedPasteDataCurrent )
 		end
 	end
 end
-hook.Add("AdvDupe_FinishPasting", "E2_dupefinished", dupefinished )
+hook.Add("AdvDupe_FinishPasting", "E2_dupefinished", dupefinished)
 
 [nodiscard]
 e2function number dupefinished()
@@ -107,7 +107,7 @@ end
 
 do
 	[noreturn]
-	e2function void error( string reason )
+	e2function void error(string reason)
 		self:forceThrow(reason)
 	end
 
@@ -177,9 +177,9 @@ end)
 
 --------------------------------------------------------------------------------
 
-local floor  = math.floor
-local ceil   = math.ceil
-local round  = math.Round
+local floor = math.floor
+local ceil = math.ceil
+local round = math.Round
 
 __e2setcost(1) -- approximation
 
@@ -238,16 +238,16 @@ __e2setcost(1)
 --- If used as a while loop condition, stabilizes the expression around <maxexceed> hardquota used.
 [nodiscard]
 e2function number perf()
-	if self.prf >= e2_tickquota*0.95-200 then return 0 end
+	if self.prf >= e2_tickquota * 0.95 - 200 then return 0 end
 	if self.prf + self.prfcount >= e2_hardquota then return 0 end
-	if self.prf >= e2_softquota*2 then return 0 end
+	if self.prf >= e2_softquota * 2 then return 0 end
 	return 1
 end
 
 [nodiscard]
 e2function number perf(number n)
 	n = math.Clamp(n, 0, 100)
-	if self.prf >= e2_tickquota*n*0.01 then return 0 end
+	if self.prf >= e2_tickquota * n * 0.01 then return 0 end
 	if self.prf + self.prfcount >= e2_hardquota * n * 0.01 then return 0 end
 	if n == 100 then
 		if self.prf >= e2_softquota * 2 then return 0 end
@@ -301,15 +301,15 @@ __e2setcost(nil)
 
 registerCallback("postinit", function()
 	-- Returns the Nth value given after the index, the type's zero element otherwise. If you mix types, all non-matching arguments will be regarded as the 2nd argument's type's zero element.
-	for name,id,zero in pairs_map(wire_expression_types, unpack) do
-		registerFunction("select", "n"..id.."...", id, function(self, args)
+	for name, id, zero in pairs_map(wire_expression_types, unpack) do
+		registerFunction("select", "n" .. id .. "...", id, function(self, args)
 			local index = args[2]
 			index = index[1](self, index)
 
-			index = math.Clamp(math.floor(index), 1, #args-3)
+			index = math.Clamp(math.floor(index), 1, #args - 3)
 
-			if index ~= 1 and args[#args][index+1] ~= id then return zero end
-			local value = args[index+2]
+			if index ~= 1 and args[#args][index + 1] ~= id then return zero end
+			local value = args[index + 2]
 			value = value[1](self, value)
 			return value
 		end, 5, { "index", "argument1" })

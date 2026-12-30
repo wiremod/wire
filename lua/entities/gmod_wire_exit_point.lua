@@ -1,6 +1,6 @@
 AddCSLuaFile()
-DEFINE_BASECLASS( "base_wire_entity" )
-ENT.PrintName		= "Wire Vehicle Exit Point"
+DEFINE_BASECLASS("base_wire_entity")
+ENT.PrintName = "Wire Vehicle Exit Point"
 
 if CLIENT then return end -- No more client
 
@@ -16,8 +16,8 @@ function ENT:Initialize()
 		"Local Angle (Whenever a player exits a linked vehicle, they will rotated to face this angle, relative to the vehicle they just exited.\nOnly either this or 'Angle' can be used at a time. The last changed input is used.) [ANGLE]"
 	})
 
-	self.Position = Vector(0,0,0)
-	self.Angle = Angle(0,0,0)
+	self.Position = Vector(0, 0, 0)
+	self.Angle = Angle(0, 0, 0)
 	self.Entities = {}
 	self.Global = false
 	self.GlobalAngle = false
@@ -26,7 +26,7 @@ function ENT:Initialize()
 	self:ShowOutput()
 end
 
-function ENT:TriggerInput( name, value )
+function ENT:TriggerInput(name, value)
 	if (name == "Entity") then
 		self.Entities = {}
 		if self:CheckPP(value) then
@@ -62,7 +62,7 @@ function ENT:ShowOutput()
 		table.Count(self.Entities),
 		self.Global and "" or "Local ",
 		self.Position.x, self.Position.y, self.Position.z,
-		(self.ToLink and self.ToLinkCounter) and "\nLinking " .. (#self.ToLink-self.ToLinkCounter) .. " entities..." or ""
+		(self.ToLink and self.ToLinkCounter) and "\nLinking " .. (#self.ToLink - self.ToLinkCounter) .. " entities..." or ""
 	))
 end
 
@@ -94,7 +94,7 @@ function ENT:Think()
 
 		self:ShowOutput()
 		self:SendMarks()
-		self:NextThink(CurTime()+0.1)
+		self:NextThink(CurTime() + 0.1)
 		return true
 	end
 end
@@ -103,49 +103,49 @@ local ExitPoints = {}
 function ENT:AddExitPoint()
 	ExitPoints[self] = true
 end
-local function RemoveExitPoint( ent )
+local function RemoveExitPoint(ent)
 	if ExitPoints[ent] then ExitPoints[ent] = nil end
 end
-hook.Add( "EntityRemoved", "WireExitPoint", RemoveExitPoint )
+hook.Add("EntityRemoved", "WireExitPoint", RemoveExitPoint)
 
 
 local ClampDistance = CreateConVar("wire_pod_exit_distance", "1000", FCVAR_ARCHIVE, "The maximum distance an exit point can move a player")
-local function MovePlayer( ply, vehicle )
-	for epoint, _ in pairs( ExitPoints ) do
+local function MovePlayer(ply, vehicle)
+	for epoint, _ in pairs(ExitPoints) do
 		if IsValid(epoint) and not epoint.Position:IsZero() and epoint.Entities and epoint.Entities[vehicle] then
 			if epoint.Global then
 				local origin = vehicle:GetPos()
 				local direction = epoint.Position - origin
 				local direction_distance = direction:Length()
-				ply:SetPos( origin + direction / direction_distance * math.min(direction_distance, math.max(0, ClampDistance:GetInt())) + Vector(0,0,5) ) -- Add 5z so they don't get stuck in the GPS or whatnot
+				ply:SetPos(origin + direction / direction_distance * math.min(direction_distance, math.max(0, ClampDistance:GetInt())) + Vector(0, 0, 5)) -- Add 5z so they don't get stuck in the GPS or whatnot
 				local ang = ply:EyeAngles()
 			else
 				local LocalPosDistance = epoint.Position:Length()
-				ply:SetPos( vehicle:LocalToWorld( epoint.Position / LocalPosDistance * math.min(LocalPosDistance, math.max(0, ClampDistance:GetInt()))) + Vector(0,0,5) )
+				ply:SetPos(vehicle:LocalToWorld(epoint.Position / LocalPosDistance * math.min(LocalPosDistance, math.max(0, ClampDistance:GetInt()))) + Vector(0, 0, 5))
 			end
 
 			if epoint.GlobalAngle then
-				ply:SetEyeAngles( Angle( epoint.Angle.p, epoint.Angle.y, 0 ) )
+				ply:SetEyeAngles(Angle(epoint.Angle.p, epoint.Angle.y, 0))
 			else
-				local ang = epoint:LocalToWorldAngles( epoint.Angle )
+				local ang = epoint:LocalToWorldAngles(epoint.Angle)
 				ang.r = 0
-				ply:SetEyeAngles( ang )
+				ply:SetEyeAngles(ang)
 			end
 
 			return
 		end
 	end
 end
-hook.Add("PlayerLeaveVehicle", "WireExitPoint", MovePlayer )
+hook.Add("PlayerLeaveVehicle", "WireExitPoint", MovePlayer)
 
 function ENT:SendMarks()
 	local marks = {}
-	for ent,_ in pairs(self.Entities) do table.insert(marks, ent) end
+	for ent, _ in pairs(self.Entities) do table.insert(marks, ent) end
 	WireLib.SendMarks(self, marks)
 end
 
-function ENT:LinkEnt( ent, dontNotify )
-	ent = WireLib.GetClosestRealVehicle(ent,nil,(not dontNotify) and self:GetPlayer())
+function ENT:LinkEnt(ent, dontNotify)
+	ent = WireLib.GetClosestRealVehicle(ent, nil, (not dontNotify) and self:GetPlayer())
 
 	if not IsValid(ent) or not ent:IsVehicle() then return false, "Must link to a vehicle" end
 	if self.Entities[ent] then return end
@@ -161,7 +161,7 @@ function ENT:LinkEnt( ent, dontNotify )
 	return true
 end
 
-function ENT:UnlinkEnt( ent )
+function ENT:UnlinkEnt(ent)
 	if not self.Entities[ent] then return end
 	self.Entities[ent] = nil
 	ent:RemoveCallOnRemove("ExitPoint.Unlink")

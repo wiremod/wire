@@ -1,21 +1,21 @@
 AddCSLuaFile()
-DEFINE_BASECLASS( "base_wire_entity" )
-ENT.PrintName       = "Wire Grabber"
+DEFINE_BASECLASS("base_wire_entity")
+ENT.PrintName = "Wire Grabber"
 ENT.WantsTranslucency = true
-ENT.WireDebugName	= "Grabber"
+ENT.WireDebugName = "Grabber"
 
 function ENT:SetupDataTables()
-	self:NetworkVar( "Float", 0, "BeamLength" )
+	self:NetworkVar("Float", 0, "BeamLength")
 end
 
 if CLIENT then return end -- No more client
 
 function ENT:Initialize()
-	self:PhysicsInit( SOLID_VPHYSICS )
-	self:SetMoveType( MOVETYPE_VPHYSICS )
-	self:SetSolid( SOLID_VPHYSICS )
-	self.Inputs = Wire_CreateInputs(self, { "Grab","Strength (The strength of the weld. The weld will break if enough force is applied. Setting to zero makes the weld unbreakable.)","Range" })
-	self.Outputs = Wire_CreateOutputs(self, {"Holding", "Grabbed Entity [ENTITY]"})
+	self:PhysicsInit(SOLID_VPHYSICS)
+	self:SetMoveType(MOVETYPE_VPHYSICS)
+	self:SetSolid(SOLID_VPHYSICS)
+	self.Inputs = Wire_CreateInputs(self, { "Grab", "Strength (The strength of the weld. The weld will break if enough force is applied. Setting to zero makes the weld unbreakable.)", "Range" })
+	self.Outputs = Wire_CreateOutputs(self, { "Holding", "Grabbed Entity [ENTITY]" })
 	self.WeldStrength = 0
 	self.Weld = nil
 	self.WeldEntity = nil
@@ -39,10 +39,10 @@ function ENT:Setup(Range, Gravity)
 	self.Gravity = Gravity
 end
 
-function ENT:LinkEnt( prop )
+function ENT:LinkEnt(prop)
 	if not IsValid(prop) then return false, "Not a valid entity!" end
 	self.ExtraProp = prop
-	WireLib.SendMarks(self, {prop})
+	WireLib.SendMarks(self, { prop })
 	return true
 end
 function ENT:UnlinkEnt()
@@ -94,8 +94,8 @@ function ENT:TriggerInput(iname, value)
 			local vStart = self:GetPos()
 			local vForward = self:GetUp()
 
-			local filter = ents.FindByClass( "gmod_wire_spawner" ) -- for prop spawning contraptions that grab spawned props
-			table.insert( filter, self )
+			local filter = ents.FindByClass("gmod_wire_spawner") -- for prop spawning contraptions that grab spawned props
+			table.insert(filter, self)
 
 			local trace = util.TraceLine {
 				start = vStart,
@@ -140,9 +140,9 @@ function ENT:TriggerInput(iname, value)
 			end
 		end
 	elseif iname == "Strength" then
-		self.WeldStrength = math.max(value,0)
+		self.WeldStrength = math.max(value, 0)
 	elseif iname == "Range" then
-		self:SetBeamLength(math.Clamp(value,0,32000))
+		self:SetBeamLength(math.Clamp(value, 0, 32000))
 	end
 end
 
@@ -170,7 +170,7 @@ function ENT:ApplyDupeInfo(ply, ent, info, GetEntByID)
 
 	if self.WeldEntity and self.Inputs.Grab.Value ~= 0 then
 
-		if not self.Weld and self.trace~=nil then
+		if not self.Weld and self.trace ~= nil then
 			self.Weld = constraint.Weld(self, self.trace, 0, 0, self.WeldStrength)
 			self.Weld.Type = "" --prevents the duplicator from making this weld
 		end

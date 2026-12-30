@@ -40,9 +40,9 @@ function ENT:BuildRenderMesh(ent_tbl)
 
 	local convexes = phys:GetMeshConvexes()
 	local rendermesh = convexes[1]
-	for i=2, #convexes do
+	for i = 2, #convexes do
 		for k, v in ipairs(convexes[i]) do
-			rendermesh[#rendermesh+1] = v
+			rendermesh[#rendermesh + 1] = v
 		end
 	end
 
@@ -119,7 +119,7 @@ net.Receive(shared.classname, function()
 	local function tryApplyData()
 		if not receivedEntity or not receivedData then return end
 
-		if Ent_IsValid(receivedEntity) and receivedEntity:GetClass()~=shared.classname then return end
+		if Ent_IsValid(receivedEntity) and receivedEntity:GetClass() ~= shared.classname then return end
 		local ent_tbl = Ent_GetTable(receivedEntity)
 		if not (ent_tbl and ent_tbl.rendermesh:IsValid() and receivedData and not ent_tbl.meshapplied) then return end
 
@@ -143,7 +143,7 @@ net.Receive(shared.classname, function()
 	end)
 end)
 
-hook.Add("NetworkEntityCreated", shared.classname.."physics", function(ent)
+hook.Add("NetworkEntityCreated", shared.classname .. "physics", function(ent)
 	local ent_tbl = Ent_GetTable(ent)
 	local mesh = ent_tbl.physmesh
 	if mesh and not Phys_IsValid(ent:GetPhysicsObject()) then

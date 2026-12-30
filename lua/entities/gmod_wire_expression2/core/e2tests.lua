@@ -9,7 +9,7 @@ local function runE2Test(path, name)
 	local should, step = source:match("^## SHOULD_(%w+):(%w+)")
 
 	local function msgf(...)
-		Msg( string.format(...) )
+		Msg(string.format(...))
 	end
 
 	if step == "COMPILE" then
@@ -86,8 +86,8 @@ local function runE2Tests(path, failures, passes)
 end
 
 concommand.Add("e2test", function(ply)
-	if IsValid( ply ) and not ply:IsSuperAdmin() and not game.SinglePlayer() then
-		ply:PrintMessage( 2, "Sorry " .. ply:Name() .. ", you don't have access to this command." )
+	if IsValid(ply) and not ply:IsSuperAdmin() and not game.SinglePlayer() then
+		ply:PrintMessage(2, "Sorry " .. ply:Name() .. ", you don't have access to this command.")
 		return
 	end
 

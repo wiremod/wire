@@ -10,7 +10,7 @@ send the data at the same time.
 Have fun!
 ]]
 
-E2Lib.RegisterExtension( "datasignal", true, "Allows users to trigger remote actions on other E2s to transmit data and actions.", "Superceded by event remote" )
+E2Lib.RegisterExtension("datasignal", true, "Allows users to trigger remote actions on other E2s to transmit data and actions.", "Superceded by event remote")
 
 local groups = {}
 local queue = {}
@@ -44,11 +44,11 @@ local f = math.floor
 		Scope = 2 -> Receive from everyone.
 ]]
 
-local function isOwner( froment, toent ) -- we need a more strict isOwner than E2's default implementation, which also checks isFriend
+local function isOwner(froment, toent) -- we need a more strict isOwner than E2's default implementation, which also checks isFriend
 	return froment.player == toent.player
 end
 
-local function IsAllowed( froment, toent, fromscope, signaltype )
+local function IsAllowed(froment, toent, fromscope, signaltype)
 	if not froment or not froment:IsValid() or froment:GetClass() ~= "gmod_wire_expression2" then return false end
 	if not toent or not toent:IsValid() or toent:GetClass() ~= "gmod_wire_expression2" then return false end
 
@@ -58,14 +58,14 @@ local function IsAllowed( froment, toent, fromscope, signaltype )
 
 	if (fromscope == 2 and toscope == 2) or isOwner(froment, toent) then -- both scopes are 2 or the receiver E2 is yours
 		return true
-	elseif fromscope == 2 and toscope == 1 and isFriend( toent.player, froment.player ) then -- if sending to everyone, and receiving from only friends, check if receiver is friend with sender
+	elseif fromscope == 2 and toscope == 1 and isFriend(toent.player, froment.player) then -- if sending to everyone, and receiving from only friends, check if receiver is friend with sender
 		return true
 	elseif fromscope == 1 then -- send only to friends
 		if toscope == 2 then -- receiving from all, check only if sender is friend with receiver
-			return isFriend( froment.player, toent.player )
+			return isFriend(froment.player, toent.player)
 		elseif toscope == 1 then -- receiving from friends, check both if sender is friend with receiver and if receiver is friend with sender
-			return 	isFriend( froment.player, toent.player ) and
-					isFriend( toent.player, froment.player )
+			return isFriend(froment.player, toent.player) and
+					isFriend(toent.player, froment.player)
 		end
 	end
 
@@ -83,7 +83,7 @@ local function processQueue()
 	local size = #queue
 	queue = {}
 
-	for i=1,#temp do
+	for i = 1, #temp do
 		local currentsignal = temp[i]
 
 		if not currentsignal.from or not currentsignal.from:IsValid() then continue end
@@ -95,15 +95,15 @@ local function processQueue()
 	end
 
 	if next(queue) ~= nil then
-		timer.Simple( 0, processQueue )
+		timer.Simple(0, processQueue)
 	end
 end
 
-registerCallback("postexecute",function(self)
+registerCallback("postexecute", function(self)
 	if self.entity.removing then
 		processQueue()
 	else
-		timer.Simple( 0, processQueue )
+		timer.Simple(0, processQueue)
 	end
 end)
 
@@ -111,8 +111,8 @@ end)
 -- addQueue
 -- Add an item to the queue
 ---------------------------------------------
-local function addQueue( item )
-	queue[#queue+1] = item
+local function addQueue(item)
+	queue[#queue + 1] = item
 end
 
 
@@ -121,10 +121,10 @@ end
 -- Check if any signals are in the queue, waiting to be sent
 -- Returns true on success, false on failure
 ---------------------------------------------
-local function sendSignalToE2( from, fromscope, to, signalname, groupname, var, vartype, signaltype )
+local function sendSignalToE2(from, fromscope, to, signalname, groupname, var, vartype, signaltype)
 	signaltype = signaltype or "direct" -- default to "direct"
 
-	if not IsAllowed( from, to, fromscope, signaltype ) then return false end
+	if not IsAllowed(from, to, fromscope, signaltype) then return false end
 
 	from.context.prf = from.context.prf + 80
 
@@ -136,10 +136,10 @@ local function sendSignalToE2( from, fromscope, to, signalname, groupname, var, 
 		groupname = groupname,
 		var = var,
 		vartype = vartype,
-		hash = getHash( from.context, from.buffer ),
+		hash = getHash(from.context, from.buffer),
 	}
 
-	addQueue( item )
+	addQueue(item)
 	return true
 end
 
@@ -148,13 +148,13 @@ end
 -- Sends a signal to every valid target in a group
 -- Returns false if any one (or all) fails, else true
 ---------------------------------------------
-local function sendSignalToGroup( from, fromscope, signalname, groupname, var, vartype )
+local function sendSignalToGroup(from, fromscope, signalname, groupname, var, vartype)
 	local group = groups[groupname]
 	if not group then return 0 end
 
 	local ret = true
-	for e2,_ in pairs( group ) do
-		if not sendSignalToE2( from, fromscope, e2, signalname, groupname, var, vartype, "group" ) then
+	for e2, _ in pairs(group) do
+		if not sendSignalToE2(from, fromscope, e2, signalname, groupname, var, vartype, "group") then
 			ret = false
 		end
 	end
@@ -166,13 +166,13 @@ end
 -- probeGroup
 -- Returns an array of E2s that would receive the signal if it was sent to the specified target
 ---------------------------------------------
-local function probeGroup( from, fromscope, groupname )
+local function probeGroup(from, fromscope, groupname)
 	local ret = {}
 
 	if groups[groupname] then
-		for e2,_ in pairs( groups[groupname] ) do
-			if IsAllowed( from, e2, fromscope, "group" ) then
-				ret[#ret+1] = e2
+		for e2, _ in pairs(groups[groupname]) do
+			if IsAllowed(from, e2, fromscope, "group") then
+				ret[#ret + 1] = e2
 			end
 		end
 	end
@@ -184,15 +184,15 @@ end
 -- joinGroup
 -- Make an e2 join a group
 ---------------------------------------------
-local function joinGroup( self, groupname )
+local function joinGroup(self, groupname)
 	-- Is the E2 already in that group?
 	local grps = self.data.datasignal.groups
-	for i=1,#grps do
+	for i = 1, #grps do
 		if grps[i] == groupname then return end
 	end
 
 	-- Else add it
-	grps[#grps+1] = groupname
+	grps[#grps + 1] = groupname
 
 	-- If that group does not exist, create it
 	if not groups[groupname] then
@@ -207,17 +207,17 @@ end
 -- leaveGroup
 -- Make an e2 leave a group
 ---------------------------------------------
-local function leaveGroup( self, groupname )
+local function leaveGroup(self, groupname)
 	-- Is the E2 in that group?
 	local grps = self.data.datasignal.groups
 	local found
-	for i=1,#grps do
+	for i = 1, #grps do
 		if grps[i] == groupname then found = i break end
 	end
 	if not found then return end
 
 	-- Else remove it
-	remove( grps, found )
+	remove(grps, found)
 
 	-- Remove the E2 from the group
 	groups[groupname][self.entity] = nil
@@ -229,7 +229,7 @@ local function leaveGroup( self, groupname )
 end
 
 -- Upperfirst, used by the E2 functions below
-local function upperfirst( word )
+local function upperfirst(word)
 	return word:Left(1):upper() .. word:Right(-2):lower()
 end
 
@@ -241,9 +241,9 @@ local non_allowed_types = { xgt = true } -- If anyone can think of any other typ
 
 local fixDefault = E2Lib.fixDefault
 
-registerCallback("postinit",function()
+registerCallback("postinit", function()
 	-- Add support for EVERY SINGLE type. Yeah!!
-	for k,v in pairs( wire_expression_types ) do
+	for k, v in pairs(wire_expression_types) do
 		if not non_allowed_types[v[1]] then
 
 			if (k == "NORMAL") then k = "NUMBER" end
@@ -252,20 +252,20 @@ registerCallback("postinit",function()
 			__e2setcost(10)
 
 			-- Send a signal directly to another E2
-			registerFunction("dsSendDirect","se"..v[1],"n",function(self,args)
+			registerFunction("dsSendDirect", "se" .. v[1], "n", function(self, args)
 				local op1, op2, op3 = args[2], args[3], args[4]
-				local signalname, to, var = op1[1](self, op1),op2[1](self, op2),op3[1](self,op3)
-				return sendSignalToE2( self.entity, 2, to, signalname, "", var, k ) and 1 or 0
+				local signalname, to, var = op1[1](self, op1), op2[1](self, op2), op3[1](self, op3)
+				return sendSignalToE2(self.entity, 2, to, signalname, "", var, k) and 1 or 0
 			end)
 
 			__e2setcost(15)
 
-			registerFunction("dsSendDirect","sr"..v[1],"n",function(self,args)
+			registerFunction("dsSendDirect", "sr" .. v[1], "n", function(self, args)
 				local op1, op2, op3 = args[2], args[3], args[4]
-				local signalname, array, var = op1[1](self, op1),op2[1](self, op2),op3[1](self,op3)
+				local signalname, array, var = op1[1](self, op1), op2[1](self, op2), op3[1](self, op3)
 				local ret = 1
-				for i=1,#array do
-					if not sendSignalToE2( self.entity, 2, array[i], signalname, "", var, k ) then
+				for i = 1, #array do
+					if not sendSignalToE2(self.entity, 2, array[i], signalname, "", var, k) then
 						ret = 0
 					end
 				end
@@ -275,25 +275,25 @@ registerCallback("postinit",function()
 			__e2setcost(20)
 
 			-- Send a ds to the group <rv2> in the E2s scope
-			registerFunction("dsSend","ss"..v[1],"n",function(self,args)
+			registerFunction("dsSend", "ss" .. v[1], "n", function(self, args)
 				local op1, op2, op3 = args[2], args[3], args[4]
-				local signalname, groupname, var = op1[1](self, op1),op2[1](self, op2),op3[1](self,op3)
+				local signalname, groupname, var = op1[1](self, op1), op2[1](self, op2), op3[1](self, op3)
 
-				return sendSignalToGroup( self.entity, self.data.datasignal.scope, signalname, groupname, var, k ) and 1 or 0
+				return sendSignalToGroup(self.entity, self.data.datasignal.scope, signalname, groupname, var, k) and 1 or 0
 			end)
 
 			-- Send a ds to the group <rv2> in scope <rv3>
-			registerFunction("dsSend","ssn"..v[1],"n",function(self,args)
+			registerFunction("dsSend", "ssn" .. v[1], "n", function(self, args)
 				local op1, op2, op3, op4 = args[2], args[3], args[4], args[5]
-				local signalname, groupname, scope, var = op1[1](self, op1),op2[1](self, op2),op3[1](self,op3),op4[1](self,op4)
+				local signalname, groupname, scope, var = op1[1](self, op1), op2[1](self, op2), op3[1](self, op3), op4[1](self, op4)
 
-				return sendSignalToGroup( self.entity, scope, signalname, groupname, var, k ) and 1 or 0
+				return sendSignalToGroup(self.entity, scope, signalname, groupname, var, k) and 1 or 0
 			end)
 
 			__e2setcost(5)
 
 			-- Get variable
-			registerFunction("dsGet" .. upperfirst( k ), "", v[1], function(self,args)
+			registerFunction("dsGet" .. upperfirst(k), "", v[1], function(self, args)
 				if not self.data.currentsignal or self.data.currentsignal.vartype ~= k then return fixDefault(v[2]) end
 				return self.data.currentsignal.var
 			end)
@@ -306,7 +306,7 @@ __e2setcost(10)
 
 -- Leave all groups
 e2function void dsClearGroups()
-	for i=1,#self.data.datasignal.groups do
+	for i = 1, #self.data.datasignal.groups do
 		local name = self.data.datasignal.groups[i]
 		if (groups[name]) then
 			if (groups[name][self.entity] == true) then
@@ -321,13 +321,13 @@ e2function void dsClearGroups()
 end
 
 -- Join group
-e2function void dsJoinGroup( string groupname )
-	joinGroup( self, groupname )
+e2function void dsJoinGroup(string groupname)
+	joinGroup(self, groupname)
 end
 
 -- Leave group
-e2function void dsLeaveGroup( string groupname )
-	leaveGroup( self, groupname )
+e2function void dsLeaveGroup(string groupname)
+	leaveGroup(self, groupname)
 end
 
 __e2setcost(5)
@@ -338,8 +338,8 @@ e2function array dsGetGroups()
 end
 
 -- 0 = only you, 1 = only pp friends, 2 = everyone
-e2function void dsSetScope( number scope )
-	self.data.datasignal.scope = c(f(scope),0,2)
+e2function void dsSetScope(number scope)
+	self.data.datasignal.scope = c(f(scope), 0, 2)
 end
 
 -- Get current scope
@@ -355,7 +355,7 @@ e2function number dsClk()
 end
 
 -- Check if the current execution was caused by a datasignal named <name>
-e2function number dsClk( string name )
+e2function number dsClk(string name)
 	if not self.data.currentsignal then return 0 end
 	return self.data.currentsignal.name == name and 1 or 0
 end
@@ -393,13 +393,13 @@ end
 __e2setcost(20)
 
 -- Get all E2s which would have received a signal if you had sent it to this group and the E2s scope
-e2function array dsProbe( string groupname )
-	return probeGroup( self.entity, self.data.datasignal.scope, groupname )
+e2function array dsProbe(string groupname)
+	return probeGroup(self.entity, self.data.datasignal.scope, groupname)
 end
 
 -- Get all E2s which would have received a signal if you had sent it to this group and scope
-e2function array dsProbe( string groupname, number scope )
-	return probeGroup( self.entity, c(f(scope),0,2), groupname )
+e2function array dsProbe(string groupname, number scope)
+	return probeGroup(self.entity, c(f(scope), 0, 2), groupname)
 end
 
 
@@ -408,10 +408,10 @@ end
 ---------------------------------------------
 
 -- When an E2 is removed, clear it from the groups table
-registerCallback("destruct",function(self)
+registerCallback("destruct", function(self)
 	if (self.data.datasignal.groups) then
 		if (#self.data.datasignal.groups > 0) then
-			for k,v in pairs( self.data.datasignal.groups ) do
+			for k, v in pairs(self.data.datasignal.groups) do
 				if (groups[v]) then
 					groups[v][self.entity] = nil
 					if (next(groups[v]) == nil) then
@@ -424,7 +424,7 @@ registerCallback("destruct",function(self)
 end)
 
 -- When an E2 is spawned, set its group and scope to the defaults
-registerCallback("construct",function(self)
+registerCallback("construct", function(self)
 	self.data.datasignal = {}
 	self.data.datasignal.groups = {}
 	self.data.datasignal.scope = 0

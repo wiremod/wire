@@ -1,20 +1,20 @@
-WireToolSetup.setCategory( "Input, Output" )
-WireToolSetup.open( "button", "Button", "gmod_wire_button", nil, "Buttons" )
+WireToolSetup.setCategory("Input, Output")
+WireToolSetup.open("button", "Button", "gmod_wire_button", nil, "Buttons")
 
 if CLIENT then
-	language.Add( "tool.wire_button.name", "Button Tool (Wire)" )
-	language.Add( "tool.wire_button.desc", "Lets players hold or toggle a button to switch between two values" )
+	language.Add("tool.wire_button.name", "Button Tool (Wire)")
+	language.Add("tool.wire_button.desc", "Lets players hold or toggle a button to switch between two values")
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 
-	WireToolSetup.setToolMenuIcon( "icon16/add.png" )
+	WireToolSetup.setToolMenuIcon("icon16/add.png")
 end
 WireToolSetup.BaseLang()
-WireToolSetup.SetupMax( 20 )
+WireToolSetup.SetupMax(20)
 
 if SERVER then
 	function TOOL:GetConVars()
-		return self:GetClientNumber( "toggle" ) ~= 0, self:GetClientNumber( "value_off" ), self:GetClientNumber( "value_on" ),
-			self:GetClientInfo( "description" ), self:GetClientNumber( "entityout" ) ~= 0
+		return self:GetClientNumber("toggle") ~= 0, self:GetClientNumber("value_off"), self:GetClientNumber("value_on"),
+			self:GetClientInfo("description"), self:GetClientNumber("entityout") ~= 0
 	end
 
 	-- Uses default WireToolObj:MakeEnt's WireLib.MakeWireEnt function
@@ -35,7 +35,7 @@ function TOOL.BuildCPanel(panel)
 
 	ModelPlug_AddToCPanel_Multi(
 		panel,
-		{	button = "Normal",
+		{ button = "Normal",
 			button_small = "Small"
 		},
 		"wire_button", "Model:", 6

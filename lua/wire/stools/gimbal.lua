@@ -1,9 +1,9 @@
-WireToolSetup.setCategory( "Physics" )
-WireToolSetup.open( "gimbal", "Gimbal (Facer)", "gmod_wire_gimbal", nil, "Gimbals" )
+WireToolSetup.setCategory("Physics")
+WireToolSetup.open("gimbal", "Gimbal (Facer)", "gmod_wire_gimbal", nil, "Gimbals")
 
 if CLIENT then
-	language.Add( "tool.wire_gimbal.name", "Gimbal Tool (Wire)" )
-	language.Add( "tool.wire_gimbal.desc", "Rotates to face a target position, direction or angle" )
+	language.Add("tool.wire_gimbal.name", "Gimbal Tool (Wire)")
+	language.Add("tool.wire_gimbal.desc", "Rotates to face a target position, direction or angle")
 
 	TOOL.Information = {
 		{ name = "left", text = "Create/Update Gimbal" },
@@ -11,7 +11,7 @@ if CLIENT then
 	}
 end
 WireToolSetup.BaseLang()
-WireToolSetup.SetupMax( 8 )
+WireToolSetup.SetupMax(8)
 
 -- Uses default WireToolObj:MakeEnt's WireLib.MakeWireEnt function
 

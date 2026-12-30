@@ -471,22 +471,22 @@ ASMOutput:
 ]]
 }
 
-function Test.Run(CPU,TestSuite)
+function Test.Run(CPU, TestSuite)
 	CPU.RAMSize = 131072
 	CPU.ROMSize = 131072
 	CPU.Frequency = 1e6
-	TestSuite:Deploy(CPU,TestSuite:LoadFile("assembler.txt"),Test.CompileError)
+	TestSuite:Deploy(CPU, TestSuite:LoadFile("assembler.txt"), Test.CompileError)
 	CPU.Clk = 1
 	for i = 0, 65536 do
 		CPU:RunStep()
 	end
 	-- On false, will cause test to fail with message
 	-- Expecting LINT 1 aka HLZASM main returned.
-	assert(not CPU.VMStopped or CPU.LINT == 1,"VM Stopped at end of execution, likely an unhandled interrupt caused an error. LINT = "..CPU.LINT.." LADD ="..CPU.LADD)
+	assert(not CPU.VMStopped or CPU.LINT == 1, "VM Stopped at end of execution, likely an unhandled interrupt caused an error. LINT = " .. CPU.LINT .. " LADD =" .. CPU.LADD)
 end
 
 function Test.CompileError(msg)
-	assert(false,"compile time error: " .. msg)
+	assert(false, "compile time error: " .. msg)
 end
 
 return Test

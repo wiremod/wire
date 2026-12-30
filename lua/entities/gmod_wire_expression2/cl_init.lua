@@ -99,12 +99,12 @@ end
 -- string.GetTextSize shits itself if the string is both wide and tall,
 -- so we have to explode it around \n and add the sizes together
 -- since it works fine for strings that are wide but not tall
-local function wtfgarry( str )
+local function wtfgarry(str)
 	local w, h = 0, 0
-	local expl = string.Explode( "\n", str )
-	for i=1,#expl do
-		local _w, _h = surface.GetTextSize( expl[i] )
-		w = math.max(w,_w)
+	local expl = string.Explode("\n", str)
+	for i = 1, #expl do
+		local _w, _h = surface.GetTextSize(expl[i])
+		w = math.max(w, _w)
 		h = h + _h
 	end
 	return math.max(w, 24), math.max(h, 24)
@@ -120,7 +120,7 @@ function ENT:GetWorldTipBodySize()
 	if not data then return 100, 20 end
 
 	local txt = data.txt .. "\nauthor: " .. self:GetPlayerName()
-	local w_total,h_total = wtfgarry(txt)
+	local w_total, h_total = wtfgarry(txt)
 	h_total = h_total + 18
 
 	local prfbench = data.prfbench
@@ -135,23 +135,23 @@ function ENT:GetWorldTipBodySize()
 	local str = string.format("%i ops, %i%% %s", prfbench, prfbench / e2_softquota * 100, hardtext)
 
 	h_of_lower = 0
-	local w,h = surface.GetTextSize( str )
-	w_total = math.max(w_total,w)
+	local w, h = surface.GetTextSize(str)
+	w_total = math.max(w_total, w)
 	h_total = h_total + h + 18
 	h_of_lower = h_of_lower + h + 18
 
 	-- cpu time text
-	local str = string.format("cpu time: %ius", timebench*1000000)
+	local str = string.format("cpu time: %ius", timebench * 1000000)
 
-	local w,h = surface.GetTextSize( str )
-	w_total = math.max(w_total,w)
+	local w, h = surface.GetTextSize(str)
+	w_total = math.max(w_total, w)
 	h_total = h_total + h + 20
 	h_of_lower = h_of_lower + h + 20 + 18
 
-	return w_total, math.min(h_total,ScrH() - (h_of_lower + 32*2))
+	return w_total, math.min(h_total, ScrH() - (h_of_lower + 32 * 2))
 end
 
-function ENT:DrawWorldTipBody( pos )
+function ENT:DrawWorldTipBody(pos)
 	local data = self:GetOverlayData()
 	if not data then return end
 
@@ -162,19 +162,19 @@ function ENT:DrawWorldTipBody( pos )
 	-------------------
 	-- Name
 	-------------------
-	local w,h = wtfgarry( txt )
+	local w, h = wtfgarry(txt)
 	h = h + pos.edgesize
-	h = math.min(h,pos.size.h - (h_of_lower+pos.footersize.h))
+	h = math.min(h, pos.size.h - (h_of_lower + pos.footersize.h))
 
-	render.SetScissorRect( pos.min.x + 16, pos.min.y, pos.max.x - 16, pos.min.y + h, true )
-	draw.DrawText( txt, "GModWorldtip", pos.min.x + pos.size.w/2, yoffset + 9, color_white, TEXT_ALIGN_CENTER )
-	render.SetScissorRect( 0, 0, ScrW(), ScrH(), false )
+	render.SetScissorRect(pos.min.x + 16, pos.min.y, pos.max.x - 16, pos.min.y + h, true)
+	draw.DrawText(txt, "GModWorldtip", pos.min.x + pos.size.w / 2, yoffset + 9, color_white, TEXT_ALIGN_CENTER)
+	render.SetScissorRect(0, 0, ScrW(), ScrH(), false)
 
-	w_total = math.max( w_total, w )
+	w_total = math.max(w_total, w)
 	yoffset = yoffset + h
 
 	surface.SetDrawColor(0, 0, 0)
-	surface.DrawLine( pos.min.x, yoffset, pos.max.x, yoffset )
+	surface.DrawLine(pos.min.x, yoffset, pos.max.x, yoffset)
 
 	-------------------
 	-- prfcount/benchmarking/etc
@@ -192,25 +192,25 @@ function ENT:DrawWorldTipBody( pos )
 	-- ops text
 	local hardtext = (prfcount / e2_hardquota > 0.33) and "(+" .. tostring(math.Round(prfcount / e2_hardquota * 100)) .. "%)" or ""
 	local str = string.format("%i ops, %i%% %s", prfbench, prfbench / e2_softquota * 100, hardtext)
-	draw.DrawText( str, "GModWorldtip", pos.min.x + pos.size.w/2, yoffset + 9, color_white, TEXT_ALIGN_CENTER )
+	draw.DrawText(str, "GModWorldtip", pos.min.x + pos.size.w / 2, yoffset + 9, color_white, TEXT_ALIGN_CENTER)
 
-	local _,h = surface.GetTextSize( str )
+	local _, h = surface.GetTextSize(str)
 	yoffset = yoffset + h + pos.edgesize
 
 	-- fancy percent bar
 
 	local softquota_width = w * 0.7
-	local quota_width = math.min(softquota_width * math.min(prfbench/e2_softquota,1) + (w - softquota_width + 1) * (prfcount/e2_hardquota), w)
+	local quota_width = math.min(softquota_width * math.min(prfbench / e2_softquota, 1) + (w - softquota_width + 1) * (prfcount / e2_hardquota), w)
 
 	local y = yoffset
 	surface.SetDrawColor(0, 170, 0, 255)
-	surface.DrawRect( pos.min.x + pos.edgesize, y, softquota_width, 20 )
+	surface.DrawRect(pos.min.x + pos.edgesize, y, softquota_width, 20)
 
 	surface.SetDrawColor(170, 0, 0, 255)
-	surface.DrawRect( pos.min.x + pos.edgesize + softquota_width - 1, y, w - softquota_width + 2, 20 )
+	surface.DrawRect(pos.min.x + pos.edgesize + softquota_width - 1, y, w - softquota_width + 2, 20)
 
 	surface.SetDrawColor(0, 0, 0, 200)
-	surface.DrawRect( pos.min.x + pos.edgesize, y, quota_width, 20 )
+	surface.DrawRect(pos.min.x + pos.edgesize, y, quota_width, 20)
 
 	surface.SetDrawColor(0, 0, 0)
 	surface.DrawOutlinedRect(pos.min.x + pos.edgesize, y, w, 20)
@@ -218,6 +218,6 @@ function ENT:DrawWorldTipBody( pos )
 	yoffset = yoffset + 20
 
 	-- cpu time text
-	local str = string.format("cpu time: %ius", timebench*1000000)
-	draw.DrawText( str, "GModWorldtip", pos.min.x + pos.size.w/2, yoffset + 9, color_white, TEXT_ALIGN_CENTER )
+	local str = string.format("cpu time: %ius", timebench * 1000000)
+	draw.DrawText(str, "GModWorldtip", pos.min.x + pos.size.w / 2, yoffset + 9, color_white, TEXT_ALIGN_CENTER)
 end

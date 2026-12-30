@@ -1,19 +1,19 @@
-WireToolSetup.setCategory( "Input, Output/Keyboard Interaction" )
-WireToolSetup.open( "input", "Numpad Input", "gmod_wire_input", nil, "Numpad Inputs" )
+WireToolSetup.setCategory("Input, Output/Keyboard Interaction")
+WireToolSetup.open("input", "Numpad Input", "gmod_wire_input", nil, "Numpad Inputs")
 
 if CLIENT then
-	language.Add( "tool.wire_input.name", "Input Tool (Wire)" )
-	language.Add( "tool.wire_input.desc", "Switches between two output values when you press a bound key" )
+	language.Add("tool.wire_input.name", "Input Tool (Wire)")
+	language.Add("tool.wire_input.desc", "Switches between two output values when you press a bound key")
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 
 	WireToolSetup.setToolMenuIcon("icon16/calculator.png")
 end
 WireToolSetup.BaseLang()
-WireToolSetup.SetupMax( 20 )
+WireToolSetup.SetupMax(20)
 
 if SERVER then
 	function TOOL:GetConVars()
-		return self:GetClientNumber( "keygroup" ), self:GetClientNumber( "toggle" ), self:GetClientNumber( "value_off" ), self:GetClientNumber( "value_on" )
+		return self:GetClientNumber("keygroup"), self:GetClientNumber("toggle"), self:GetClientNumber("value_off"), self:GetClientNumber("value_on")
 	end
 end
 

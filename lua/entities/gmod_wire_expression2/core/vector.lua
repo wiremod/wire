@@ -186,11 +186,11 @@ e2function vector randvec()
 	repeat
 		x = random() * 2 - 1
 		y = random() * 2 - 1
-		s = x*x + y*y
+		s = x * x + y * y
 	until s <= 1.0
 
 	a = 2 * sqrt(1 - s) -- factor to adjust x,y so that x^2+y^2 is equal to 1-z^2
-	return Vector(x*a, y*a, s * 2 - 1) -- z uniformly distributed from -1 to 1
+	return Vector(x * a, y * a, s * 2 - 1) -- z uniformly distributed from -1 to 1
 
 	--[[
 	-- This variant saves 2 multiplications per loop, woo. But it's not readable and not verified, thus commented out.
@@ -617,7 +617,7 @@ local function generateContents(n)
 		if bit.band(n, v) ~= 0 then
 			local name = contents[v]
 			lookup_table[name] = true
-			parts_array[#parts_array+1] = name
+			parts_array[#parts_array + 1] = name
 		end
 	end
 
@@ -715,7 +715,7 @@ e2function number elevation(vector originpos, angle originangle, vector pos)
 	return rad2deg * asin(pos.z / len)
 end
 
-e2function angle heading(vector originpos,angle originangle, vector pos)
+e2function angle heading(vector originpos, angle originangle, vector pos)
 	pos = WorldToLocal(pos, angle_zero, originpos, originangle)
 
 	local len = pos:Length()

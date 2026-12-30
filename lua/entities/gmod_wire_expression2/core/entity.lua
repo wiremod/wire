@@ -2,7 +2,7 @@ local wire_expression2_entity_trails_max = CreateConVar("wire_expression2_entity
 
 registerType("entity", "e", NULL,
 	nil,
-	function(self,output) return output or NULL end,
+	function(self, output) return output or NULL end,
 	nil,
 	function(v)
 		return not isentity(v)
@@ -13,9 +13,9 @@ registerType("entity", "e", NULL,
 
 -- import some e2lib functions
 local validPhysics = E2Lib.validPhysics
-local getOwner     = E2Lib.getOwner
-local isOwner      = E2Lib.isOwner
-local newE2Table   = E2Lib.newE2Table
+local getOwner = E2Lib.getOwner
+local isOwner = E2Lib.isOwner
+local newE2Table = E2Lib.newE2Table
 
 local canProperty = WireLib.CanProperty
 local canEditVariable = WireLib.CanEditVariable
@@ -23,11 +23,11 @@ local canEditVariable = WireLib.CanEditVariable
 local sun = ents.FindByClass("env_sun")[1] -- used for sunDirection()
 local trailedEntsAmount = {};
 
-hook.Add("InitPostEntity","sunent",function()
+hook.Add("InitPostEntity", "sunent", function()
 	sun = ents.FindByClass("env_sun")[1]
-	timer.Simple(0,function() -- make sure we have a sun first
-		hook.Remove("InitPostEntity","sunent")
-	end ) -- then remove this. we don't need it anymore.
+	timer.Simple(0, function() -- make sure we have a sun first
+		hook.Remove("InitPostEntity", "sunent")
+	end) -- then remove this. we don't need it anymore.
 end)
 
 registerCallback("e2lib_replace_function", function(funcname, func, oldfunc)
@@ -146,7 +146,7 @@ e2function table entity:keyvalues()
 	if not IsValid(this) then return self:throw("Invalid entity!", ret) end
 	local keyvalues = this:GetKeyValues()
 	local size = 0
-	for k,v in pairs( keyvalues ) do
+	for k, v in pairs(keyvalues) do
 		size = size + 1
 		ret.s[k] = v
 		ret.stypes[k] = string.lower(type(v)[1]) -- i swear there's a more elegant solution to this but whatever.
@@ -283,12 +283,12 @@ end
 
 e2function vector entity:toWorldAxis(vector localAxis)
 	if not IsValid(this) then return self:throw("Invalid entity!", Vector(0, 0, 0)) end
-	return this:LocalToWorld(localAxis)-this:GetPos()
+	return this:LocalToWorld(localAxis) - this:GetPos()
 end
 
 e2function vector entity:toLocalAxis(vector worldAxis)
 	if not IsValid(this) then return self:throw("Invalid entity!", Vector(0, 0, 0)) end
-	return this:WorldToLocal(worldAxis+this:GetPos())
+	return this:WorldToLocal(worldAxis + this:GetPos())
 end
 
 --- Transforms from an angle local to <this> to a world angle.
@@ -344,7 +344,7 @@ e2function number entity:elevation(vector pos)
 
 	local len = pos:Length()
 	if len < 0 then return 0 end
-	return rad2deg*asin(pos.z / len)
+	return rad2deg * asin(pos.z / len)
 end
 
 --- Returns the elevation (pitch) and bearing (yaw) from <this> to <pos>
@@ -354,7 +354,7 @@ e2function angle entity:heading(vector pos)
 	pos = this:WorldToLocal(pos)
 
 	-- bearing
-	local bearing = rad2deg*-atan2(pos.y, pos.x)
+	local bearing = rad2deg * -atan2(pos.y, pos.x)
 
 	-- elevation
 	local len = pos:Length()--sqrt(x*x + y*y + z*z)
@@ -389,7 +389,7 @@ end
 
 e2function void setMass(mass)
 	if not validPhysics(self.entity) then return self:throw("Invalid entity!", nil) end
-	if WireLib.isnan( mass ) then mass = 50000 end
+	if WireLib.isnan(mass) then mass = 50000 end
 	local mass = Clamp(mass, 0.001, 50000)
 	local phys = self.entity:GetPhysicsObject()
 	phys:SetMass(mass)
@@ -400,7 +400,7 @@ e2function void entity:setMass(mass)
 	if not validPhysics(this) then return self:throw("Invalid physics object!", nil) end
 	if not isOwner(self, this) then return self:throw("You do not own this prop!", nil) end
 	if this:IsPlayer() then return self:throw("You cannot set the mass of a player") end
-	if WireLib.isnan( mass ) then mass = 50000 end
+	if WireLib.isnan(mass) then mass = 50000 end
 	local mass = Clamp(mass, 0.001, 50000)
 	local phys = this:GetPhysicsObject()
 	phys:SetMass(mass)
@@ -416,7 +416,7 @@ end
 e2function number entity:surfaceArea()
 	if not validPhysics(this) then return self:throw("Invalid physics object!", 0) end
 	local phys = this:GetPhysicsObject()
-	return phys:GetSurfaceArea()  or 0
+	return phys:GetSurfaceArea() or 0
 end
 
 e2function number entity:stress()
@@ -540,7 +540,7 @@ end
 
 e2function string entity:getSubMaterial(index)
 	if not IsValid(this) then return self:throw("Invalid entity!", "") end
-	return this:GetSubMaterial(index-1) or ""
+	return this:GetSubMaterial(index - 1) or ""
 end
 
 e2function number entity:getModelRadius()
@@ -576,7 +576,7 @@ end
 e2function void entity:setSubMaterial(index, string material)
 	if not IsValid(this) then return self:throw("Invalid entity!", nil) end
 	if not isOwner(self, this) then return self:throw("You do not own this entity!", nil) end
-	E2Lib.setSubMaterial(this, index-1, material)
+	E2Lib.setSubMaterial(this, index - 1, material)
 end
 
 --- Gets <this>'s current skin number.
@@ -732,8 +732,8 @@ e2function void entity:applyOffsetForce(vector force, vector position)
 	if not validPhysics(this) then return self:throw("Invalid physics object!", nil) end
 	if not isOwner(self, this) then return self:throw("You do not own this entity!", nil) end
 
-	force 		= clamp(force)
-	position 	= clamp(position)
+	force = clamp(force)
+	position = clamp(position)
 
 	local phys = this:GetPhysicsObject()
 	phys:ApplyForceOffset(force, position)
@@ -755,23 +755,23 @@ e2function void entity:applyAngForce(angle angForce)
 
 	-- apply pitch force
 	if angForce[1] ~= 0 then
-		local pitch = up      * (angForce[1] * 0.5)
-		phys:ApplyForceOffset( forward, pitch )
-		phys:ApplyForceOffset( forward * -1, pitch * -1 )
+		local pitch = up * (angForce[1] * 0.5)
+		phys:ApplyForceOffset(forward, pitch)
+		phys:ApplyForceOffset(forward * -1, pitch * -1)
 	end
 
 	-- apply yaw force
 	if angForce[2] ~= 0 then
-		local yaw   = forward * (angForce[2] * 0.5)
-		phys:ApplyForceOffset( left, yaw )
-		phys:ApplyForceOffset( left * -1, yaw * -1 )
+		local yaw = forward * (angForce[2] * 0.5)
+		phys:ApplyForceOffset(left, yaw)
+		phys:ApplyForceOffset(left * -1, yaw * -1)
 	end
 
 	-- apply roll force
 	if angForce[3] ~= 0 then
-		local roll  = left    * (angForce[3] * 0.5)
-		phys:ApplyForceOffset( up, roll )
-		phys:ApplyForceOffset( up * -1, roll * -1 )
+		local roll = left * (angForce[3] * 0.5)
+		phys:ApplyForceOffset(up, roll)
+		phys:ApplyForceOffset(up * -1, roll * -1)
 	end
 end
 
@@ -785,7 +785,7 @@ e2function void entity:applyTorque(vector torque)
 	local phys = this:GetPhysicsObject()
 
 	-- Convert rad*in^2 to deg*m^2 and torque to velocity
-	phys:AddAngleVelocity( torque * (180 / math.pi / 39.3701^2) * phys:GetInvInertia() )
+	phys:AddAngleVelocity(torque * (180 / math.pi / 39.3701 ^ 2) * phys:GetInvInertia())
 end
 
 e2function vector entity:inertia()
@@ -890,8 +890,8 @@ end
 e2function vector entity:aabbSize()
 	if not IsValid(this) or not IsValid(this:GetPhysicsObject()) then return self:throw("Invalid physics object!", Vector(0, 0, 0)) end
 	local ret, ret2 = this:GetPhysicsObject():GetAABB()
-	ret = ret or Vector(0,0,0)
-	ret2 = ret2 or Vector(0,0,0)
+	ret = ret or Vector(0, 0, 0)
+	ret2 = ret2 or Vector(0, 0, 0)
 	return ret2 - ret
 end
 
@@ -916,17 +916,17 @@ end
 e2function vector entity:aabbWorldSize()
 	if not IsValid(this) then return self:throw("Invalid entity!", Vector(0, 0, 0)) end
 	local ret, ret2 = this:WorldSpaceAABB()
-	ret = ret or Vector(0,0,0)
-	ret2 = ret2 or Vector(0,0,0)
+	ret = ret or Vector(0, 0, 0)
+	ret2 = ret2 or Vector(0, 0, 0)
 	return ret2 - ret
 end
 --[[******************************************************************************]]
 
-hook.Add("PlayerLeaveVehicle","Exp2RunOnLeaveVehicle",function(ply, vehicle)
-	E2Lib.triggerEvent("playerLeftVehicle", { ply, vehicle } )
+hook.Add("PlayerLeaveVehicle", "Exp2RunOnLeaveVehicle", function(ply, vehicle)
+	E2Lib.triggerEvent("playerLeftVehicle", { ply, vehicle })
 end)
 
-hook.Add("PlayerEnteredVehicle","Exp2RunOnEnteredVehicle", function(ply, vehicle)
+hook.Add("PlayerEnteredVehicle", "Exp2RunOnEnteredVehicle", function(ply, vehicle)
 	E2Lib.triggerEvent("playerEnteredVehicle", { ply, vehicle })
 end)
 
@@ -1028,11 +1028,11 @@ E2Lib.registerEvent("playerPhysicsDrop", {
 local function composedata(startSize, endSize, length, material, color, alpha)
 	if string.find(material, '"', 1, true) then return nil end
 
-	endSize = math.Clamp( endSize, 0, 128 )
-	startSize = math.Clamp( startSize, 0, 128 )
+	endSize = math.Clamp(endSize, 0, 128)
+	startSize = math.Clamp(startSize, 0, 128)
 
 	return {
-		Color = Color( color[1], color[2], color[3], alpha ),
+		Color = Color(color[1], color[2], color[3], alpha),
 		Length = length,
 		StartSize = startSize,
 		EndSize = endSize,
@@ -1072,7 +1072,7 @@ local function setTrail(self, ent, Data)
 	end
 
 	-- Setting a trail
-	if wire_expression2_entity_trails_max:GetInt() < table.Count(trailedEntsAmount[PlayerSteamID])+1 then return self:throw("Trails limit reached!", nil) end
+	if wire_expression2_entity_trails_max:GetInt() < table.Count(trailedEntsAmount[PlayerSteamID]) + 1 then return self:throw("Trails limit reached!", nil) end
 	trailedEntsAmount[PlayerSteamID][ent] = true
 	ent:CallOnRemove("wire_expression2_trail_remove", function(ent)
 		trailedEntsAmount[PlayerSteamID][ent] = nil
@@ -1154,7 +1154,7 @@ end
 
 --[[******************************************************************************]]
 
-__e2setcost( 15 )
+__e2setcost(15)
 
 --- Returns <this>'s attachment ID associated with <attachmentName>
 e2function number entity:lookupAttachment(string attachmentName)
@@ -1203,7 +1203,7 @@ e2function array entity:attachments()
 	if not IsValid(this) then return self:throw("Invalid entity!", {}) end
 	local tmp = {}
 	local atc = this:GetAttachments()
-	for i=1, #atc do
+	for i = 1, #atc do
 		tmp[i] = atc[i].name
 	end
 	return tmp
@@ -1213,7 +1213,7 @@ end
 
 __e2setcost(15)
 
-e2function vector entity:nearestPoint( vector point )
+e2function vector entity:nearestPoint(vector point)
 	if not IsValid(this) then return self:throw("Invalid entity!", Vector(0, 0, 0)) end
 	return this:NearestPoint(point)
 end
@@ -1237,7 +1237,7 @@ e2function void entity:ignite(number length)
 	if not Enabled:GetBool() then return self:throw("Igniting entities is disabled via wire_expression2_entity_ignite_enabled", nil) end
 	if not canProperty(self.player, this, "ignite") then return self:throw("You cannot ignite this entity!", nil) end
 
-	this:Ignite( math.min(length, MaxLength:GetFloat()) )
+	this:Ignite(math.min(length, MaxLength:GetFloat()))
 end
 
 e2function void entity:ignite(number length, number radius)
@@ -1245,7 +1245,7 @@ e2function void entity:ignite(number length, number radius)
 	if not Enabled:GetBool() then return self:throw("Igniting entities is disabled via wire_expression2_entity_ignite_enabled", nil) end
 	if not canProperty(self.player, this, "ignite") then return self:throw("You cannot ignite this entity!", nil) end
 
-	this:Ignite( math.min(length, MaxLength:GetFloat()), math.Clamp(radius, 0, MaxRadius:GetFloat()) )
+	this:Ignite(math.min(length, MaxLength:GetFloat()), math.Clamp(radius, 0, MaxRadius:GetFloat()))
 end
 
 e2function void entity:extinguish()
@@ -1451,7 +1451,7 @@ E2Lib.registerEvent("entityRemoved", {
 	{ "Entity", "e" }
 })
 
-local function upperfirst( word )
+local function upperfirst(word)
 	return word:Left(1):upper() .. word:Right(-2):lower()
 end
 
@@ -1463,21 +1463,21 @@ local non_allowed_types = {
 
 local enttbls
 local function createEntsTbls()
-	enttbls = setmetatable({},{__index=function(t,k) local r=setmetatable({},{__index=function(t,k) local r={} t[k]=r return r end}) t[k]=r return r end})
+	enttbls = setmetatable({}, { __index = function(t, k) local r = setmetatable({}, { __index = function(t, k) local r = {} t[k] = r return r end }) t[k] = r return r end })
 end
 createEntsTbls()
-hook.Add("Wire_EmergencyRamClear","E2_ClearEntTbls",createEntsTbls)
+hook.Add("Wire_EmergencyRamClear", "E2_ClearEntTbls", createEntsTbls)
 local function cleanEntsTbls(ent)
 	for k, v in pairs(enttbls) do
 		v[ent] = nil
-		if next(v)==nil then
+		if next(v) == nil then
 			enttbls[k] = nil
 		end
 	end
 end
 
-registerCallback("postinit",function()
-	for k, v in pairs( wire_expression_types ) do
+registerCallback("postinit", function()
+	for k, v in pairs(wire_expression_types) do
 		if not non_allowed_types[v[1]] then
 			if k == "NORMAL" then k = "NUMBER" end
 			k = upperfirst(k)
@@ -1486,10 +1486,10 @@ registerCallback("postinit",function()
 
 			local function getf(self, ent, key)
 				if IsValid(ent) and key and rawget(enttbls, self.uid) and rawget(enttbls[self.uid], ent) then
-					return enttbls[self.uid][ent][key] or fixDefault( v[2] )
+					return enttbls[self.uid][ent][key] or fixDefault(v[2])
 				end
 
-				return fixDefault( v[2] )
+				return fixDefault(v[2])
 			end
 
 			local function setf(self, ent, key, value)

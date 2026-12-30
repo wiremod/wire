@@ -15,7 +15,7 @@ local function ValidateRequest(initiator, chip)
 		viewRequests[initiator] = nil
 		return false
 	end
-	if not IsValid(chip) or chip:GetClass() ~= "gmod_wire_expression2"or CurTime() > viewRequests[initiator][chip].expiry then -- Invalid chip in request table or expired
+	if not IsValid(chip) or chip:GetClass() ~= "gmod_wire_expression2" or CurTime() > viewRequests[initiator][chip].expiry then -- Invalid chip in request table or expired
 		viewRequests[initiator][chip] = nil
 		return false
 	end
@@ -100,7 +100,7 @@ list.Set("DesktopWindows", "WireExpression2_ViewRequestMenu", {
 
 			mnu:AddOption("Accept Once", function()
 				Derma_Query(
-					"Are you SURE you want "..line.initiator:Nick().." to have complete access to the code in your chip '"..viewRequests[line.initiator][line.chip].name.."'?\nThis means they are able to steal and redistribute it, so you should only do this if you are certain you can trust them",
+					"Are you SURE you want " .. line.initiator:Nick() .. " to have complete access to the code in your chip '" .. viewRequests[line.initiator][line.chip].name .. "'?\nThis means they are able to steal and redistribute it, so you should only do this if you are certain you can trust them",
 					"Confirm",
 					"Yes", function()
 						if ValidateRequest(line.initiator, line.chip) then
@@ -114,7 +114,7 @@ list.Set("DesktopWindows", "WireExpression2_ViewRequestMenu", {
 			end)
 			mnu:AddOption("Accept Always", function()
 				Derma_Query(
-					"Are you SURE you want "..line.initiator:Nick().." to have complete access to the code in your chip '"..viewRequests[line.initiator][line.chip].name.."' for the duration the chip entity exists?\nThis means they are able to steal and redistribute it, as well as view any modifications you make to the chip, so you should only do this if you are certain you can trust them",
+					"Are you SURE you want " .. line.initiator:Nick() .. " to have complete access to the code in your chip '" .. viewRequests[line.initiator][line.chip].name .. "' for the duration the chip entity exists?\nThis means they are able to steal and redistribute it, as well as view any modifications you make to the chip, so you should only do this if you are certain you can trust them",
 					"Confirm",
 					"Yes", function()
 						if ValidateRequest(line.initiator, line.chip) then

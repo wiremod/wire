@@ -4,9 +4,9 @@
 ]]--
 
 local cv_max_transfer_size = CreateConVar("wire_expression2_file_max_size", "1024", { FCVAR_REPLICATED, FCVAR_ARCHIVE }, "Maximum file size in kibibytes.")
-local cv_transfer_max      = CreateConVar("wire_expression2_file_max_queue", "5", { FCVAR_ARCHIVE }, "Maximum number of files that can be queued at once.")
+local cv_transfer_max = CreateConVar("wire_expression2_file_max_queue", "5", { FCVAR_ARCHIVE }, "Maximum number of files that can be queued at once.")
 
-E2Lib.RegisterExtension( "file", true, "Allows reading and writing of files in the player's local data directory." )
+E2Lib.RegisterExtension("file", true, "Allows reading and writing of files in the player's local data directory.")
 
 local ent_IsValid = FindMetaTable("Entity").IsValid
 
@@ -16,11 +16,11 @@ local FILE_TIMEOUT = 2
 local FILE_404 = 3
 local FILE_TRANSFER_ERROR = 4
 
-E2Lib.registerConstant( "FILE_UNKNOWN", FILE_UNKNOWN )
-E2Lib.registerConstant( "FILE_OK", FILE_OK )
-E2Lib.registerConstant( "FILE_TIMEOUT", FILE_TIMEOUT )
-E2Lib.registerConstant( "FILE_404", FILE_404 )
-E2Lib.registerConstant( "FILE_TRANSFER_ERROR", FILE_TRANSFER_ERROR )
+E2Lib.registerConstant("FILE_UNKNOWN", FILE_UNKNOWN)
+E2Lib.registerConstant("FILE_OK", FILE_OK)
+E2Lib.registerConstant("FILE_TIMEOUT", FILE_TIMEOUT)
+E2Lib.registerConstant("FILE_404", FILE_404)
+E2Lib.registerConstant("FILE_TRANSFER_ERROR", FILE_TRANSFER_ERROR)
 
 ---@type table<Player, { name: string, uploading: boolean, uploaded: boolean, data: string, ent: Entity, Stream: table? }[]>
 local uploads = WireLib.RegisterPlayerTable()
@@ -49,7 +49,7 @@ end
 util.AddNetworkString("wire_expression2_request_file")
 local function file_Upload(self, ply, entity, filename)
 	if not file_canUpload(ply) then return self:throw("You've reached the file upload limit!") end
-	if not E2Lib.isValidFileWritePath(filename) then return self:throw("Invalid file name/path: ".. filename) end
+	if not E2Lib.isValidFileWritePath(filename) then return self:throw("Invalid file name/path: " .. filename) end
 
 	local queue = uploads[ply]
 	queue[#queue + 1] = {
@@ -171,7 +171,7 @@ e2function string fileName()
 	return pfile.uploaded and not pfile.uploading and pfile.name or ""
 end
 
-__e2setcost( 10 )
+__e2setcost(10)
 
 [deprecated = "Use the file events instead", nodiscard]
 e2function string fileRead()
@@ -197,11 +197,11 @@ end
 
 __e2setcost(100)
 
-e2function number fileWrite( string filename, string data )
+e2function number fileWrite(string filename, string data)
 	return file_Download(self, self.player, filename, data, false) or -1
 end
 
-e2function number fileAppend( string filename, string data )
+e2function number fileAppend(string filename, string data)
 	return file_Download(self, self.player, filename, data, true) or -1
 end
 
@@ -209,7 +209,7 @@ end
 
 __e2setcost(100)
 
-e2function number fileList( string dir )
+e2function number fileList(string dir)
 	return file_List(self, self.player, self.entity, dir) and 1 or 0
 end
 
@@ -217,7 +217,7 @@ __e2setcost(3)
 
 [nodiscard]
 e2function number fileCanList()
-	return file_canList( self.player ) and 1 or 0
+	return file_canList(self.player) and 1 or 0
 end
 
 [nodiscard]
@@ -248,10 +248,10 @@ end
 
 --- runOnFile event ---
 
-__e2setcost( 5 )
+__e2setcost(5)
 
 [deprecated = "Use the file events instead"]
-e2function void runOnFile( active )
+e2function void runOnFile(active)
 	run_on.file.ents[self.entity] = (active ~= 0)
 end
 
@@ -261,13 +261,13 @@ e2function number fileClk()
 end
 
 [deprecated = "Use the file events instead"]
-e2function number fileClk( string filename )
+e2function number fileClk(string filename)
 	return (self.data.runOnFile and run_on.file.name == filename) and 1 or 0
 end
 
 -- runOnList event ---
 
-__e2setcost( 5 )
+__e2setcost(5)
 
 [deprecated = "Use the file events instead"]
 e2function void runOnList(active)
@@ -280,7 +280,7 @@ e2function number fileListClk()
 end
 
 [deprecated = "Use the file events instead"]
-e2function number fileListClk( string dir )
+e2function number fileListClk(string dir)
 	return (self.data.runOnFileList and run_on.list.dir == dir) and 1 or 0
 end
 
@@ -291,7 +291,7 @@ registerCallback("construct", function(self)
 	downloads[player] = downloads[player] or { last = {} }
 	uploads[player] = uploads[player] or { last = {} }
 	lists[player] = lists[player] or { last = {} }
-end )
+end)
 
 registerCallback("destruct", function(self)
 	local player, entity = self.player, self.entity
@@ -361,7 +361,7 @@ flushFileBuffer = function()
 						net.WriteUInt(0, 32)
 						finished_cb()
 					else
-						net.WriteStream(data, finished_cb, nil, {ply})
+						net.WriteStream(data, finished_cb, nil, { ply })
 					end
 				net.Send(ply)
 			end
@@ -385,9 +385,9 @@ local function file_execute(ply, file, status)
 		queue.last = file
 
 		if status == FILE_OK then
-			ent:ExecuteEvent("fileLoaded", {filename, file.data})
+			ent:ExecuteEvent("fileLoaded", { filename, file.data })
 		else
-			ent:ExecuteEvent("fileErrored", {filename, status})
+			ent:ExecuteEvent("fileErrored", { filename, status })
 		end
 
 		if run_on.file.ents[ent] then
@@ -476,7 +476,7 @@ net.Receive("wire_expression2_file_list", function(_, ply)
 			net.WriteString(queue[1].dir)
 		net.Send(ply)
 	end
-end )
+end)
 
 E2Lib.registerEvent("fileErrored", {
 	{ "FilePath", "s" },
@@ -491,6 +491,6 @@ E2Lib.registerEvent("fileWritten", {
 	{ "Data", "s" }
 })
 E2Lib.registerEvent("fileList", {
-	{ "Path", "s"},
+	{ "Path", "s" },
 	{ "Contents", "r" }
 })

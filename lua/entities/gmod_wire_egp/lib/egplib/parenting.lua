@@ -9,10 +9,10 @@ EGP.HookPostInit(function()
 	hasObject = EGP.HasObject
 end)
 
-local function addUV( v, t ) -- Polygon u v fix
+local function addUV(v, t) -- Polygon u v fix
 	if (v.verticesindex) then
 		local t2 = v[v.verticesindex]
-		for k,v in ipairs( t ) do
+		for k, v in ipairs(t) do
 			t[k].u = t2[k].u
 			t[k].v = t2[k].v
 		end
@@ -20,30 +20,30 @@ local function addUV( v, t ) -- Polygon u v fix
 end
 EGP.ParentingFuncs.addUV = addUV
 
-local function makeArray( v, fakepos )
+local function makeArray(v, fakepos)
 	local ret = {}
 	if isstring(v.verticesindex) then
-		if not fakepos and v["_"..v.verticesindex] then
-			for k,v in ipairs( v["_"..v.verticesindex] ) do
-				ret[#ret+1] = v.x
-				ret[#ret+1] = v.y
+		if not fakepos and v["_" .. v.verticesindex] then
+			for k, v in ipairs(v["_" .. v.verticesindex]) do
+				ret[#ret + 1] = v.x
+				ret[#ret + 1] = v.y
 			end
 		else
-			for k,v in ipairs( v[v.verticesindex] ) do
-				ret[#ret+1] = v.x
-				ret[#ret+1] = v.y
+			for k, v in ipairs(v[v.verticesindex]) do
+				ret[#ret + 1] = v.x
+				ret[#ret + 1] = v.y
 			end
 		end
 	else
 		if fakepos then
-			for k,v2 in ipairs( v.verticesindex ) do
-				ret[#ret+1] = v["_"..v2[1]]
-				ret[#ret+1] = v["_"..v2[2]]
+			for k, v2 in ipairs(v.verticesindex) do
+				ret[#ret + 1] = v["_" .. v2[1]]
+				ret[#ret + 1] = v["_" .. v2[2]]
 			end
 		else
-			for k,v2 in ipairs( v.verticesindex ) do
-				ret[#ret+1] = v[v2[1]]
-				ret[#ret+1] = v[v2[2]]
+			for k, v2 in ipairs(v.verticesindex) do
+				ret[#ret + 1] = v[v2[1]]
+				ret[#ret + 1] = v[v2[2]]
 			end
 		end
 	end
@@ -51,17 +51,17 @@ local function makeArray( v, fakepos )
 end
 EGP.ParentingFuncs.makeArray = makeArray
 
-local function makeTable( v, data )
+local function makeTable(v, data)
 	local ret = {}
 	if isstring(v.verticesindex) then
-		for i=1,#data,2 do
-			ret[#ret+1] = { x = data[i], y = data[i+1] }
+		for i = 1, #data, 2 do
+			ret[#ret + 1] = { x = data[i], y = data[i + 1] }
 		end
 	else
 		local n = 1
-		for k,v in ipairs( v.verticesindex ) do
+		for k, v in ipairs(v.verticesindex) do
 			ret[v[1]] = data[n]
-			ret[v[2]] = data[n+1]
+			ret[v[2]] = data[n + 1]
 			n = n + 2
 		end
 	end
@@ -69,14 +69,14 @@ local function makeTable( v, data )
 end
 EGP.ParentingFuncs.makeTable = makeTable
 
-local function getCenter( data )
+local function getCenter(data)
 	local centerx, centery = 0, 0
 	local n = #data
-	for i=1, n, 2 do
+	for i = 1, n, 2 do
 		centerx = centerx + data[i]
-		centery = centery + data[i+1]
+		centery = centery + data[i + 1]
 	end
-	return centerx / (n/2), centery / (n/2)
+	return centerx / (n / 2), centery / (n / 2)
 end
 EGP.ParentingFuncs.getCenter = getCenter
 
@@ -108,7 +108,7 @@ local function GetGlobalPos(self, Ent, index)
 			if obj.parent == -1 then -- Object is parented to the cursor
 				local x, y = 0, 0
 				if CLIENT then
-					local xy = EGP:EGPCursor( Ent, LocalPlayer() )
+					local xy = EGP:EGPCursor(Ent, LocalPlayer())
 					x, y = xy[1], xy[2]
 				end
 
@@ -160,15 +160,15 @@ EGP.GetGlobalVertices = getGlobalVertices
 -- Parenting functions
 --------------------------------------------------------
 
-function EGP:AddParentIndexes( v )
+function EGP:AddParentIndexes(v)
 	if (v.verticesindex) then
 		-- Copy original positions
 		if isstring(v.verticesindex) then
-			v["_"..v.verticesindex] = table.Copy( v[v.verticesindex] )
+			v["_" .. v.verticesindex] = table.Copy(v[v.verticesindex])
 		else
-			for k,v2 in ipairs( v.verticesindex ) do
-				v["_"..v2[1]] = v[v2[1]]
-				v["_"..v2[2]] = v[v2[2]]
+			for k, v2 in ipairs(v.verticesindex) do
+				v["_" .. v2[1]] = v[v2[1]]
+				v["_" .. v2[2]] = v[v2[2]]
 			end
 		end
 	end
@@ -178,25 +178,25 @@ function EGP:AddParentIndexes( v )
 	v.IsParented = true
 end
 
-local function GetChildren( Ent, Obj )
+local function GetChildren(Ent, Obj)
 	local ret = {}
-	for k,v in ipairs( Ent.RenderTable ) do
+	for k, v in ipairs(Ent.RenderTable) do
 		if (v.parent == Obj.index) then
-			ret[#ret+1] = v
+			ret[#ret + 1] = v
 		end
 	end
 	return ret
 end
 
-local function CheckParents( Ent, Obj, parentindex, checked )
+local function CheckParents(Ent, Obj, parentindex, checked)
 	if (Obj.index == parentindex) then
 		return false
 	end
 	if (not checked[Obj.index]) then
 		checked[Obj.index] = true
 		local ret = true
-		for k,v in ipairs( GetChildren( Ent, Obj )) do
-			if (not CheckParents( Ent, v, parentindex, checked )) then
+		for k, v in ipairs(GetChildren(Ent, Obj)) do
+			if (not CheckParents(Ent, v, parentindex, checked)) then
 				ret = false
 				break
 			end
@@ -206,7 +206,7 @@ local function CheckParents( Ent, Obj, parentindex, checked )
 	return false
 end
 
-function EGP:SetParent( Ent, index, parentindex )
+function EGP:SetParent(Ent, index, parentindex)
 	local bool, v
 	if isnumber(index) then
 		bool, _, v = hasObject(Ent, index)
@@ -223,16 +223,16 @@ function EGP:SetParent( Ent, index, parentindex )
 				bool, parentindex = parentindex ~= nil, parentindex.index
 			end
 			if (bool) then
-				EGP:AddParentIndexes( v )
+				EGP:AddParentIndexes(v)
 
-				if (SERVER) then parentindex = math.Clamp(parentindex,1,EGP.ConVars.MaxObjects:GetInt()) end
+				if (SERVER) then parentindex = math.Clamp(parentindex, 1, EGP.ConVars.MaxObjects:GetInt()) end
 
 				-- If it's already parented to that object
 				if (v.parent and v.parent == parentindex) then return false end
 				-- If the user is trying to parent it to itself
 				if (v.parent and v.parent == v.index) then return false end
 				-- If the user is trying to create a circle of parents, causing an infinite loop
-				if (not CheckParents( Ent, v, parentindex, {} )) then return false end
+				if (not CheckParents(Ent, v, parentindex, {})) then return false end
 
 				if v:Set("parent", parentindex) then return true, v end
 			end
@@ -240,15 +240,15 @@ function EGP:SetParent( Ent, index, parentindex )
 	end
 end
 
-function EGP:RemoveParentIndexes( v, hasVertices )
+function EGP:RemoveParentIndexes(v, hasVertices)
 	if (hasVertices) then
 		-- Remove original positions
 		if isstring(v.verticesindex) then
-			v["_"..v.verticesindex] = nil
+			v["_" .. v.verticesindex] = nil
 		else
-			for k,v2 in ipairs( v.verticesindex ) do
-				v["_"..v2[1]] = nil
-				v["_"..v2[2]] = nil
+			for k, v2 in ipairs(v.verticesindex) do
+				v["_" .. v2[1]] = nil
+				v["_" .. v2[2]] = nil
 			end
 		end
 	end
@@ -258,7 +258,7 @@ function EGP:RemoveParentIndexes( v, hasVertices )
 	v.IsParented = nil
 end
 
-function EGP:UnParent( Ent, index )
+function EGP:UnParent(Ent, index)
 	local bool, v = false
 	if isnumber(index) then
 		bool, _, v = hasObject(Ent, index)
@@ -268,8 +268,8 @@ function EGP:UnParent( Ent, index )
 		index = v.index
 	end
 	if (bool) then
-		local hasVertices, data = EGP:GetGlobalPos( Ent, index )
-		EGP:RemoveParentIndexes( v, hasVertices )
+		local hasVertices, data = EGP:GetGlobalPos(Ent, index)
+		EGP:RemoveParentIndexes(v, hasVertices)
 
 		if (not v.parent or v.parent == 0) then return false end
 

@@ -1,32 +1,32 @@
 -- these upvalues (locals in an enclosing scope) are faster to access than globals.
-local math   = math
-local abs    = math.abs
+local math = math
+local abs = math.abs
 local random = math.random
-local pi     = math.pi
-local inf    = math.huge
-local nan    = 0 / 0
+local pi = math.pi
+local inf = math.huge
+local nan = 0 / 0
 
-local exp    = math.exp
-local frexp  = math.frexp
-local log    = math.log
-local log10  = math.log10
-local sqrt   = math.sqrt
+local exp = math.exp
+local frexp = math.frexp
+local log = math.log
+local log10 = math.log10
+local sqrt = math.sqrt
 
-local floor  = math.floor
-local ceil   = math.ceil
+local floor = math.floor
+local ceil = math.ceil
 
-local sin    = math.sin
-local cos    = math.cos
-local tan    = math.tan
+local sin = math.sin
+local cos = math.cos
+local tan = math.tan
 
-local acos   = math.acos
-local asin   = math.asin
-local atan   = math.atan
-local atan2  = math.atan2
+local acos = math.acos
+local asin = math.asin
+local atan = math.atan
+local atan2 = math.atan2
 
-local sinh   = math.sinh
-local cosh   = math.cosh
-local tanh   = math.tanh
+local sinh = math.sinh
+local cosh = math.cosh
+local tanh = math.tanh
 
 --[[************************************************************************]]--
 --  Numeric support
@@ -44,7 +44,7 @@ registerType("normal", "n", 0,
 E2Lib.registerConstant("PI", pi)
 E2Lib.registerConstant("INF", inf)
 E2Lib.registerConstant("E", exp(1))
-E2Lib.registerConstant("PHI", (1+sqrt(5))/2)
+E2Lib.registerConstant("PHI", (1 + sqrt(5)) / 2)
 E2Lib.registerConstant("TAU", math.pi * 2)
 
 --[[************************************************************************]]--
@@ -250,7 +250,7 @@ end
 
 [nodiscard]
 e2function number clamp(number n, number low, number high)
-	return min( max(n, low), high )
+	return min(max(n, low), high)
 end
 
 [nodiscard]
@@ -464,7 +464,7 @@ end
 
 [nodiscard]
 e2function number sech(number n)
-	return 1/cosh(n)
+	return 1 / cosh(n)
 end
 
 [nodiscard]
@@ -474,7 +474,7 @@ end
 
 [nodiscard]
 e2function number csch(number n)
-	return 1/sinh(n)
+	return 1 / sinh(n)
 end
 
 [nodiscard]
@@ -484,7 +484,7 @@ end
 
 [nodiscard]
 e2function number coth(number n)
-	return 1/tanh(n)
+	return 1 / tanh(n)
 end
 
 [nodiscard]
@@ -509,7 +509,7 @@ end
 
 [nodiscard]
 e2function number secr(number n)
-	return 1/cos(n)
+	return 1 / cos(n)
 end
 
 [nodiscard]
@@ -519,7 +519,7 @@ end
 
 [nodiscard]
 e2function number cscr(number n)
-	return 1/sin(n)
+	return 1 / sin(n)
 end
 
 [nodiscard]
@@ -529,7 +529,7 @@ end
 
 [nodiscard]
 e2function number cotr(number n)
-	return 1/tan(n)
+	return 1 / tan(n)
 end
 
 [nodiscard]
@@ -539,7 +539,7 @@ end
 
 [nodiscard]
 e2function number sechr(number n)
-	return 1/cosh(n)
+	return 1 / cosh(n)
 end
 
 [nodiscard]
@@ -549,7 +549,7 @@ end
 
 [nodiscard]
 e2function number cschr(number n)
-	return 1/sinh(n)
+	return 1 / sinh(n)
 end
 
 [nodiscard]
@@ -559,7 +559,7 @@ end
 
 [nodiscard]
 e2function number cothr(number n)
-	return 1/tanh(n)
+	return 1 / tanh(n)
 end
 
 --[[************************************************************************]]--

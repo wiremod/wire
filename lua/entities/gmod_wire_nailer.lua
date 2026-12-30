@@ -1,20 +1,20 @@
 AddCSLuaFile()
-DEFINE_BASECLASS( "base_wire_entity" )
-ENT.PrintName       = "Wire Nailer"
+DEFINE_BASECLASS("base_wire_entity")
+ENT.PrintName = "Wire Nailer"
 ENT.WantsTranslucency = true
-ENT.WireDebugName	= "Nailer"
+ENT.WireDebugName = "Nailer"
 
 function ENT:SetupDataTables()
-	self:NetworkVar( "Float", 0, "BeamLength" )
-	self:NetworkVar( "Bool",  0, "ShowBeam" )
+	self:NetworkVar("Float", 0, "BeamLength")
+	self:NetworkVar("Bool", 0, "ShowBeam")
 end
 
 if CLIENT then return end -- No more client
 
 function ENT:Initialize()
-	self:PhysicsInit( SOLID_VPHYSICS )
-	self:SetMoveType( MOVETYPE_VPHYSICS )
-	self:SetSolid( SOLID_VPHYSICS )
+	self:PhysicsInit(SOLID_VPHYSICS)
+	self:SetMoveType(MOVETYPE_VPHYSICS)
+	self:SetSolid(SOLID_VPHYSICS)
 	self.Inputs = WireLib.CreateInputs(self, { "Weld", "Axis", "Ballsocket" })
 	self:SetBeamLength(2048)
 end
@@ -34,7 +34,7 @@ function ENT:CanNail(trace)
 	-- The nailer tool no longer exists, but we ask for permission under its name anyway
 	local ply = self:GetPlayer()
 	if not ply:IsValid() then return false end
-	if not WireLib.CanTool(ply, trace.Entity, "nailer" ) then return false end
+	if not WireLib.CanTool(ply, trace.Entity, "nailer") then return false end
 	return true
 end
 
@@ -43,24 +43,24 @@ function ENT:TriggerInput(name, value)
 
 	local up = self:GetUp()
 
-	local trace1 = util.TraceLine( {
+	local trace1 = util.TraceLine({
 		start = self:GetPos(),
 		endpos = self:GetPos() + up * self:GetBeamLength(),
 		filter = { self }
-	} )
+	})
 
-	if not self:CanNail( trace1 ) then return end
+	if not self:CanNail(trace1) then return end
 
-	local trace2 = util.TraceLine( {
+	local trace2 = util.TraceLine({
 		start = trace1.HitPos,
 		endpos = trace1.HitPos + up * 50,
 		filter = { trace1.Entity, self }
-	} )
+	})
 
-	if not self:CanNail( trace2 ) then return end
+	if not self:CanNail(trace2) then return end
 
 	if name == "Weld" then
-		constraint.Weld( 	trace1.Entity,
+		constraint.Weld(trace1.Entity,
 							trace2.Entity,
 							trace1.PhysicsBone,
 							trace2.PhysicsBone,
@@ -69,12 +69,12 @@ function ENT:TriggerInput(name, value)
 	elseif name == "Axis" then
 		local phys1 = trace1.Entity:GetPhysicsObject()
 		local phys2 = trace2.Entity:GetPhysicsObject()
-		if not IsValid( phys1 ) or not IsValid( phys2 ) then return end
+		if not IsValid(phys1) or not IsValid(phys2) then return end
 
-		local LPos1 = phys1:WorldToLocal( trace2.HitPos + trace2.HitNormal )
-		local LPos2 = phys2:WorldToLocal( trace2.HitPos )
+		local LPos1 = phys1:WorldToLocal(trace2.HitPos + trace2.HitNormal)
+		local LPos2 = phys2:WorldToLocal(trace2.HitPos)
 
-		constraint.Axis(	trace1.Entity,
+		constraint.Axis(trace1.Entity,
 							trace2.Entity,
 							trace1.PhysicsBone,
 							trace2.PhysicsBone,
@@ -82,7 +82,7 @@ function ENT:TriggerInput(name, value)
 							self.Flim
 						)
 	elseif name == "Ballsocket" then
-		constraint.Ballsocket(	trace1.Entity,
+		constraint.Ballsocket(trace1.Entity,
 								trace2.Entity,
 								trace1.PhysicsBone,
 								trace2.PhysicsBone,
@@ -93,18 +93,18 @@ function ENT:TriggerInput(name, value)
 
 	-- effect on weld (tomb332)
 	local effectdata = EffectData()
-		effectdata:SetOrigin( trace2.HitPos )
-		effectdata:SetNormal( trace1.HitNormal )
-		effectdata:SetMagnitude( 5 )
-		effectdata:SetScale( 1 )
-		effectdata:SetRadius( 10 )
-	util.Effect( "Sparks", effectdata, false, true )
+		effectdata:SetOrigin(trace2.HitPos)
+		effectdata:SetNormal(trace1.HitNormal)
+		effectdata:SetMagnitude(5)
+		effectdata:SetScale(1)
+		effectdata:SetRadius(10)
+	util.Effect("Sparks", effectdata, false, true)
 end
 
 function ENT:ShowOutput()
-	self:SetOverlayText(string.format( "Range: %s\nForce limit: %s", math.Round(self:GetBeamLength(),2), math.Round(self.Flim,2) ))
+	self:SetOverlayText(string.format("Range: %s\nForce limit: %s", math.Round(self:GetBeamLength(), 2), math.Round(self.Flim, 2)))
 end
 
-WireLib.AddInputAlias( "A", "Weld" )
+WireLib.AddInputAlias("A", "Weld")
 
 duplicator.RegisterEntityClass("gmod_wire_nailer", WireLib.MakeWireEnt, "Data", "Flim", "Range", "ShowBeam")

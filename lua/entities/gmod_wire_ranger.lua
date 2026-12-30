@@ -66,7 +66,7 @@ function ENT:Setup(range, default_zero, show_beam, ignore_world, trace_water, ou
 	end
 
 	if out_vel then
-		add("Vel", "VECTOR", "Vel X","NORMAL", "Vel Y", "NORMAL", "Vel Z", "NORMAL")
+		add("Vel", "VECTOR", "Vel X", "NORMAL", "Vel Y", "NORMAL", "Vel Z", "NORMAL")
 	end
 
 	if out_ang then
@@ -74,7 +74,7 @@ function ENT:Setup(range, default_zero, show_beam, ignore_world, trace_water, ou
 	end
 
 	if out_col then
-		add("Col RGB", "VECTOR", "Col R","NORMAL", "Col G", "NORMAL", "Col B", "NORMAL", "Col A", "NORMAL")
+		add("Col RGB", "VECTOR", "Col R", "NORMAL", "Col G", "NORMAL", "Col B", "NORMAL", "Col A", "NORMAL")
 	end
 
 	if out_val then

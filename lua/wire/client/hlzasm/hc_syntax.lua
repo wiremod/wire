@@ -7,37 +7,37 @@
 
 -- Syntax lookup for vector definitions
 local VectorSyntax = {
-	FLOAT    = { {} },
-	SCALAR   = { {} },
-	VECTOR1F = { {"x"} },
-	VECTOR2F = { {"x"},{"y"} },
-	VECTOR3F = { {"x"},{"y"},{"z"} },
-	VECTOR4F = { {"x"},{"y"},{"z"},{"w"} },
-	VEC1F    = { {"x"} },
-	VEC2F    = { {"x"},{"y"} },
-	VEC3F    = { {"x"},{"y"},{"z"} },
-	VEC4F    = { {"x"},{"y"},{"z"},{"w"} },
-	UV       = { {"x","u"},{"y","v"} },
-	COLOR    = { {"x","r"},{"y","g"},{"z","b"},{"w","a"} },
-	MATRIX   = {},
+	FLOAT = { {} },
+	SCALAR = { {} },
+	VECTOR1F = { { "x" } },
+	VECTOR2F = { { "x" }, { "y" } },
+	VECTOR3F = { { "x" }, { "y" }, { "z" } },
+	VECTOR4F = { { "x" }, { "y" }, { "z" }, { "w" } },
+	VEC1F = { { "x" } },
+	VEC2F = { { "x" }, { "y" } },
+	VEC3F = { { "x" }, { "y" }, { "z" } },
+	VEC4F = { { "x" }, { "y" }, { "z" }, { "w" } },
+	UV = { { "x", "u" }, { "y", "v" } },
+	COLOR = { { "x", "r" }, { "y", "g" }, { "z", "b" }, { "w", "a" } },
+	MATRIX = {},
 }
-for i=0,15 do VectorSyntax.MATRIX[i+1] = {tostring(i)} end
+for i = 0, 15 do VectorSyntax.MATRIX[i + 1] = { tostring(i) } end
 
 
 
 
 --------------------------------------------------------------------------------
 -- Compile an opcode (called after if self:MatchToken(TOKEN.OPCODE))
-function HCOMP:Opcode() local TOKEN,TOKENSET = self.TOKEN,self.TOKENSET
+function HCOMP:Opcode() local TOKEN, TOKENSET = self.TOKEN, self.TOKENSET
 	local opcodeName = self.TokenData
 	local opcodeNo = self.OpcodeNumber[self.TokenData]
 	local operandCount = self.OperandCount[opcodeNo]
 	-- Check if opcode is obsolete or old
 	if self.OpcodeObsolete[opcodeName] then
-		self:Warning("Instruction \""..opcodeName.."\" is obsolete")
+		self:Warning("Instruction \"" .. opcodeName .. "\" is obsolete")
 	end
 	if self.OpcodeOld[opcodeName] then
-		self:Warning("Mnemonic \""..opcodeName.."\" is an old mnemonic for this instruction. Please use the newer mnemonic \""..self.OpcodeOld[opcodeName].."\".")
+		self:Warning("Mnemonic \"" .. opcodeName .. "\" is an old mnemonic for this instruction. Please use the newer mnemonic \"" .. self.OpcodeOld[opcodeName] .. "\".")
 	end
 
 	-- Create leaf
@@ -46,9 +46,9 @@ function HCOMP:Opcode() local TOKEN,TOKENSET = self.TOKEN,self.TOKENSET
 	opcodeLeaf.ExplictAssign = true
 
 	-- Parse operands
-	for i=1,operandCount do
-		local segmentOffset,constantValue,expressionLeaf
-		local isMemoryReference,useSpecialMemorySyntax
+	for i = 1, operandCount do
+		local segmentOffset, constantValue, expressionLeaf
+		local isMemoryReference, useSpecialMemorySyntax
 
 		-- Check if it's a special memory reference ([<...>])
 		if self:MatchToken(TOKEN.LSUBSCR) then
@@ -84,7 +84,7 @@ function HCOMP:Opcode() local TOKEN,TOKENSET = self.TOKEN,self.TOKENSET
 		end
 
 		-- Parse operand expression (use previous result if previous const wasnt related to seg offset)
-		local c,v,e = self:ConstantExpression()
+		local c, v, e = self:ConstantExpression()
 		if c then -- Constant value
 			if v
 			then constantValue = v -- Exact value
@@ -142,11 +142,11 @@ function HCOMP:Opcode() local TOKEN,TOKENSET = self.TOKEN,self.TOKENSET
 						local segment = segmentOffset
 
 						-- Convert segment register index to register index
-						if (segment >= 1) and (segment <= 8)  then expressionLeaf.Register = segment + 15 end
+						if (segment >= 1) and (segment <= 8) then expressionLeaf.Register = segment + 15 end
 						if (segment >= 9) and (segment <= 16) then expressionLeaf.Register = segment - 8 end
 
 						-- Convert register index to segment register index
-						if (register >= 1)  and (register <= 8)  then segmentOffset = register + 8 end
+						if (register >= 1) and (register <= 8) then segmentOffset = register + 8 end
 						if (register >= 16) and (register <= 23) then segmentOffset = register - 15 end
 					end
 					opcodeLeaf.Operands[i] = { Register = expressionLeaf.Register, Segment = segmentOffset }
@@ -154,7 +154,7 @@ function HCOMP:Opcode() local TOKEN,TOKENSET = self.TOKEN,self.TOKENSET
 					if segmentOffset then
 						opcodeLeaf.Operands[i] = self:NewLeaf()
 						opcodeLeaf.Operands[i].Opcode = "add"
-						opcodeLeaf.Operands[i].Operands[1] = { Register = segmentOffset+15 }
+						opcodeLeaf.Operands[i].Operands[1] = { Register = segmentOffset + 15 }
 						opcodeLeaf.Operands[i].Operands[2] = expressionLeaf
 					else
 						opcodeLeaf.Operands[i] = expressionLeaf
@@ -226,14 +226,14 @@ function HCOMP:BlockStart(blockType)
 		self.SpecialLeaf = {}
 
 		-- Create busy registers list
-		self.BusyRegisters = { false,false,false,false,false,false,true,true }
+		self.BusyRegisters = { false, false, false, false, false, false, true, true }
 		self.RegisterIdentities = {} -- holds register vars with the identity as key and value as index in busyregisters
-		for i=#self.BusyRegisters,128 do -- Allows R0-R31 and segment registers to be used, but only if ZAPPED beforehand
+		for i = #self.BusyRegisters, 128 do -- Allows R0-R31 and segment registers to be used, but only if ZAPPED beforehand
 			self.BusyRegisters[i] = true
 		end
 		if self.Settings.AutoBusyRegisters then
-			for _,range in ipairs(self.Settings.AutoBusyRegisterRanges) do
-				for i=range[2],range[3] do
+			for _, range in ipairs(self.Settings.AutoBusyRegisterRanges) do
+				for i = range[2], range[3] do
 					if self.RegisterName[i] ~= 'N/A' then
 						self.BusyRegisters[i] = range[1]
 					end
@@ -263,7 +263,7 @@ function HCOMP:BlockStart(blockType)
 		self.CurrentStepLeaf = nil
 	end
 
-	self.SpecialLeaf[#self.SpecialLeaf+1] = {
+	self.SpecialLeaf[#self.SpecialLeaf + 1] = {
 		Break = breakLeaf,
 		Continue = continueLeaf,
 		JumpBack = self:NewLeaf(),
@@ -278,7 +278,7 @@ function HCOMP:BlockStart(blockType)
 	end
 
 	-- Push block type
-	table.insert(self.BlockType,blockType or "FUNCTION")
+	table.insert(self.BlockType, blockType or "FUNCTION")
 	self.BlockDepth = self.BlockDepth + 1
 end
 
@@ -301,10 +301,10 @@ function HCOMP:BlockEnd()
 
 	-- Pop current continue leaf if required
 	if self.CurrentContinueLeaf == self.SpecialLeaf[#self.SpecialLeaf].Continue then
-		if self.SpecialLeaf[#self.SpecialLeaf-1] then
-			self.CurrentContinueLeaf = self.SpecialLeaf[#self.SpecialLeaf-1].Continue
-			self.CurrentBreakLeaf = self.SpecialLeaf[#self.SpecialLeaf-1].Break
-			self.CurrentStepLeaf = self.SpecialLeaf[#self.SpecialLeaf-1].Step
+		if self.SpecialLeaf[#self.SpecialLeaf - 1] then
+			self.CurrentContinueLeaf = self.SpecialLeaf[#self.SpecialLeaf - 1].Continue
+			self.CurrentBreakLeaf = self.SpecialLeaf[#self.SpecialLeaf - 1].Break
+			self.CurrentStepLeaf = self.SpecialLeaf[#self.SpecialLeaf - 1].Step
 		else
 			self.CurrentContinueLeaf = nil
 			self.CurrentBreakLeaf = nil
@@ -346,14 +346,14 @@ function HCOMP:BlockEnd()
 		end
 
 		-- Write down strings table
-		for string,leaf in pairs(self.StringsTable) do
+		for string, leaf in pairs(self.StringsTable) do
 			self:AddLeafToTail(leaf)
 		end
 		self.StringsTable = nil
 
 		-- Add local labels to lookup list
-		for labelName,labelData in pairs(self.LocalLabels) do
-			self.DebugInfo.Labels["local."..labelName] = { StackOffset = labelData.StackOffset }
+		for labelName, labelData in pairs(self.LocalLabels) do
+			self.DebugInfo.Labels["local." .. labelName] = { StackOffset = labelData.StackOffset }
 		end
 
 		self.LocalLabels = nil
@@ -431,7 +431,7 @@ function HCOMP:ParseElse(parentBlockExists)
 			-- Special marker that means that ending this block ends ELSE block early too
 			self.SpecialLeaf[#self.SpecialLeaf].EndPreviousBlock = true
 			-- Special marker that means that ending ELSE block ends previous one too
-			self.SpecialLeaf[#self.SpecialLeaf-1].EndPreviousBlock = parentBlockExists
+			self.SpecialLeaf[#self.SpecialLeaf - 1].EndPreviousBlock = parentBlockExists
 		end
 	end
 end
@@ -440,7 +440,7 @@ end
 --------------------------------------------------------------------------------
 function HCOMP:DeclareRegisterVariable()
 	if self.BlockDepth > 0 then
-		for reg=1,#self.BusyRegisters do
+		for reg = 1, #self.BusyRegisters do
 			if not self.BusyRegisters[reg] then
 				self.BusyRegisters[reg] = true
 				return reg
@@ -455,8 +455,8 @@ end
 
 --------------------------------------------------------------------------------
 -- Compile a variable/function. Returns corresponding labels
-function HCOMP:DefineVariable(isFunctionParam,isForwardDecl,isRegisterDecl,isStructMember) local TOKEN,TOKENSET = self.TOKEN,self.TOKENSET
-	local varType,varSize,isStruct
+function HCOMP:DefineVariable(isFunctionParam, isForwardDecl, isRegisterDecl, isStructMember) local TOKEN, TOKENSET = self.TOKEN, self.TOKENSET
+	local varType, varSize, isStruct
 	if self:MatchToken(TOKEN.IDENT) then -- Define structure
 		varType = self.TokenData
 		varSize = 0 -- Depends on pointer level
@@ -498,10 +498,10 @@ function HCOMP:DefineVariable(isFunctionParam,isForwardDecl,isRegisterDecl,isStr
 					pointerLevel = 1
 				end
 			else
-				local c,v = self:ConstantExpression(true) -- need precise value here, no ptrs allowed
+				local c, v = self:ConstantExpression(true) -- need precise value here, no ptrs allowed
 				if c then
 					if not arraySize then arraySize = {} end
-					arraySize[#arraySize+1] = v
+					arraySize[#arraySize + 1] = v
 				else
 					self:Error("Array size must be constant")
 				end
@@ -513,13 +513,13 @@ function HCOMP:DefineVariable(isFunctionParam,isForwardDecl,isRegisterDecl,isStr
 		-- Calculate size of array
 		local bytesArraySize
 		if arraySize then
-			for k,v in pairs(arraySize) do
-				bytesArraySize = (bytesArraySize or 0) + v*varSize
+			for k, v in pairs(arraySize) do
+				bytesArraySize = (bytesArraySize or 0) + v * varSize
 			end
 		end
 
 		-- Add to global list
-		table.insert(labelsList,{ Name = varName, Type = varType, PtrLevel = pointerLevel, Size = bytesArraySize or varSize })
+		table.insert(labelsList, { Name = varName, Type = varType, PtrLevel = pointerLevel, Size = bytesArraySize or varSize })
 
 		if not isStructMember then -- Do not define struct members
 			if self:MatchToken(TOKEN.LPAREN) then -- Define function
@@ -546,7 +546,7 @@ function HCOMP:DefineVariable(isFunctionParam,isForwardDecl,isRegisterDecl,isStr
 				self.CurrentToken = self.CurrentToken + ptrlevel -- return to present.
 				self:MatchToken(TOKEN.IDENT)
 				local funcName = self.TokenData
-				self.CurFunction = {Name = funcName, ReturnType = returnType, ReturnPtrLevel = ptrlevel}
+				self.CurFunction = { Name = funcName, ReturnType = returnType, ReturnPtrLevel = ptrlevel }
 				self:NextToken()
 				label.Type = "Pointer"
 				label.Defined = true
@@ -561,41 +561,41 @@ function HCOMP:DefineVariable(isFunctionParam,isForwardDecl,isRegisterDecl,isStr
 				self:AddLeafToTail(label.Leaf) --isInlined
 
 				-- Define a function
-				local _,functionVariables = nil,{}
+				local _, functionVariables = nil, {}
 
 				self:BlockStart()
 				if not self:MatchToken(TOKEN.RPAREN) then
-					_,functionVariables = self:DefineVariable(true)
+					_, functionVariables = self:DefineVariable(true)
 					self:ExpectToken(TOKEN.RPAREN)
 
 					-- Add comments about function into assembly listing
 					if self.Settings.GenerateComments then
-						for i=1,#functionVariables do
-							label.Leaf.Comment = (label.Leaf.Comment or "")..(functionVariables[i].Name)
-							if i < #functionVariables then label.Leaf.Comment = label.Leaf.Comment.."," end
+						for i = 1, #functionVariables do
+							label.Leaf.Comment = (label.Leaf.Comment or "") .. (functionVariables[i].Name)
+							if i < #functionVariables then label.Leaf.Comment = label.Leaf.Comment .. "," end
 						end
 					end
 				end
 
 				-- Forward declaration, mess up label name
 				if isForwardDecl then
-					local newName = label.Name.."@"
-					for i=1,#functionVariables do
-						newName = newName..functionVariables[i].Name..functionVariables[i].Type
+					local newName = label.Name .. "@"
+					for i = 1, #functionVariables do
+						newName = newName .. functionVariables[i].Name .. functionVariables[i].Type
 						if i < #functionVariables then
-							newName = newName.."_"
+							newName = newName .. "_"
 						end
 					end
-					self:RedefineLabel(label.Name,newName)
+					self:RedefineLabel(label.Name, newName)
 				end
 
 				-- Generate comment if required
-				if self.Settings.GenerateComments then label.Leaf.Comment = varName.."("..(label.Leaf.Comment or "")..")" end
+				if self.Settings.GenerateComments then label.Leaf.Comment = varName .. "(" .. (label.Leaf.Comment or "") .. ")" end
 				self:ExpectToken(TOKEN.LBRACKET)
-				return true,functionVariables,varName,varType,pointerLevel
+				return true, functionVariables, varName, varType, pointerLevel
 			else -- Define variable
 				-- Check if there's an initializer
-				local initializerLeaves,initializerValues
+				local initializerLeaves, initializerValues
 				if self:MatchToken(TOKEN.EQUAL) then
 					if not self.LocalLabels then -- Check rules for global init
 						if self:MatchToken(TOKEN.LBRACKET) then -- Array initializer
@@ -603,17 +603,17 @@ function HCOMP:DefineVariable(isFunctionParam,isForwardDecl,isRegisterDecl,isStr
 
 							initializerValues = {}
 							while not self:MatchToken(TOKEN.RBRACKET) do
-								local c,v = self:ConstantExpression(true)
+								local c, v = self:ConstantExpression(true)
 								if not c
 								then self:Error("Cannot have expressions in global initializers")
-								else table.insert(initializerValues,v)
+								else table.insert(initializerValues, v)
 								end
 								self:MatchToken(TOKEN.COMMA)
 							end
 						else -- Single initializer
 							if bytesArraySize then self:Error("Cannot initialize value: is an array") end
 
-							local c,v = self:ConstantExpression(true)
+							local c, v = self:ConstantExpression(true)
 							if not c then
 								--              initializerLeaves = { self:Expression() }
 								self:Error("Cannot have expressions in global initializers")
@@ -627,7 +627,7 @@ function HCOMP:DefineVariable(isFunctionParam,isForwardDecl,isRegisterDecl,isStr
 
 							initializerLeaves = {}
 							while not self:MatchToken(TOKEN.RBRACKET) do
-								table.insert(initializerLeaves,self:Expression())
+								table.insert(initializerLeaves, self:Expression())
 								self:MatchToken(TOKEN.COMMA)
 							end
 
@@ -643,7 +643,7 @@ function HCOMP:DefineVariable(isFunctionParam,isForwardDecl,isRegisterDecl,isStr
 
 				-- Define a variable
 				if self.LocalLabels then -- check if var is local
-					local label = self:DefineLabel(varName,true)
+					local label = self:DefineLabel(varName, true)
 
 					if isRegisterDecl then
 						label.Type = "Register"
@@ -685,18 +685,18 @@ function HCOMP:DefineVariable(isFunctionParam,isForwardDecl,isRegisterDecl,isStr
 						end
 					else
 						if initializerLeaves then
-							for i=1,#initializerLeaves do -- FIXME: find a nicer way to initialize
+							for i = 1, #initializerLeaves do -- FIXME: find a nicer way to initialize
 								local movLeaf = self:NewLeaf()
 								movLeaf.Opcode = "mov"
-								movLeaf.Operands[1] = { Stack = label.StackOffset+i-1 }
+								movLeaf.Operands[1] = { Stack = label.StackOffset + i - 1 }
 								movLeaf.Operands[2] = initializerLeaves[i]
 								movLeaf.ExplictAssign = true
 								self:AddLeafToTail(movLeaf)
 							end
-							for i=#initializerLeaves+1,bytesArraySize or 1 do
+							for i = #initializerLeaves + 1, bytesArraySize or 1 do
 								local movLeaf = self:NewLeaf()
 								movLeaf.Opcode = "mov"
-								movLeaf.Operands[1] = { Stack = label.StackOffset+i-1 }
+								movLeaf.Operands[1] = { Stack = label.StackOffset + i - 1 }
 								movLeaf.Operands[2] = { Constant = 0 }
 								movLeaf.ExplictAssign = true
 								self:AddLeafToTail(movLeaf)
@@ -741,9 +741,9 @@ function HCOMP:DefineVariable(isFunctionParam,isForwardDecl,isRegisterDecl,isStr
 		end
 
 		if not self:MatchToken(TOKEN.COMMA) then
-			return true,labelsList
+			return true, labelsList
 		else --int x, char y, float z
-			local nextToken,structName = self:PeekToken(0,true)
+			local nextToken, structName = self:PeekToken(0, true)
 			if (nextToken == TOKEN.IDENT) and (self.Structs[structName]) then
 				self:MatchToken(TOKEN.IDENT)
 				local structData = self.Structs[structName]
@@ -763,12 +763,12 @@ end
 
 --------------------------------------------------------------------------------
 -- Compile a single statement
-function HCOMP:Statement() local TOKEN,TOKENSET = self.TOKEN,self.TOKENSET
+function HCOMP:Statement() local TOKEN, TOKENSET = self.TOKEN, self.TOKENSET
 	-- Parse code for absolute labels and define (LABEL:)
 	if self.CurrentToken == 1 then
-	while not(self:MatchToken(TOKEN.EOF)) do
+	while not (self:MatchToken(TOKEN.EOF)) do
 			if self:MatchToken(TOKEN.IDENT) then
-				if(self:PeekToken() == TOKEN.DCOLON) then
+				if (self:PeekToken() == TOKEN.DCOLON) then
 					local label = self:DefineLabel(self.TokenData)
 					label.Type = "Pointer"
 					label.Defined = true
@@ -800,7 +800,7 @@ function HCOMP:Statement() local TOKEN,TOKENSET = self.TOKEN,self.TOKENSET
 			self.InlineFunctionCode = {}
 		end
 
-		local isDefined,variableList,functionName,returnType,returnPtrLevel = self:DefineVariable(false,forwardFunction,registerValue)
+		local isDefined, variableList, functionName, returnType, returnPtrLevel = self:DefineVariable(false, forwardFunction, registerValue)
 		if isDefined then
 			if functionName then
 				self.Functions[functionName] = {
@@ -832,7 +832,7 @@ function HCOMP:Statement() local TOKEN,TOKENSET = self.TOKEN,self.TOKENSET
 	end
 
 	-- Peek structure definition
-	local nextToken,structName = self:PeekToken(0,true)
+	local nextToken, structName = self:PeekToken(0, true)
 	if (nextToken == TOKEN.IDENT) and (self.Structs[structName]) then
 		self:DefineVariable()
 		return true
@@ -885,7 +885,7 @@ function HCOMP:Statement() local TOKEN,TOKENSET = self.TOKEN,self.TOKENSET
 							if prevTokenData > self.TokenData then
 								self:Error("Start of register range is greater than end of register range")
 							end
-							for i=prevTokenData,self.TokenData do
+							for i = prevTokenData, self.TokenData do
 								if self.RegisterName[i] ~= "N/A" then
 								self.BusyRegisters[i] = tokenType == TOKEN.PRESERVE
 								end
@@ -919,8 +919,8 @@ function HCOMP:Statement() local TOKEN,TOKENSET = self.TOKEN,self.TOKENSET
 		-- Populate structure
 		self:ExpectToken(TOKEN.LBRACKET)
 		while (not self:MatchToken(TOKEN.RBRACKET)) and (not self:MatchToken(TOKEN.EOF)) do
-			local _,variableList = self:DefineVariable(false,false,false,true)
-			for _,variableData in ipairs(variableList) do
+			local _, variableList = self:DefineVariable(false, false, false, true)
+			for _, variableData in ipairs(variableList) do
 				variableData.Offset = self.StructSize[structName]
 				self.Structs[structName][variableData.Name] = variableData
 				self.StructSize[structName] = self.StructSize[structName] + variableData.Size
@@ -957,13 +957,13 @@ function HCOMP:Statement() local TOKEN,TOKENSET = self.TOKEN,self.TOKENSET
 
 		-- Create leaves for all vector labels and their data
 		local vectorLeaves = {}
-		for index,labelNames in pairs(VectorSyntax[vectorType]) do
+		for index, labelNames in pairs(VectorSyntax[vectorType]) do
 			-- Create leaves for labels
-			for labelIndex,labelName in pairs(labelNames) do
+			for labelIndex, labelName in pairs(labelNames) do
 				local vectorLabelLeaf = self:NewLeaf()
 				vectorLabelLeaf.Opcode = "LABEL"
 
-				local vectorLabel = self:GetLabel(vectorName.."."..labelName)
+				local vectorLabel = self:GetLabel(vectorName .. "." .. labelName)
 				vectorLabel.Type = "Pointer"
 				vectorLabel.Defined = true
 				vectorLabel.Leaf = vectorLabelLeaf
@@ -985,8 +985,8 @@ function HCOMP:Statement() local TOKEN,TOKENSET = self.TOKEN,self.TOKENSET
 		-- Parse initialization
 		self.MostLikelyConstantExpression = true
 		if self:MatchToken(TOKEN.COMMA) then
-			for index,labelNames in pairs(VectorSyntax[vectorType]) do
-				local c,v,e = self:ConstantExpression(false)
+			for index, labelNames in pairs(VectorSyntax[vectorType]) do
+				local c, v, e = self:ConstantExpression(false)
 				if c then
 					vectorLeaves[index].Data[1] = v or e
 				else
@@ -1010,7 +1010,7 @@ function HCOMP:Statement() local TOKEN,TOKENSET = self.TOKEN,self.TOKENSET
 		local jmpLeaf = self:NewLeaf()
 		jmpLeaf.Opcode = "jmp"
 		jmpLeaf.Operands[1] = {
-			Constant = {{ Type = TOKEN.IDENT, Data = "_code", Position = self:CurrentSourcePosition() }}
+			Constant = { { Type = TOKEN.IDENT, Data = "_code", Position = self:CurrentSourcePosition() } }
 		}
 		self:AddLeafToTail(jmpLeaf)
 		return true
@@ -1034,7 +1034,7 @@ function HCOMP:Statement() local TOKEN,TOKENSET = self.TOKEN,self.TOKENSET
 		local markerLeaf = self:NewLeaf()
 		markerLeaf.Opcode = "MARKER"
 
-		local c,v = self:ConstantExpression(true)
+		local c, v = self:ConstantExpression(true)
 		if c then markerLeaf.SetWritePointer = v
 		else self:Error("ORG offset must be constant") end
 
@@ -1048,7 +1048,7 @@ function HCOMP:Statement() local TOKEN,TOKENSET = self.TOKEN,self.TOKENSET
 		local markerLeaf = self:NewLeaf()
 		markerLeaf.Opcode = "MARKER"
 
-		local c,v = self:ConstantExpression(true)
+		local c, v = self:ConstantExpression(true)
 		if c then markerLeaf.SetPointerOffset = v
 		else self:Error("OFFSET offset must be constant") end
 
@@ -1064,18 +1064,18 @@ function HCOMP:Statement() local TOKEN,TOKENSET = self.TOKEN,self.TOKENSET
 		local dbLeaf = self:NewLeaf()
 		dbLeaf.Opcode = "DATA"
 		dbLeaf.Data = {}
-		local c,v,e = self:ConstantExpression(false)
+		local c, v, e = self:ConstantExpression(false)
 		while c or (self:PeekToken() == TOKEN.STRING) do
 			-- Insert data into leaf
 			if self:MatchToken(TOKEN.STRING) then
-				table.insert(dbLeaf.Data,self.TokenData)
+				table.insert(dbLeaf.Data, self.TokenData)
 			else
-				table.insert(dbLeaf.Data,v or e)
+				table.insert(dbLeaf.Data, v or e)
 			end
 
 			-- Only keep parsing if next token is comma
 			if self:MatchToken(TOKEN.COMMA) then
-				c,v,e = self:ConstantExpression(false)
+				c, v, e = self:ConstantExpression(false)
 			else
 				c = false
 			end
@@ -1109,23 +1109,23 @@ function HCOMP:Statement() local TOKEN,TOKENSET = self.TOKEN,self.TOKENSET
 		local stringLeaf = self:NewLeaf()
 		stringLeaf.Opcode = "DATA"
 		stringLeaf.Data = {}
-		local c,v,e = self:ConstantExpression(false)
+		local c, v, e = self:ConstantExpression(false)
 		while c or (self:PeekToken() == TOKEN.STRING) do
 			-- Insert data into leaf
 			if self:MatchToken(TOKEN.STRING) then
-				table.insert(stringLeaf.Data,self.TokenData)
+				table.insert(stringLeaf.Data, self.TokenData)
 			else
-				table.insert(stringLeaf.Data,v or e)
+				table.insert(stringLeaf.Data, v or e)
 			end
 
 			-- Only keep parsing if next token is comma
 			if self:MatchToken(TOKEN.COMMA) then
-				c,v,e = self:ConstantExpression(false)
+				c, v, e = self:ConstantExpression(false)
 			else
 				c = false
 			end
 		end
-		table.insert(stringLeaf.Data,0)
+		table.insert(stringLeaf.Data, 0)
 		self.IgnoreStringInExpression = false
 		self.MostLikelyConstantExpression = false
 
@@ -1144,7 +1144,7 @@ function HCOMP:Statement() local TOKEN,TOKENSET = self.TOKEN,self.TOKENSET
 		self:ExpectToken(TOKEN.COMMA)
 
 		self.MostLikelyConstantExpression = true
-		local c,v,e = self:ConstantExpression(false)
+		local c, v, e = self:ConstantExpression(false)
 		if c then
 			if v then
 				defineLabel.Value = v
@@ -1166,7 +1166,7 @@ function HCOMP:Statement() local TOKEN,TOKENSET = self.TOKEN,self.TOKENSET
 		-- alloc label
 		-- alloc size
 		local allocLeaf = self:NewLeaf()
-		local allocLabel,allocSize,allocValue = nil,1,0
+		local allocLabel, allocSize, allocValue = nil, 1, 0
 		local expectSize = false
 		allocLeaf.Opcode = "DATA"
 
@@ -1186,14 +1186,14 @@ function HCOMP:Statement() local TOKEN,TOKENSET = self.TOKEN,self.TOKENSET
 		-- Read size
 		self.MostLikelyConstantExpression = true
 		if (not allocLabel) or (expectSize) then
-			local c,v = self:ConstantExpression(true) -- need precise value here, no ptrs allowed
+			local c, v = self:ConstantExpression(true) -- need precise value here, no ptrs allowed
 			if c then allocSize = v
 			else self:Error("Alloc size must be constant") end
 		end
 
 		if allocLabel and expectSize then
 			if self:MatchToken(TOKEN.COMMA) then
-				local c,v = self:ConstantExpression(true) -- need precise value here, no ptrs allowed
+				local c, v = self:ConstantExpression(true) -- need precise value here, no ptrs allowed
 				if c then allocValue = v
 				else self:Error("Alloc value must be constant") end
 			else
@@ -1222,14 +1222,14 @@ function HCOMP:Statement() local TOKEN,TOKENSET = self.TOKEN,self.TOKENSET
 				copyLargeVariable = true -- Converts this to automatically return ptr to large variable
 			end
 			local returnLeaf = self:NewLeaf()
-			local preReturnLeaf,postReturnLeaf
+			local preReturnLeaf, postReturnLeaf
 			if copyLargeVariable then
 				local finalReturnExpression = returnExpression
 				returnLeaf.Opcode = "mov"
 				returnLeaf.Operands[1] = { Register = 1 }
 				if returnExpression.Stack then
 					finalReturnExpression = { Register = 8 } -- EBP, the stack frame register, where the stack ptr is local to
-					postReturnLeaf = self:NewOpcode("add",returnLeaf.Operands[1],{Constant = returnExpression.Stack})
+					postReturnLeaf = self:NewOpcode("add", returnLeaf.Operands[1], { Constant = returnExpression.Stack })
 					-- MOV EAX,EBP
 					-- ADD EAX,(stack-pos)
 				end
@@ -1288,7 +1288,7 @@ function HCOMP:Statement() local TOKEN,TOKENSET = self.TOKEN,self.TOKENSET
 		local firstToken = self.CurrentToken
 		self:SaveParserState()
 		local conditionLeaf = self:Expression()
-		local conditionText = "if ("..self:PrintTokens(self:GetSavedTokens(firstToken))..")"
+		local conditionText = "if (" .. self:PrintTokens(self:GetSavedTokens(firstToken)) .. ")"
 		self:ExpectToken(TOKEN.RPAREN)
 
 		-- Enter the IF block
@@ -1350,7 +1350,7 @@ function HCOMP:Statement() local TOKEN,TOKENSET = self.TOKEN,self.TOKENSET
 		local firstToken = self.CurrentToken
 		self:SaveParserState()
 		local conditionLeaf = self:Expression()
-		local conditionText = "if ("..self:PrintTokens(self:GetSavedTokens(firstToken))
+		local conditionText = "if (" .. self:PrintTokens(self:GetSavedTokens(firstToken))
 		self:ExpectToken(TOKEN.RPAREN)
 
 		-- Enter the WHILE block

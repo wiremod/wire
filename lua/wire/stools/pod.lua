@@ -1,5 +1,5 @@
-WireToolSetup.setCategory( "Vehicle Control" )
-WireToolSetup.open( "pod", "Pod Controller", "gmod_wire_pod", nil, "Pod Controllers" )
+WireToolSetup.setCategory("Vehicle Control")
+WireToolSetup.open("pod", "Pod Controller", "gmod_wire_pod", nil, "Pod Controllers")
 
 if CLIENT then
 	language.Add("tool.wire_pod.name", "Pod Controller Tool (Wire)")
@@ -8,7 +8,7 @@ if CLIENT then
 	WireToolSetup.setToolMenuIcon("icon16/car.png")
 end
 WireToolSetup.BaseLang()
-WireToolSetup.SetupMax( 20 )
+WireToolSetup.SetupMax(20)
 
 TOOL.NoLeftOnClass = true
 TOOL.ClientConVar = {

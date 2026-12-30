@@ -1,13 +1,13 @@
 AddCSLuaFile()
-DEFINE_BASECLASS( "base_wire_entity" )
-ENT.PrintName		= "Wire Flash EEPROM"
-ENT.WireDebugName 	= "WireHDD"
+DEFINE_BASECLASS("base_wire_entity")
+ENT.PrintName = "Wire Flash EEPROM"
+ENT.WireDebugName = "WireHDD"
 
 if CLIENT then return end -- No more client
 
 function ENT:OnRemove()
-	for k,v in pairs(self.CacheUpdated) do
-		file.Write(self:GetStructName(k),self:MakeFloatTable(self.Cache[k]))
+	for k, v in pairs(self.CacheUpdated) do
+		file.Write(self:GetStructName(k), self:MakeFloatTable(self.Cache[k]))
 	end
 
 	BaseClass.OnRemove(self)
@@ -48,7 +48,7 @@ function ENT:Initialize()
 
 	-- Owners STEAMID
 	self.Owner_SteamID = "SINGLEPLAYER"
-	self:NextThink(CurTime()+1.0)
+	self:NextThink(CurTime() + 1.0)
 end
 
 function ENT:Setup(DriveID, DriveCap)
@@ -63,19 +63,19 @@ function ENT:Setup(DriveID, DriveCap)
 	self.DriveID = DriveID
 	self.DriveCap = DriveCap
 	self:UpdateCap()
-	self:SetOverlayText(self.DriveCap.."kb".."\nWriteAddr:"..self.AWrite.."  Data:"..self.Data.."  Clock:"..self.Clk.."\nReadAddr:"..self.ARead.." = ".. self.Out)
+	self:SetOverlayText(self.DriveCap .. "kb" .. "\nWriteAddr:" .. self.AWrite .. "  Data:" .. self.Data .. "  Clock:" .. self.Clk .. "\nReadAddr:" .. self.ARead .. " = " .. self.Out)
 	Wire_TriggerOutput(self, "DriveID", self.DriveID)
 end
 
 function ENT:GetStructName(name)
-	return "WireFlash/"..(self.Owner_SteamID or "UNKNOWN").."/HDD"..self.DriveID.."/"..name..".txt"
+	return "WireFlash/" .. (self.Owner_SteamID or "UNKNOWN") .. "/HDD" .. self.DriveID .. "/" .. name .. ".txt"
 end
 
 function ENT:GetCap()
 	-- If hard drive exists
-	if file.Exists(self:GetStructName("drive"),"DATA") then
+	if file.Exists(self:GetStructName("drive"), "DATA") then
 		-- Read format data
-		local formatData = file.Read(self:GetStructName("drive"),"DATA")
+		local formatData = file.Read(self:GetStructName("drive"), "DATA")
 
 		if tonumber(formatData) then
 			self.DriveCap = tonumber(formatData)
@@ -83,18 +83,18 @@ function ENT:GetCap()
 			self.BlockSize = 16
 			self.MaxAddress = self.DriveCap * 1024
 		else
-			local formatInfo = string.Explode("\n",formatData)
+			local formatInfo = string.Explode("\n", formatData)
 			if (formatInfo[1] == "FLASH1") then
 				self.DriveCap = tonumber(formatInfo[2]) or 0
 				self.MaxAddress = tonumber(formatInfo[3]) or (self.DriveCap * 1024)
 				self.FlashType = 1
 				self.BlockSize = 32
 			else
-				file.Write(self:GetStructName("drive"),"FLASH1\n"..self.DriveCap.."\n"..self.MaxAddress)
+				file.Write(self:GetStructName("drive"), "FLASH1\n" .. self.DriveCap .. "\n" .. self.MaxAddress)
 			end
 		end
 	else
-		file.Write(self:GetStructName("drive"),"FLASH1\n"..self.DriveCap.."\n"..self.MaxAddress)
+		file.Write(self:GetStructName("drive"), "FLASH1\n" .. self.DriveCap .. "\n" .. self.MaxAddress)
 		self.FlashType = 1
 		self.BlockSize = 32
 		self.MaxAddress = 0
@@ -114,9 +114,9 @@ function ENT:UpdateCap()
 		self.DriveCap = math.Clamp(math.floor(self.DriveCap), 0, 256)
 	end
 	if self.FlashType == 0 then
-		file.Write(self:GetStructName("drive"),self.DriveCap)
+		file.Write(self:GetStructName("drive"), self.DriveCap)
 	else
-		file.Write(self:GetStructName("drive"),"FLASH1\n"..self.DriveCap.."\n"..self.MaxAddress)
+		file.Write(self:GetStructName("drive"), "FLASH1\n" .. self.DriveCap .. "\n" .. self.MaxAddress)
 	end
 
 	self:GetCap()
@@ -137,13 +137,13 @@ end
 
 function ENT:MakeFloatTable(Table)
 	local text = ""
-	for i=0,#Table do
+	for i = 0, #Table do
 		--Clamp size to 24 chars
-		local floatstr = string.sub(tostring(Table[i]),1,24)
+		local floatstr = string.sub(tostring(Table[i]), 1, 24)
 		--Make a string, and append missing spaces
-		floatstr = floatstr .. string.rep(" ",24-string.len(floatstr))
+		floatstr = floatstr .. string.rep(" ", 24 - string.len(floatstr))
 
-		text = text..floatstr
+		text = text .. floatstr
 	end
 
 	return text
@@ -184,10 +184,10 @@ function ENT:ReadCell(Address)
 			end
 
 			-- If sector isn't created yet, return 0
-			if not file.Exists(self:GetStructName(block),"DATA") then
+			if not file.Exists(self:GetStructName(block), "DATA") then
 				self.Cache[block] = {}
 				self.CacheUpdated[block] = true
-				for i=0,self.BlockSize-1 do
+				for i = 0, self.BlockSize - 1 do
 					self.Cache[block][i] = 0
 				end
 				return 0
@@ -196,7 +196,7 @@ function ENT:ReadCell(Address)
 			-- Read the block
 			local blockdata = self:GetFloatTable(file.Read(self:GetStructName(block)))
 			self.Cache[block] = {}
-			for i=0,self.BlockSize-1 do
+			for i = 0, self.BlockSize - 1 do
 				self.Cache[block][i] = blockdata[i] or 0
 			end
 			return self.Cache[block][blockaddress]
@@ -248,10 +248,10 @@ function ENT:WriteCell(Address, value)
 			end
 
 			-- If sector isn't created yet, cache it
-			if not file.Exists(self:GetStructName(block),"DATA") then
+			if not file.Exists(self:GetStructName(block), "DATA") then
 				self.Cache[block] = {}
 				self.CacheUpdated[block] = true
-				for i=0,self.BlockSize-1 do
+				for i = 0, self.BlockSize - 1 do
 					self.Cache[block][i] = 0
 				end
 				self.Cache[block][blockaddress] = value
@@ -264,7 +264,7 @@ function ENT:WriteCell(Address, value)
 			-- Read the block
 			local blockdata = self:GetFloatTable(file.Read(self:GetStructName(block)))
 			self.Cache[block] = {}
-			for i=0,self.BlockSize-1 do
+			for i = 0, self.BlockSize - 1 do
 				self.Cache[block][i] = blockdata[i] or 0
 			end
 			self.CacheUpdated[block] = true
@@ -286,10 +286,10 @@ function ENT:Think()
 	if cachedBlockIndex then
 		self.CacheUpdated[cachedBlockIndex] = nil
 		file.CreateDir(string.GetPathFromFilename(self:GetStructName(cachedBlockIndex)))
-		file.Write(self:GetStructName(cachedBlockIndex),self:MakeFloatTable(self.Cache[cachedBlockIndex]))
+		file.Write(self:GetStructName(cachedBlockIndex), self:MakeFloatTable(self.Cache[cachedBlockIndex]))
 		self:UpdateCap()
 	end
-	self:NextThink(CurTime()+0.25)
+	self:NextThink(CurTime() + 0.25)
 	return true
 end
 
@@ -332,7 +332,7 @@ function ENT:TriggerInput(iname, value)
 		end
 	end
 
-	self:SetOverlayText(self.DriveCap.."kb".."\nWriteAddr:"..self.AWrite.."  Data:"..self.Data.."  Clock:"..self.Clk.."\nReadAddr:"..self.ARead.." = ".. self.Out)
+	self:SetOverlayText(self.DriveCap .. "kb" .. "\nWriteAddr:" .. self.AWrite .. "  Data:" .. self.Data .. "  Clock:" .. self.Clk .. "\nReadAddr:" .. self.ARead .. " = " .. self.Out)
 end
 
 duplicator.RegisterEntityClass("gmod_wire_hdd", WireLib.MakeWireEnt, "Data", "DriveID", "DriveCap")

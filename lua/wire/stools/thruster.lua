@@ -1,32 +1,32 @@
-WireToolSetup.setCategory( "Physics/Force" )
-WireToolSetup.open( "thruster", "Thruster", "gmod_wire_thruster", nil, "Thrusters" )
+WireToolSetup.setCategory("Physics/Force")
+WireToolSetup.open("thruster", "Thruster", "gmod_wire_thruster", nil, "Thrusters")
 
 if CLIENT then
-	language.Add( "tool.wire_thruster.name", "Thruster Tool (Wire)" )
-	language.Add( "tool.wire_thruster.desc", "Applies thrust along a fixed axis with strength set by the input" )
+	language.Add("tool.wire_thruster.name", "Thruster Tool (Wire)")
+	language.Add("tool.wire_thruster.desc", "Applies thrust along a fixed axis with strength set by the input")
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 end
 WireToolSetup.BaseLang()
-WireToolSetup.SetupMax( 10 )
+WireToolSetup.SetupMax(10)
 
 TOOL.ClientConVar = {
-	force		= 1500,
-	force_min	= 0,
-	force_max	= 10000,
-	model		= "models/props_c17/lampShade001a.mdl",
-	bidir		= 1,
-	soundname 	= "",
-	oweffect	= "fire",
-	uweffect	= "same",
-	owater		= 1,
-	uwater		= 1,
+	force = 1500,
+	force_min = 0,
+	force_max = 10000,
+	model = "models/props_c17/lampShade001a.mdl",
+	bidir = 1,
+	soundname = "",
+	oweffect = "fire",
+	uweffect = "same",
+	owater = 1,
+	uwater = 1,
 }
 
 if SERVER then
 	function TOOL:GetConVars()
-		return self:GetClientNumber( "force" ), self:GetClientNumber( "force_min" ), self:GetClientNumber( "force_max" ), self:GetClientInfo( "oweffect" ),
-			self:GetClientInfo( "uweffect" ), self:GetClientNumber( "owater" ) ~= 0, self:GetClientNumber( "uwater" ) ~= 0, self:GetClientNumber( "bidir" ) ~= 0,
-			self:GetClientInfo( "soundname" )
+		return self:GetClientNumber("force"), self:GetClientNumber("force_min"), self:GetClientNumber("force_max"), self:GetClientInfo("oweffect"),
+			self:GetClientInfo("uweffect"), self:GetClientNumber("owater") ~= 0, self:GetClientNumber("uwater") ~= 0, self:GetClientNumber("bidir") ~= 0,
+			self:GetClientInfo("soundname")
 	end
 end
 
@@ -107,18 +107,18 @@ end
 
 function TOOL.BuildCPanel(panel)
 	WireToolHelpers.MakePresetControl(panel, "wire_thruster")
-	WireDermaExts.ModelSelect(panel, "wire_thruster_model", list.Get( "ThrusterModels" ), 4, true)
+	WireDermaExts.ModelSelect(panel, "wire_thruster_model", list.Get("ThrusterModels"), 4, true)
 	WireToolHelpers.MakeThrusterEffects(panel, "wire_thruster")
 
 	local lst = {}
-	for k,v in pairs( list.Get("ThrusterSounds") ) do
+	for k, v in pairs(list.Get("ThrusterSounds")) do
 		lst[k] = {}
-		for k2,v2 in pairs( v ) do
-			lst[k]["wire_"..k2] = v2
+		for k2, v2 in pairs(v) do
+			lst[k]["wire_" .. k2] = v2
 		end
 	end
 
-	panel:AddControl( "ComboBox", { Label = "Select sound", MenuButton = "0", Options = lst } )
+	panel:AddControl("ComboBox", { Label = "Select sound", MenuButton = "0", Options = lst })
 
 	panel:NumSlider("Force multiplier:", "wire_thruster_force", 1, 10000, 0)
 	panel:NumSlider("Input threshold:", "wire_thruster_force_min", -10000, 10000, 0):SetTooltip("If the input force is below this amount, the thruster will not fire.")
@@ -129,7 +129,7 @@ function TOOL.BuildCPanel(panel)
 end
 
 -- Allow some custom models for thrusters
-list.Set( "ThrusterModels", "models/props_junk/garbage_metalcan001a.mdl", {} )
-list.Set( "ThrusterModels", "models/jaanus/thruster_flat.mdl", {} )
-list.Set( "ThrusterModels", "models/fasteroid/computerfan.mdl", {} )
-list.Set( "ThrusterModels", "models/jaanus/wiretool/wiretool_speed.mdl", {} )
+list.Set("ThrusterModels", "models/props_junk/garbage_metalcan001a.mdl", {})
+list.Set("ThrusterModels", "models/jaanus/thruster_flat.mdl", {})
+list.Set("ThrusterModels", "models/fasteroid/computerfan.mdl", {})
+list.Set("ThrusterModels", "models/jaanus/wiretool/wiretool_speed.mdl", {})

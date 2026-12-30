@@ -2,7 +2,7 @@
 		Server Info
 ]]
 
-local sv_map      = game.GetMap()
+local sv_map = game.GetMap()
 local sv_maxplayers = game.MaxPlayers()
 
 GateActions("Server")

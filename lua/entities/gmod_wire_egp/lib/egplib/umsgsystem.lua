@@ -20,7 +20,7 @@ local LastErrorTime = 0
 
 EGP.umsg = {}
 
-function EGP.umsg.Start( name, sender )
+function EGP.umsg.Start(name, sender)
 	if CurSender:IsValid() then
 		if (LastErrorTime + 1 < CurTime()) then
 			ErrorNoHalt("[EGP] Umsg error. It seems another umsg is already sending, but it occured over 1 second ago. Ending umsg.")
@@ -39,7 +39,7 @@ function EGP.umsg.Start( name, sender )
 	return true
 end
 
-function EGP.umsg.End( ent )
+function EGP.umsg.End(ent)
 	if CurSender:IsValid() then
 		if not EGP.IntervalCheck[CurSender] then EGP.IntervalCheck[CurSender] = { bytes = 0, time = 0 } end
 		local bytes = net.BytesWritten()

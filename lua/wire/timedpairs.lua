@@ -30,10 +30,10 @@ function WireLib.TimedpairsStop(name)
 	functions[name] = nil
 end
 
-local function copy( t ) -- custom table copy function to convert to numerically indexed table
+local function copy(t) -- custom table copy function to convert to numerically indexed table
 	local ret = {}
-	for k,v in pairs( t ) do
-		ret[#ret+1] = { key = k, value = v }
+	for k, v in pairs(t) do
+		ret[#ret + 1] = { key = k, value = v }
 	end
 	return ret
 end
@@ -43,38 +43,38 @@ local function Timedpairs()
 
 	local toremove = {}
 
-	for name, data in pairs( functions ) do
-		for i=1,data.step do
+	for name, data in pairs(functions) do
+		for i = 1, data.step do
 			data.currentindex = data.currentindex + 1 -- increment index counter
 			local lookup = data.lookup or {}
 			if data.currentindex <= #lookup then -- If there are any more values..
 				local kv = lookup[data.currentindex] or {} -- Get the current key and value
-				local ok, err = xpcall( data.callback, debug.traceback, kv.key, kv.value, unpack(data.args) ) -- DO EET
+				local ok, err = xpcall(data.callback, debug.traceback, kv.key, kv.value, unpack(data.args)) -- DO EET
 
 				if not ok then -- oh noes
-					ErrorNoHalt( "Error in Timedpairs '" .. name .. "': " .. err )
-					toremove[#toremove+1] = name
+					ErrorNoHalt("Error in Timedpairs '" .. name .. "': " .. err)
+					toremove[#toremove + 1] = name
 					break
 				elseif err == false then -- They returned false inside the function
-					toremove[#toremove+1] = name
+					toremove[#toremove + 1] = name
 					break
 				end
 			else -- Out of keys. Entire table looped
 				if data.endcallback then -- If we had any end callback function
-					local kv = lookup[data.currentindex-1] or {} -- get previous key & value
-					local ok, err = xpcall( data.endcallback, debug.traceback, kv.key, kv.value, unpack(data.args) )
+					local kv = lookup[data.currentindex - 1] or {} -- get previous key & value
+					local ok, err = xpcall(data.endcallback, debug.traceback, kv.key, kv.value, unpack(data.args))
 
 					if not ok then
-						ErrorNoHalt( "Error in Timedpairs '" .. name .. "' (in end function): " .. err )
+						ErrorNoHalt("Error in Timedpairs '" .. name .. "' (in end function): " .. err)
 					end
 				end
-				toremove[#toremove+1] = name
+				toremove[#toremove + 1] = name
 				break
 			end
 		end
 	end
 
-	for i=1,#toremove do -- Remove all that were flagged for removal
+	for i = 1, #toremove do -- Remove all that were flagged for removal
 		functions[toremove[i]] = nil
 	end
 end
@@ -84,11 +84,11 @@ else
 	hook.Add("Think", "WireLib_Timedpairs", Timedpairs) -- Servers still uses Think.
 end
 
-function WireLib.Timedpairs(name,tab,step,callback,endcallback,...)
-	functions[name] = { lookup = copy(tab), step = step, currentindex = 0, callback = callback, endcallback = endcallback, args = {...} }
+function WireLib.Timedpairs(name, tab, step, callback, endcallback, ...)
+	functions[name] = { lookup = copy(tab), step = step, currentindex = 0, callback = callback, endcallback = endcallback, args = { ... } }
 end
 
-function WireLib.Timedcall(callback,...) -- calls the given function like simple timer, but isn't affected by game pausing.
-	local dummytab = {true}
-	WireLib.Timedpairs("Timedcall_"..tostring(dummytab),dummytab,1,function(k, v, ...) callback(...) end,nil,...)
+function WireLib.Timedcall(callback, ...) -- calls the given function like simple timer, but isn't affected by game pausing.
+	local dummytab = { true }
+	WireLib.Timedpairs("Timedcall_" .. tostring(dummytab), dummytab, 1, function(k, v, ...) callback(...) end, nil, ...)
 end

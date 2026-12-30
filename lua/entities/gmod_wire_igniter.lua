@@ -1,25 +1,25 @@
 AddCSLuaFile()
-DEFINE_BASECLASS( "base_wire_entity" )
-ENT.PrintName       = "Wire Igniter"
+DEFINE_BASECLASS("base_wire_entity")
+ENT.PrintName = "Wire Igniter"
 ENT.WantsTranslucency = true
-ENT.WireDebugName	= "Igniter"
+ENT.WireDebugName = "Igniter"
 
 function ENT:SetupDataTables()
-	self:NetworkVar( "Float", 0, "BeamLength" )
+	self:NetworkVar("Float", 0, "BeamLength")
 end
 
 if CLIENT then return end -- No more client
 
 function ENT:Initialize()
-	self:PhysicsInit( SOLID_VPHYSICS )
-	self:SetMoveType( MOVETYPE_VPHYSICS )
-	self:SetSolid( SOLID_VPHYSICS )
+	self:PhysicsInit(SOLID_VPHYSICS)
+	self:SetMoveType(MOVETYPE_VPHYSICS)
+	self:SetSolid(SOLID_VPHYSICS)
 	self.Inputs = Wire_CreateInputs(self, { "A", "Length", "Extinguish" })
 	self.IgniteLength = 10
 	self:Setup(false, 2048)
 end
 
-function ENT:Setup(trgply,Range)
+function ENT:Setup(trgply, Range)
 	self.TargetPlayers = trgply
 	if Range then self:SetBeamLength(Range) end
 end
@@ -32,7 +32,7 @@ function ENT:DoTrace()
 		trace.start = vStart
 		trace.endpos = vStart + (vForward * self:GetBeamLength())
 		trace.filter = { self }
-	local trace = util.TraceLine( trace )
+	local trace = util.TraceLine(trace)
 
 	local cvarTargetPlayers = GetConVarNumber('sbox_wire_igniters_allowtrgply') > 0
 
@@ -52,10 +52,10 @@ function ENT:TriggerInput(iname, value)
 			if target == false then return false end
 
 			target:Extinguish()
-			target:Ignite( self.IgniteLength, 0 )
+			target:Ignite(self.IgniteLength, 0)
 		end
 	elseif (iname == "Length") then
-		self.IgniteLength = math.min(value,GetConVarNumber("sbox_wire_igniters_maxlen"))
+		self.IgniteLength = math.min(value, GetConVarNumber("sbox_wire_igniters_maxlen"))
 	elseif (iname == "Extinguish") then
 		if value ~= 0 then
 			local target = self:DoTrace()

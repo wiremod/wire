@@ -1,17 +1,17 @@
 AddCSLuaFile()
-DEFINE_BASECLASS( "base_wire_entity" )
-ENT.PrintName       = "Wire Beacon Sensor"
+DEFINE_BASECLASS("base_wire_entity")
+ENT.PrintName = "Wire Beacon Sensor"
 ENT.WireDebugName = "Beacon Sensor"
 
 if CLIENT then return end -- No more client
 
-local MODEL = Model( "models/props_lab/huladoll.mdl" )
+local MODEL = Model("models/props_lab/huladoll.mdl")
 
 function ENT:Initialize()
-	self:SetModel( MODEL )
-	self:PhysicsInit( SOLID_VPHYSICS )
-	self:SetMoveType( MOVETYPE_VPHYSICS )
-	self:SetSolid( SOLID_VPHYSICS )
+	self:SetModel(MODEL)
+	self:PhysicsInit(SOLID_VPHYSICS)
+	self:SetMoveType(MOVETYPE_VPHYSICS)
+	self:SetSolid(SOLID_VPHYSICS)
 
 	self.Inputs = Wire_CreateInputs(self, { "Target" })
 	self.Outputs = Wire_CreateOutputs(self, { "Out" })
@@ -63,7 +63,7 @@ function ENT:Setup(xyz_mode, outdist, outbrng, gpscord, direction_vector, direct
 	end
 
 	Wire_AdjustOutputs(self, onames)
-	self:TriggerOutputs(0, Angle(0, 0, 0),Vector(0, 0, 0),Vector(0, 0, 0),Vector(0, 0, 0),Vector(0,0,0))
+	self:TriggerOutputs(0, Angle(0, 0, 0), Vector(0, 0, 0), Vector(0, 0, 0), Vector(0, 0, 0), Vector(0, 0, 0))
 	self:ShowOutput()
 end
 
@@ -73,20 +73,20 @@ function ENT:Think()
 	if not IsValid(self.ToSense) or not self.ToSense.GetBeaconPos then return end
 	if (self.Active) then
 		local dist = 0
-		local distc = Vector(0,0,0);
-		local brng = Angle(0,0,0);
-		local velo = Vector(0,0,0);
-		local gpscords = Vector(0,0,0);
-		local dirvec = Vector(0,0,0);
+		local distc = Vector(0, 0, 0);
+		local brng = Angle(0, 0, 0);
+		local velo = Vector(0, 0, 0);
+		local gpscords = Vector(0, 0, 0);
+		local dirvec = Vector(0, 0, 0);
 		local MyPos = self:GetPos()
 		-- local BeaconPos = self.Inputs["Target"].Src:GetBeaconPos(self)
 		local BeaconPos = self.ToSense:GetBeaconPos(self) or MyPos
 		if (self.outdist) then
-			dist = (BeaconPos-MyPos):Length()
+			dist = (BeaconPos - MyPos):Length()
 		end
 		if (self.xyz_mode) then
 			local DeltaPos = self:WorldToLocal(BeaconPos)
-			distc = Vector(-DeltaPos.y,DeltaPos.x,DeltaPos.z)
+			distc = Vector(-DeltaPos.y, DeltaPos.x, DeltaPos.z)
 		end
 		if (self.outbrng) then
 			local DeltaPos = self:WorldToLocal(BeaconPos)
@@ -95,16 +95,16 @@ function ENT:Think()
 		if (self.gpscord) then gpscords = BeaconPos end
 		if (self.direction_vector) then
 			dirvec = BeaconPos - MyPos;
-			if(self.direction_normalized) then dirvec:Normalize() end;
+			if (self.direction_normalized) then dirvec:Normalize() end;
 		end;
 		if (self.target_velocity) then
 			velo = self.ToSense:GetBeaconVelocity(self);
-			if(self.velocity_normalized) then velo:Normalize() end;
+			if (self.velocity_normalized) then velo:Normalize() end;
 		end
-		self:TriggerOutputs(dist, brng, distc, gpscords,dirvec,velo)
+		self:TriggerOutputs(dist, brng, distc, gpscords, dirvec, velo)
 		self:ShowOutput()
 
-		self:NextThink(CurTime()+0.04)
+		self:NextThink(CurTime() + 0.04)
 		return true
 	end
 end
@@ -130,11 +130,11 @@ function ENT:ShowOutput()
 		txt = string.format("%s\nTargetVelocity = %.3f, %.3f, %.3f", txt, self.Outputs.Velocity_X.Value, self.Outputs.Velocity_Y.Value, self.Outputs.Velocity_Z.Value)
 	end
 
-	self:SetOverlayText(string.Right(txt,#txt-1)) -- Cut off the first \n
+	self:SetOverlayText(string.Right(txt, #txt - 1)) -- Cut off the first \n
 end
 
 
-function ENT:TriggerOutputs(dist, brng, distc, gpscords,dirvec,velo)
+function ENT:TriggerOutputs(dist, brng, distc, gpscords, dirvec, velo)
 	if (self.outdist) then
 		Wire_TriggerOutput(self, "Distance", dist)
 	end
@@ -158,12 +158,12 @@ function ENT:TriggerOutputs(dist, brng, distc, gpscords,dirvec,velo)
 		Wire_TriggerOutput(self, "Bearing", -yaw)
 		Wire_TriggerOutput(self, "Elevation", -pitch)
 	end
-	if(self.direction_vector) then
+	if (self.direction_vector) then
 		Wire_TriggerOutput(self, "Direction_X", dirvec.x)
 		Wire_TriggerOutput(self, "Direction_Y", dirvec.y)
 		Wire_TriggerOutput(self, "Direction_Z", dirvec.z)
 	end
-	if(self.target_velocity) then
+	if (self.target_velocity) then
 		Wire_TriggerOutput(self, "Velocity_X", velo.x)
 		Wire_TriggerOutput(self, "Velocity_Y", velo.y)
 		Wire_TriggerOutput(self, "Velocity_Z", velo.z)
@@ -171,7 +171,7 @@ function ENT:TriggerOutputs(dist, brng, distc, gpscords,dirvec,velo)
 end
 
 function ENT:TriggerInput(iname, value)
-	if (iname == "Target") and ( self.ToSense ~= self.Inputs.Target.Src ) then
+	if (iname == "Target") and (self.ToSense ~= self.Inputs.Target.Src) then
 		self:LinkEnt(self.Inputs.Target.Src)
 	end
 end
@@ -180,7 +180,7 @@ function ENT:LinkEnt(beacon)
 	if IsValid(beacon) and beacon.GetBeaconPos then
 		self.ToSense = beacon
 		self.Active = true
-		WireLib.SendMarks(self, {beacon})
+		WireLib.SendMarks(self, { beacon })
 		return true
 	else
 		self:UnlinkEnt()

@@ -16,8 +16,8 @@ WireToolSetup.BaseLang()
 WireToolSetup.SetupMax(40)
 
 TOOL.ClientConVar = {
-	model             = "models/bull/gates/processor.mdl",
-	filename          = "",
+	model = "models/bull/gates/processor.mdl",
+	filename = "",
 }
 
 if CLIENT then
@@ -55,7 +55,7 @@ if SERVER then
 		self:Upload(trace.Entity)
 	end
 	function TOOL:MakeEnt(ply, model, Ang, trace)
-		local ent = WireLib.MakeWireEnt(ply, {Class = self.WireClass, Pos=trace.HitPos, Angle=Ang, Model=model})
+		local ent = WireLib.MakeWireEnt(ply, { Class = self.WireClass, Pos = trace.HitPos, Angle = Ang, Model = model })
 		return ent
 	end
 	function TOOL:PostMake(ent)
@@ -148,7 +148,7 @@ if CLIENT then
 				timer.Remove("FPGA_Upload_Delay_Error")
 			end
 		end)
-		timer.Create("FPGA_Upload_Delay_Error", 0.03*31, 1, function() WireLib.AddNotify("FPGA: Invalid FPGA entity specified!", NOTIFY_ERROR, 7, NOTIFYSOUND_ERROR1) end)
+		timer.Create("FPGA_Upload_Delay_Error", 0.03 * 31, 1, function() WireLib.AddNotify("FPGA: Invalid FPGA entity specified!", NOTIFY_ERROR, 7, NOTIFYSOUND_ERROR1) end)
 	end)
 
 	--------------------------------------------------------------
@@ -176,7 +176,7 @@ if SERVER then
 	-- Serverside Receive
 	--------------------------------------------------------------
 	-- Receive FPGA data from client
-	net.Receive("FPGA_Upload",function(len, ply)
+	net.Receive("FPGA_Upload", function(len, ply)
 		local chip = net.ReadEntity()
 
 		if not IsValid(chip) or chip:GetClass() ~= "gmod_wire_fpga" then
@@ -228,10 +228,10 @@ if CLIENT then
 	-- Build tool control panel
 	------------------------------------------------------------------------------
 	function TOOL.BuildCPanel(panel)
-		local FileBrowser = vgui.Create("wire_expression2_browser" , panel)
+		local FileBrowser = vgui.Create("wire_expression2_browser", panel)
 		panel:AddPanel(FileBrowser)
 		FileBrowser:Setup("fpgachip")
-		FileBrowser:SetSize(235,400)
+		FileBrowser:SetSize(235, 400)
 		function FileBrowser:OnFileOpen(filepath, newtab)
 			if not FPGA_Editor then
 				FPGA_Editor = vgui.Create("FPGAEditorFrame")
@@ -242,7 +242,7 @@ if CLIENT then
 
 
 		----------------------------------------------------------------------------
-		local New = vgui.Create("DButton" , panel)
+		local New = vgui.Create("DButton", panel)
 		panel:AddPanel(New)
 		New:SetText("New file")
 		New.DoClick = function(button)
@@ -250,7 +250,7 @@ if CLIENT then
 			FPGA_Editor:AutoSave()
 			FPGA_Editor:NewChip(false)
 		end
-		panel:AddControl("Label", {Text = ""})
+		panel:AddControl("Label", { Text = "" })
 
 		----------------------------------------------------------------------------
 		local OpenEditor = vgui.Create("DButton", panel)
@@ -260,13 +260,13 @@ if CLIENT then
 
 
 		----------------------------------------------------------------------------
-		panel:AddControl("Label", {Text = ""})
-		panel:AddControl("Label", {Text = "FPGA settings:"})
+		panel:AddControl("Label", { Text = "" })
+		panel:AddControl("Label", { Text = "FPGA settings:" })
 
 
 		----------------------------------------------------------------------------
 		WireDermaExts.ModelSelect(panel, "wire_fpga_model", list.Get("Wire_gate_Models"), 5)
-		panel:AddControl("Label", {Text = ""})
+		panel:AddControl("Label", { Text = "" })
 	end
 
 	------------------------------------------------------------------------------
@@ -278,7 +278,7 @@ if CLIENT then
 	local tool_program_bytes = ""
 	function FPGASetToolInfo(name, size, last_bytes)
 		if #name > 18 then
-			tool_program_name = name:sub(1,15) .. "..."
+			tool_program_name = name:sub(1, 15) .. "..."
 		else
 			tool_program_name = name
 		end
@@ -308,7 +308,7 @@ if CLIENT then
 		surface.SetDrawColor(200, 200, 200, 255)
 		surface.DrawRect(x, y, 18, 18)
 		surface.SetDrawColor(185, 180, 175, 255)
-		surface.DrawRect(x+2, y, 16, 18)
+		surface.DrawRect(x + 2, y, 16, 18)
 	end
 
 	function TOOL:DrawToolScreen(width, height)
@@ -318,55 +318,55 @@ if CLIENT then
 
 		--Top bar
 		surface.SetDrawColor(156, 180, 225, 255)
-		surface.DrawRect(5, 5, 256-10, 30)
+		surface.DrawRect(5, 5, 256 - 10, 30)
 		surface.SetTexture(surface.GetTextureID("gui/gradient"))
 		surface.SetDrawColor(31, 45, 130, 255)
-		surface.DrawTexturedRect(5, 5, 256-10, 30)
+		surface.DrawTexturedRect(5, 5, 256 - 10, 30)
 
 		--App name
-		draw.SimpleText("FPGA Editor", "FPGAToolScreenAppFont", 13, 10, Color(255,255,255,255), 0, 0)
+		draw.SimpleText("FPGA Editor", "FPGAToolScreenAppFont", 13, 10, Color(255, 255, 255, 255), 0, 0)
 
 		--Buttons
 		drawButton(184, 10)
-		draw.SimpleText("_", "FPGAToolScreenAppFont", 188, 6, Color(10,10,10,255), 0, 0)
+		draw.SimpleText("_", "FPGAToolScreenAppFont", 188, 6, Color(10, 10, 10, 255), 0, 0)
 		drawButton(204, 10)
-		draw.SimpleText("☐", "FPGAToolScreenAppFont", 205, 8, Color(10,10,10,255), 0, 0)
+		draw.SimpleText("☐", "FPGAToolScreenAppFont", 205, 8, Color(10, 10, 10, 255), 0, 0)
 		drawButton(226, 10)
-		draw.SimpleText("x", "FPGAToolScreenAppFont", 231, 7, Color(10,10,10,255), 0, 0)
+		draw.SimpleText("x", "FPGAToolScreenAppFont", 231, 7, Color(10, 10, 10, 255), 0, 0)
 
 		--Program name
-		draw.SimpleText(tool_program_name, "FPGAToolScreenHexFont", 10, 38, Color(10,10,10,255), 0, 0)
+		draw.SimpleText(tool_program_name, "FPGAToolScreenHexFont", 10, 38, Color(10, 10, 10, 255), 0, 0)
 		--Program size
 		if tool_program_size < 1024 then
-			draw.SimpleText(tool_program_size.."B", "FPGAToolScreenHexFont", 246, 38, Color(50,50,50,255), 2, 0)
+			draw.SimpleText(tool_program_size .. "B", "FPGAToolScreenHexFont", 246, 38, Color(50, 50, 50, 255), 2, 0)
 		else
-			draw.SimpleText(math.floor(tool_program_size/1024).."kB", "FPGAToolScreenHexFont", 246, 38, Color(50,50,50,255), 2, 0)
+			draw.SimpleText(math.floor(tool_program_size / 1024) .. "kB", "FPGAToolScreenHexFont", 246, 38, Color(50, 50, 50, 255), 2, 0)
 		end
 
 
 		--Hex panel
 		surface.SetDrawColor(200, 200, 200, 255)
-		surface.DrawRect(5, 60, 256-10, 256-65)
+		surface.DrawRect(5, 60, 256 - 10, 256 - 65)
 
 		--Hex address
-		draw.SimpleText("Offset", "FPGAToolScreenSmallHexFont", 15, 65, Color(0,0,191,255), 0, 0)
-		draw.SimpleText("00 01 02 03 04 05 06 07", "FPGAToolScreenSmallHexFont", 75, 65, Color(0,0,191,255), 0, 0)
+		draw.SimpleText("Offset", "FPGAToolScreenSmallHexFont", 15, 65, Color(0, 0, 191, 255), 0, 0)
+		draw.SimpleText("00 01 02 03 04 05 06 07", "FPGAToolScreenSmallHexFont", 75, 65, Color(0, 0, 191, 255), 0, 0)
 		local y = 0
-		for i=tool_program_start, tool_program_size, 8 do
-			draw.SimpleText(string.format(" %04X", i), "FPGAToolScreenSmallHexFont", 15, 82 + y * 20, Color(0,0,191,255), 0, 0)
+		for i = tool_program_start, tool_program_size, 8 do
+			draw.SimpleText(string.format(" %04X", i), "FPGAToolScreenSmallHexFont", 15, 82 + y * 20, Color(0, 0, 191, 255), 0, 0)
 			y = y + 1
 		end
 
 		--Hex data
 		for line = 0, 7 do
 			local text = ""
-			for i=1, 8 do
+			for i = 1, 8 do
 				local c = string.byte(tool_program_bytes, line * 8 + i)
 				if c then
 					text = text .. string.format("%02X", c) .. " "
 				end
 			end
-			draw.SimpleText(text, "FPGAToolScreenSmallHexFont", 75, 82 + line * 20, Color(0,0,0,255), 0, 0)
+			draw.SimpleText(text, "FPGAToolScreenSmallHexFont", 75, 82 + line * 20, Color(0, 0, 0, 255), 0, 0)
 		end
 
 	end

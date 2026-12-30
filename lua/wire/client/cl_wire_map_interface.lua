@@ -232,4 +232,3 @@ net.Receive("WireMapInterfaceEntities", function()
 		AddHooks()
 	end
 end)
-

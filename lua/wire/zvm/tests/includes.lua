@@ -11,7 +11,7 @@ MOV R0,1
 ]]
 }
 
-function Test.Run(CPU,TestSuite)
+function Test.Run(CPU, TestSuite)
 	local src = TestSuite:LoadFile("includes_1.txt")
 	TestSuite:Deploy(CPU, src, Test.CompileError)
 	CPU.Clk = 1

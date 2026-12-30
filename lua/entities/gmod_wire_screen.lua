@@ -1,7 +1,7 @@
 AddCSLuaFile()
-DEFINE_BASECLASS( "base_wire_entity" )
-ENT.PrintName       = "Wire Screen"
-ENT.WireDebugName	= "Screen"
+DEFINE_BASECLASS("base_wire_entity")
+ENT.PrintName = "Wire Screen"
+ENT.WireDebugName = "Screen"
 ENT.Editable = true
 
 function ENT:SetupDataTables()
@@ -61,19 +61,19 @@ if CLIENT then
 		end
 
 		surface.SetDrawColor(100, 100, 150, 255)
-		surface.DrawRect( x, y, w, header_height )
+		surface.DrawRect(x, y, w, header_height)
 
-		surface.SetFont( header_font )
-		surface.SetTextColor( 255, 255, 255 )
-		local _w,_h = surface.GetTextSize( header )
-		surface.SetTextPos( x + w / 2 - _w / 2, y + 2 )
-		surface.DrawText( header, header_font )
+		surface.SetFont(header_font)
+		surface.SetTextColor(255, 255, 255)
+		local _w, _h = surface.GetTextSize(header)
+		surface.SetTextPos(x + w / 2 - _w / 2, y + 2)
+		surface.DrawText(header, header_font)
 
 		if self:GetFormatTime() then -- format as time, aka duration - override formatnumber and floor settings
 			value = WireLib.nicenumber.nicetime(tonumber(value))
 		elseif self:GetFormatNumber() then
 			if self:GetFloor() then
-				value = WireLib.nicenumber.format( math.floor(tonumber(value)), 1 )
+				value = WireLib.nicenumber.format(math.floor(tonumber(value)), 1)
 			else
 				value = WireLib.nicenumber.formatDecimal(tonumber(value))
 			end
@@ -82,10 +82,10 @@ if CLIENT then
 		end
 
 		local align = self:GetLeftAlign() and 0 or 1
-		surface.SetFont( value_font )
-		local _w,_h = surface.GetTextSize( value )
-		surface.SetTextPos( x + (w / 2 - _w / 2) * align, y + header_height )
-		surface.DrawText( value )
+		surface.SetFont(value_font)
+		local _w, _h = surface.GetTextSize(value)
+		surface.SetTextPos(x + (w / 2 - _w / 2) * align, y + header_height)
+		surface.DrawText(value)
 	end
 
 	function ENT:Draw(flags)
@@ -96,11 +96,11 @@ if CLIENT then
 			surface.DrawRect(x, y, w, h)
 
 			if self:GetSingleValue() then
-				drawNumber(self, self:GetTextA(), self:GetDisplayA(), x,y,w,h )
+				drawNumber(self, self:GetTextA(), self:GetDisplayA(), x, y, w, h)
 			else
-				local h = h/2
-				drawNumber(self, self:GetTextA(), self:GetDisplayA(), x,y,w,h )
-				drawNumber(self, self:GetTextB(), self:GetDisplayB(), x,y+h,w,h )
+				local h = h / 2
+				drawNumber(self, self:GetTextA(), self:GetDisplayA(), x, y, w, h)
+				drawNumber(self, self:GetTextB(), self:GetDisplayB(), x, y + h, w, h)
 			end
 		end)
 
@@ -117,11 +117,11 @@ if CLIENT then
 		additive = false,
 
 	}
-	surface.CreateFont("screen_font", fontData )
+	surface.CreateFont("screen_font", fontData)
 	fontData.size = 128
-	surface.CreateFont("screen_font_single", fontData )
+	surface.CreateFont("screen_font_single", fontData)
 	fontData.size = 36
-	surface.CreateFont("Trebuchet36", fontData )
+	surface.CreateFont("Trebuchet36", fontData)
 
 	return  -- No more client
 end
@@ -129,9 +129,9 @@ end
 -- Server
 
 function ENT:Initialize()
-	self:PhysicsInit( SOLID_VPHYSICS )
-	self:SetMoveType( MOVETYPE_VPHYSICS )
-	self:SetSolid( SOLID_VPHYSICS )
+	self:PhysicsInit(SOLID_VPHYSICS)
+	self:SetMoveType(MOVETYPE_VPHYSICS)
+	self:SetSolid(SOLID_VPHYSICS)
 
 	self.Inputs = WireLib.CreateInputs(self, { "A", "B" })
 

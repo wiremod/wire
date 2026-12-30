@@ -41,8 +41,8 @@ include("wire/client/hlzasm/hc_tokenizer.lua")
 
 --------------------------------------------------------------------------------
 -- Formats the prefix according to one of the three possible ways to raise error
-function HCOMP:formatPrefix(param1,param2,param3)
-	local line,col,file
+function HCOMP:formatPrefix(param1, param2, param3)
+	local line, col, file
 	if param2 then -- Specify line/col/file directly
 		line = param1
 		col = param2
@@ -65,7 +65,7 @@ function HCOMP:formatPrefix(param1,param2,param3)
 	end
 
 	-- Format prefix for reporting warnings/errors
-	return "["..file.." "..line..":"..col.."]",file,line,col
+	return "[" .. file .. " " .. line .. ":" .. col .. "]", file, line, col
 end
 
 
@@ -79,9 +79,9 @@ end
 --   Raise an error when generating or outputting block
 -- Error(msg,line,col,filename)
 --   Raise an error when preprocessing
-function HCOMP:Error(msg,param1,param2,param3)
-	local prefix,file,line,col = self:formatPrefix(param1,param2,param3)
-	self.ErrorMessage = prefix..": "..msg
+function HCOMP:Error(msg, param1, param2, param3)
+	local prefix, file, line, col = self:formatPrefix(param1, param2, param3)
+	self.ErrorMessage = prefix .. ": " .. msg
 	self.ErrorPosition = { Line = line, Col = col, File = file }
 	error(self.ErrorMessage)
 end
@@ -92,10 +92,10 @@ end
 -- Display a warning message
 --
 -- Same rules for calling as for Error()
-function HCOMP:Warning(msg,param1,param2,param3)
-	local prefixstr,file,line,col = self:formatPrefix(param1,param2,param3)
+function HCOMP:Warning(msg, param1, param2, param3)
+	local prefixstr, file, line, col = self:formatPrefix(param1, param2, param3)
 	local parent = self:CurrentSourcePosition().ParentFile
-	print(prefixstr..": Warning: "..msg) -- This is the original console print, we should only mute the editor warnings
+	print(prefixstr .. ": Warning: " .. msg) -- This is the original console print, we should only mute the editor warnings
 	if self.SilencedFiles[file] then
 		if self.SilencedFiles[file].Silenced or self.SilencedParents[parent] then
 			return
@@ -104,31 +104,31 @@ function HCOMP:Warning(msg,param1,param2,param3)
 		return
 	end
 	local warning = {}
-	warning.trace = {start_line = line, start_col = col}
+	warning.trace = { start_line = line, start_col = col }
 	warning.message = msg
 	if file ~= self.FileName then -- self.FileName is the file that's open in the editor at the start of compile
-		warning.message = "(in file: '"..file.."') " .. warning.message
+		warning.message = "(in file: '" .. file .. "') " .. warning.message
 	end
-	self.Warnings[#self.Warnings+1] = warning
+	self.Warnings[#self.Warnings + 1] = warning
 end
 
 
 
 
 -- Print a line to specific file
-function HCOMP:PrintLine(file,...)
+function HCOMP:PrintLine(file, ...)
 	if self.Settings.OutputToFile then
 		local ffile = self.Settings[file] or file
 		local outputString = ""
-		local argc = select("#",...)
-		for i=1,argc do
+		local argc = select("#", ...)
+		for i = 1, argc do
 			if i < argc then
-				outputString = outputString..select(i,...).."\t"
+				outputString = outputString .. select(i, ...) .. "\t"
 			else
-				outputString = outputString..select(i,...)
+				outputString = outputString .. select(i, ...)
 			end
 		end
-		outputString = outputString.."\n"
+		outputString = outputString .. "\n"
 		self.OutputText[ffile] = (self.OutputText[ffile] or "") .. outputString
 
 		-- Forced garbage collection for very large output
@@ -145,21 +145,21 @@ end
 
 --------------------------------------------------------------------------------
 -- Emit a code byte to the output stream
-function HCOMP:WriteByte(byte,block,negate)
+function HCOMP:WriteByte(byte, block, negate)
 	-- hack to allow normal opcode calcs to work on negative opcodes
 	if negate then
 		byte = byte * -1
 	end
 
 	if self.WriteByteCallback then
-		self.WriteByteCallback(self.WriteByteCaller,self.WritePointer,byte)
+		self.WriteByteCallback(self.WriteByteCaller, self.WritePointer, byte)
 	end
 
 	if not byte then error("[global 1:1] Internal error 108") end
 
 	-- Remember debug data
 	if block.CurrentPosition then
-		local currentPositionKey = block.CurrentPosition.Line..":"..block.CurrentPosition.File
+		local currentPositionKey = block.CurrentPosition.Line .. ":" .. block.CurrentPosition.File
 		self.DebugInfo.PositionByPointer[self.WritePointer] = block.CurrentPosition
 		if self.DebugInfo.PointersByLine[currentPositionKey] then
 			self.DebugInfo.PointersByLine[currentPositionKey][2] = self.WritePointer
@@ -177,7 +177,7 @@ function HCOMP:WriteByte(byte,block,negate)
 		end
 		self.CurrentBinaryListingLine = self.CurrentBinaryListingLine .. byte .. ","
 		if #self.CurrentBinaryListingLine > 60 then
-			self:PrintLine("binlist",string.sub(self.CurrentBinaryListingLine,1,#self.CurrentBinaryListingLine-1))
+			self:PrintLine("binlist", string.sub(self.CurrentBinaryListingLine, 1, #self.CurrentBinaryListingLine - 1))
 			self.CurrentBinaryListingLine = nil
 		end
 	end
@@ -191,26 +191,26 @@ end
 -- Start compiling the sourcecode. File name will define working directory
 --
 -- Will call writeByteCallback(writeByteCaller,Address,Value) to output a byte
-function HCOMP:StartCompile(sourceCode,fileName,writeByteCallback,writeByteCaller)
+function HCOMP:StartCompile(sourceCode, fileName, writeByteCallback, writeByteCaller)
 	-- Remember callbacks for the writing functions
 	self.WriteByteCallback = writeByteCallback
 	self.WriteByteCaller = writeByteCaller
 
 	-- Refresh the keywords table.
-	local keywordsTable =  WireTextEditor.Modes.ZCPU.keywordsTable
+	local keywordsTable = WireTextEditor.Modes.ZCPU.keywordsTable
 	local keywordsTableOriginal = WireTextEditor.Modes.ZCPU.keywordsTableOriginal
 
-	for k,v in pairs(keywordsTable) do
+	for k, v in pairs(keywordsTable) do
 			if keywordsTableOriginal[k] == nil then
 			keywordsTable[k] = nil
 			end
 	end
 
 	-- Set the working directory
-	self.FileName = string.sub(fileName,string.find(fileName,"\\$") or 1)
+	self.FileName = string.sub(fileName, string.find(fileName, "\\$") or 1)
 	if string.GetPathFromFilename then
 		local filePath = string.GetPathFromFilename(fileName)
-		self.WorkingDir = string.sub(filePath,(string.find(string.lower(filePath),"chip") or -4)+5)
+		self.WorkingDir = string.sub(filePath, (string.find(string.lower(filePath), "chip") or -4) + 5)
 	else
 		self.WorkingDir = ""
 	end
@@ -257,7 +257,7 @@ function HCOMP:StartCompile(sourceCode,fileName,writeByteCallback,writeByteCalle
 	-- Prepare parser
 	self.Stage = 1
 	self.Tokens = {}
-	self.Code = {{ Text = sourceCode, Line = 1, Col = 1, File = self.FileName, NextCharPos = 1 }}
+	self.Code = { { Text = sourceCode, Line = 1, Col = 1, File = self.FileName, NextCharPos = 1 } }
 
 	-- Structs
 	self.Structs = {}
@@ -323,8 +323,8 @@ function HCOMP:UnprotectedCompile()
 		if not stageResult then
 			-- Output tokens if required
 			if self.Settings.OutputTokenListing then
-				for k,v in pairs(self.Tokens) do
-					self:PrintLine("toklist",k,self.TOKEN_NAME[v.Type],v.Data,v.Position.File.." "..v.Position.Line..":"..v.Position.Col)
+				for k, v in pairs(self.Tokens) do
+					self:PrintLine("toklist", k, self.TOKEN_NAME[v.Type], v.Data, v.Position.File .. " " .. v.Position.Line .. ":" .. v.Position.Col)
 				end
 			end
 
@@ -459,8 +459,8 @@ function HCOMP:UnprotectedCompile()
 				self.Stage = 7
 
 				-- Generate labels for the debugger
-				for labelName,labelData in pairs(self.GlobalLabels) do
-					if string.sub(labelName,1,2) ~= "__" then
+				for labelName, labelData in pairs(self.GlobalLabels) do
+					if string.sub(labelName, 1, 2) ~= "__" then
 						if labelData.DebugAsVector then
 							self.DebugInfo.Labels[string.upper(labelData.Name)] = {
 								Vector = labelData.Value,
@@ -481,54 +481,54 @@ function HCOMP:UnprotectedCompile()
 				-- Write binary output
 				if self.Settings.OutputBinaryListing then
 					if self.CurrentBinaryListingLine then
-						self:PrintLine("binlist",string.sub(self.CurrentBinaryListingLine,1,#self.CurrentBinaryListingLine-1))
+						self:PrintLine("binlist", string.sub(self.CurrentBinaryListingLine, 1, #self.CurrentBinaryListingLine - 1))
 						self.CurrentBinaryListingLine = nil
 					end
 				end
 
 				-- Write the debug data
 				if self.Settings.OutputDebugListing then
-					self:PrintLine("dbglist","Labels:")
-					self:PrintLine("dbglist","Name","Offset","Type")
-					for k,v in pairs(self.DebugInfo.Labels) do
-						if v.Offset      then self:PrintLine("dbglist",k,v.Offset,"MEMORY")
-						elseif v.Pointer     then self:PrintLine("dbglist",k,v.Pointer,"POINTER")
-						elseif v.StackOffset then self:PrintLine("dbglist",k,v.StackOffset,"STACK")
+					self:PrintLine("dbglist", "Labels:")
+					self:PrintLine("dbglist", "Name", "Offset", "Type")
+					for k, v in pairs(self.DebugInfo.Labels) do
+						if v.Offset      then self:PrintLine("dbglist", k, v.Offset, "MEMORY")
+						elseif v.Pointer     then self:PrintLine("dbglist", k, v.Pointer, "POINTER")
+						elseif v.StackOffset then self:PrintLine("dbglist", k, v.StackOffset, "STACK")
 						end
 					end
 
-					self:PrintLine("dbglist","Position by pointer:")
-					self:PrintLine("dbglist","Pointer","Line","Column","File")
-					for k,v in pairs(self.DebugInfo.PositionByPointer) do
-						self:PrintLine("dbglist",k,v.Line,v.Col,v.File)
+					self:PrintLine("dbglist", "Position by pointer:")
+					self:PrintLine("dbglist", "Pointer", "Line", "Column", "File")
+					for k, v in pairs(self.DebugInfo.PositionByPointer) do
+						self:PrintLine("dbglist", k, v.Line, v.Col, v.File)
 					end
 
-					self:PrintLine("dbglist","Pointers by line:")
-					self:PrintLine("dbglist","Line","Start","End")
-					for k,v in pairs(self.DebugInfo.PointersByLine) do
-						self:PrintLine("dbglist",k,v[1],v[2])
+					self:PrintLine("dbglist", "Pointers by line:")
+					self:PrintLine("dbglist", "Line", "Start", "End")
+					for k, v in pairs(self.DebugInfo.PointersByLine) do
+						self:PrintLine("dbglist", k, v[1], v[2])
 					end
 				end
 
 				-- Write header file for library
 				if self.Settings.GenerateLibrary then
 					if self.DBString then
-						self:PrintLine("lib",self.DBString)
+						self:PrintLine("lib", self.DBString)
 						self.DBString = nil
 					end
 
-					self:PrintLine("lib","")
+					self:PrintLine("lib", "")
 
-					for symName,symData in pairs(self.ExportedSymbols) do
+					for symName, symData in pairs(self.ExportedSymbols) do
 						local printText = "#pragma export "
 						if symData.FunctionName then
 							printText = printText .. string.lower(self.TOKEN_TEXT["TYPE"][2][symData.ReturnType])
-							printText = printText .. string.rep("*",symData.ReturnPtrLevel)
+							printText = printText .. string.rep("*", symData.ReturnPtrLevel)
 
 							printText = printText .. " " .. symData.FunctionName .. "("
-							for varIdx,varData in pairs(symData.Parameters) do
+							for varIdx, varData in pairs(symData.Parameters) do
 								printText = printText .. string.lower(self.TOKEN_TEXT["TYPE"][2][varData.Type])
-								printText = printText .. string.rep("*",varData.PtrLevel)
+								printText = printText .. string.rep("*", varData.PtrLevel)
 								printText = printText .. " " .. varData.Name
 								if varIdx < #symData.Parameters then
 									printText = printText .. ", "
@@ -536,7 +536,7 @@ function HCOMP:UnprotectedCompile()
 							end
 							printText = printText .. ")"
 						end
-						self:PrintLine("lib",printText)
+						self:PrintLine("lib", printText)
 					end
 				end
 
@@ -545,7 +545,7 @@ function HCOMP:UnprotectedCompile()
 				self.LabelLookupCounter = nil
 
 				-- Close all output files
-				for k,v in pairs(self.OutputText) do self:SaveFile(self.WorkingDir..k..".txt",v) end
+				for k, v in pairs(self.OutputText) do self:SaveFile(self.WorkingDir .. k .. ".txt", v) end
 			end
 		end
 
@@ -563,30 +563,30 @@ end
 --------------------------------------------------------------------------------
 -- Get label (local or global one). Second result returns true if label is new
 -- Third result returns if label was referenced before
-function HCOMP:GetLabel(name,declareLocalVariable)
+function HCOMP:GetLabel(name, declareLocalVariable)
 	local trueName = string.upper(name)
 
 	-- Should we treat unknown variables as local label definition
 	-- This assumes self.LocalLabel is defined at this point
 	if declareLocalVariable then
 		if self.LocalLabels[trueName] then
-			return self.LocalLabels[trueName],not self.LocalLabels[trueName].Defined
+			return self.LocalLabels[trueName], not self.LocalLabels[trueName].Defined
 		else
 			self.LocalLabels[trueName] = {
 				Type = "Unknown",
 				Name = name,
 				Position = self:CurrentSourcePosition(),
 			}
-			return self.LocalLabels[trueName],true
+			return self.LocalLabels[trueName], true
 		end
 	else
 		-- If in local mode then try to resolve label amongst the local ones first
 		if self.LocalLabels and self.LocalLabels[trueName] then
-			return self.LocalLabels[trueName],not self.LocalLabels[trueName].Defined
+			return self.LocalLabels[trueName], not self.LocalLabels[trueName].Defined
 		elseif self.GlobalLabels[trueName] then
 			local wasReferenced = self.GlobalLabels[trueName].Referenced
 			self.GlobalLabels[trueName].Referenced = true
-			return self.GlobalLabels[trueName],not self.GlobalLabels[trueName].Defined,wasReferenced
+			return self.GlobalLabels[trueName], not self.GlobalLabels[trueName].Defined, wasReferenced
 		else
 			self.GlobalLabels[trueName] = {
 				Type = "Unknown",
@@ -594,7 +594,7 @@ function HCOMP:GetLabel(name,declareLocalVariable)
 				Position = self:CurrentSourcePosition(),
 				Referenced = true,
 			}
-			return self.GlobalLabels[trueName],true,false
+			return self.GlobalLabels[trueName], true, false
 		end
 	end
 end
@@ -602,14 +602,14 @@ end
 
 
 -- Define a new label
-function HCOMP:DefineLabel(name,declareLocalVariable)
-	local label,isNew,wasReferenced = self:GetLabel(name,declareLocalVariable)
+function HCOMP:DefineLabel(name, declareLocalVariable)
+	local label, isNew, wasReferenced = self:GetLabel(name, declareLocalVariable)
 	if not isNew then                        --
 		if label.Position then
-			self:Error("Variable redefined: \""..name.."\", previously defined at "..
-				self:formatPrefix(label.Position.Line,label.Position.Col,label.Position.File))
+			self:Error("Variable redefined: \"" .. name .. "\", previously defined at " ..
+				self:formatPrefix(label.Position.Line, label.Position.Col, label.Position.File))
 		else
-			self:Error("Variable redefined: \""..name.."\"")
+			self:Error("Variable redefined: \"" .. name .. "\"")
 		end
 	end
 
@@ -621,7 +621,7 @@ end
 
 
 -- Redefine label under new name
-function HCOMP:RedefineLabel(oldName,newName)
+function HCOMP:RedefineLabel(oldName, newName)
 	local label = self:GetLabel(oldName)
 	self.GlobalLabels[string.upper(label.Name)] = nil
 
@@ -629,10 +629,10 @@ function HCOMP:RedefineLabel(oldName,newName)
 	local prevLabel = self.GlobalLabels[string.upper(label.Name)]
 	if prevLabel then
 		if prevLabel.Position then
-			self:Error("Variable redefined: \""..newName.."\", previously defined at "..
-				self:formatPrefix(prevLabel.Position.Line,prevLabel.Position.Col,prevLabel.Position.File))
+			self:Error("Variable redefined: \"" .. newName .. "\", previously defined at " ..
+				self:formatPrefix(prevLabel.Position.Line, prevLabel.Position.Col, prevLabel.Position.File))
 		else
-			self:Error("Variable redefined: \""..newName.."\"")
+			self:Error("Variable redefined: \"" .. newName .. "\"")
 		end
 	else
 		self.GlobalLabels[string.upper(label.Name)] = label
@@ -644,7 +644,7 @@ end
 
 -- Get a new temporary/internal label for use in complex language structures
 function HCOMP:GetTempLabel()
-	local labelName = "__"..self.LabelCounter
+	local labelName = "__" .. self.LabelCounter
 	self.GlobalLabels[labelName] = {
 		Type = "Unknown",
 		Name = labelName,
@@ -658,7 +658,7 @@ end
 
 
 -- Set a label to specific value (used for special labels)
-function HCOMP:SetLabel(name,value)
+function HCOMP:SetLabel(name, value)
 	local label = self:GetLabel(name)
 	label.Type = "Pointer"
 	label.Value = value
@@ -671,83 +671,83 @@ end
 function HCOMP:SetSpecialLabels()
 	-- Set special labels
 	self:DefineLabel("__PTR__").Type = "Pointer"
-	self:SetLabel("programsize",self.WritePointer)
-	self:SetLabel("__PROGRAMSIZE__",self.WritePointer)
-	self:SetLabel("__DATE_YEAR__",  tonumber(os.date("%Y")))
+	self:SetLabel("programsize", self.WritePointer)
+	self:SetLabel("__PROGRAMSIZE__", self.WritePointer)
+	self:SetLabel("__DATE_YEAR__", tonumber(os.date("%Y")))
 	self:SetLabel("__DATE_MONTH__", tonumber(os.date("%m")))
-	self:SetLabel("__DATE_DAY__",   tonumber(os.date("%d")))
-	self:SetLabel("__DATE_HOUR__",  tonumber(os.date("%H")))
-	self:SetLabel("__DATE_MINUTE__",tonumber(os.date("%M")))
-	self:SetLabel("__DATE_SECOND__",tonumber(os.date("%S")))
+	self:SetLabel("__DATE_DAY__", tonumber(os.date("%d")))
+	self:SetLabel("__DATE_HOUR__", tonumber(os.date("%H")))
+	self:SetLabel("__DATE_MINUTE__", tonumber(os.date("%M")))
+	self:SetLabel("__DATE_SECOND__", tonumber(os.date("%S")))
 
 	if string.match(self.Settings.CurrentPlatform, "GPU$") then
-		self:SetLabel("regClk",           65535)
-		self:SetLabel("regReset",         65534)
-		self:SetLabel("regHWClear",       65533)
-		self:SetLabel("regVertexMode",    65532)
-		self:SetLabel("regHalt",          65531)
-		self:SetLabel("regRAMReset",      65530)
-		self:SetLabel("regAsyncReset",    65529)
-		self:SetLabel("regAsyncClk",      65528)
-		self:SetLabel("regAsyncFreq",     65527)
-		self:SetLabel("regIndex",         65526)
+		self:SetLabel("regClk", 65535)
+		self:SetLabel("regReset", 65534)
+		self:SetLabel("regHWClear", 65533)
+		self:SetLabel("regVertexMode", 65532)
+		self:SetLabel("regHalt", 65531)
+		self:SetLabel("regRAMReset", 65530)
+		self:SetLabel("regAsyncReset", 65529)
+		self:SetLabel("regAsyncClk", 65528)
+		self:SetLabel("regAsyncFreq", 65527)
+		self:SetLabel("regIndex", 65526)
 
-		self:SetLabel("regHScale",        65525)
-		self:SetLabel("regVScale",        65524)
-		self:SetLabel("regHWScale",       65523)
-		self:SetLabel("regRotation",      65522)
-		self:SetLabel("regTexSize",       65521)
-		self:SetLabel("regTexDataPtr",    65520)
-		self:SetLabel("regTexDataSz",     65519)
-		self:SetLabel("regRasterQ",       65518)
-		self:SetLabel("regTexBuffer",     65517)
+		self:SetLabel("regHScale", 65525)
+		self:SetLabel("regVScale", 65524)
+		self:SetLabel("regHWScale", 65523)
+		self:SetLabel("regRotation", 65522)
+		self:SetLabel("regTexSize", 65521)
+		self:SetLabel("regTexDataPtr", 65520)
+		self:SetLabel("regTexDataSz", 65519)
+		self:SetLabel("regRasterQ", 65518)
+		self:SetLabel("regTexBuffer", 65517)
 
 
-		self:SetLabel("regWidth",         65515)
-		self:SetLabel("regHeight",        65514)
-		self:SetLabel("regRatio",         65513)
-		self:SetLabel("regParamList",     65512)
+		self:SetLabel("regWidth", 65515)
+		self:SetLabel("regHeight", 65514)
+		self:SetLabel("regRatio", 65513)
+		self:SetLabel("regParamList", 65512)
 
-		self:SetLabel("regCursorX",       65505)
-		self:SetLabel("regCursorY",       65504)
-		self:SetLabel("regCursor",        65503)
+		self:SetLabel("regCursorX", 65505)
+		self:SetLabel("regCursorY", 65504)
+		self:SetLabel("regCursor", 65503)
 		self:SetLabel("regCursorButtons", 65502)
 
-		self:SetLabel("regBrightnessW",   65495)
-		self:SetLabel("regBrightnessR",   65494)
-		self:SetLabel("regBrightnessG",   65493)
-		self:SetLabel("regBrightnessB",   65492)
-		self:SetLabel("regContrastW",     65491)
-		self:SetLabel("regContrastR",     65490)
-		self:SetLabel("regContrastG",     65489)
-		self:SetLabel("regContrastB",     65488)
+		self:SetLabel("regBrightnessW", 65495)
+		self:SetLabel("regBrightnessR", 65494)
+		self:SetLabel("regBrightnessG", 65493)
+		self:SetLabel("regBrightnessB", 65492)
+		self:SetLabel("regContrastW", 65491)
+		self:SetLabel("regContrastR", 65490)
+		self:SetLabel("regContrastG", 65489)
+		self:SetLabel("regContrastB", 65488)
 
 		self:SetLabel("regCircleQuality", 65485)
-		self:SetLabel("regOffsetX",       65484)
-		self:SetLabel("regOffsetY",       65483)
-		self:SetLabel("regRotation",      65482)
-		self:SetLabel("regScale",         65481)
-		self:SetLabel("regCenterX",       65480)
-		self:SetLabel("regCenterY",       65479)
-		self:SetLabel("regCircleStart",   65478)
-		self:SetLabel("regCircleEnd",     65477)
-		self:SetLabel("regLineWidth",     65476)
-		self:SetLabel("regScaleX",        65475)
-		self:SetLabel("regScaleY",        65474)
-		self:SetLabel("regFontAlign",     65473)
-		self:SetLabel("regFontHalign",    65473)
-		self:SetLabel("regZOffset",       65472)
-		self:SetLabel("regFontValign",    65471)
-		self:SetLabel("regCullDistance",  65470)
-		self:SetLabel("regCullMode",      65469)
-		self:SetLabel("regLightMode",     65468)
-		self:SetLabel("regVertexArray",   65467)
-		self:SetLabel("regTexRotation",   65466)
-		self:SetLabel("regTexScale",      65465)
-		self:SetLabel("regTexCenterU",    65464)
-		self:SetLabel("regTexCenterV",    65463)
-		self:SetLabel("regTexOffsetU",    65462)
-		self:SetLabel("regTexOffsetV",    65461)
+		self:SetLabel("regOffsetX", 65484)
+		self:SetLabel("regOffsetY", 65483)
+		self:SetLabel("regRotation", 65482)
+		self:SetLabel("regScale", 65481)
+		self:SetLabel("regCenterX", 65480)
+		self:SetLabel("regCenterY", 65479)
+		self:SetLabel("regCircleStart", 65478)
+		self:SetLabel("regCircleEnd", 65477)
+		self:SetLabel("regLineWidth", 65476)
+		self:SetLabel("regScaleX", 65475)
+		self:SetLabel("regScaleY", 65474)
+		self:SetLabel("regFontAlign", 65473)
+		self:SetLabel("regFontHalign", 65473)
+		self:SetLabel("regZOffset", 65472)
+		self:SetLabel("regFontValign", 65471)
+		self:SetLabel("regCullDistance", 65470)
+		self:SetLabel("regCullMode", 65469)
+		self:SetLabel("regLightMode", 65468)
+		self:SetLabel("regVertexArray", 65467)
+		self:SetLabel("regTexRotation", 65466)
+		self:SetLabel("regTexScale", 65465)
+		self:SetLabel("regTexCenterU", 65464)
+		self:SetLabel("regTexCenterV", 65463)
+		self:SetLabel("regTexOffsetU", 65462)
+		self:SetLabel("regTexOffsetV", 65461)
 	end
 end
 
@@ -760,8 +760,8 @@ function HCOMP:IntegerToBinary(n)
 	-- Check sign
 	n = math.floor(n or 0)
 	if n < 0 then
-		local bits = self:IntegerToBinary(2^48 + n)
-		bits[48-1] = 1
+		local bits = self:IntegerToBinary(2 ^ 48 + n)
+		bits[48 - 1] = 1
 		return bits
 	end
 
@@ -772,7 +772,7 @@ function HCOMP:IntegerToBinary(n)
 		local bit = n % 2
 		bits[cnt] = bit
 
-		n = (n-bit)/2
+		n = (n - bit) / 2
 		cnt = cnt + 1
 	end
 
@@ -795,13 +795,13 @@ function HCOMP:BinaryToInteger(bits)
 	local result = 0
 
 	-- Convert to integer
-	for i = 0, 48-2 do
+	for i = 0, 48 - 2 do
 		result = result + (bits[i] or 0) * (2 ^ i)
 	end
 
 	-- Add sign
-	if bits[48-1] == 1 then
-		return -2^(48-1)+result
+	if bits[48 - 1] == 1 then
+		return -2 ^ (48 - 1) + result
 	else
 		return result
 	end
@@ -812,13 +812,13 @@ end
 
 --------------------------------------------------------------------------------
 -- Binary OR
-function HCOMP:BinaryOr(m,n)
+function HCOMP:BinaryOr(m, n)
 	local bits_m = self:IntegerToBinary(m)
 	local bits_n = self:IntegerToBinary(n)
 	local bits = {}
 
-	for i = 0, 48-1 do
-		bits[i] = math.min(1,bits_m[i]+bits_n[i])
+	for i = 0, 48 - 1 do
+		bits[i] = math.min(1, bits_m[i] + bits_n[i])
 	end
 
 	return self:BinaryToInteger(bits)
@@ -829,13 +829,13 @@ end
 
 --------------------------------------------------------------------------------
 -- Binary AND
-function HCOMP:BinaryAnd(m,n)
+function HCOMP:BinaryAnd(m, n)
 	local bits_m = self:IntegerToBinary(m)
 	local bits_n = self:IntegerToBinary(n)
 	local bits = {}
 
-	for i = 0, 48-1 do
-		bits[i] = bits_m[i]*bits_n[i]
+	for i = 0, 48 - 1 do
+		bits[i] = bits_m[i] * bits_n[i]
 	end
 
 	return self:BinaryToInteger(bits)
@@ -850,8 +850,8 @@ function HCOMP:BinaryNot(n)
 	local bits_n = self:IntegerToBinary(n)
 	local bits = {}
 
-	for i = 0, 48-1 do
-		bits[i] = 1-bits_n[i]
+	for i = 0, 48 - 1 do
+		bits[i] = 1 - bits_n[i]
 	end
 	return self:BinaryToInteger(bits)
 end
@@ -861,13 +861,13 @@ end
 
 --------------------------------------------------------------------------------
 -- Binary XOR
-function HCOMP:BinaryXor(m,n)
+function HCOMP:BinaryXor(m, n)
 	local bits_m = self:IntegerToBinary(m)
 	local bits_n = self:IntegerToBinary(n)
 	local bits = {}
 
-	for i = 0, 48-1 do
-		bits[i] = (bits_m[i]+bits_n[i]) % 2
+	for i = 0, 48 - 1 do
+		bits[i] = (bits_m[i] + bits_n[i]) % 2
 	end
 
 	return self:BinaryToInteger(bits)
@@ -878,15 +878,15 @@ end
 
 --------------------------------------------------------------------------------
 -- Binary shift right
-function HCOMP:BinarySHR(n,cnt)
+function HCOMP:BinarySHR(n, cnt)
 	local bits_n = self:IntegerToBinary(n)
 	local bits = {}
 
 	local rslt = #bits_n
-	for i = 0, 48-cnt-1 do
-		bits[i] = bits_n[i+cnt]
+	for i = 0, 48 - cnt - 1 do
+		bits[i] = bits_n[i + cnt]
 	end
-	for i = 48-cnt,rslt-1 do
+	for i = 48 - cnt, rslt - 1 do
 		bits[i] = 0
 	end
 
@@ -898,14 +898,14 @@ end
 
 --------------------------------------------------------------------------------
 -- Binary shift left
-function HCOMP:BinarySHL(n,cnt)
+function HCOMP:BinarySHL(n, cnt)
 	local bits_n = self:IntegerToBinary(n)
 	local bits = {}
 
-	for i = cnt,48-1 do
-		bits[i] = bits_n[i-cnt]
+	for i = cnt, 48 - 1 do
+		bits[i] = bits_n[i - cnt]
 	end
-	for i = 0,cnt-1 do
+	for i = 0, cnt - 1 do
 		bits[i] = 0
 	end
 

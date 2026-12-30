@@ -10,7 +10,7 @@ local function Execute(self, name)
 
 	self.data["timer"].timers[name] = nil
 
-	if(self.entity and self.entity.Execute) then
+	if (self.entity and self.entity.Execute) then
 		self.entity:Execute()
 	end
 
@@ -65,7 +65,7 @@ local luaTimers = {
 local luaTimerIncrementalKeys = {}
 
 local function luaTimerGetNextIncrementalKey(self)
-	local key = (luaTimerIncrementalKeys[self.entity:EntIndex()] or 0)+1
+	local key = (luaTimerIncrementalKeys[self.entity:EntIndex()] or 0) + 1
 	luaTimerIncrementalKeys[self.entity:EntIndex()] = key
 	return key
 end
@@ -136,7 +136,7 @@ registerCallback("construct", function(self)
 end)
 
 registerCallback("destruct", function(self)
-	for name,_ in pairs(self.data["timer"].timers) do
+	for name, _ in pairs(self.data["timer"].timers) do
 		RemoveTimer(self, name)
 	end
 
@@ -187,12 +187,12 @@ end
 e2function array getTimers()
 	local ret = {}
 	local i = 0
-	for name in pairs( self.data.timer.timers ) do
+	for name in pairs(self.data.timer.timers) do
 		i = i + 1
 		ret[i] = name
 	end
 
-	for k, _ in pairs( luaTimers[self.entity:EntIndex()] or {} ) do
+	for k, _ in pairs(luaTimers[self.entity:EntIndex()] or {}) do
 		i = i + 1
 		ret[i] = k
 	end
@@ -204,7 +204,7 @@ end
 e2function void stopAllTimers()
 	for name in pairs(self.data.timer.timers) do
 		self.prf = self.prf + 5
-		RemoveTimer(self,name)
+		RemoveTimer(self, name)
 	end
 
 	for k, _ in pairs(luaTimers[self.entity:EntIndex()] or {}) do
@@ -222,13 +222,13 @@ e2function void timer(string name, number delay, number repetitions, function ca
 end
 
 e2function string timer(number delay, number repetitions, function callback)
-	local name = "simpletimer_"..luaTimerGetNextIncrementalKey(self)
+	local name = "simpletimer_" .. luaTimerGetNextIncrementalKey(self)
 	luaTimerCreate(self, name, delay, repetitions, callback)
 	return name
 end
 
 e2function string timer(number delay, function callback)
-	local name = "simpletimer_"..luaTimerGetNextIncrementalKey(self)
+	local name = "simpletimer_" .. luaTimerGetNextIncrementalKey(self)
 	luaTimerCreate(self, name, delay, 1, callback)
 	return name
 end
@@ -385,13 +385,13 @@ end
 
 -----------------------------------------------------------------------------------
 
-local function luaDateToE2Table( time, utc )
+local function luaDateToE2Table(time, utc)
 	local ret = E2Lib.newE2Table()
-	local time = os.date((utc and "!" or "") .. "*t",time)
+	local time = os.date((utc and "!" or "") .. "*t", time)
 
 	if not time then return ret end -- this happens if you give it a negative time
 
-	for k,v in pairs( time ) do
+	for k, v in pairs(time) do
 		if k == "isdst" then
 			ret.s.isdst = (v and 1 or 0)
 			ret.stypes.isdst = "n"
@@ -412,18 +412,18 @@ e2function table date()
 end
 
 -- Returns the specified time formatted neatly in a table
-e2function table date( time )
+e2function table date(time)
 	return luaDateToE2Table(time)
 end
 
 -- Returns the server's current time formatted neatly in a table using UTC
 e2function table dateUTC()
-	return luaDateToE2Table(nil,true)
+	return luaDateToE2Table(nil, true)
 end
 
 -- Returns the specified time formatted neatly in a table using UTC
-e2function table dateUTC( time )
-	return luaDateToE2Table(time,true)
+e2function table dateUTC(time)
+	return luaDateToE2Table(time, true)
 end
 
 -- This function has a strange and slightly misleading name, but changing it might break older E2s, so I'm leaving it
@@ -448,12 +448,12 @@ end
 -- Attempts to construct the time from the data in the given table (same as lua's os.time)
 -- The table structure must be the same as in the above date functions
 -- If any values are missing or of the wrong type, that value is ignored (it will be nil)
-local validkeys = {hour = true, min = true, day = true, sec = true, yday = true, wday = true, month = true, year = true, isdst = true}
+local validkeys = { hour = true, min = true, day = true, sec = true, yday = true, wday = true, month = true, year = true, isdst = true }
 [nodiscard]
 e2function number time(table data)
 	local args = {}
 
-	for k,v in pairs( data.s ) do
+	for k, v in pairs(data.s) do
 		if data.stypes[k] ~= "n" or not validkeys[k] then continue end
 
 		if k == "isdst" then
@@ -463,5 +463,5 @@ e2function number time(table data)
 		end
 	end
 
-	return os.time( args )
+	return os.time(args)
 end

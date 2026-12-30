@@ -6,11 +6,11 @@ if CLIENT then
 	language.Add("tool.wire_rt_screen.desc", "Displays the live feed from a connected RT Camera")
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 
-	WireToolSetup.setToolMenuIcon( "icon16/camera.png" )
+	WireToolSetup.setToolMenuIcon("icon16/camera.png")
 end
 
 WireToolSetup.BaseLang()
-WireToolSetup.SetupMax( 20 )
+WireToolSetup.SetupMax(20)
 
 TOOL.ClientConVar = {
 	model = "models/kobilica/wiremonitorbig.mdl",
@@ -26,7 +26,7 @@ end
 
 function TOOL.BuildCPanel(panel)
 	panel:Help("Following settings are server-side, they are stored during duplication and changes to them are visible to all clients")
-	WireDermaExts.ModelSelect(panel, "wire_rt_screen_model", list.Get( "WireScreenModels" ), 5)
+	WireDermaExts.ModelSelect(panel, "wire_rt_screen_model", list.Get("WireScreenModels"), 5)
 	local materials = panel:ComboBox("Screen effect", "wire_rt_screen_screenmaterial")
 
 	local files = file.Find("materials/improvedrt_screen/monitor_*.vmt", "GAME")

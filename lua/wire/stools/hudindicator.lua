@@ -1,15 +1,15 @@
 -- Created by TheApathetic, so you know who to
 -- blame if something goes wrong (someone else :P)
-WireToolSetup.setCategory( "Visuals/Indicators" )
-WireToolSetup.open( "hudindicator", "Hud Indicator", "gmod_wire_hudindicator", nil, "Hud Indicators" )
+WireToolSetup.setCategory("Visuals/Indicators")
+WireToolSetup.open("hudindicator", "Hud Indicator", "gmod_wire_hudindicator", nil, "Hud Indicators")
 
 -- Pull in DrawHUD from SetupLinking
 -- This needs to be called here to prevent it from overwriting anything
 WireToolSetup.SetupLinking(true, "vehicle")
 
-if ( CLIENT ) then
-	language.Add( "Tool.wire_hudindicator.name", "Hud Indicator Tool (Wire)" )
-	language.Add( "Tool.wire_hudindicator.desc", "Displays an input value as a number or gauge on the player's HUD" )
+if (CLIENT) then
+	language.Add("Tool.wire_hudindicator.name", "Hud Indicator Tool (Wire)")
+	language.Add("Tool.wire_hudindicator.desc", "Displays an input value as a number or gauge on the player's HUD")
 
 	TOOL.Information = {
 		{ name = "left_0", stage = 0, text = "Create/Update " .. TOOL.Name },
@@ -21,51 +21,51 @@ if ( CLIENT ) then
 	WireToolSetup.setToolMenuIcon("icon16/lightbulb_add.png")
 end
 WireToolSetup.BaseLang()
-WireToolSetup.SetupMax( 20 )
+WireToolSetup.SetupMax(20)
 
-TOOL.ClientConVar[ "model" ] = "models/jaanus/wiretool/wiretool_siren.mdl"
-TOOL.ClientConVar[ "a" ] = "0"
-TOOL.ClientConVar[ "ar" ] = "255"
-TOOL.ClientConVar[ "ag" ] = "0"
-TOOL.ClientConVar[ "ab" ] = "0"
-TOOL.ClientConVar[ "aa" ] = "255"
-TOOL.ClientConVar[ "b" ] = "1"
-TOOL.ClientConVar[ "br" ] = "0"
-TOOL.ClientConVar[ "bg" ] = "255"
-TOOL.ClientConVar[ "bb" ] = "0"
-TOOL.ClientConVar[ "ba" ] = "255"
-TOOL.ClientConVar[ "rotate90" ] = "0"
-TOOL.ClientConVar[ "material" ] = "models/debug/debugwhite"
+TOOL.ClientConVar["model"] = "models/jaanus/wiretool/wiretool_siren.mdl"
+TOOL.ClientConVar["a"] = "0"
+TOOL.ClientConVar["ar"] = "255"
+TOOL.ClientConVar["ag"] = "0"
+TOOL.ClientConVar["ab"] = "0"
+TOOL.ClientConVar["aa"] = "255"
+TOOL.ClientConVar["b"] = "1"
+TOOL.ClientConVar["br"] = "0"
+TOOL.ClientConVar["bg"] = "255"
+TOOL.ClientConVar["bb"] = "0"
+TOOL.ClientConVar["ba"] = "255"
+TOOL.ClientConVar["rotate90"] = "0"
+TOOL.ClientConVar["material"] = "models/debug/debugwhite"
 -- HUD Indicator stuff
-TOOL.ClientConVar[ "showinhud" ] = "0"
-TOOL.ClientConVar[ "huddesc" ] = ""
-TOOL.ClientConVar[ "hudaddname" ] = "0"
-TOOL.ClientConVar[ "hudshowvalue" ] = "0"
-TOOL.ClientConVar[ "hudx" ] = "22"
-TOOL.ClientConVar[ "hudy" ] = "200"
-TOOL.ClientConVar[ "hudstyle" ] = "0"
-TOOL.ClientConVar[ "allowhook" ] = "1"
-TOOL.ClientConVar[ "hookhidehud" ] = "0" -- Couldn't resist this name :P
-TOOL.ClientConVar[ "fullcircleangle" ] = "0"
-TOOL.ClientConVar[ "registerdelete" ] = "0"
+TOOL.ClientConVar["showinhud"] = "0"
+TOOL.ClientConVar["huddesc"] = ""
+TOOL.ClientConVar["hudaddname"] = "0"
+TOOL.ClientConVar["hudshowvalue"] = "0"
+TOOL.ClientConVar["hudx"] = "22"
+TOOL.ClientConVar["hudy"] = "200"
+TOOL.ClientConVar["hudstyle"] = "0"
+TOOL.ClientConVar["allowhook"] = "1"
+TOOL.ClientConVar["hookhidehud"] = "0" -- Couldn't resist this name :P
+TOOL.ClientConVar["fullcircleangle"] = "0"
+TOOL.ClientConVar["registerdelete"] = "0"
 
 if SERVER then
 	function TOOL:GetConVars()
 		return self:GetClientNumber("a"), math.min(self:GetClientNumber("ar"), 255), math.min(self:GetClientNumber("ag"), 255), math.min(self:GetClientNumber("ab"), 255), math.min(self:GetClientNumber("aa"), 255),
 			self:GetClientNumber("b"), math.min(self:GetClientNumber("br"), 255), math.min(self:GetClientNumber("bg"), 255), math.min(self:GetClientNumber("bb"), 255), math.min(self:GetClientNumber("ba"), 255),
-			self:GetClientInfo( "material" ), self:GetClientNumber( "showinhud" ) ~= 0, self:GetClientInfo( "huddesc" ), self:GetClientNumber( "hudaddname" ) ~= 0,
-			self:GetClientNumber( "hudshowvalue" ), self:GetClientNumber( "hudstyle" ), self:GetClientNumber( "allowhook" ) ~= 0, self:GetClientNumber( "fullcircleangle" )
+			self:GetClientInfo("material"), self:GetClientNumber("showinhud") ~= 0, self:GetClientInfo("huddesc"), self:GetClientNumber("hudaddname") ~= 0,
+			self:GetClientNumber("hudshowvalue"), self:GetClientNumber("hudstyle"), self:GetClientNumber("allowhook") ~= 0, self:GetClientNumber("fullcircleangle")
 	end
 end
 
-function TOOL:RightClick( trace )
+function TOOL:RightClick(trace)
 	-- Can only right-click on HUD Indicators
 	if not IsValid(trace.Entity) or trace.Entity:GetClass() ~= self.WireClass then return false end
 
 	if (CLIENT) then return true end
 
 	local ply = self:GetOwner()
-	local hookhidehud = (self:GetClientNumber( "hookhidehud" ) > 0)
+	local hookhidehud = (self:GetClientNumber("hookhidehud") > 0)
 
 	-- Can't hook your own HUD Indicators
 	if (ply == trace.Entity:GetPlayer()) then
@@ -89,7 +89,7 @@ function TOOL:RightClick( trace )
 end
 
 -- Hook HUD Indicator to vehicle
-function TOOL:Reload( trace )
+function TOOL:Reload(trace)
 	-- Can only use this on HUD Indicators and vehicles
 	-- The class checks are done later on, no need to do it twice
 	if not IsValid(trace.Entity) then return false end
@@ -127,7 +127,7 @@ function TOOL:Reload( trace )
 	return true
 end
 
-function TOOL:GetAngle( trace )
+function TOOL:GetAngle(trace)
 	local Ang = trace.HitNormal:Angle()
 	local Model = self:GetModel()
 	-- these models get mounted differently
@@ -136,11 +136,11 @@ function TOOL:GetAngle( trace )
 	elseif Model == "models/props_trainstation/trainstation_clock001.mdl" or Model == "models/segment.mdl" or Model == "models/segment2.mdl" then
 		return Ang + Angle(0, 0, (self:GetClientNumber("rotate90") * 90))
 	else
-		return Ang + Angle(90,0,0)
+		return Ang + Angle(90, 0, 0)
 	end
 end
 
-function TOOL:GetSelectedMin( min )
+function TOOL:GetSelectedMin(min)
 	local Model = self:GetModel()
 	-- these models are different
 	if Model == "models/props_trainstation/trainstation_clock001.mdl" or Model == "models/segment.mdl" or Model == "models/segment2.mdl" then
@@ -153,10 +153,10 @@ end
 function TOOL:Think()
 	local model = self:GetModel()
 	if not IsValid(self.GhostEntity) or self.GhostEntity:GetModel() ~= model then
-		self:MakeGhostEntity( model, Vector(0,0,0), Angle(0,0,0) )
+		self:MakeGhostEntity(model, Vector(0, 0, 0), Angle(0, 0, 0))
 	end
 
-	self:UpdateGhost( self.GhostEntity )
+	self:UpdateGhost(self.GhostEntity)
 
 	if (SERVER) then
 		-- Add check to see if player is registered with
@@ -250,9 +250,9 @@ function TOOL.BuildCPanel(panel)
 		MenuButton = "0",
 
 		Options = {
-			["Matte"]	= { wire_hudindicator_material = "models/debug/debugwhite" },
-			["Shiny"]	= { wire_hudindicator_material = "models/shiny" },
-			["Metal"]	= { wire_hudindicator_material = "models/props_c17/metalladder003" }
+			["Matte"] = { wire_hudindicator_material = "models/debug/debugwhite" },
+			["Shiny"] = { wire_hudindicator_material = "models/shiny" },
+			["Metal"] = { wire_hudindicator_material = "models/props_c17/metalladder003" }
 		}
 	})
 
@@ -281,9 +281,9 @@ function TOOL.BuildCPanel(panel)
 		Label = "HUD Style:",
 		MenuButton = "0",
 		Options = {
-			["Basic"]		= { wire_hudindicator_hudstyle = "0" },
-			["Gradient"]	= { wire_hudindicator_hudstyle = "1" },
-			["Percent Bar"]	= { wire_hudindicator_hudstyle = "2" },
+			["Basic"] = { wire_hudindicator_hudstyle = "0" },
+			["Gradient"] = { wire_hudindicator_hudstyle = "1" },
+			["Percent Bar"] = { wire_hudindicator_hudstyle = "2" },
 			["Full Circle"] = { wire_hudindicator_hudstyle = "3" },
 			["Semi-circle"] = { wire_hudindicator_hudstyle = "4" }
 		}
@@ -299,9 +299,9 @@ function TOOL.BuildCPanel(panel)
 		Label = "Show Value as:",
 		MenuButton = "0",
 		Options = {
-			["Do Not Show"]	= { wire_hudindicator_hudshowvalue = "0" },
-			["Percent"]		= { wire_hudindicator_hudshowvalue = "1" },
-			["Value"]		= { wire_hudindicator_hudshowvalue = "2" }
+			["Do Not Show"] = { wire_hudindicator_hudshowvalue = "0" },
+			["Percent"] = { wire_hudindicator_hudshowvalue = "1" },
+			["Value"] = { wire_hudindicator_hudshowvalue = "2" }
 		},
 		Description = "How to display value in HUD readout along with description"
 	})
@@ -331,7 +331,7 @@ function TOOL.BuildCPanel(panel)
 	if (#registered > 0) then
 		local options = {}
 		for _, indinfo in pairs(registered) do
-			local txt = indinfo.Description or ("Indicator #"..indinfo.EIndex)
+			local txt = indinfo.Description or ("Indicator #" .. indinfo.EIndex)
 			options[txt] = { wire_hudindicator_registerdelete = tostring(indinfo.EIndex) }
 		end
 

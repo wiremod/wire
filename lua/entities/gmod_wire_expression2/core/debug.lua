@@ -1,7 +1,7 @@
 -- import some e2lib and math functions
-local IsValid  = IsValid
-local isOwner      = E2Lib.isOwner
-local Clamp        = math.Clamp
+local IsValid = IsValid
+local isOwner = E2Lib.isOwner
+local Clamp = math.Clamp
 
 --[[******************************************************************************]]
 
@@ -109,7 +109,7 @@ e2function number playerCanPrint()
 end
 
 local function repr(self, value, typeid)
-	local fn = wire_expression2_funcs["toString(" .. typeid ..")"] or wire_expression2_funcs["toString(" .. typeid .. ":)"]
+	local fn = wire_expression2_funcs["toString(" .. typeid .. ")"] or wire_expression2_funcs["toString(" .. typeid .. ":)"]
 
 	if fn and fn[2] == "s" then
 		self.prf = self.prf + (fn[4] or 20)
@@ -131,7 +131,7 @@ local maxLength = CreateConVar("wire_expression2_print_max_length", "10000", FCV
 __e2setcost(40)
 e2function void print(...args)
 	if not checkOwner(self) then return end
-	if not checkDelay( self.player ) then return end
+	if not checkDelay(self.player) then return end
 
 	local nargs = #args
 	self.prf = self.prf + nargs
@@ -165,9 +165,9 @@ e2function number entity:printDriver(string text)
 	local driver = this:GetDriver()
 	if not IsValid(driver) then return 0 end
 
-	if not checkDelay( driver ) then return 0 end
+	if not checkDelay(driver) then return 0 end
 
-	driver:ChatPrint(string.Left(text,249))
+	driver:ChatPrint(string.Left(text, 249))
 	return 1
 end
 
@@ -178,8 +178,8 @@ __e2setcost(30)
 --- Displays a hint popup with message <text> for <duration> seconds (<duration> being clamped between 0.7 and 7).
 e2function void hint(string text, duration)
 	if not IsValid(self.player) then return end
-	if not checkDelay( self.player ) then return end
-	WireLib.AddNotify(self.player, string.Left(text,249), NOTIFY_GENERIC, Clamp(duration,0.7,7))
+	if not checkDelay(self.player) then return end
+	WireLib.AddNotify(self.player, string.Left(text, 249), NOTIFY_GENERIC, Clamp(duration, 0.7, 7))
 end
 
 --- Displays a hint popup to the driver of vehicle E, with message <text> for <duration> seconds (<duration> being clamped between 0.7 and 7). Same return value as printDriver.
@@ -189,9 +189,9 @@ e2function number entity:hintDriver(string text, duration)
 	local driver = this:GetDriver()
 	if not IsValid(driver) then return 0 end
 
-	if not checkDelay( driver ) then return 0 end
+	if not checkDelay(driver) then return 0 end
 
-	WireLib.AddNotify(driver, string.Left(text,249), NOTIFY_GENERIC, Clamp(duration,0.7,7))
+	WireLib.AddNotify(driver, string.Left(text, 249), NOTIFY_GENERIC, Clamp(duration, 0.7, 7))
 	return 1
 end
 
@@ -215,7 +215,7 @@ e2function void print(print_type, string text)
 	if not valid_print_types[print_type] then return end
 	if not checkDelay(self.player) then return end
 
-	self.player:PrintMessage(print_type, string.Left(text,249))
+	self.player:PrintMessage(print_type, string.Left(text, 249))
 end
 
 --- Same as <this>E:printDriver(<text>), but can make the text show up in different places. <print_type> can be one of the following: _HUD_PRINTCENTER, _HUD_PRINTCONSOLE, _HUD_PRINTNOTIFY, _HUD_PRINTTALK.
@@ -227,9 +227,9 @@ e2function number entity:printDriver(print_type, string text)
 	local driver = this:GetDriver()
 	if not IsValid(driver) then return 0 end
 
-	if not checkDelay( driver ) then return 0 end
+	if not checkDelay(driver) then return 0 end
 
-	driver:PrintMessage(print_type, string.Left(text,249))
+	driver:PrintMessage(print_type, string.Left(text, 249))
 	return 1
 end
 
@@ -245,33 +245,33 @@ do
 
 	-- From: https://raw.githubusercontent.com/garrynewman/garrysmod/ced7ae207d60af3f77779b30630cce91029e1981/garrysmod/lua/includes/util.lua
 	local PrintTable
-	PrintTable = function( t, indent, done )
+	PrintTable = function(t, indent, done)
 
 		done = done or {}
 		indent = indent or 0
-		local keys = table.GetKeys( t )
+		local keys = table.GetKeys(t)
 
-		table.sort( keys, function( a, b )
-			if ( isnumber( a ) and isnumber( b ) ) then return a < b end
-			return tostring( a ) < tostring( b )
-		end )
+		table.sort(keys, function(a, b)
+			if (isnumber(a) and isnumber(b)) then return a < b end
+			return tostring(a) < tostring(b)
+		end)
 
 		for i = 1, #keys do
-			local key = keys[ i ]
-			local value = t[ key ]
-			Msg( string.rep( "\t", indent ) )
+			local key = keys[i]
+			local value = t[key]
+			Msg(string.rep("\t", indent))
 
-			if  ( istable( value ) and not done[ value ] ) then
+			if (istable(value) and not done[value]) then
 
-				done[ value ] = true
-				Msg( tostring( key ) .. ":" .. "\n" )
-				PrintTable ( value, indent + 2, done )
-				done[ value ] = nil
+				done[value] = true
+				Msg(tostring(key) .. ":" .. "\n")
+				PrintTable(value, indent + 2, done)
+				done[value] = nil
 
 			else
 
-				Msg( tostring( key ) .. "\t=\t" )
-				Msg( tostring( value ) .. "\n" )
+				Msg(tostring(key) .. "\t=\t")
+				Msg(tostring(value) .. "\n")
 
 			end
 
@@ -290,9 +290,9 @@ __e2setcost(150)
 --- Prints an array like the lua function [[G.PrintTable|PrintTable]] does, except to the chat area.
 e2function void printTable(array arr)
 	if not checkOwner(self) then return end
-	if not checkDelay( self.player ) then return end
+	if not checkDelay(self.player) then return end
 
-	for _,line in ipairs(string.Explode("\n",PrintTableToString(arr))) do
+	for _, line in ipairs(string.Explode("\n", PrintTableToString(arr))) do
 		self.player:ChatPrint(line)
 	end
 end
@@ -469,7 +469,7 @@ e2function void entity:printColorDriver(...args)
 	local driver = this:GetDriver()
 	if not IsValid(driver) then return end
 
-	if not checkDelay( driver ) then return end
+	if not checkDelay(driver) then return end
 
 	printColorVarArg(self, driver, false, typeids, args)
 end
@@ -481,19 +481,19 @@ e2function void entity:printColorDriver(array arr)
 	local driver = this:GetDriver()
 	if not IsValid(driver) then return end
 
-	if not checkDelay( driver ) then return end
+	if not checkDelay(driver) then return end
 
 	printColorArray(self, driver, false, arr)
 end
 
-util.AddNetworkString( "wire_expression2_set_clipboard_text" )
+util.AddNetworkString("wire_expression2_set_clipboard_text")
 local clipboard_character_limit = CreateConVar("wire_expression2_clipboard_character_limit", 512, FCVAR_ARCHIVE, "Maximum character that can be copied into a players clipboard", 0, 65532)
 local clipboard_cooldown = CreateConVar("wire_expression2_clipboard_cooldown", 1, FCVAR_ARCHIVE, "Cooldown for setClipboardText in seconds", 0, nil)
 
 
 -- TODO: Make an E2Lib.RegisterChipTable function that is essentially WireLib.RegisterPlayerTable, but handles chips.
 local ClipboardCooldown = {}
-registerCallback("destruct",function(self)
+registerCallback("destruct", function(self)
 	ClipboardCooldown[self.entity] = nil
 end)
 

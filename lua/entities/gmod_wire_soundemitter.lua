@@ -4,8 +4,8 @@
 --]]
 
 AddCSLuaFile()
-DEFINE_BASECLASS( "base_wire_entity" )
-ENT.PrintName       = "Wire Sound Emitter"
+DEFINE_BASECLASS("base_wire_entity")
+ENT.PrintName = "Wire Sound Emitter"
 ENT.WireDebugName = "Sound Emitter"
 
 if CLIENT then return end
@@ -18,9 +18,9 @@ local DefaultSamples = {
 }
 
 function ENT:Initialize()
-	self:PhysicsInit( SOLID_VPHYSICS )
-	self:SetMoveType( MOVETYPE_VPHYSICS )
-	self:SetSolid( SOLID_VPHYSICS )
+	self:PhysicsInit(SOLID_VPHYSICS)
+	self:SetMoveType(MOVETYPE_VPHYSICS)
+	self:SetSolid(SOLID_VPHYSICS)
 
 	self.Inputs = WireLib.CreateInputs(self, { "A", "Toggle", "Volume", "Play", "Stop",
 		"PitchRelative", "Sample", "SampleName [STRING]", "Level" })

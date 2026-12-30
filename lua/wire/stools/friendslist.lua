@@ -1,16 +1,16 @@
-WireToolSetup.setCategory( "Input, Output" )
-WireToolSetup.open( "friendslist", "Friends List", "gmod_wire_friendslist", nil, "Friends Lists" )
+WireToolSetup.setCategory("Input, Output")
+WireToolSetup.open("friendslist", "Friends List", "gmod_wire_friendslist", nil, "Friends Lists")
 
 if CLIENT then
-	language.Add( "tool.wire_friendslist.name", "Friends List Tool (Wire)" )
-	language.Add( "tool.wire_friendslist.desc", "Checks players against your friends list and shows who's online" )
+	language.Add("tool.wire_friendslist.name", "Friends List Tool (Wire)")
+	language.Add("tool.wire_friendslist.desc", "Checks players against your friends list and shows who's online")
 
 	TOOL.Information = {
 		{ name = "left", text = "Create/Update " .. TOOL.Name },
 		{ name = "right", text = "Copy settings" },
 	}
 
-	WireToolSetup.setToolMenuIcon( "icon16/group.png" )
+	WireToolSetup.setToolMenuIcon("icon16/group.png")
 end
 WireToolSetup.BaseLang()
 WireToolSetup.SetupMax(8)
@@ -23,10 +23,10 @@ TOOL.ClientConVar = {
 }
 
 -- shared helper functions
-local function netWriteValues( values )
-	net.WriteUInt(#values,11)
-	for i=1,#values do
-		net.WriteString( string.sub(values[i],1,32) )
+local function netWriteValues(values)
+	net.WriteUInt(#values, 11)
+	for i = 1, #values do
+		net.WriteString(string.sub(values[i], 1, 32))
 	end
 end
 local function netReadValues()
@@ -48,33 +48,33 @@ end
 local friends = WireLib.RegisterPlayerTable()
 
 if SERVER then
-	util.AddNetworkString( "wire_friendslist" )
-	net.Receive( "wire_friendslist", function( length, ply )
+	util.AddNetworkString("wire_friendslist")
+	net.Receive("wire_friendslist", function(length, ply)
 		friends[ply] = netReadValues()
 
 		-- Update all friendslists which have save_on_entity set to false
-		local friendslists = ents.FindByClass( "gmod_wire_friendslist" )
-		for i=1,#friendslists do
+		local friendslists = ents.FindByClass("gmod_wire_friendslist")
+		for i = 1, #friendslists do
 			local ent = friendslists[i]
 			if ent:GetPlayer() == ply then
-				ent:UpdateFriendslist( friends[ply] or {} )
+				ent:UpdateFriendslist(friends[ply] or {})
 			end
 		end
 	end)
 
 	function TOOL:GetConVars()
 		return
-			self:GetClientNumber( "save_on_entity" ) ~= 0,
+			self:GetClientNumber("save_on_entity") ~= 0,
 			friends[self:GetOwner()] or {},
-			self:GetClientNumber( "sync_with_steam" ) ~= 0,
-			self:GetClientNumber( "sync_with_cppi" ) ~= 0
+			self:GetClientNumber("sync_with_steam") ~= 0,
+			self:GetClientNumber("sync_with_cppi") ~= 0
 	end
 
-	hook.Add( "OnEntityCreated", "wire_friendslist_created", function( ent )
+	hook.Add("OnEntityCreated", "wire_friendslist_created", function(ent)
 		if ent:GetClass() == "gmod_wire_friendslist" then
-			timer.Simple( 0, function() -- wait for wire to set the GetPlayer variable
-				if IsValid( ent ) then
-					ent:UpdateFriendslist( friends[ent:GetPlayer()] or {} )
+			timer.Simple(0, function() -- wait for wire to set the GetPlayer variable
+				if IsValid(ent) then
+					ent:UpdateFriendslist(friends[ent:GetPlayer()] or {})
 				end
 			end)
 		end
@@ -85,9 +85,9 @@ if SERVER then
 		if not self:CheckHitOwnClass(trace) then return false end
 
 		friends[self:GetOwner()] = trace.Entity.steamids
-		net.Start( "wire_friendslist" )
-			netWriteValues( trace.Entity.steamids )
-		net.Send( self:GetOwner() )
+		net.Start("wire_friendslist")
+			netWriteValues(trace.Entity.steamids)
+		net.Send(self:GetOwner())
 	end
 else
 	function TOOL:RightClick(trace)
@@ -95,85 +95,85 @@ else
 	end
 
 	local function loadFile()
-		if not file.Exists( "wire_friendslist.txt", "DATA" ) then return {} end
-		local str = file.Read( "wire_friendslist.txt", "DATA" )
-		local t = string.Explode( ",", str )
+		if not file.Exists("wire_friendslist.txt", "DATA") then return {} end
+		local str = file.Read("wire_friendslist.txt", "DATA")
+		local t = string.Explode(",", str)
 
 		local ret = {}
-		for i=1,#t do
+		for i = 1, #t do
 			local str = WireLib.Trim(t[i])
-			if string.match( str, "^STEAM_%d:%d:%d+$") ~= nil then
-				ret[#ret+1] = str
+			if string.match(str, "^STEAM_%d:%d:%d+$") ~= nil then
+				ret[#ret + 1] = str
 			end
 		end
 
 		return ret
 	end
 
-	local function saveFile( friends )
-		file.Write( "wire_friendslist.txt", table.concat(friends,",") )
+	local function saveFile(friends)
+		file.Write("wire_friendslist.txt", table.concat(friends, ","))
 	end
 
-	local function sendFriends( dontsave )
+	local function sendFriends(dontsave)
 		if #friends == 0 then return end
 
 		net.Start("wire_friendslist")
-			netWriteValues( friends )
+			netWriteValues(friends)
 		net.SendToServer()
 
 		if not dontsave then
-			saveFile( friends )
+			saveFile(friends)
 		end
 	end
 
 	-- Receive values for copying
 	local cpanel_list
-	net.Receive( "wire_friendslist", function( length )
+	net.Receive("wire_friendslist", function(length)
 		friends = netReadValues()
-		saveFile( friends )
+		saveFile(friends)
 
 		if not IsValid(cpanel_list) then -- They right clicked without opening the cpanel first, just save the values
 			return
 		end
 
 		cpanel_list:Clear()
-		for i=1,#friends do
-			local ply = player.GetBySteamID( friends[i] )
+		for i = 1, #friends do
+			local ply = player.GetBySteamID(friends[i])
 			local col2 = "Not Connected"
 			if IsValid(ply) then col2 = ply:Nick() end
-			cpanel_list:AddLine( friends[i], col2 )
+			cpanel_list:AddLine(friends[i], col2)
 		end
 	end)
 
-	local function addSteamID( steamid )
-		for i=1,#friends do
+	local function addSteamID(steamid)
+		for i = 1, #friends do
 			if friends[i] == steamid then return false end
 		end
 
-		if string.match( steamid, "^STEAM_%d:%d:%d+$") == nil then
-			WireLib.AddNotify( LocalPlayer(), "Invalid SteamID", NOTIFY_ERROR, 8, NOTIFYSOUND_ERROR1 )
+		if string.match(steamid, "^STEAM_%d:%d:%d+$") == nil then
+			WireLib.AddNotify(LocalPlayer(), "Invalid SteamID", NOTIFY_ERROR, 8, NOTIFYSOUND_ERROR1)
 			return false
 		end
 
-		friends[#friends+1] = steamid
+		friends[#friends + 1] = steamid
 		sendFriends()
 		return true
 	end
 
-	local function removeSteamID( steamid )
-		for i=1,#friends do
+	local function removeSteamID(steamid)
+		for i = 1, #friends do
 			if friends[i] == steamid then
-				table.remove( friends, i )
+				table.remove(friends, i)
 				return true
 			end
 		end
 		return false
 	end
 
-	hook.Add( "Initialize", "wire_friendslist_init", function()
-		timer.Simple( 5, function()
+	hook.Add("Initialize", "wire_friendslist_init", function()
+		timer.Simple(5, function()
 			friends = loadFile()
-			sendFriends( true )
+			sendFriends(true)
 		end)
 	end)
 
@@ -182,106 +182,106 @@ else
 		WireToolHelpers.MakeModelSizer(panel, "wire_friendslist_modelsize")
 		ModelPlug_AddToCPanel(panel, "Value", "wire_friendslist", true)
 
-		local sync_with_steam = panel:CheckBox( "Sync With Steam Friends", "wire_friendslist_sync_with_steam" )
-		local sync_with_cppi = panel:CheckBox( "Sync With CPPI (Prop Protection)", "wire_friendslist_sync_with_cppi" )
-		panel:Help( "Sync with Steam/CPPI. These synced settings ignore the 'save on entity' setting - friends on your steam/cppi lists will always be synced regardless." )
+		local sync_with_steam = panel:CheckBox("Sync With Steam Friends", "wire_friendslist_sync_with_steam")
+		local sync_with_cppi = panel:CheckBox("Sync With CPPI (Prop Protection)", "wire_friendslist_sync_with_cppi")
+		panel:Help("Sync with Steam/CPPI. These synced settings ignore the 'save on entity' setting - friends on your steam/cppi lists will always be synced regardless.")
 
-		local save_on_entity = panel:CheckBox( "Save On Entity", "wire_friendslist_save_on_entity" )
-		panel:Help( "When 'Save On Entity' is enabled, the SteamIDs entered into the user interface below will be saved on the entity and carried across in dupes. When disabled, any changes you make in this UI below will be immediately synced to the friendslist entity." )
+		local save_on_entity = panel:CheckBox("Save On Entity", "wire_friendslist_save_on_entity")
+		panel:Help("When 'Save On Entity' is enabled, the SteamIDs entered into the user interface below will be saved on the entity and carried across in dupes. When disabled, any changes you make in this UI below will be immediately synced to the friendslist entity.")
 
-		local pnl = vgui.Create( "DPanel", panel )
-		pnl:Dock( TOP )
-		pnl:DockMargin( 2,2,2,2 )
-		pnl:DockPadding( 2,2,2,2 )
+		local pnl = vgui.Create("DPanel", panel)
+		pnl:Dock(TOP)
+		pnl:DockMargin(2, 2, 2, 2)
+		pnl:DockPadding(2, 2, 2, 2)
 
-		local list = vgui.Create( "DListView", pnl )
-		list:AddColumn( "SteamID" )
-		list:AddColumn( "Name" )
-		list:SetMultiSelect( false )
-		list:Dock( TOP )
-		list:SetHeight( 200 )
+		local list = vgui.Create("DListView", pnl)
+		list:AddColumn("SteamID")
+		list:AddColumn("Name")
+		list:SetMultiSelect(false)
+		list:Dock(TOP)
+		list:SetHeight(200)
 		cpanel_list = list
 
-		local txt = vgui.Create( "DTextEntry", pnl )
-		txt:Dock( TOP )
+		local txt = vgui.Create("DTextEntry", pnl)
+		txt:Dock(TOP)
 
-		local btn_add = vgui.Create( "DButton", pnl )
-		btn_add:Dock( TOP )
-		btn_add:SetText( "Add" )
+		local btn_add = vgui.Create("DButton", pnl)
+		btn_add:Dock(TOP)
+		btn_add:SetText("Add")
 
 		function btn_add:DoClick()
 			local steamid = string.upper(WireLib.Trim(txt:GetValue()))
 
-			if addSteamID( steamid ) then
-				local ply = player.GetBySteamID( steamid )
+			if addSteamID(steamid) then
+				local ply = player.GetBySteamID(steamid)
 				local col2 = "Not Connected"
 				if IsValid(ply) then col2 = ply:Nick() end
-				list:AddLine( steamid, col2 )
+				list:AddLine(steamid, col2)
 
-				txt:SetValue( "" )
+				txt:SetValue("")
 			end
 		end
 
-		local btn_remove = vgui.Create( "DButton", pnl )
-		btn_remove:Dock( TOP )
-		btn_remove:SetText( "Remove" )
+		local btn_remove = vgui.Create("DButton", pnl)
+		btn_remove:Dock(TOP)
+		btn_remove:SetText("Remove")
 
 		function btn_remove:DoClick()
 			local selected = list:GetSelectedLine()
 
 			if selected then
-				local steamid = list:GetLine( selected ):GetColumnText( 1 )
-				list:RemoveLine( selected )
+				local steamid = list:GetLine(selected):GetColumnText(1)
+				list:RemoveLine(selected)
 
-				if removeSteamID( steamid ) then
+				if removeSteamID(steamid) then
 					sendFriends()
 				end
 			end
 		end
 
-		for i=1,#friends do
-			local ply = player.GetBySteamID( friends[i] )
+		for i = 1, #friends do
+			local ply = player.GetBySteamID(friends[i])
 			local col2 = "Not Connected"
 			if IsValid(ply) then col2 = ply:Nick() end
-			list:AddLine( friends[i], col2 )
+			list:AddLine(friends[i], col2)
 		end
 
-		local pnl2 = vgui.Create( "DPanel", panel )
-		pnl2:Dock( TOP )
-		pnl2:DockMargin( 2,2,2,2 )
-		pnl2:DockPadding( 2,2,2,2 )
+		local pnl2 = vgui.Create("DPanel", panel)
+		pnl2:Dock(TOP)
+		pnl2:DockMargin(2, 2, 2, 2)
+		pnl2:DockPadding(2, 2, 2, 2)
 
-		local lbl = vgui.Create( "DLabel", pnl2 )
-		lbl:SetText( "Currently connected players" )
+		local lbl = vgui.Create("DLabel", pnl2)
+		lbl:SetText("Currently connected players")
 		lbl:SizeToContents()
-		lbl:Dock( TOP )
-		lbl:SetTextColor( Color(0,0,0,255) )
+		lbl:Dock(TOP)
+		lbl:SetTextColor(Color(0, 0, 0, 255))
 
-		local connected_list = vgui.Create( "DListView", pnl2 )
-		connected_list:Dock( TOP )
-		connected_list:AddColumn( "SteamID" )
-		connected_list:AddColumn( "Name" )
-		connected_list:SetHeight( 200 )
+		local connected_list = vgui.Create("DListView", pnl2)
+		connected_list:Dock(TOP)
+		connected_list:AddColumn("SteamID")
+		connected_list:AddColumn("Name")
+		connected_list:SetHeight(200)
 
-		function connected_list:OnRowSelected( index, row )
-			txt:SetValue(row:GetColumnText( 1 ))
+		function connected_list:OnRowSelected(index, row)
+			txt:SetValue(row:GetColumnText(1))
 		end
 
-		local refresh = vgui.Create( "DButton", pnl2 )
-		refresh:Dock( TOP )
-		refresh:SetText( "Refresh" )
+		local refresh = vgui.Create("DButton", pnl2)
+		refresh:Dock(TOP)
+		refresh:SetText("Refresh")
 		function refresh:DoClick()
 			connected_list:Clear()
 			local plys = player.GetHumans()
-			for i=1,#plys do
-				connected_list:AddLine( plys[i]:SteamID(), plys[i]:Nick() )
+			for i = 1, #plys do
+				connected_list:AddLine(plys[i]:SteamID(), plys[i]:Nick())
 			end
 		end
 
 		refresh:DoClick()
 
 		-- wanted to use SizeToContents here but it didn't work, thanks garry
-		pnl:SetHeight( 268 )
-		pnl2:SetHeight( 240 )
+		pnl:SetHeight(268)
+		pnl2:SetHeight(240)
 	end
 end

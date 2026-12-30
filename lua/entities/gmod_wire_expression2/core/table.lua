@@ -10,7 +10,7 @@ local type = type
 
 local newE2Table = WireLib.E2Table.New
 
-local opcost = 1/3 -- cost of looping through table multiplier
+local opcost = 1 / 3 -- cost of looping through table multiplier
 
 -- All different table types in E2
 local tbls = {
@@ -50,7 +50,7 @@ registerType("table", "t", newE2Table(),
 )
 
 local formatPort = WireLib.Debugger.formatPort
-local function temp( ret, tbl, k, v, orientvertical, isnum )
+local function temp(ret, tbl, k, v, orientvertical, isnum)
 	local id
 	if (isnum) then
 		id = tbl.ntypes[k]
@@ -91,19 +91,19 @@ local function temp( ret, tbl, k, v, orientvertical, isnum )
 	return ret
 end
 
-WireLib.registerDebuggerFormat( "table", function( value, orientvertical )
+WireLib.registerDebuggerFormat("table", function(value, orientvertical)
 	if not value.n or not value.s then return "{}" end
 	local ret = ""
 	local n = 0
-	for k2,v2 in pairs( value.n ) do
+	for k2, v2 in pairs(value.n) do
 		n = n + 1
 		if (n > 7) then break end
-		ret = temp( ret, value, k2, v2, orientvertical, true )
+		ret = temp(ret, value, k2, v2, orientvertical, true)
 	end
-	for k3, v3 in pairs( value.s ) do
+	for k3, v3 in pairs(value.s) do
 		n = n + 1
 		if (n > 7) then break end
-		ret = temp( ret, value, k3, v3, orientvertical, false )
+		ret = temp(ret, value, k3, v3, orientvertical, false)
 	end
 	return "{" .. ret:sub(1, orientvertical and -2 or -3) .. "}"
 end)
@@ -116,7 +116,7 @@ end)
 local fixDefault = E2Lib.fixDefault
 
 -- Uppercases the first letter
-local function upperfirst( word )
+local function upperfirst(word)
 	return word:Left(1):upper() .. word:Right(-2):lower()
 end
 
@@ -126,59 +126,59 @@ end
 
 -- for invert(R) and printTable and T:toString()
 local tostrings = {
-	number=tostring,
-	string=tostring,
-	Entity=tostring,
-	Weapon=tostring,
-	Player=tostring,
-	Vehicle=tostring,
-	NPC=tostring,
-	PhysObj=e2_tostring_bone,
+	number = tostring,
+	string = tostring,
+	Entity = tostring,
+	Weapon = tostring,
+	Player = tostring,
+	Vehicle = tostring,
+	NPC = tostring,
+	PhysObj = e2_tostring_bone,
 	["nil"] = function() return "(null)" end
 }
 
 function tostrings.table(t)
-	return "["..table.concat(t, ",").."]"
+	return "[" .. table.concat(t, ",") .. "]"
 end
 
 function tostrings.Vector2(v)
-	return ("[%s,%s]"):format(v[1],v[2])
+	return ("[%s,%s]"):format(v[1], v[2])
 end
 
 function tostrings.Vector(v)
-	return ("[%s,%s,%s]"):format(v[1],v[2],v[3])
+	return ("[%s,%s,%s]"):format(v[1], v[2], v[3])
 end
 
 function tostrings.Vector4(v)
-	return ("[%s,%s,%s,%s]"):format(v[1],v[2],v[3],v[4])
+	return ("[%s,%s,%s,%s]"):format(v[1], v[2], v[3], v[4])
 end
 
 -- for invert(T)
 local tostring_typeid = {
-	c =		formatPort.COMPLEX,
-	b =		tostring,
-	e =		tostring,
-	xwl =	tostring,
-	xrd =	tostring,
-	n =		tostring,
-	q =		formatPort.QUATERNION,
-	s =		function(s) return s end,
-	r =		tostring,
-	xm4 =	tostrings.table,
-	t =		tostring,
-	v =		tostrings.Vector,
-	m =		tostrings.table,
-	xv2 = 	tostrings.Vector2,
-	xm2 = 	tostrings.table,
-	a = 	tostrings.Vector,
-	xv4 = 	tostrings.Vector4,
-	f =		tostring
+	c = formatPort.COMPLEX,
+	b = tostring,
+	e = tostring,
+	xwl = tostring,
+	xrd = tostring,
+	n = tostring,
+	q = formatPort.QUATERNION,
+	s = function(s) return s end,
+	r = tostring,
+	xm4 = tostrings.table,
+	t = tostring,
+	v = tostrings.Vector,
+	m = tostrings.table,
+	xv2 = tostrings.Vector2,
+	xm2 = tostrings.table,
+	a = tostrings.Vector,
+	xv4 = tostrings.Vector4,
+	f = tostring
 }
 
-local function checkAbort( ret, cost, abortafter )
+local function checkAbort(ret, cost, abortafter)
 	if abortafter and cost > abortafter then
 		if ret[#ret] ~= "\n- Aborted to prevent lag -" then
-			ret[#ret+1] = "\n- Aborted to prevent lag -"
+			ret[#ret + 1] = "\n- Aborted to prevent lag -"
 		end
 		return true
 	end
@@ -186,61 +186,61 @@ local function checkAbort( ret, cost, abortafter )
 	return false
 end
 
-local function normal_table_tostring( tbl, indenting, abortafter, cost )
+local function normal_table_tostring(tbl, indenting, abortafter, cost)
 	local ret = {}
 	local cost = cost or 0
-	for k,v in pairs( tbl ) do
+	for k, v in pairs(tbl) do
 		if tostrings[type(v)] then
-			ret[#ret+1] = rep("\t",indenting) .. k .. "\t=\t" .. tostrings[type(v)]( v ) .. "\n"
+			ret[#ret + 1] = rep("\t", indenting) .. k .. "\t=\t" .. tostrings[type(v)](v) .. "\n"
 			cost = cost + 1
 		else
-			ret[#ret+1] = rep("\t",indenting) .. k .. "\t=\t" .. tostring(v) .. "\n"
+			ret[#ret + 1] = rep("\t", indenting) .. k .. "\t=\t" .. tostring(v) .. "\n"
 			cost = cost + 1
 		end
 
-		if checkAbort( ret, cost, abortafter ) then return table.concat(ret), cost end
+		if checkAbort(ret, cost, abortafter) then return table.concat(ret), cost end
 	end
 	return table.concat(ret), cost
 end
 
 local table_tostring
 
-local function var_tostring( k, v, typeid, indenting, printed, abortafter, cost )
+local function var_tostring(k, v, typeid, indenting, printed, abortafter, cost)
 	local ret = ""
 	local cost = (cost or 0) + 1
 	if (typeid == "t" and not printed[v]) then -- If it's a table
 		printed[v] = true
-		ret = rep("\t",indenting) .. k .. ":\n"
-		local ret2, cost2 = table_tostring( v, indenting + 2, printed, abortafter, cost )
+		ret = rep("\t", indenting) .. k .. ":\n"
+		local ret2, cost2 = table_tostring(v, indenting + 2, printed, abortafter, cost)
 		ret = ret .. ret2
 		cost = cost + cost2
 	elseif typeid == "r" and not printed[v] then -- if it's an array
 		printed[v] = true
-		ret = rep("\t",indenting) .. k .. ":\n"
-		local ret2, cost2 = normal_table_tostring( v, indenting + 2, abortafter, cost )
+		ret = rep("\t", indenting) .. k .. ":\n"
+		local ret2, cost2 = normal_table_tostring(v, indenting + 2, abortafter, cost)
 		ret = ret .. ret2
 		cost = cost2
 	elseif tostring_typeid[typeid] then -- if it's a type defined in this table
-		ret = rep("\t",indenting) .. k .. "\t=\t" .. tostring_typeid[typeid]( v ) .. "\n"
+		ret = rep("\t", indenting) .. k .. "\t=\t" .. tostring_typeid[typeid](v) .. "\n"
 	else -- if it's anything else
-		ret = rep("\t",indenting) .. k .. "\t=\t" .. tostring(v) .. "\n"
+		ret = rep("\t", indenting) .. k .. "\t=\t" .. tostring(v) .. "\n"
 	end
 	return ret, cost + #ret * 0.05
 end
 
-table_tostring = function( tbl, indenting, printed, abortafter, cost )
+table_tostring = function(tbl, indenting, printed, abortafter, cost)
 	local ret = {}
 	local cost = cost or 0
-	for k,v in pairs( tbl.n ) do
-		if checkAbort( ret, cost, abortafter ) then return table.concat(ret), cost end
-		local ret2, cost2 = var_tostring( k, v, tbl.ntypes[k], indenting, printed, abortafter, cost )
-		ret[#ret+1] = ret2
+	for k, v in pairs(tbl.n) do
+		if checkAbort(ret, cost, abortafter) then return table.concat(ret), cost end
+		local ret2, cost2 = var_tostring(k, v, tbl.ntypes[k], indenting, printed, abortafter, cost)
+		ret[#ret + 1] = ret2
 		cost = cost2
 	end
-	for k,v in pairs( tbl.s ) do
-		if checkAbort( ret, cost, abortafter ) then return table.concat(ret), cost end
-		local ret2, cost2 = var_tostring( k, v, tbl.stypes[k], indenting, printed, abortafter, cost )
-		ret[#ret+1] = ret2
+	for k, v in pairs(tbl.s) do
+		if checkAbort(ret, cost, abortafter) then return table.concat(ret), cost end
+		local ret2, cost2 = var_tostring(k, v, tbl.stypes[k], indenting, printed, abortafter, cost)
+		ret[#ret + 1] = ret2
 		cost = cost2
 	end
 	return table.concat(ret), cost
@@ -446,31 +446,31 @@ end
 
 __e2setcost(1)
 -- Returns 1 if any value exists at the specified index, else 0
-e2function number table:exists( index )
+e2function number table:exists(index)
 	return this.n[index] ~= nil and 1 or 0
 end
-e2function number table:exists( string index )
+e2function number table:exists(string index)
 	return this.s[index] ~= nil and 1 or 0
 end
 
 __e2setcost(5)
 
-e2function void printTable( table tbl )
+e2function void printTable(table tbl)
 	if not checkOwner(self) then return end
 	if tbl.size > 200 then
-		self.player:ChatPrint("Table has more than 200 ("..tbl.size..") elements. PrintTable cancelled to prevent lag")
+		self.player:ChatPrint("Table has more than 200 (" .. tbl.size .. ") elements. PrintTable cancelled to prevent lag")
 		return
 	end
 	local printed = { [tbl] = true }
-	local ret, cost = table_tostring( tbl, 0, printed, 200 )
+	local ret, cost = table_tostring(tbl, 0, printed, 200)
 	self.prf = self.prf + cost
-	for str in string.gmatch( ret, "[^\n]+" ) do
+	for str in string.gmatch(ret, "[^\n]+") do
 		if #str > 250 then
 			self.prf = self.prf + 100
 			self.player:ChatPrint("PrintTable attempted to print too much. PrintTable was cancelled to prevent lag")
 			return
 		end
-		self.player:ChatPrint( str )
+		self.player:ChatPrint(str)
 	end
 end
 
@@ -479,13 +479,13 @@ __e2setcost(5)
 -- Flip the numbers and strings of the table
 e2function table table:flip()
 	local ret = newE2Table()
-	for k,v in pairs( this.n ) do
+	for k, v in pairs(this.n) do
 		if (this.ntypes[k] == "s") then
 			ret.s[v] = k
 			ret.stypes[v] = "n"
 		end
 	end
-	for k,v in pairs( this.s ) do
+	for k, v in pairs(this.s) do
 		if (this.stypes[k] == "n") then
 			ret.n[v] = k
 			ret.ntypes[v] = "s"
@@ -522,7 +522,7 @@ e2function table table:typeids()
 end
 
 -- Removes the specified entry from the array-part and returns 1 if removed
-e2function number table:remove( number index )
+e2function number table:remove(number index)
 	if (#this.n == 0) then return 0 end
 	if this:Remove(index) then
 		self.GlobalScope.vclk[this] = true
@@ -531,7 +531,7 @@ e2function number table:remove( number index )
 	return 0
 end
 
-e2function number table:remove( string index )
+e2function number table:remove(string index)
 	if (IsEmpty(this.s)) then return 0 end
 	if this:Unset(index) then
 		self.GlobalScope.vclk[this] = true
@@ -545,7 +545,7 @@ end
 -- Force removes the specified entry from the array-part, without moving subsequent entries down and returns 1 if removed
 -- Does not shift larger indexes down to fill the hole
 --------------------------------------------------------------------------------
-e2function number table:unset( index )
+e2function number table:unset(index)
 	if this:Unset(index) then
 		self.GlobalScope.vclk[this] = exists
 		return 1
@@ -554,10 +554,10 @@ e2function number table:unset( index )
 end
 
 -- Force remove for strings is an alias to table:remove(string)
-e2function number table:unset( string index ) = e2function number table:remove( string index )
+e2function number table:unset(string index) = e2function number table:remove(string index)
 
 -- Removes all variables not of the type
-e2function table table:clipToTypeid( string typeid )
+e2function table table:clipToTypeid(string typeid)
 	table_perf_check(self, this)
 
 	local ret, ret_size = newE2Table(), 0
@@ -566,7 +566,7 @@ e2function table table:clipToTypeid( string typeid )
 	local ret_ntypes, ret_stypes = ret.ntypes, ret.stypes
 	local ret_n, ret_s = ret.n, ret.s
 
-	for k, v in pairs( this.n ) do
+	for k, v in pairs(this.n) do
 		if this_ntypes[k] == typeid then
 			local n = ret_size + 1
 			ret_n[n] = v
@@ -575,7 +575,7 @@ e2function table table:clipToTypeid( string typeid )
 		end
 	end
 
-	for k, v in pairs( this.s ) do
+	for k, v in pairs(this.s) do
 		if this_stypes[k] == typeid then
 			ret_s[k] = v
 			ret_stypes[k] = this_stypes[k]
@@ -588,12 +588,12 @@ e2function table table:clipToTypeid( string typeid )
 end
 
 -- Removes all variables of the type
-e2function table table:clipFromTypeid( string typeid )
+e2function table table:clipFromTypeid(string typeid)
 	table_perf_check(self, this)
 
 	local ret = newE2Table()
 
-	for k,v in pairs( this.n ) do
+	for k, v in pairs(this.n) do
 		if (this.ntypes[k] ~= typeid) then
 			if istable(v) then
 				ret.n[k] = prf_clone(self, v)
@@ -605,7 +605,7 @@ e2function table table:clipFromTypeid( string typeid )
 		end
 	end
 
-	for k, v in pairs( this.s ) do
+	for k, v in pairs(this.s) do
 		if (this.stypes[k] ~= typeid) then
 			if istable(v) then
 				ret.s[k] = prf_clone(self, v)
@@ -641,14 +641,14 @@ __e2setcost(5)
 -- Formats the table as a human readable string
 e2function string table:toString()
 	local printed = { [this] = true }
-	local ret, cost = table_tostring( this, 0, printed, 4000 )
+	local ret, cost = table_tostring(this, 0, printed, 4000)
 	self.prf = self.prf + cost * opcost
 	if self.prf > e2_tickquota then self:forceThrow("perf") end
 	return ret
 end
 
 -- Adds rv2 to the end of 'this' (adds numerical indexes to the end of the array-part, and only inserts string indexes that don't exist on rv1)
-e2function table table:add( table rv2 )
+e2function table table:add(table rv2)
 	table_perf_check(self, rv2)
 	local ret = shallowCopy(self, this)
 
@@ -661,7 +661,7 @@ e2function table table:add( table rv2 )
 	local rv2_s, rv2_stypes = rv2.s, rv2.stypes
 
 	local count = #ret.n
-	for k, v in pairs( rv2_n ) do
+	for k, v in pairs(rv2_n) do
 		local id = rv2_ntypes[k]
 		if not blocked_types[id] then
 			count = count + 1
@@ -672,7 +672,7 @@ e2function table table:add( table rv2 )
 		end
 	end
 
-	for k, v in pairs( rv2_s ) do
+	for k, v in pairs(rv2_s) do
 		if not ret_s[k] then
 			local id = rv2_stypes[k]
 			if not blocked_types[id] then
@@ -689,13 +689,13 @@ e2function table table:add( table rv2 )
 end
 
 -- Merges rv2 with 'this' (both numerical and string indexes are overwritten)
-e2function table table:merge( table rv2 )
+e2function table table:merge(table rv2)
 	table_perf_check(self, rv2)
 	local ret = shallowCopy(self, this)
 
 	local size = ret.size
 
-	for k,v in pairs( rv2.n ) do
+	for k, v in pairs(rv2.n) do
 		local id = rv2.ntypes[k]
 		if not blocked_types[id] then
 			if not ret.n[k] then size = size + 1 end
@@ -704,7 +704,7 @@ e2function table table:merge( table rv2 )
 		end
 	end
 
-	for k,v in pairs( rv2.s ) do
+	for k, v in pairs(rv2.s) do
 		local id = rv2.stypes[k]
 		if not blocked_types[id] then
 			if not ret.s[k] then size = size + 1 end
@@ -718,12 +718,12 @@ e2function table table:merge( table rv2 )
 end
 
 -- Removes all variables from 'this' which have keys which exist in rv2
-e2function table table:difference( table rv2 )
+e2function table table:difference(table rv2)
 	table_perf_check(self, this)
 	local ret = newE2Table()
 	local size = 0
 
-	for k,v in pairs( this.n ) do
+	for k, v in pairs(this.n) do
 		if not rv2.n[k] then
 			size = size + 1
 			ret.n[size] = v
@@ -731,7 +731,7 @@ e2function table table:difference( table rv2 )
 		end
 	end
 
-	for k,v in pairs( this.s ) do
+	for k, v in pairs(this.s) do
 		if not rv2.s[k] then
 			size = size + 1
 			ret.s[k] = v
@@ -744,13 +744,13 @@ e2function table table:difference( table rv2 )
 end
 
 -- Removes all variables from 'this' which don't have keys which exist in rv2
-e2function table table:intersect( table rv2 )
+e2function table table:intersect(table rv2)
 	table_perf_check(self, this)
 	local ret = newE2Table()
 	local cost = 0
 	local size = 0
 
-	for k,v in pairs( this.n ) do
+	for k, v in pairs(this.n) do
 		cost = cost + 1
 		if rv2.n[k] then
 			size = size + 1
@@ -759,7 +759,7 @@ e2function table table:intersect( table rv2 )
 		end
 	end
 
-	for k,v in pairs( this.s ) do
+	for k, v in pairs(this.s) do
 		cost = cost + 1
 		if rv2.s[k] then
 			size = size + 1
@@ -792,8 +792,8 @@ end
 
 -- Deletes the first element of the table; all other entries will move down one address and returns 1 if removed
 e2function number table:shift()
-	local result = table.remove( this.n, 1 ) and 1 or 0
-	table.remove( this.ntypes, 1 )
+	local result = table.remove(this.n, 1) and 1 or 0
+	table.remove(this.ntypes, 1)
 	this.size = this.size - 1
 	self.GlobalScope.vclk[this] = true
 	return result
@@ -806,7 +806,7 @@ e2function number table:min()
 	if (IsEmpty(this.n)) then return 0 end
 	table_perf_check(self, this)
 	local smallest = nil
-	for k,v in pairs( this.n ) do
+	for k, v in pairs(this.n) do
 		if (this.ntypes[k] == "n") then
 			if (smallest == nil or v < smallest) then
 				smallest = v
@@ -821,7 +821,7 @@ e2function number table:max()
 	if (IsEmpty(this.n)) then return 0 end
 	table_perf_check(self, this)
 	local largest = nil
-	for k,v in pairs( this.n ) do
+	for k, v in pairs(this.n) do
 		if (this.ntypes[k] == "n") then
 			if (largest == nil or v > largest) then
 				largest = v
@@ -837,7 +837,7 @@ e2function number table:maxIndex()
 	table_perf_check(self, this)
 	local largest = nil
 	local index = 0
-	for k,v in pairs( this.n ) do
+	for k, v in pairs(this.n) do
 		if (this.ntypes[k] == "n") then
 			if (largest == nil or v > largest) then
 				largest = v
@@ -854,7 +854,7 @@ e2function number table:minIndex()
 	table_perf_check(self, this)
 	local smallest = nil
 	local index = 0
-	for k,v in pairs( this.n ) do
+	for k, v in pairs(this.n) do
 		if (this.ntypes[k] == "n") then
 			if (smallest == nil or v < smallest) then
 				smallest = v
@@ -885,7 +885,7 @@ e2function array table:toArray()
 	if IsEmpty(this.n) then return {} end
 	table_perf_check(self, this)
 	local ret = {}
-	for k,v in pairs( this.n ) do
+	for k, v in pairs(this.n) do
 		local id = this.ntypes[k]
 		if (tbls[id] ~= true) then
 			ret[k] = v
@@ -899,7 +899,7 @@ __e2setcost(20)
 -- Returns the find in the array part of an table
 e2function table findToTable()
 	local ret = newE2Table()
-	for k,v in ipairs( self.data.findlist ) do
+	for k, v in ipairs(self.data.findlist) do
 		ret.n[k] = v
 		ret.ntypes[k] = "e"
 		ret.size = k
@@ -922,10 +922,10 @@ local function concat(self, tab, delimeter, startindex, endindex)
 
 	local ret = {}
 
-	for i=startindex, endindex do
-		ret[#ret+1] = tostring(tab[i])
+	for i = startindex, endindex do
+		ret[#ret + 1] = tostring(tab[i])
 	end
-	return luaconcat( ret, delimeter )
+	return luaconcat(ret, delimeter)
 end
 
 e2function string table:concat()
@@ -933,23 +933,23 @@ e2function string table:concat()
 end
 
 e2function string table:concat(string delimiter)
-	return concat(self, this.n,delimiter)
+	return concat(self, this.n, delimiter)
 end
 
 e2function string table:concat(string delimiter, startindex)
-	return concat(self, this.n,delimiter,startindex)
+	return concat(self, this.n, delimiter, startindex)
 end
 
 e2function string table:concat(string delimiter, startindex, endindex)
-	return concat(self, this.n,delimiter,startindex,endindex)
+	return concat(self, this.n, delimiter, startindex, endindex)
 end
 
 e2function string table:concat(startindex)
-	return concat(self, this.n,"",startindex)
+	return concat(self, this.n, "", startindex)
 end
 
-e2function string table:concat(startindex,endindex)
-	return concat(self, this.n,"",startindex,endindex)
+e2function string table:concat(startindex, endindex)
+	return concat(self, this.n, "", startindex, endindex)
 end
 
 --------------------------------------------------------------------------------
@@ -969,14 +969,14 @@ e2function table invert(array arr)
 
 	local ret = newE2Table()
 	local size = 0
-	for i,v in ipairs(arr) do
+	for i, v in ipairs(arr) do
 		local tostring_this = tostrings[type(v)]
 		if tostring_this then
 			ret.s[tostring_this(v)] = i
 			ret.stypes[tostring_this(v)] = "n"
 			size = size + 1
 		elseif (checkOwner(self)) then
-			self.player:ChatPrint("E2: invert(R): Invalid type ("..type(v)..") in array. Ignored.")
+			self.player:ChatPrint("E2: invert(R): Invalid type (" .. type(v) .. ") in array. Ignored.")
 		end
 	end
 	ret.size = size
@@ -989,7 +989,7 @@ e2function table invert(table tbl)
 	table_perf_check(self, tbl)
 	local ret = newE2Table()
 	local size = 0
-	for i,v in pairs(tbl.n) do
+	for i, v in pairs(tbl.n) do
 		local typeid = tbl.ntypes[i]
 		local tostring_this = tostring_typeid[typeid]
 		if tostring_this then
@@ -997,10 +997,10 @@ e2function table invert(table tbl)
 			ret.stypes[tostring_this(v)] = "n"
 			size = size + 1
 		elseif checkOwner(self) then
-			self.player:ChatPrint("E2: invert(T): Invalid type ("..typeid..") in table. Ignored.")
+			self.player:ChatPrint("E2: invert(T): Invalid type (" .. typeid .. ") in table. Ignored.")
 		end
 	end
-	for i,v in pairs(tbl.s) do
+	for i, v in pairs(tbl.s) do
 		local typeid = tbl.stypes[i]
 		local tostring_this = tostring_typeid[typeid]
 		if tostring_this then
@@ -1008,7 +1008,7 @@ e2function table invert(table tbl)
 			ret.stypes[tostring_this(v)] = "s"
 			size = size + 1
 		elseif checkOwner(self) then
-			self.player:ChatPrint("E2: invert(T): Invalid type ("..typeid..") in table. Ignored.")
+			self.player:ChatPrint("E2: invert(T): Invalid type (" .. typeid .. ") in table. Ignored.")
 		end
 	end
 	ret.size = size
@@ -1019,10 +1019,10 @@ e2function array table:keys()
 	table_perf_check(self, this)
 	local ret = {}
 	for index in pairs(this.n) do
-		ret[#ret+1] = index
+		ret[#ret + 1] = index
 	end
 	for index in pairs(this.s) do
-		ret[#ret+1] = index
+		ret[#ret + 1] = index
 	end
 	return ret
 end
@@ -1030,14 +1030,14 @@ end
 e2function array table:values()
 	table_perf_check(self, this)
 	local ret = {}
-	for index,value in pairs(this.n) do
+	for index, value in pairs(this.n) do
 		if (not tbls[this.ntypes[index]]) then
-			ret[#ret+1] = value
+			ret[#ret + 1] = value
 		end
 	end
-	for index,value in pairs(this.s) do
+	for index, value in pairs(this.s) do
 		if (not tbls[this.stypes[index]]) then
-			ret[#ret+1] = value
+			ret[#ret + 1] = value
 		end
 	end
 	return ret
@@ -1047,9 +1047,9 @@ end
 -- Looped functions
 --------------------------------------------------------------------------------
 
-registerCallback( "postinit", function()
+registerCallback("postinit", function()
 	local getf, setf
-	for k,v in pairs( wire_expression_types ) do
+	for k, v in pairs(wire_expression_types) do
 		local name = k
 		local id = v[1]
 		local default = v[2]
@@ -1107,7 +1107,7 @@ registerCallback( "postinit", function()
 		end
 
 		-- Setters
-		registerOperator("indexset", "ts" .. id , "", function(self, tbl, key, value)
+		registerOperator("indexset", "ts" .. id, "", function(self, tbl, key, value)
 			if tbl.s[key] == nil and value ~= nil then
 				tbl.size = tbl.size + 1
 			elseif tbl.s[key] ~= nil and value == nil then
@@ -1136,7 +1136,7 @@ registerCallback( "postinit", function()
 
 		__e2setcost(8)
 
-		local function removefunc( self, rv1, rv2, numidx )
+		local function removefunc(self, rv1, rv2, numidx)
 			if (not rv1 or not rv2) then return fixDefault(v[2]) end
 			if (numidx) then
 				if (not rv1.n[rv2] or rv1.ntypes[rv2] ~= id) then return fixDefault(v[2]) end
@@ -1145,8 +1145,8 @@ registerCallback( "postinit", function()
 					rv1.n[rv2] = nil
 					rv1.ntypes[rv2] = nil
 				else
-					table.remove( rv1.n, rv2 )
-					table.remove( rv1.ntypes, rv2 )
+					table.remove(rv1.n, rv2)
+					table.remove(rv1.ntypes, rv2)
 				end
 				rv1.size = rv1.size - 1
 				self.GlobalScope.vclk[rv1] = true
@@ -1162,14 +1162,14 @@ registerCallback( "postinit", function()
 			end
 		end
 
-		name = upperfirst( name )
+		name = upperfirst(name)
 		if (name == "Normal") then name = "Number" end
-		registerFunction("remove"..name,"t:s",id,function(self,args)
+		registerFunction("remove" .. name, "t:s", id, function(self, args)
 			local op1, op2 = args[2], args[3]
 			local rv1, rv2 = op1[1](self, op1), op2[1](self, op2)
-			return removefunc( self, rv1, rv2)
+			return removefunc(self, rv1, rv2)
 		end)
-		registerFunction("remove"..name,"t:n",id,function(self,args)
+		registerFunction("remove" .. name, "t:n", id, function(self, args)
 			local op1, op2 = args[2], args[3]
 			local rv1, rv2 = op1[1](self, op1), op2[1](self, op2)
 			return removefunc(self, rv1, rv2, true)
@@ -1182,11 +1182,11 @@ registerCallback( "postinit", function()
 		__e2setcost(10)
 
 		-- Push a variable into the table (into the array part)
-		registerFunction( "push"..name,"t:"..id,"",function(self,args)
+		registerFunction("push" .. name, "t:" .. id, "", function(self, args)
 			local op1, op2 = args[2], args[3]
 			local rv1, rv2 = op1[1](self, op1), op2[1](self, op2)
 			if rv2 == nil then return end
-			local n = #rv1.n+1
+			local n = #rv1.n + 1
 			rv1.size = rv1.size + 1
 			rv1.n[n] = rv2
 			rv1.ntypes[n] = id
@@ -1194,32 +1194,32 @@ registerCallback( "postinit", function()
 			return rv2
 		end)
 
-		registerFunction( "pop"..name,"t:",id,function(self,args)
+		registerFunction("pop" .. name, "t:", id, function(self, args)
 			local op1 = args[2]
 			local rv1 = op1[1](self, op1)
 			return removefunc(self, rv1, #rv1.n, true)
 		end)
 
-		registerFunction( "insert"..name,"t:n"..id,"",function(self,args)
+		registerFunction("insert" .. name, "t:n" .. id, "", function(self, args)
 			local op1, op2, op3 = args[2], args[3], args[4]
-			local rv1, rv2, rv3 = op1[1](self, op1), op2[1](self, op2), op3[1](self,op3)
+			local rv1, rv2, rv3 = op1[1](self, op1), op2[1](self, op2), op3[1](self, op3)
 			if rv3 == nil then return end
 			if rv2 < 0 then return self:throw("Insert key cannot be negative!") end
-			if rv2 > 2^31 then return self:throw("Insert key too large!") end -- too large, possibility of crashing gmod
+			if rv2 > 2 ^ 31 then return self:throw("Insert key too large!") end -- too large, possibility of crashing gmod
 			rv1.size = rv1.size + 1
-			table.insert( rv1.n, rv2, rv3 )
-			table.insert( rv1.ntypes, rv2, id )
+			table.insert(rv1.n, rv2, rv3)
+			table.insert(rv1.ntypes, rv2, id)
 			self.GlobalScope.vclk[rv1] = true
 			return rv3
 		end)
 
-		registerFunction( "unshift"..name,"t:"..id,"",function(self,args)
+		registerFunction("unshift" .. name, "t:" .. id, "", function(self, args)
 			local op1, op2 = args[2], args[3]
 			local rv1, rv2 = op1[1](self, op1), op2[1](self, op2)
 			if rv2 == nil then return end
 			rv1.size = rv1.size + 1
-			table.insert( rv1.n, 1, rv2 )
-			table.insert( rv1.ntypes, 1, id )
+			table.insert(rv1.n, 1, rv2)
+			table.insert(rv1.ntypes, 1, id)
 			self.GlobalScope.vclk[rv1] = true
 			return rv2
 		end)
@@ -1273,13 +1273,13 @@ registerCallback("postexecute", function(self) --- @param self RuntimeContext
 	local vclk, lookup = Scope.vclk, Scope.lookup
 
 	-- Go through all registered values of the types table and array.
-	for value,varnames in pairs(lookup) do
+	for value, varnames in pairs(lookup) do
 		local clk = vclk[value]
 
 		local still_assigned = false
 		-- For each value, go through the variables they're assigned to and trigger them.
-		for varname,_ in pairs(varnames) do
-			if rawequal(value,Scope[varname]) then
+		for varname, _ in pairs(varnames) do
+			if rawequal(value, Scope[varname]) then
 				-- The value is still assigned to the variable? => trigger it.
 				if clk then vclk[varname] = true end
 				still_assigned = true
@@ -1302,7 +1302,7 @@ registerCallback("construct", function(self)
 	local Scope = self.GlobalScope
 	Scope.lookup = {}
 
-	for k,v in pairs( Scope ) do
+	for k, v in pairs(Scope) do
 		if k ~= "lookup" then
 			local datatype = self.entity.outports[3][k]
 			if (E2Lib.IOTableTypes[datatype]) then

@@ -11,7 +11,7 @@ GateActions["bnot"] = {
 		return bit.bnot(A)
 	end,
 	label = function(Out, A)
-		return "not "..A.." = "..Out
+		return "not " .. A .. " = " .. Out
 	end
 }
 
@@ -22,7 +22,7 @@ GateActions["bor"] = {
 		return bit.bor(A, B)
 	end,
 	label = function(Out, A, B)
-		return A.." or "..B.." = "..Out
+		return A .. " or " .. B .. " = " .. Out
 	end
 }
 
@@ -33,7 +33,7 @@ GateActions["band"] = {
 		return bit.band(A, B)
 	end,
 	label = function(Out, A, B)
-		return A.." and "..B.." = "..Out
+		return A .. " and " .. B .. " = " .. Out
 	end
 }
 
@@ -44,7 +44,7 @@ GateActions["bxor"] = {
 		return bit.bxor(A, B)
 	end,
 	label = function(Out, A, B)
-		return A.." xor "..B.." = "..Out
+		return A .. " xor " .. B .. " = " .. Out
 	end
 }
 
@@ -55,7 +55,7 @@ GateActions["bshr"] = {
 		return bit.rshift(A, B)
 	end,
 	label = function(Out, A, B)
-		return A.." >> "..B.." = "..Out
+		return A .. " >> " .. B .. " = " .. Out
 	end
 }
 
@@ -66,7 +66,7 @@ GateActions["bshl"] = {
 		return bit.lshift(A, B)
 	end,
 	label = function(Out, A, B)
-		return A.." << "..B.." = "..Out
+		return A .. " << " .. B .. " = " .. Out
 	end
 }
 

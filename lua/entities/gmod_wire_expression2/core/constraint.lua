@@ -4,7 +4,7 @@
 
 -- caps("heLlO") == "Hello"
 local function caps(text)
-	local capstext = text:sub(1,1):upper() .. text:sub(2):lower()
+	local capstext = text:sub(1, 1):upper() .. text:sub(2):lower()
 	if capstext == "Nocollide" then return "NoCollide" end
 	if capstext == "Advballsocket" then return "AdvBallsocket" end
 	return capstext
@@ -39,13 +39,13 @@ local function buildFilter(filters)
 		filter_lookup.Parented = true
 		filter_lookup.Wires = true
 	else
-		for i=1,#filters do
+		for i = 1, #filters do
 			local filter = filters[i]
 			if type(filter) == "string" then
 				local bool = true
-				if string.sub(filter,1,1) == "-" or string.sub(filter,1,1) == "!" then -- check for negation
+				if string.sub(filter, 1, 1) == "-" or string.sub(filter, 1, 1) == "!" then -- check for negation
 					bool = false
-					filter = string.sub(filter,2)
+					filter = string.sub(filter, 2)
 				end
 
 				filter = caps(filter)
@@ -71,7 +71,7 @@ local function buildFilter(filters)
 	return filter_lookup
 end
 
-local function checkFilter(constraintType,filter_lookup)
+local function checkFilter(constraintType, filter_lookup)
 	if filter_lookup.Constraints -- check if we allow all constraints
 		and not (filter_lookup[constraintType] == false) -- but also if this specific constraint hasn't been negated
 		then return true end
@@ -80,16 +80,16 @@ local function checkFilter(constraintType,filter_lookup)
 end
 
 -- Custom version of constraint.GetTable, which is faster than garry's and supports filtering
-local function constraint_GetTable(ent,filter_lookup)
+local function constraint_GetTable(ent, filter_lookup)
 	if not ent.Constraints then return {} end
 
 	local result = {}
 
-	for _, con in pairs( ent.Constraints ) do
+	for _, con in pairs(ent.Constraints) do
 		if IsValid(con) then
-			if filter_lookup and not checkFilter(con.Type,filter_lookup) then continue end
+			if filter_lookup and not checkFilter(con.Type, filter_lookup) then continue end
 
-			result[#result+1] = con
+			result[#result + 1] = con
 		end
 	end
 
@@ -100,12 +100,12 @@ end
 local constraint_FindConstraints = constraint_GetTable
 
 -- Custom version of constraint.FindConstraint, which is faster than garry's
-local function constraint_FindConstraint(ent,filter_lookup)
+local function constraint_FindConstraint(ent, filter_lookup)
 	if not ent.Constraints then return {} end
 
-	for _, con in pairs( ent.Constraints ) do
+	for _, con in pairs(ent.Constraints) do
 		if IsValid(con) then
-			if filter_lookup and not checkFilter(con.Type,filter_lookup) then continue end
+			if filter_lookup and not checkFilter(con.Type, filter_lookup) then continue end
 
 			return con
 		end
@@ -128,36 +128,36 @@ getConnectedEntities = function(ent, filter_lookup, result, already_added)
 	result = result or {}
 	already_added = already_added or {}
 
-	result[#result+1] = ent
+	result[#result + 1] = ent
 	already_added[ent] = true
 
 	if filter_lookup then
 		if filter_lookup.Parented then -- add parented entities
-			getConnectedEx(ent:GetParent(),filter_lookup, result, already_added)
+			getConnectedEx(ent:GetParent(), filter_lookup, result, already_added)
 			for _, e in pairs(ent:GetChildren()) do
-				getConnectedEx( e, filter_lookup, result, already_added )
+				getConnectedEx(e, filter_lookup, result, already_added)
 			end
 		end
 
 		if filter_lookup.Wires then -- add wired entities
 			for _, i in pairs(ent.Inputs or {}) do
-				getConnectedEx( i.Src, filter_lookup, result, already_added )
+				getConnectedEx(i.Src, filter_lookup, result, already_added)
 			end
 
 			for _, o in pairs(ent.Outputs or {}) do
-				getConnectedEx( o.Src, filter_lookup, result, already_added )
+				getConnectedEx(o.Src, filter_lookup, result, already_added)
 			end
 		end
 	end
 
-	for _, con in pairs( ent.Constraints or {} ) do -- add constrained entities
+	for _, con in pairs(ent.Constraints or {}) do -- add constrained entities
 		if IsValid(con) then
-			if filter_lookup and not checkFilter(con.Type,filter_lookup) then -- skip if it doesn't match the filter
+			if filter_lookup and not checkFilter(con.Type, filter_lookup) then -- skip if it doesn't match the filter
 				continue
 			end
 
-			for i=1, 6 do
-				getConnectedEx( con["Ent"..i], filter_lookup, result, already_added )
+			for i = 1, 6 do
+				getConnectedEx(con["Ent" .. i], filter_lookup, result, already_added)
 			end
 		end
 	end
@@ -175,7 +175,7 @@ e2function array entity:getConstraints()
 	if not constraint.HasConstraints(this) then return {} end
 
 	local result = getConnectedEntities(this)
-	table.remove(result,1) -- <this> is always in the first position
+	table.remove(result, 1) -- <this> is always in the first position
 	self.prf = self.prf + #result * 30
 
 	return result
@@ -188,14 +188,14 @@ end
 [nodiscard]
 e2function array entity:getConnectedEntities(...filters)
 	if not IsValid(this) then return self:throw("Invalid entity!", {}) end
-	local result = getConnectedEntities(this,buildFilter(filters))
+	local result = getConnectedEntities(this, buildFilter(filters))
 	self.prf = self.prf + #result * 30
 	return result
 end
 
 e2function array entity:getConnectedEntities(array filters)
 	if not IsValid(this) then return {} end
-	local result = getConnectedEntities(this,buildFilter(filters))
+	local result = getConnectedEntities(this, buildFilter(filters))
 	self.prf = self.prf + #result * 30
 	return result
 end
@@ -213,7 +213,7 @@ end
 e2function number entity:hasConstraints(string constraintType)
 	if not IsValid(this) then return 0 end
 
-	return #constraint_GetTable(this,buildFilter({constraintType}))
+	return #constraint_GetTable(this, buildFilter({ constraintType }))
 end
 
 --- Returns 1 if <this> is constrained to anything, 0 otherwise.
@@ -244,7 +244,7 @@ e2function entity entity:isWeldedTo()
 	if not IsValid(this) then return self:throw("Invalid entity!", NULL) end
 	if not constraint.HasConstraints(this) then return NULL end
 
-	return ent1or2(this, constraint_FindConstraint(this, {Weld = true}))
+	return ent1or2(this, constraint_FindConstraint(this, { Weld = true }))
 end
 
 --- Returns the <index>th entity <this> was welded to.
@@ -252,7 +252,7 @@ e2function entity entity:isWeldedTo(index)
 	if not IsValid(this) then return self:throw("Invalid entity!", NULL) end
 	if not constraint.HasConstraints(this) then return NULL end
 
-	return ent1or2(this, constraint_FindConstraints(this, {Weld = true}), math.floor(index))
+	return ent1or2(this, constraint_FindConstraints(this, { Weld = true }), math.floor(index))
 end
 
 --- Returns the first entity <this> was constrained to.
@@ -276,7 +276,7 @@ e2function entity entity:isConstrainedTo(string constraintType)
 	if not IsValid(this) then return self:throw("Invalid entity!", NULL) end
 	if not constraint.HasConstraints(this) then return NULL end
 
-	return ent1or2(this, constraint_FindConstraint(this, buildFilter({constraintType})))
+	return ent1or2(this, constraint_FindConstraint(this, buildFilter({ constraintType })))
 end
 
 --- Returns the <index>th entity <this> was constrained to with the given constraint type <constraintType>.
@@ -284,7 +284,7 @@ e2function entity entity:isConstrainedTo(string constraintType, index)
 	if not IsValid(this) then return self:throw("Invalid entity!", NULL) end
 	if not constraint.HasConstraints(this) then return NULL end
 
-	return ent1or2(this, constraint_FindConstraints(this, buildFilter({constraintType})), math.floor(index))
+	return ent1or2(this, constraint_FindConstraints(this, buildFilter({ constraintType })), math.floor(index))
 end
 
 --- Returns the '''entity''' <this> is parented to.

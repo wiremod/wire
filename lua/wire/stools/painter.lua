@@ -19,9 +19,9 @@ if SERVER then
 end
 
 TOOL.ClientConVar = {
-	decal	= "Blood",
-	model	= "models/jaanus/wiretool/wiretool_siren.mdl",
-	range	= 2048
+	decal = "Blood",
+	model = "models/jaanus/wiretool/wiretool_siren.mdl",
+	range = 2048
 }
 
 function TOOL.BuildCPanel(panel)

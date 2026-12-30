@@ -4,15 +4,15 @@
 
 E2Lib.RegisterExtension("sound", true, "Allows E2s to play sounds.", "Sounds can be played out of arbitrary entities, including other players.")
 
-local wire_expression2_maxsounds = CreateConVar( "wire_expression2_maxsounds", 16, {FCVAR_ARCHIVE} )
-local wire_expression2_sound_burst_max = CreateConVar( "wire_expression2_sound_burst_max", 8, {FCVAR_ARCHIVE} )
-local wire_expression2_sound_burst_rate = CreateConVar( "wire_expression2_sound_burst_rate", 0.1, {FCVAR_ARCHIVE} )
+local wire_expression2_maxsounds = CreateConVar("wire_expression2_maxsounds", 16, { FCVAR_ARCHIVE })
+local wire_expression2_sound_burst_max = CreateConVar("wire_expression2_sound_burst_max", 8, { FCVAR_ARCHIVE })
+local wire_expression2_sound_burst_rate = CreateConVar("wire_expression2_sound_burst_rate", 0.1, { FCVAR_ARCHIVE })
 
 ---------------------------------------------------------------
 -- Helper functions
 ---------------------------------------------------------------
 
-local function isAllowed( self )
+local function isAllowed(self)
 	local data = self.data.sound_data
 	local count = data.count
 	if count == wire_expression2_maxsounds:GetInt() then return false end
@@ -22,16 +22,16 @@ local function isAllowed( self )
 	data.burst = data.burst - 1
 
 	local timerid = "E2_sound_burst_count_" .. self.entity:EntIndex()
-	if not timer.Exists( timerid ) then
-		timer.Create( timerid, wire_expression2_sound_burst_rate:GetFloat(), 0, function()
-			if not IsValid( self.entity ) then
-				timer.Remove( timerid )
+	if not timer.Exists(timerid) then
+		timer.Create(timerid, wire_expression2_sound_burst_rate:GetFloat(), 0, function()
+			if not IsValid(self.entity) then
+				timer.Remove(timerid)
 				return
 			end
 
 			data.burst = data.burst + 1
 			if data.burst == wire_expression2_sound_burst_max:GetInt() then
-				timer.Remove( timerid )
+				timer.Remove(timerid)
 			end
 		end)
 	end
@@ -39,32 +39,32 @@ local function isAllowed( self )
 	return true
 end
 
-local function getSound( self, index )
-	if isnumber( index ) then index = math.floor( index ) end
+local function getSound(self, index)
+	if isnumber(index) then index = math.floor(index) end
 	return self.data.sound_data.sounds[index]
 end
 
 
 local function soundStop(self, index, fade)
-	local sound = getSound( self, index )
+	local sound = getSound(self, index)
 	if not sound then return end
 
-	fade = math.abs( fade )
+	fade = math.abs(fade)
 
 	if fade == 0 then
 		sound:Stop()
 
-		if isnumber( index ) then index = math.floor( index ) end
+		if isnumber(index) then index = math.floor(index) end
 		self.data.sound_data.sounds[index] = nil
 
 		self.data.sound_data.count = self.data.sound_data.count - 1
 	else
-		sound:FadeOut( fade )
+		sound:FadeOut(fade)
 
-		timer.Simple( fade, function() soundStop( self, index, 0 ) end)
+		timer.Simple(fade, function() soundStop(self, index, 0) end)
 	end
 
-	timer.Remove( "E2_sound_stop_" .. self.entity:EntIndex() .. "_" .. index )
+	timer.Remove("E2_sound_stop_" .. self.entity:EntIndex() .. "_" .. index)
 end
 
 
@@ -72,46 +72,46 @@ local function soundCreate(self, entity, index, time, path, fade)
 	path = WireLib.SoundExists(path, self.player)
 	if not path then return end
 	local data = self.data.sound_data
-	if not isAllowed( self ) then return end
+	if not isAllowed(self) then return end
 
-	if isnumber( index ) then index = math.floor( index ) end
+	if isnumber(index) then index = math.floor(index) end
 
 	local timerid = "E2_sound_stop_" .. self.entity:EntIndex() .. "_" .. index
 
-	local sound = getSound( self, index )
+	local sound = getSound(self, index)
 	if sound then
 		sound:Stop()
-		timer.Remove( timerid )
+		timer.Remove(timerid)
 	else
 		data.count = data.count + 1
 	end
 
 	local filter = RecipientFilter(true)
 	filter:AddAllPlayers()
-	local sound = CreateSound( entity, path, filter )
+	local sound = CreateSound(entity, path, filter)
 	data.sounds[index] = sound
 	sound:Play()
 
-	entity:CallOnRemove( "E2_stopsound", function()
-		soundStop( self, index, 0 )
-	end )
+	entity:CallOnRemove("E2_stopsound", function()
+		soundStop(self, index, 0)
+	end)
 
 	if time == 0 and fade == 0 then return end
-	time = math.abs( time )
+	time = math.abs(time)
 
-	timer.Create( timerid, time, 1, function()
-		if not self or not IsValid( self.entity ) or not IsValid( entity ) then return end
+	timer.Create(timerid, time, 1, function()
+		if not self or not IsValid(self.entity) or not IsValid(entity) then return end
 
-		soundStop( self, index, fade )
+		soundStop(self, index, fade)
 	end)
 end
 
-local function soundPurge( self )
+local function soundPurge(self)
 	local sound_data = self.data.sound_data
 	if sound_data.sounds then
-		for k,v in pairs( sound_data.sounds ) do
+		for k, v in pairs(sound_data.sounds) do
 			v:Stop()
-			timer.Remove( "E2_sound_stop_" .. self.entity:EntIndex() .. "_" .. k )
+			timer.Remove("E2_sound_stop_" .. self.entity:EntIndex() .. "_" .. k)
 		end
 	end
 
@@ -125,30 +125,30 @@ end
 
 __e2setcost(25)
 
-e2function void soundPlay( index, duration, string path )
-	soundCreate(self,self.entity,index,duration,path,0)
+e2function void soundPlay(index, duration, string path)
+	soundCreate(self, self.entity, index, duration, path, 0)
 end
 
-e2function void entity:soundPlay( index, duration, string path)
+e2function void entity:soundPlay(index, duration, string path)
 	if not IsValid(this) then return self:throw("Invalid entity!", nil) end
 	if not isOwner(self, this) then return self:throw("You do not own this entity!", nil) end
-	soundCreate(self,this,index,duration,path,0)
+	soundCreate(self, this, index, duration, path, 0)
 end
 
-e2function void soundPlay( index, duration, string path, fade )
-	soundCreate(self,self.entity,index,duration,path,fade)
+e2function void soundPlay(index, duration, string path, fade)
+	soundCreate(self, self.entity, index, duration, path, fade)
 end
 
-e2function void entity:soundPlay( index, duration, string path, fade )
+e2function void entity:soundPlay(index, duration, string path, fade)
 	if not IsValid(this) then return self:throw("Invalid entity!", nil) end
 	if not isOwner(self, this) then return self:throw("You do not own this entity!", nil) end
-	soundCreate(self,this,index,duration,path,fade)
+	soundCreate(self, this, index, duration, path, fade)
 end
 
-e2function void soundPlay( string index, duration, string path ) = e2function void soundPlay( index, duration, string path )
-e2function void entity:soundPlay( string index, duration, string path ) = e2function void entity:soundPlay( index, duration, string path )
-e2function void soundPlay( string index, duration, string path, fade ) = e2function void soundPlay( index, duration, string path, fade )
-e2function void entity:soundPlay( string index, duration, string path, fade ) = e2function void entity:soundPlay( index, duration, string path, fade )
+e2function void soundPlay(string index, duration, string path) = e2function void soundPlay(index, duration, string path)
+e2function void entity:soundPlay(string index, duration, string path) = e2function void entity:soundPlay(index, duration, string path)
+e2function void soundPlay(string index, duration, string path, fade) = e2function void soundPlay(index, duration, string path, fade)
+e2function void entity:soundPlay(string index, duration, string path, fade) = e2function void entity:soundPlay(index, duration, string path, fade)
 
 ---------------------------------------------------------------
 -- Modifier functions
@@ -156,57 +156,57 @@ e2function void entity:soundPlay( string index, duration, string path, fade ) = 
 
 __e2setcost(5)
 
-e2function void soundStop( index )
+e2function void soundStop(index)
 	soundStop(self, index, 0)
 end
 
-e2function void soundStop( index, fadetime )
+e2function void soundStop(index, fadetime)
 	soundStop(self, index, fadetime)
 end
 
-e2function void soundVolume( index, volume )
-	local sound = getSound( self, index )
+e2function void soundVolume(index, volume)
+	local sound = getSound(self, index)
 	if not sound then return self:throw("Invalid sound: " .. index, nil) end
 
-	sound:ChangeVolume( math.Clamp( volume, 0, 1 ), 0 )
+	sound:ChangeVolume(math.Clamp(volume, 0, 1), 0)
 end
 
-e2function void soundVolume( index, volume, fadetime )
-	local sound = getSound( self, index )
+e2function void soundVolume(index, volume, fadetime)
+	local sound = getSound(self, index)
 	if not sound then return self:throw("Invalid sound: " .. index, nil) end
 
-	sound:ChangeVolume( math.Clamp( volume, 0, 1 ), math.abs( fadetime ) )
-end
-
-
-e2function void soundPitch( index, pitch )
-	local sound = getSound( self, index )
-	if not sound then return self:throw("Invalid sound: " .. index, nil) end
-
-	sound:ChangePitch( math.Clamp( pitch, 0, 255 ), 0 )
-end
-
-e2function void soundPitch( index, pitch, fadetime )
-	local sound = getSound( self, index )
-	if not sound then return self:throw("Invalid sound: " .. index, nil) end
-
-	sound:ChangePitch( math.Clamp( pitch, 0, 255 ), math.abs( fadetime ) )
+	sound:ChangeVolume(math.Clamp(volume, 0, 1), math.abs(fadetime))
 end
 
 
-e2function void soundStop( string index ) = e2function void soundStop( index )
-e2function void soundStop( string index, fadetime ) = e2function void soundStop( index, fadetime )
-e2function void soundVolume( string index, volume ) = e2function void soundVolume( index, volume )
-e2function void soundVolume( string index, volume, fadetime ) = e2function void soundVolume( index, volume, fadetime )
-e2function void soundPitch( string index, pitch ) = e2function void soundPitch( index, pitch )
-e2function void soundPitch( string index, pitch, fadetime ) = e2function void soundPitch( index, pitch, fadetime )
+e2function void soundPitch(index, pitch)
+	local sound = getSound(self, index)
+	if not sound then return self:throw("Invalid sound: " .. index, nil) end
+
+	sound:ChangePitch(math.Clamp(pitch, 0, 255), 0)
+end
+
+e2function void soundPitch(index, pitch, fadetime)
+	local sound = getSound(self, index)
+	if not sound then return self:throw("Invalid sound: " .. index, nil) end
+
+	sound:ChangePitch(math.Clamp(pitch, 0, 255), math.abs(fadetime))
+end
+
+
+e2function void soundStop(string index) = e2function void soundStop(index)
+e2function void soundStop(string index, fadetime) = e2function void soundStop(index, fadetime)
+e2function void soundVolume(string index, volume) = e2function void soundVolume(index, volume)
+e2function void soundVolume(string index, volume, fadetime) = e2function void soundVolume(index, volume, fadetime)
+e2function void soundPitch(string index, pitch) = e2function void soundPitch(index, pitch)
+e2function void soundPitch(string index, pitch, fadetime) = e2function void soundPitch(index, pitch, fadetime)
 
 ---------------------------------------------------------------
 -- Other
 ---------------------------------------------------------------
 
 e2function void soundPurge()
-	soundPurge( self )
+	soundPurge(self)
 end
 
 __e2setcost(5000)
@@ -222,18 +222,18 @@ __e2setcost(nil)
 
 __e2setcost(5)
 
-e2function void soundDSP( index, dsp )
-	local sound = getSound( self, index )
+e2function void soundDSP(index, dsp)
+	local sound = getSound(self, index)
 	if not sound then return end
 	-- We need to apply the DSP while the sound is stopped
 	sound:Stop()
-	sound:SetDSP( math.Clamp( dsp, 0, 34 ) ) -- clamped up to 34 because anything past 34 produces the sound of the letter E
+	sound:SetDSP(math.Clamp(dsp, 0, 34)) -- clamped up to 34 because anything past 34 produces the sound of the letter E
 	sound:Play()
 end
-e2function void soundDSP( string index, dsp ) = e2function void soundDSP( index, dsp )
+e2function void soundDSP(string index, dsp) = e2function void soundDSP(index, dsp)
 
-e2function void soundLevel( index, level )
-	local sound = getSound( self, index )
+e2function void soundLevel(index, level)
+	local sound = getSound(self, index)
 	if not sound then return end
 
 	-- We need to set the level while the sound is stopped
@@ -241,7 +241,7 @@ e2function void soundLevel( index, level )
 	sound:SetSoundLevel(WireLib.ClampSoundLevel(level))
 	sound:Play()
 end
-e2function void soundLevel( string index, level ) = e2function void soundLevel( index, level )
+e2function void soundLevel(string index, level) = e2function void soundLevel(index, level)
 
 ----------------------------------------------------
 -- Other stuff (Tim)
@@ -251,42 +251,42 @@ e2function void soundLevel( string index, level ) = e2function void soundLevel( 
 
 __e2setcost(2)
 
-e2function number soundDSP( index )
-	local sound = getSound( self, index )
+e2function number soundDSP(index)
+	local sound = getSound(self, index)
 	if not sound then return 0 end
 	return sound:GetDSP() or 0
 end
-e2function number soundDSP( string index ) = e2function number soundDSP( index )
+e2function number soundDSP(string index) = e2function number soundDSP(index)
 
-e2function number soundLevel( index )
-	local sound = getSound( self, index )
+e2function number soundLevel(index)
+	local sound = getSound(self, index)
 	if not sound then return 0 end
 	return sound:GetSoundLevel()
 end
-e2function number soundLevel( string index ) = e2function number soundLevel( index )
+e2function number soundLevel(string index) = e2function number soundLevel(index)
 
 -- Extras (GETs)
 
-e2function number soundPitch( index )
-	local sound = getSound( self, index )
+e2function number soundPitch(index)
+	local sound = getSound(self, index)
 	if not sound then return 0 end
 	return sound:GetPitch()
 end
-e2function number soundPitch( string index ) = e2function number soundPitch( index )
+e2function number soundPitch(string index) = e2function number soundPitch(index)
 
-e2function number soundVolume( index )
-	local sound = getSound( self, index )
+e2function number soundVolume(index)
+	local sound = getSound(self, index)
 	if not sound then return 0 end
 	return sound:GetVolume()
 end
-e2function number soundVolume( string index ) = e2function number soundVolume( index )
+e2function number soundVolume(string index) = e2function number soundVolume(index)
 
-e2function number soundPlaying( index )
-	local sound = getSound( self, index )
+e2function number soundPlaying(index)
+	local sound = getSound(self, index)
 	if not sound then return 0 end
 	return sound:IsPlaying() and 1 or 0
 end
-e2function number soundPlaying( string index ) = e2function number soundPlaying( index )
+e2function number soundPlaying(string index) = e2function number soundPlaying(index)
 
 -- EmitSound
 
@@ -335,5 +335,5 @@ registerCallback("construct", function(self)
 end)
 
 registerCallback("destruct", function(self)
-	soundPurge( self )
+	soundPurge(self)
 end)

@@ -1,7 +1,7 @@
 local Test = {}
 
-function Test.Run(CPU,TestSuite)
-	TestSuite:Deploy(CPU,"x: INC R0 JMP x",Test.CompileError)
+function Test.Run(CPU, TestSuite)
+	TestSuite:Deploy(CPU, "x: INC R0 JMP x", Test.CompileError)
 	CPU.Clk = 1
 	-- Run the VM for 4096 cycles
 	for i = 0, 4096 do

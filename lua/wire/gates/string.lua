@@ -2,47 +2,47 @@
 	String gates  !  :P
 ]]
 
-local MAX_LEN = 64*1024 -- max string length of 64k
+local MAX_LEN = 64 * 1024 -- max string length of 64k
 
 GateActions("String")
 
 GateActions["string_ceq"] = {
 	name = "Equal",
-	inputs = { "A" , "B" },
-	inputtypes = { "STRING" , "STRING" },
+	inputs = { "A", "B" },
+	inputtypes = { "STRING", "STRING" },
 	output = function(gate, A, B)
 		if A == B then return 1 else return 0 end
 	end,
 	label = function(Out, A, B)
-		return string.format ("(%s == %s) = %d", A, B, Out)
+		return string.format("(%s == %s) = %d", A, B, Out)
 	end
 }
 
 GateActions["string_cineq"] = {
 	name = "Inequal",
-	inputs = { "A" , "B" },
-	inputtypes = { "STRING" , "STRING" },
+	inputs = { "A", "B" },
+	inputtypes = { "STRING", "STRING" },
 	output = function(gate, A, B)
 		if A ~= B then return 1 else return 0 end
 	end,
 	label = function(Out, A, B)
-		return string.format ("(%s != %s) = %d", A, B, Out)
+		return string.format("(%s != %s) = %d", A, B, Out)
 	end
 }
 
 GateActions["string_index"] = {
 	name = "Index",
 	description = "Gets the character at the index.",
-	inputs = { "A" , "Index" },
-	inputtypes = { "STRING" , "NORMAL" },
+	inputs = { "A", "Index" },
+	inputtypes = { "STRING", "NORMAL" },
 	outputtypes = { "STRING" },
 	output = function(gate, A, B)
 		if not A then A = "" end
 		if not B then B = 0 end
-		return string.sub(A,B,B)
+		return string.sub(A, B, B)
 	end,
 	label = function(Out, A, B)
-		return string.format ("index(%s , %s) = %q", A, B, Out)
+		return string.format("index(%s , %s) = %q", A, B, Out)
 	end
 }
 
@@ -55,7 +55,7 @@ GateActions["string_length"] = {
 		return #A
 	end,
 	label = function(Out, A)
-		return string.format ("length(%s) = %d", A, Out)
+		return string.format("length(%s) = %d", A, Out)
 	end
 }
 
@@ -69,7 +69,7 @@ GateActions["string_upper"] = {
 		return string.upper(A)
 	end,
 	label = function(Out, A)
-		return string.format ("upper(%s) = %q", A, Out)
+		return string.format("upper(%s) = %q", A, Out)
 	end
 }
 
@@ -83,45 +83,45 @@ GateActions["string_lower"] = {
 		return string.lower(A)
 	end,
 	label = function(Out, A)
-		return string.format ("lower(%s) = %q", A, Out)
+		return string.format("lower(%s) = %q", A, Out)
 	end
 }
 
 GateActions["string_sub"] = {
 	name = "Substring",
 	description = "Gets a part of the string between the start and end indices (inclusive).",
-	inputs = { "A" , "Start" , "End" },
-	inputtypes = { "STRING" , "NORMAL" , "NORMAL" },
+	inputs = { "A", "Start", "End" },
+	inputtypes = { "STRING", "NORMAL", "NORMAL" },
 	outputtypes = { "STRING" },
 	output = function(gate, A, B, C)
 		if not A then A = "" end
 		if not B then B = 1 end  -- defaults to start of string
 		if not C then C = -1 end -- defaults to end of string
-		return string.sub(A,B,C)
+		return string.sub(A, B, C)
 	end,
 	label = function(Out, A, B, C)
-		return string.format ("%s:sub(%s , %s) = %q", A, B, C, Out)
+		return string.format("%s:sub(%s , %s) = %q", A, B, C, Out)
 	end
 }
 
 GateActions["string_explode"] = {
 	name = "Explode",
 	description = "Splits a string into an array by the separator pattern.",
-	inputs = { "A" , "Separator" },
-	inputtypes = { "STRING" , "STRING" },
+	inputs = { "A", "Separator" },
+	inputtypes = { "STRING", "STRING" },
 	outputtypes = { "ARRAY" },
 	output = function(gate, A, B)
 		if not A then A = "" end
 		if not B then B = "" end
-		if  (A and #A or 0)
-			+ (B and #B or 0)  > MAX_LEN
+		if (A and #A or 0)
+			+ (B and #B or 0) > MAX_LEN
 		then
 			return false
 		end
-		return string.Explode(B,A)
+		return string.Explode(B, A)
 	end,
 	label = function(Out, A, B)
-		return string.format ("explode(%s , %s)", A, B)
+		return string.format("explode(%s , %s)", A, B)
 	end
 }
 
@@ -133,32 +133,32 @@ GateActions["string_find"] = {
 	outputtypes = { "NORMAL" },
 	outputs = { "Out" },
 	output = function(gate, A, B, StartIndex)
-		local r,_ = string.find(A,B,StartIndex,true)
+		local r, _ = string.find(A, B, StartIndex, true)
 		return r or 0
 	end,
 	label = function(Out, A, B)
 		if istable(Out) then Out = Out.Out end
-		return string.format ("find(%s , %s) = %d", A, B, Out)
+		return string.format("find(%s , %s) = %d", A, B, Out)
 	end
 }
 
 GateActions["string_concat"] = {
 	name = "Concatenate",
 	description = "Combines multiple strings together into one string.",
-	inputs = { "A" , "B" , "C" , "D" , "E" , "F" , "G" , "H" },
+	inputs = { "A", "B", "C", "D", "E", "F", "G", "H" },
 	compact_inputs = 2,
-	inputtypes = { "STRING" , "STRING" , "STRING" , "STRING" , "STRING" , "STRING" , "STRING" , "STRING" },
+	inputtypes = { "STRING", "STRING", "STRING", "STRING", "STRING", "STRING", "STRING", "STRING" },
 	outputtypes = { "STRING" },
 	output = function(gate, ...)
 		local len = 0
-		for _, v in ipairs({...}) do
+		for _, v in ipairs({ ... }) do
 			if (v) then len = len + #v end
 		end
 		if len > MAX_LEN then return false end
-		return table.concat({...})
+		return table.concat({ ... })
 	end,
 	label = function(Out)
-		return string.format ("concat = %q", Out)
+		return string.format("concat = %q", Out)
 	end
 }
 
@@ -172,15 +172,15 @@ GateActions["string_trim"] = {
 		return WireLib.Trim(A or "")
 	end,
 	label = function(Out, A)
-		return string.format ("trim(%s) = %q", A, Out)
+		return string.format("trim(%s) = %q", A, Out)
 	end
 }
 
 GateActions["string_replace"] = {
 	name = "Replace",
 	description = "Replaces each occurance of the ToBeReplaced pattern with the Replacer pattern.",
-	inputs = { "String" , "ToBeReplaced" , "Replacer" },
-	inputtypes = { "STRING" , "STRING" , "STRING" },
+	inputs = { "String", "ToBeReplaced", "Replacer" },
+	inputtypes = { "STRING", "STRING", "STRING" },
 	outputtypes = { "STRING" },
 	output = function(gate, A, B, C)
 		if not A then A = "" end
@@ -188,10 +188,10 @@ GateActions["string_replace"] = {
 		if not C then C = "" end
 		if #A + #B + #C > MAX_LEN then return false end
 		if not pcall(WireLib.CheckRegex, A, B) then return false end
-		return string.gsub(A,B,C)
+		return string.gsub(A, B, C)
 	end,
 	label = function(Out, A, B, C)
-		return string.format ("%s:replace(%s , %s) = %q", A, B, C, Out)
+		return string.format("%s:replace(%s , %s) = %q", A, B, C, Out)
 	end
 }
 
@@ -205,7 +205,7 @@ GateActions["string_reverse"] = {
 		return string.reverse(A)
 	end,
 	label = function(Out, A)
-		return string.format ("reverse(%s) = %q", A, Out)
+		return string.format("reverse(%s) = %q", A, Out)
 	end
 }
 
@@ -220,7 +220,7 @@ GateActions["string_tonum"] = {
 		return tonumber(A)
 	end,
 	label = function(Out, A)
-		return string.format ("tonumber(%s) = %d", A, Out)
+		return string.format("tonumber(%s) = %d", A, Out)
 	end
 }
 
@@ -235,7 +235,7 @@ GateActions["string_tostr"] = {
 		return tostring(A)
 	end,
 	label = function(Out, A)
-		return string.format ("tostring(%s) = %q", A, Out)
+		return string.format("tostring(%s) = %q", A, Out)
 	end
 }
 
@@ -250,7 +250,7 @@ GateActions["string_tobyte"] = {
 		return string.byte(A)
 	end,
 	label = function(Out, A)
-		return string.format ("tobyte(%s) = %d", A, Out)
+		return string.format("tobyte(%s) = %d", A, Out)
 	end
 }
 
@@ -265,26 +265,26 @@ GateActions["string_tochar"] = {
 		return string.char(A)
 	end,
 	label = function(Out, A)
-		return string.format ("tochar(%s) = %q", A, Out)
+		return string.format("tochar(%s) = %q", A, Out)
 	end
 }
 
 GateActions["string_repeat"] = {
 	name = "Repeat",
 	description = "Repeats a string by Num times.",
-	inputs = { "A" , "Num"},
-	inputtypes = { "STRING" , "NORMAL" },
+	inputs = { "A", "Num" },
+	inputtypes = { "STRING", "NORMAL" },
 	outputtypes = { "STRING" },
 	output = function(gate, A, B)
 		if not A then A = "" end
-		if not B or B<0 then B = 0 end
+		if not B or B < 0 then B = 0 end
 
 		if B * #A > MAX_LEN then return false end
 
-		return string.rep(A,B)
+		return string.rep(A, B)
 	end,
 	label = function(Out, A)
-		return string.format ("repeat(%s) = %q", A, Out)
+		return string.format("repeat(%s) = %q", A, Out)
 	end
 }
 
@@ -293,11 +293,11 @@ GateActions["string_ident"] = {
 	inputs = { "A" },
 	inputtypes = { "STRING" },
 	outputtypes = { "STRING" },
-	output = function(gate, A )
+	output = function(gate, A)
 		return A
 	end,
 	label = function(Out, A)
-		return string.format ("%s = %s", A, Out)
+		return string.format("%s = %s", A, Out)
 	end
 }
 
@@ -307,10 +307,10 @@ GateActions["string_select"] = {
 	inputtypes = { "NORMAL", "STRING", "STRING", "STRING", "STRING", "STRING", "STRING", "STRING", "STRING" },
 	outputtypes = { "STRING" },
 	output = function(gate, Choice, ...)
-		return ({...})[math.Clamp(Choice,1,8)]
+		return ({ ... })[math.Clamp(Choice, 1, 8)]
 	end,
 	label = function(Out, Choice)
-		return string.format ("select(%s) = %s", Choice, Out)
+		return string.format("select(%s) = %s", Choice, Out)
 	end
 }
 
@@ -391,7 +391,7 @@ GateActions["string_from_memory"] = {
 		elseif (address == 1) then
 			return gate.stringLength
 		else
-			return gate.memory[address-1] or 0 -- "or 0" to prevent it from returning nil if index is outside the array
+			return gate.memory[address - 1] or 0 -- "or 0" to prevent it from returning nil if index is outside the array
 		end
 	end,
 
@@ -399,9 +399,9 @@ GateActions["string_from_memory"] = {
 		if (value >= 0) then
 		if (address == 0) and (value == 1) then -- Clk has been set
 			local maxIndex = gate.stringLength
-			for i=1,gate.stringLength,1 do
+			for i = 1, gate.stringLength, 1 do
 				if not gate.memory[i] then
-					maxIndex = i-1
+					maxIndex = i - 1
 					break
 				end
 			end
@@ -412,7 +412,7 @@ GateActions["string_from_memory"] = {
 			gate.stringLength = math.floor(value)
 			return true
 		elseif (address > 1) then  -- Set memory cell
-			gate.memory[address-1] = math.floor(value)
+			gate.memory[address - 1] = math.floor(value)
 			return true
 		end
 	end

@@ -1,15 +1,15 @@
 AddCSLuaFile()
-DEFINE_BASECLASS( "gmod_wire_egp" )
-ENT.PrintName       = "Wire E2 Graphics Processor Emitter"
-ENT.WireDebugName	= "E2 Graphics Processor Emitter"
+DEFINE_BASECLASS("gmod_wire_egp")
+ENT.PrintName = "Wire E2 Graphics Processor Emitter"
+ENT.WireDebugName = "E2 Graphics Processor Emitter"
 
 ENT.IsEGP = true
 ENT.gmod_wire_egp_emitter = true
 
 local DrawOffsetPos = Vector(0, 0, 71)
 local DrawOffsetAng = Angle(0, 0, 90)
-local DrawScale     = 0.25
-local DrawOffsetNoRT = Vector(-64,0,64)
+local DrawScale = 0.25
+local DrawOffsetNoRT = Vector(-64, 0, 64)
 
 if SERVER then
 
@@ -19,7 +19,7 @@ if SERVER then
 		self:SetDrawOffsetPos(DrawOffsetPos)
 		self:SetDrawOffsetAng(DrawOffsetAng)
 		self:SetDrawScale(DrawScale)
-		self:AddEFlags( EFL_FORCE_CHECK_TRANSMIT )
+		self:AddEFlags(EFL_FORCE_CHECK_TRANSMIT)
 
 		WireLib.CreateInputs(self, {
 			"Scale (Increase or decrease draw scale. Limited between 0.04 and 2)",
@@ -30,7 +30,7 @@ if SERVER then
 
 	function ENT:TriggerInput(iname, value)
 		if iname == "Scale" then
-			self:SetDrawScale( math.Clamp(value * 0.25, 0.01, 0.5) )
+			self:SetDrawScale(math.Clamp(value * 0.25, 0.01, 0.5))
 
 		elseif iname == "Position" then
 			local x = math.Clamp(value.x, -150, 150)
@@ -45,10 +45,10 @@ if SERVER then
 end
 
 function ENT:SetupDataTables()
-	self:NetworkVar( "Float", 0, "DrawScale" )
-	self:NetworkVar( "Vector", 0, "DrawOffsetPos" )
-	self:NetworkVar( "Angle", 0, "DrawOffsetAng" )
-	self:NetworkVar( "Bool", 0, "UseRT" )
+	self:NetworkVar("Float", 0, "DrawScale")
+	self:NetworkVar("Vector", 0, "DrawOffsetPos")
+	self:NetworkVar("Angle", 0, "DrawOffsetAng")
+	self:NetworkVar("Bool", 0, "UseRT")
 
 	if CLIENT then
 		self:NetworkVarNotify("UseRT", function(self, _, _, new)
@@ -107,7 +107,7 @@ if CLIENT then
 
 	function ENT:DrawEntityOutline() end
 
-	local wire_egp_emitter_drawdist = CreateClientConVar("wire_egp_emitter_drawdist","0",true,false)
+	local wire_egp_emitter_drawdist = CreateClientConVar("wire_egp_emitter_drawdist", "0", true, false)
 	local wire_egp_drawemitters = CreateClientConVar("wire_egp_drawemitters", "1")
 
 	function ENT:DrawNoRT()
@@ -164,8 +164,8 @@ if CLIENT then
 	function ENT:GetTranslucent() return true end -- emitters are always transparent
 
 	function ENT:Think()
-		local dist = Vector(1,0,1)*wire_egp_emitter_drawdist:GetInt()
-		self:SetRenderBounds(Vector(-64,0,0)-dist,Vector(64,0,135)+dist)
+		local dist = Vector(1, 0, 1) * wire_egp_emitter_drawdist:GetInt()
+		self:SetRenderBounds(Vector(-64, 0, 0) - dist, Vector(64, 0, 135) + dist)
 	end
 end
 

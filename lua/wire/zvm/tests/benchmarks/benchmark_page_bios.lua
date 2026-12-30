@@ -581,21 +581,21 @@ JMP 0
 ]]
 }
 
-function Test.Run(CPU,TestSuite)
+function Test.Run(CPU, TestSuite)
 	CPU.RAMSize = 32768
 	CPU.ROMSize = 32768
 	CPU.Frequency = 1e6
-	TestSuite:Deploy(CPU,TestSuite:LoadFile("palloc_spawn_example.txt"),Test.CompileError)
+	TestSuite:Deploy(CPU, TestSuite:LoadFile("palloc_spawn_example.txt"), Test.CompileError)
 	CPU.Clk = 1
-	for i = 0, 1024*1024 do
+	for i = 0, 1024 * 1024 do
 		CPU:RunStep()
 	end
 	-- On false, will cause test to fail with message
-	assert(not CPU.VMStopped,"VM Stopped at end of execution, likely an unhandled interrupt caused an error.")
+	assert(not CPU.VMStopped, "VM Stopped at end of execution, likely an unhandled interrupt caused an error.")
 end
 
 function Test.CompileError(msg)
-	assert(false,"compile time error: " .. msg)
+	assert(false, "compile time error: " .. msg)
 end
 
 return Test

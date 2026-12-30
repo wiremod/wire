@@ -12,15 +12,15 @@ GateActions["rd_trace"] = {
 	outputtypes = { "RANGER" },
 	timed = true,
 	output = function(gate, Startpos, Endpos)
-		if not isvector(Startpos) then Startpos = Vector (0, 0, 0) end
-		if not isvector(Endpos) then Endpos = Vector (0, 0, 0) end
+		if not isvector(Startpos) then Startpos = Vector(0, 0, 0) end
+		if not isvector(Endpos) then Endpos = Vector(0, 0, 0) end
 		local tracedata = {}
 		tracedata.start = Startpos
 		tracedata.endpos = Endpos
 		return util.TraceLine(tracedata)
 	end,
 	label = function(Out, Startpos, Endpos)
-		return string.format ("trace(%s , %s)", Startpos, Endpos)
+		return string.format("trace(%s , %s)", Startpos, Endpos)
 	end
 }
 
@@ -32,12 +32,12 @@ GateActions["rd_hitpos"] = {
 	outputtypes = { "VECTOR" },
 	timed = true,
 	output = function(gate, A)
-		if not A then return Vector(0,0,0) end
+		if not A then return Vector(0, 0, 0) end
 		if A.StartSolid then return A.StartPos end
 		return A.HitPos
 	end,
 	label = function(Out, A)
-		return string.format ("hitpos(%s) = (%d,%d,%d)", A, Out.x, Out.y, Out.z)
+		return string.format("hitpos(%s) = (%d,%d,%d)", A, Out.x, Out.y, Out.z)
 	end
 }
 
@@ -49,11 +49,11 @@ GateActions["rd_hitnorm"] = {
 	outputtypes = { "VECTOR" },
 	timed = true,
 	output = function(gate, A)
-		if not A then return Vector(0,0,0) end
+		if not A then return Vector(0, 0, 0) end
 		return A.HitNormal
 	end,
 	label = function(Out, A)
-		return string.format ("hitnormal(%s) = (%d,%d,%d)", A, Out.x, Out.y, Out.z)
+		return string.format("hitnormal(%s) = (%d,%d,%d)", A, Out.x, Out.y, Out.z)
 	end
 }
 
@@ -69,7 +69,7 @@ GateActions["rd_entity"] = {
 		return A.Entity
 	end,
 	label = function(Out, A)
-		return string.format ("hitentity(%s) = %s", A, tostring(Out))
+		return string.format("hitentity(%s) = %s", A, tostring(Out))
 	end
 }
 
@@ -85,7 +85,7 @@ GateActions["rd_hitworld"] = {
 		return A.HitWorld and 1 or 0
 	end,
 	label = function(Out, A)
-		return string.format ("hitworld(%s) = %d", A, Out and 1 or 0)
+		return string.format("hitworld(%s) = %d", A, Out and 1 or 0)
 	end
 }
 
@@ -101,7 +101,7 @@ GateActions["rd_hit"] = {
 		return A.Hit and 1 or 0
 	end,
 	label = function(Out, A)
-		return string.format ("hit(%s) = %d", A, Out)
+		return string.format("hit(%s) = %d", A, Out)
 	end
 }
 
@@ -114,11 +114,11 @@ GateActions["rd_distance"] = {
 	timed = true,
 	output = function(gate, A)
 		if not A then return 0 end
-		if A.StartSolid then return A.StartPos:Distance(A.HitPos)*(1/(1-A.FractionLeftSolid)-1) end
+		if A.StartSolid then return A.StartPos:Distance(A.HitPos) * (1 / (1 - A.FractionLeftSolid) - 1) end
 		return A.StartPos:Distance(A.HitPos)
 	end,
 	label = function(Out, A)
-		return string.format ("distance(%s) = %d", A, Out)
+		return string.format("distance(%s) = %d", A, Out)
 	end
 }
 
@@ -131,15 +131,15 @@ GateActions["rd_hull_pos"] = {
 	timed = true,
 	output = function(gate, StartPos, EndPos, Size, Filter, Entity)
 		if not isvector(StartPos) then StartPos = vec0 end
-		if not isvector(EndPos)   then EndPos   = vec0 end
-		if not isvector(Size)     then Size     = vec1 end
+		if not isvector(EndPos) then EndPos = vec0 end
+		if not isvector(Size) then Size = vec1 end
 
 		if IsValid(Entity) then
 			StartPos = Entity:LocalToWorld(StartPos)
-			EndPos   = Entity:LocalToWorld(EndPos)
+			EndPos = Entity:LocalToWorld(EndPos)
 		end
 
-		local half   = Size * 0.5
+		local half = Size * 0.5
 		local filter = {}
 		if istable(Filter) then
 			for _, v in ipairs(Filter) do
@@ -152,10 +152,10 @@ GateActions["rd_hull_pos"] = {
 		end
 
 		local tracedata = {
-			start  = StartPos,
+			start = StartPos,
 			endpos = EndPos,
-			mins   = -half,
-			maxs   = half,
+			mins = -half,
+			maxs = half,
 			filter = (#filter > 0) and filter or nil,
 		}
 		return util.TraceHull(tracedata)
@@ -174,18 +174,18 @@ GateActions["rd_hull_ang"] = {
 	timed = true,
 	output = function(gate, StartPos, Angle, Distance, Size, Filter, Entity)
 		if not isvector(StartPos) then StartPos = vec0 end
-		if not isangle(Angle)     then Angle    = ang0 end
-		if not isvector(Size)     then Size     = vec1 end
+		if not isangle(Angle) then Angle = ang0 end
+		if not isvector(Size) then Size = vec1 end
 		if not Distance or Distance == 0 then Distance = 4096 end
 
 		if IsValid(Entity) then
 			StartPos = Entity:LocalToWorld(StartPos)
-			Angle    = Entity:LocalToWorldAngles(Angle)
+			Angle = Entity:LocalToWorldAngles(Angle)
 		end
 
-		local dir    = Angle:Forward()
+		local dir = Angle:Forward()
 		local endpos = StartPos + dir * Distance
-		local half   = Size * 0.5
+		local half = Size * 0.5
 
 		local filter = {}
 		if istable(Filter) then
@@ -199,10 +199,10 @@ GateActions["rd_hull_ang"] = {
 		end
 
 		local tracedata = {
-			start  = StartPos,
+			start = StartPos,
 			endpos = endpos,
-			mins   = -half,
-			maxs   = half,
+			mins = -half,
+			maxs = half,
 			filter = (#filter > 0) and filter or nil,
 		}
 		return util.TraceHull(tracedata)

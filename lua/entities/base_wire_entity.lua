@@ -1,7 +1,7 @@
 AddCSLuaFile()
-DEFINE_BASECLASS( "base_gmodentity" )
+DEFINE_BASECLASS("base_gmodentity")
 ENT.Type = "anim"
-ENT.PrintName       = "Wire Unnamed Ent"
+ENT.PrintName = "Wire Unnamed Ent"
 ENT.Purpose = "Base for all wired SEnts"
 ENT.Spawnable = false
 ENT.AdminOnly = false
@@ -9,7 +9,7 @@ ENT.AdminOnly = false
 ENT.IsWire = true
 
 if CLIENT then
-	local EntityMeta           = FindMetaTable("Entity")
+	local EntityMeta = FindMetaTable("Entity")
 
 	local wire_drawoutline = CreateClientConVar("wire_drawoutline", 1, true, false)
 
@@ -19,17 +19,17 @@ if CLIENT then
 	end
 
 	function ENT:Draw(flags)
-		local entsTbl = EntityMeta.GetTable( self )
-		entsTbl.DoNormalDraw( self, nil, nil, flags )
+		local entsTbl = EntityMeta.GetTable(self)
+		entsTbl.DoNormalDraw(self, nil, nil, flags)
 		Wire_Render(self)
-		if entsTbl.GetBeamLength and (not entsTbl.GetShowBeam or entsTbl.GetShowBeam( self )) then
+		if entsTbl.GetBeamLength and (not entsTbl.GetShowBeam or entsTbl.GetShowBeam(self)) then
 			-- Every SENT that has GetBeamLength should draw a tracer. Some of them have the GetShowBeam boolean
-			Wire_DrawTracerBeam( self, 1, entsTbl.GetBeamHighlight and entsTbl.GetBeamHighlight( self ) or false )
+			Wire_DrawTracerBeam(self, 1, entsTbl.GetBeamHighlight and entsTbl.GetBeamHighlight(self) or false)
 		end
 	end
 
 	local WorldTip = { dietime = 0 }
-	function ENT:AddWorldTip( txt )
+	function ENT:AddWorldTip(txt)
 		WorldTip.dietime = SysTime() + RealFrameTime() * 4
 		WorldTip.ent = self
 	end
@@ -37,7 +37,7 @@ if CLIENT then
 	local edgesize = 18
 
 	-- makes sure the overlay doesn't go out of the screen & provides several useful sizes and positions for the DrawBody function
-	function ENT:GetWorldTipPositions( w, h, w_body, h_body, w_footer, h_footer )
+	function ENT:GetWorldTipPositions(w, h, w_body, h_body, w_footer, h_footer)
 		local localPly = LocalPlayer()
 		local pos = localPly:GetEyeTrace().HitPos
 		local spos = localPly:GetShootPos()
@@ -95,28 +95,28 @@ if CLIENT then
 		local centerx = (maxx + minx) / 2
 		local centery = (maxy + miny) / 2
 
-		return {	min = {x = minx,y = miny},
-					max = {x = maxx,y = maxy},
-					center = {x = centerx, y = centery},
-					size = {w = w, h = h},
-					bodysize = {w = w_body, h = h_body },
-					footersize = {w = w_footer, h = h_footer},
+		return { min = { x = minx, y = miny },
+					max = { x = maxx, y = maxy },
+					center = { x = centerx, y = centery },
+					size = { w = w, h = h },
+					bodysize = { w = w_body, h = h_body },
+					footersize = { w = w_footer, h = h_footer },
 					edgesize = edgesize
 				}
 	end
 
 	-- This is overridable by other wire entities which want to customize the overlay, but generally you shouldn't override it
-	function ENT:DrawWorldTipOutline( pos )
+	function ENT:DrawWorldTipOutline(pos)
 		draw.NoTexture()
 		surface.SetDrawColor(25, 25, 25, 200)
 
 		local poly = {
-						{x = pos.min.x + edgesize, 			y = pos.min.y,					u = 0, v = 0 },
-						{x = pos.max.x, 					y = pos.min.y,					u = 0, v = 0 },
-						{x = pos.max.x, 					y = pos.max.y - edgesize + 0.5,	u = 0, v = 0 },
-						{x = pos.max.x - edgesize + 0.5, 	y = pos.max.y,					u = 0, v = 0 },
-						{x = pos.min.x, 					y = pos.max.y,					u = 0, v = 0 },
-						{x = pos.min.x, 					y = pos.min.y + edgesize,		u = 0, v = 0 },
+						{ x = pos.min.x + edgesize, y = pos.min.y, u = 0, v = 0 },
+						{ x = pos.max.x, y = pos.min.y, u = 0, v = 0 },
+						{ x = pos.max.x, y = pos.max.y - edgesize + 0.5, u = 0, v = 0 },
+						{ x = pos.max.x - edgesize + 0.5, y = pos.max.y, u = 0, v = 0 },
+						{ x = pos.min.x, y = pos.max.y, u = 0, v = 0 },
+						{ x = pos.min.x, y = pos.min.y + edgesize, u = 0, v = 0 },
 					}
 
 		render.CullMode(MATERIAL_CULLMODE_CCW)
@@ -125,12 +125,12 @@ if CLIENT then
 		surface.SetDrawColor(0, 0, 0, 255)
 
 		for i = 1, 5 do
-			surface.DrawLine( poly[i].x, poly[i].y, poly[i+1].x, poly[i+1].y )
+			surface.DrawLine(poly[i].x, poly[i].y, poly[i + 1].x, poly[i + 1].y)
 		end
-		surface.DrawLine( poly[6].x, poly[6].y, poly[1].x, poly[1].y )
+		surface.DrawLine(poly[6].x, poly[6].y, poly[1].x, poly[1].y)
 	end
 
-	local function getWireName( ent )
+	local function getWireName(ent)
 		local name = ent:GetNW2String("WireName")
 		if not name or name == "" then return ent.PrintName else return name end
 	end
@@ -138,22 +138,22 @@ if CLIENT then
 	-- This is overridable by other wire entities which want to customize the overlay
 	function ENT:GetWorldTipBodySize()
 		local data = self:GetOverlayData()
-		if not (istable(data) and isstring(data.txt)) then return 0,0 end
-		return surface.GetTextSize( data.txt )
+		if not (istable(data) and isstring(data.txt)) then return 0, 0 end
+		return surface.GetTextSize(data.txt)
 	end
 
 	-- This is overridable by other wire entities which want to customize the overlay
-	function ENT:DrawWorldTipBody( pos )
+	function ENT:DrawWorldTipBody(pos)
 		local data = self:GetOverlayData()
 		if not (istable(data) and isstring(data.txt) and data.txt ~= "") then return end
-		draw.DrawText( data.txt, "GModWorldtip", pos.center.x, pos.min.y + edgesize/2, color_white, TEXT_ALIGN_CENTER )
+		draw.DrawText(data.txt, "GModWorldtip", pos.center.x, pos.min.y + edgesize / 2, color_white, TEXT_ALIGN_CENTER)
 	end
 
 	-- This is overridable by other wire entities which want to customize the overlay
 	function ENT:DrawWorldTip()
-		surface.SetFont( "GModWorldtip" )
+		surface.SetFont("GModWorldtip")
 
-		local class = getWireName( self ) .. " [" .. self:EntIndex() .. "]"
+		local class = getWireName(self) .. " [" .. self:EntIndex() .. "]"
 
 		local name
 		if CPPI then
@@ -163,9 +163,9 @@ if CLIENT then
 			name = "(" .. self:GetPlayerName() .. ")"
 		end
 
-		local w_body, 	h_body = self:GetWorldTipBodySize()
-		local w_class, 	h_class = surface.GetTextSize( class )
-		local w_name, 	h_name = surface.GetTextSize( name )
+		local w_body, h_body = self:GetWorldTipBodySize()
+		local w_class, h_class = surface.GetTextSize(class)
+		local w_name, h_name = surface.GetTextSize(name)
 
 		local w_total = w_body
 		local h_total = h_body
@@ -176,14 +176,14 @@ if CLIENT then
 		if w_total < w_class + w_name - edgesize then
 			info_requires_multiline = true
 
-			w_footer = math.max(w_total,w_class,w_name)
+			w_footer = math.max(w_total, w_class, w_name)
 			h_footer = h_class + h_name + edgesize + 8
 
 			w_total = w_footer
 			h_total = h_total + h_footer
 		else
-			w_footer = math.max(w_total,w_class + 8 + w_name)
-			h_footer = math.max(h_class,h_name) + edgesize + 8
+			w_footer = math.max(w_total, w_class + 8 + w_name)
+			h_footer = math.max(h_class, h_name) + edgesize + 8
 
 			w_total = w_footer
 			h_total = h_total + h_footer
@@ -191,32 +191,32 @@ if CLIENT then
 
 		if h_body == 0 then h_total = h_total - h_body - edgesize end
 
-		local pos = self:GetWorldTipPositions( w_total + edgesize*2,h_total + edgesize,
-												w_body,h_body,
-												w_footer,h_footer )
+		local pos = self:GetWorldTipPositions(w_total + edgesize * 2, h_total + edgesize,
+												w_body, h_body,
+												w_footer, h_footer)
 
-		self:DrawWorldTipOutline( pos )
+		self:DrawWorldTipOutline(pos)
 
 		local offset = pos.min.y
 		if h_body > 0 then
-			self:DrawWorldTipBody( pos )
+			self:DrawWorldTipBody(pos)
 			offset = offset + h_body + edgesize
 
 			surface.SetDrawColor(0, 0, 0, 255)
-			surface.DrawLine( pos.min.x, offset, pos.max.x, offset )
+			surface.DrawLine(pos.min.x, offset, pos.max.x, offset)
 		end
 
 		if info_requires_multiline then
-			draw.DrawText( class, "GModWorldtip", pos.center.x, offset + 8, color_white, TEXT_ALIGN_CENTER )
-			draw.DrawText( name, "GModWorldtip", pos.center.x, offset + h_class + 16, color_white, TEXT_ALIGN_CENTER )
+			draw.DrawText(class, "GModWorldtip", pos.center.x, offset + 8, color_white, TEXT_ALIGN_CENTER)
+			draw.DrawText(name, "GModWorldtip", pos.center.x, offset + h_class + 16, color_white, TEXT_ALIGN_CENTER)
 		else
-			draw.DrawText( class, "GModWorldtip", pos.min.x + edgesize, offset + 16, color_white )
-			draw.DrawText( name, "GModWorldtip", pos.min.x + pos.size.w - w_name - edgesize, offset + 16, color_white )
+			draw.DrawText(class, "GModWorldtip", pos.min.x + edgesize, offset + 16, color_white)
+			draw.DrawText(name, "GModWorldtip", pos.min.x + pos.size.w - w_name - edgesize, offset + 16, color_white)
 		end
 	end
 
 	local cl_drawworldtooltips = CreateConVar("cl_drawworldtooltips", "1", { FCVAR_ARCHIVE })
-	hook.Add("HUDPaint","wire_draw_world_tips",function()
+	hook.Add("HUDPaint", "wire_draw_world_tips", function()
 		if not cl_drawworldtooltips:GetBool() then return end
 		if SysTime() > WorldTip.dietime then return end
 
@@ -308,7 +308,7 @@ if CLIENT then
 	local color_halo = Color(100, 100, 255)
 
 	hook.Add("PreDrawHalos", "Wiremod_overlay_halos", function()
-		if halos[1]==nil then return end
+		if halos[1] == nil then return end
 		halo.Add(halos, color_halo, 3, 3, 1, true, true)
 		halos = {}
 		halos_inv = {}
@@ -335,12 +335,12 @@ if CLIENT then
 	--------------------------------------------------------------------------------
 	-- Overlay receiving
 	--------------------------------------------------------------------------------
-	net.Receive( "wire_overlay_data", function( len )
+	net.Receive("wire_overlay_data", function(len)
 		local ent = net.ReadEntity()
-		if IsValid( ent ) then
+		if IsValid(ent) then
 			ent.OverlayData = net.ReadTable()
 		end
-	end )
+	end)
 end
 
 --------------------------------------------------------------------------------
@@ -352,7 +352,7 @@ end
 -- It allows us to optionally send values rather than entire strings, which saves networking
 -- It also allows us to only update overlays when someone is looking at the entity.
 
-function ENT:SetOverlayText( txt )
+function ENT:SetOverlayText(txt)
 	local overlayData = self.OverlayData
 
 	if not overlayData then
@@ -361,7 +361,7 @@ function ENT:SetOverlayText( txt )
 	end
 
 	if txt and #txt > 12000 then
-		txt = string.sub(txt,1,12000) -- I have tested this and 12000 chars is enough to cover the entire screen at 1920x1080. You're unlikely to need more
+		txt = string.sub(txt, 1, 12000) -- I have tested this and 12000 chars is enough to cover the entire screen at 1920x1080. You're unlikely to need more
 	end
 
 	if txt == overlayData.txt then return end
@@ -370,9 +370,9 @@ function ENT:SetOverlayText( txt )
 	overlayData.__time = CurTime()
 end
 
-function ENT:SetOverlayData( data )
+function ENT:SetOverlayData(data)
 	if data and data.txt and #data.txt > 12000 then
-		data.txt = string.sub(data.txt,1,12000)
+		data.txt = string.sub(data.txt, 1, 12000)
 	end
 	self.OverlayData = data
 	self.OverlayData.__time = CurTime()
@@ -388,8 +388,8 @@ if CLIENT then return end -- no more client
 -- Overlay syncing
 --------------------------------------------------------------------------------
 
-util.AddNetworkString( "wire_overlay_data" )
-util.AddNetworkString( "wire_overlay_request" )
+util.AddNetworkString("wire_overlay_data")
+util.AddNetworkString("wire_overlay_request")
 
 --------------------------------------------------------------------------------
 -- Other functions
@@ -423,23 +423,23 @@ local function syncWireOverlayTimer()
 		end
 	end
 	if not next(overlayRequests) then
-		timer.Remove( "WireOverlayUpdate" )
+		timer.Remove("WireOverlayUpdate")
 	end
 end
 
-net.Receive( "wire_overlay_request", function( len, ply )
+net.Receive("wire_overlay_request", function(len, ply)
 	if net.ReadBool() then
 		local ent = net.ReadEntity()
 		if not IsValid(ent) then return end
 
 		local lastUpdate = net.ReadFloat()
 
-		local row = {lastUpdate, ent}
+		local row = { lastUpdate, ent }
 		overlayRequests[ply] = row
 		syncWireOverlay(ply, ent, row)
 
-		if not timer.Exists( "WireOverlayUpdate" ) then
-			timer.Create( "WireOverlayUpdate", 0.1, 0, syncWireOverlayTimer )
+		if not timer.Exists("WireOverlayUpdate") then
+			timer.Create("WireOverlayUpdate", 0.1, 0, syncWireOverlayTimer)
 		end
 	else
 		overlayRequests[ply] = nil
@@ -498,7 +498,7 @@ function ENT:OnDuplicated()
 	self.DuplicationInProgress = true
 end
 
-function ENT:PostEntityPaste(Player,Ent,CreatedEntities)
+function ENT:PostEntityPaste(Player, Ent, CreatedEntities)
 	-- We manually apply the entity mod here rather than using a
 	-- duplicator.RegisterEntityModifier because we need access to the
 	-- CreatedEntities table.

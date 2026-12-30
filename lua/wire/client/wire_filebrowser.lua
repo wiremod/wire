@@ -4,18 +4,18 @@
 
 local PANEL = {}
 
-AccessorFunc( PANEL, "m_strRootName", 			"RootName" ) -- name of the root Root
-AccessorFunc( PANEL, "m_strRootPath", 			"RootPath" ) -- path of the root Root
-AccessorFunc( PANEL, "m_strWildCard", 			"WildCard" ) -- "GAME", "DATA" etc.
-AccessorFunc( PANEL, "m_tFilter", 				"FileTyps" ) -- "*.wav", "*.mdl", {"*.vmt", "*.vtf"} etc.
+AccessorFunc(PANEL, "m_strRootName", "RootName") -- name of the root Root
+AccessorFunc(PANEL, "m_strRootPath", "RootPath") -- path of the root Root
+AccessorFunc(PANEL, "m_strWildCard", "WildCard") -- "GAME", "DATA" etc.
+AccessorFunc(PANEL, "m_tFilter", "FileTyps") -- "*.wav", "*.mdl", {"*.vmt", "*.vtf"} etc.
 
-AccessorFunc( PANEL, "m_strOpenPath", 			"OpenPath" ) -- open path
-AccessorFunc( PANEL, "m_strOpenFile", 			"OpenFile" ) -- open path+file
-AccessorFunc( PANEL, "m_strOpenFilename", 		"OpenFilename" ) -- open file
+AccessorFunc(PANEL, "m_strOpenPath", "OpenPath") -- open path
+AccessorFunc(PANEL, "m_strOpenFile", "OpenFile") -- open path+file
+AccessorFunc(PANEL, "m_strOpenFilename", "OpenFilename") -- open file
 
-AccessorFunc( PANEL, "m_nListSpeed", 			"ListSpeed" ) -- how many items to list an once
-AccessorFunc( PANEL, "m_nMaxItemsPerPage",		"MaxItemsPerPage" ) -- how may items per page
-AccessorFunc( PANEL, "m_nPage", 				"Page" ) -- Page to show
+AccessorFunc(PANEL, "m_nListSpeed", "ListSpeed") -- how many items to list an once
+AccessorFunc(PANEL, "m_nMaxItemsPerPage", "MaxItemsPerPage") -- how may items per page
+AccessorFunc(PANEL, "m_nPage", "Page") -- Page to show
 
 local invalid_chars = {
 	["\n"] = "",
@@ -32,7 +32,7 @@ local function ConnectPathes(path1, path2)
 	if isstring(path1) and path1 ~= "" then
 		path = path1
 		if isstring(path2) and path2 ~= "" then
-			path = path1.."/"..path2
+			path = path1 .. "/" .. path2
 		end
 	else
 		if isstring(path2) and path2 ~= "" then
@@ -191,7 +191,7 @@ local function ShowFolder(self, path)
 	self.PageChooseNumbers:Clear(true)
 	self.PageChooseNumbers.Buttons = {}
 
-	for i=1, self.m_nPageCount do
+	for i = 1, self.m_nPageCount do
 		self.PageChooseNumbers.Buttons[i] = self.PageChooseNumbers:Add("DButton")
 		local button = self.PageChooseNumbers.Buttons[i]
 
@@ -264,13 +264,13 @@ function PANEL:Init()
 	end
 
 	self.NotUserPressed = false
-	self.Tree = vgui.Create( "DTree" )
+	self.Tree = vgui.Create("DTree")
 	self.Tree:SetClickOnDragHover(false)
-	self.Tree.OnNodeSelected = function( parent, node )
+	self.Tree.OnNodeSelected = function(parent, node)
 		local path = node.m_strFolder
 
 		if not path then return end
-		path = string.sub(path, #self.m_strRootPath+1)
+		path = string.sub(path, #self.m_strRootPath + 1)
 		path = WireLib.Trim(path, "/")
 
 		if not self.NotUserPressed then
@@ -335,7 +335,7 @@ function PANEL:Init()
 
 	self.PageChooseNumbers = self.PageChoosePanel:Add("DPanel")
 	self.PageChooseNumbers:DockMargin(0, 0, 0, 0)
-	self.PageChooseNumbers:SetSize(self.PageChoosePanel:GetWide()-60, self.PageChoosePanel:GetTall())
+	self.PageChooseNumbers:SetSize(self.PageChoosePanel:GetWide() - 60, self.PageChoosePanel:GetTall())
 	self.PageChooseNumbers:Center()
 	self.PageChooseNumbers:SetDrawBackground(false)
 
@@ -353,8 +353,8 @@ function PANEL:Init()
 	self.PageLoadingLabel:SetDark(true)
 
 
-	self.List = self.PagePanel:Add( "DListView" )
-	self.List:Dock( FILL )
+	self.List = self.PagePanel:Add("DListView")
+	self.List:Dock(FILL)
 	self.List:SetMultiSelect(false)
 	local Column = self.List:AddColumn("Name")
 	Column:SetMinWidth(150)
@@ -390,8 +390,8 @@ function PANEL:Init()
 		self:DoRightClick(file, path, name, parent, line)
 	end
 
-	self.SplitPanel = self:Add( "DHorizontalDivider" )
-	self.SplitPanel:Dock( FILL )
+	self.SplitPanel = self:Add("DHorizontalDivider")
+	self.SplitPanel:Dock(FILL)
 	self.SplitPanel:SetLeft(self.Tree)
 	self.SplitPanel:SetRight(self.PagePanel)
 	self.SplitPanel:SetLeftWidth(200)
@@ -426,7 +426,7 @@ function PANEL:LayoutPages(forcelayout)
 	end
 
 	local x, y = self.PageRightButton:GetPos()
-	local Wide = x - self.PageLeftButton:GetWide()-40
+	local Wide = x - self.PageLeftButton:GetWide() - 40
 	if Wide <= 0 or forcelayout then
 		self.oldpage = nil
 		self:InvalidateLayout()
@@ -452,15 +452,15 @@ function PANEL:LayoutPages(forcelayout)
 		EnableButton(self.PageLastRightButton, true)
 	end
 
-	local ButtonCount = math.ceil(math.floor(Wide/self.PageButtonSize)/2)
-	local pagepos = math.Clamp(self.m_nPage, ButtonCount, self.m_nPageCount-ButtonCount+1)
+	local ButtonCount = math.ceil(math.floor(Wide / self.PageButtonSize) / 2)
+	local pagepos = math.Clamp(self.m_nPage, ButtonCount, self.m_nPageCount - ButtonCount + 1)
 
 	local VisibleButtons = 0
-	for i=1, self.m_nPageCount do
+	for i = 1, self.m_nPageCount do
 		local button = self.PageChooseNumbers.Buttons[i]
 		if not IsValid(button) then continue end
 
-		if pagepos < i+ButtonCount and pagepos >= i-ButtonCount+1 then
+		if pagepos < i + ButtonCount and pagepos >= i - ButtonCount + 1 then
 			button:SetVisible(true)
 			EnableButton(button, true)
 			VisibleButtons = VisibleButtons + 1
@@ -478,13 +478,13 @@ function PANEL:LayoutPages(forcelayout)
 		SelectButton:SetMouseInputEnabled(false)
 	end
 
-	self.PageChooseNumbers:SetWide(VisibleButtons*self.PageButtonSize)
+	self.PageChooseNumbers:SetWide(VisibleButtons * self.PageButtonSize)
 	self.PageChooseNumbers:Center()
 end
 
 function PANEL:AddColumns(...)
 	local Column = {}
-	for k, v in ipairs({...}) do
+	for k, v in ipairs({ ... }) do
 		Column[k] = self.List:AddColumn(v)
 	end
 	return Column
@@ -539,7 +539,7 @@ function PANEL:Setup()
 	if IsValid(self.Root) then
 		self.Root:Remove()
 	end
-	self.Root = self.Tree.RootNode:AddFolder( self.m_strRootName, self.m_strRootPath, self.m_strWildCard or "GAME", false)
+	self.Root = self.Tree.RootNode:AddFolder(self.m_strRootName, self.m_strRootPath, self.m_strWildCard or "GAME", false)
 
 	return true
 end
@@ -584,7 +584,7 @@ function PANEL:SetPage(page)
 	local filepage
 	if self.PageMode then
 		filepage = {}
-		for i=1, self.m_nMaxItemsPerPage do
+		for i = 1, self.m_nMaxItemsPerPage do
 			local index = i + self.m_nMaxItemsPerPage * (page - 1)
 			local value = self.Files[index]
 			if not value then break end

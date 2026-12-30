@@ -336,7 +336,7 @@ e2function void egpobject:setVertices(array verts)
 			elseif #v == 2 then
 				vertices[n + 1] = { x = v[1], y = v[2] }
 			elseif #v == 4 then
-				vertices[n + 1]  = { x= v[1], y = v[2], u = v[3], v = v[4] }
+				vertices[n + 1] = { x = v[1], y = v[2], u = v[3], v = v[4] }
 			end
 		end
 	end
@@ -361,9 +361,9 @@ e2function void egpobject:setVertices(...args)
 			if n > max then
 				break
 			elseif typeids[k] == "xv2" then
-				vertices[n + 1]  = { x= v[1], y = v[2] }
+				vertices[n + 1] = { x = v[1], y = v[2] }
 			elseif typeids[k] == "xv4" then
-				vertices[n + 1]  = { x= v[1], y = v[2], u = v[3], v = v[4] }
+				vertices[n + 1] = { x = v[1], y = v[2], u = v[3], v = v[4] }
 			end
 		end
 	end
@@ -464,7 +464,7 @@ end
 e2function void wirelink:egpParent(egpobject child, egpobject parent)
 	if not EGP:IsAllowed(self, this) then return end
 	if not EGP:ValidEGP(this) then return self:throw("Invalid wirelink!") end
-	if not (isValid(child) or  isValid(parent) or child.EGP == this or parent.EGP == this) then return self:throw("Invalid EGP Object", nil) end
+	if not (isValid(child) or isValid(parent) or child.EGP == this or parent.EGP == this) then return self:throw("Invalid EGP Object", nil) end
 	if EGP:SetParent(this, child, parent) then EGP:DoAction(this, self, "SendObject", child) Update(self, this) end
 end
 
@@ -593,14 +593,14 @@ e2function array egpobject:globalVertices()
 			local ret = {}
 			for i = 1, #data.vertices do
 				local v = data.vertices[i]
-				ret[i] = {v.x, v.y}
+				ret[i] = { v.x, v.y }
 				self.prf = self.prf + 0.1
 			end
 			return ret
 		elseif data.x and data.y and data.x2 and data.y2 and data.x3 and data.y3 then
 			return { { data.x, data.y }, { data.x2, data.y2 }, { data.x3, data.y3 } }
 		elseif data.x and data.y and data.x2 and data.y2 then
-			return { {data.x, data.y}, {data.x2, data.y2} }
+			return { { data.x, data.y }, { data.x2, data.y2 } }
 		end
 	end
 	return {}
@@ -686,9 +686,9 @@ e2function array egpobject:getVertices()
 		end
 		return ret
 	elseif this.x and this.y and this.x2 and this.y2 and this.x3 and this.y3 then
-		return { {this.x, this.y}, {this.x2, this.y2 }, { this.x3, this.y3 } }
+		return { { this.x, this.y }, { this.x2, this.y2 }, { this.x3, this.y3 } }
 	elseif this.x and this.y and this.x2 and this.y2 then
-		return { {this.x, this.y}, { this.x2, this.y2 } }
+		return { { this.x, this.y }, { this.x2, this.y2 } }
 	else
 		return {}
 	end

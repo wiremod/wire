@@ -1,7 +1,7 @@
 AddCSLuaFile()
-DEFINE_BASECLASS( "base_wire_entity" )
-ENT.PrintName       = "Wire Text Screen"
-ENT.WireDebugName	= "Text Screen"
+DEFINE_BASECLASS("base_wire_entity")
+ENT.PrintName = "Wire Text Screen"
+ENT.WireDebugName = "Text Screen"
 
 function ENT:InitializeShared()
 	self.text = ""
@@ -10,8 +10,8 @@ function ENT:InitializeShared()
 	self.valign = 0
 	self.tfont = "Arial"
 
-	self.fgcolor = Color(255,255,255)
-	self.bgcolor = Color(0,0,0)
+	self.fgcolor = Color(255, 255, 255)
+	self.bgcolor = Color(0, 0, 0)
 end
 
 
@@ -26,7 +26,7 @@ if CLIENT then
 	function Layouter:AddString(s)
 		local width, height = surface.GetTextSize(s)
 
-		local nextx = self.x+width
+		local nextx = self.x + width
 		if nextx > self.x2 then return false end
 
 		table.insert(self.drawlist, { s, self.x, self.y })
@@ -42,11 +42,11 @@ if CLIENT then
 			self:AddString(" ")
 		end
 
-		local nexty = self.y+self.LineHeight
+		local nexty = self.y + self.LineHeight
 
 		if nexty > self.y2 then return false end
 
-		local offsetx = (self.x2-self.x)*self.halign/2
+		local offsetx = (self.x2 - self.x) * self.halign / 2
 
 		table.insert(self.lines, { offsetx, self.drawlist })
 
@@ -71,20 +71,20 @@ if CLIENT then
 	function Layouter:layout(text, x, y, w, h, halign)
 		self.x1 = x
 		self.y1 = y
-		self.x2 = x+w
-		self.y2 = y+h
+		self.x2 = x + w
+		self.y2 = y + h
 		self.halign = halign
 
 		self:ResetPage()
 
-		for line,newlines in text:gmatch("([^\n]*)(\n*)") do
-			for spaces,word in line:gmatch("( *)([^ ]*)") do
-				if not self:AddString(spaces..word) then
+		for line, newlines in text:gmatch("([^\n]*)(\n*)") do
+			for spaces, word in line:gmatch("( *)([^ ]*)") do
+				if not self:AddString(spaces .. word) then
 					if not self:NextLine() then return false end
 					self:AddString(word)
 				end
 			end
-			for i = 1,#newlines do
+			for i = 1, #newlines do
 				if not self:NextLine() then return false end
 			end
 		end
@@ -95,11 +95,11 @@ if CLIENT then
 	function Layouter:DrawText(text, x, y, w, h, halign, valign)
 		self:layout(text, x, y, w, h, halign, valign)
 
-		local offsety = (self.y2-self.y)*valign/2
+		local offsety = (self.y2 - self.y) * valign / 2
 
-		for _,offsetx,drawlist in ipairs_map(self.lines,unpack) do
-			for _,s,x,y in ipairs_map(drawlist,unpack) do
-				surface.SetTextPos(x+offsetx, y+offsety)
+		for _, offsetx, drawlist in ipairs_map(self.lines, unpack) do
+			for _, s, x, y in ipairs_map(drawlist, unpack) do
+				surface.SetTextPos(x + offsetx, y + offsety)
 				surface.DrawText(s)
 			end
 		end
@@ -132,7 +132,7 @@ if CLIENT then
 		WireLib.netRegister(self)
 	end
 
-	function ENT:OnRemove( fullUpdate )
+	function ENT:OnRemove(fullUpdate)
 		self.NeedRefresh = true
 		if fullUpdate then return end
 		self.GPU:Finalize()
@@ -150,7 +150,7 @@ if CLIENT then
 				surface.SetDrawColor(self.bgcolor.r, self.bgcolor.g, self.bgcolor.b, 255)
 				surface.DrawRect(0, 0, w, h)
 
-				surface.SetFont(self.tfont..self.chrPerLine)
+				surface.SetFont(self.tfont .. self.chrPerLine)
 				surface.SetTextColor(self.fgcolor)
 				self.layouter:DrawText(self.text, 0, 0, w, h, self.textJust, self.valign)
 			end)
@@ -215,9 +215,9 @@ end
 -- Server
 
 function ENT:Initialize()
-	self:PhysicsInit( SOLID_VPHYSICS )
-	self:SetMoveType( MOVETYPE_VPHYSICS )
-	self:SetSolid( SOLID_VPHYSICS )
+	self:PhysicsInit(SOLID_VPHYSICS)
+	self:SetMoveType(MOVETYPE_VPHYSICS)
+	self:SetSolid(SOLID_VPHYSICS)
 
 	self.doSendText = false
 	self.doSendConfig = false
@@ -226,8 +226,8 @@ function ENT:Initialize()
 end
 
 function ENT:Setup(DefaultText, chrPerLine, textJust, valign, tfont, fgcolor, bgcolor)
-	self.fgcolor = fgcolor or Color(255,255,255)
-	self.bgcolor = bgcolor or Color(0,0,0)
+	self.fgcolor = fgcolor or Color(255, 255, 255)
+	self.bgcolor = bgcolor or Color(0, 0, 0)
 	self.chrPerLine = math.Clamp(math.ceil(chrPerLine or 10), 1, 15)
 	self.textJust = textJust or 1
 	self.valign = valign or 0

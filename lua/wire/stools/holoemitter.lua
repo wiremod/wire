@@ -1,9 +1,9 @@
-WireToolSetup.setCategory( "Visuals/Holographic" )
-WireToolSetup.open( "holoemitter", "HoloEmitter", "gmod_wire_holoemitter", nil, "HoloEmitters" )
+WireToolSetup.setCategory("Visuals/Holographic")
+WireToolSetup.open("holoemitter", "HoloEmitter", "gmod_wire_holoemitter", nil, "HoloEmitters")
 
 if CLIENT then
-	language.Add( "tool.wire_holoemitter.name", "Holographic Emitter Tool (Wire)" )
-	language.Add( "tool.wire_holoemitter.desc", "Projects colored points and lines in 3D space" )
+	language.Add("tool.wire_holoemitter.name", "Holographic Emitter Tool (Wire)")
+	language.Add("tool.wire_holoemitter.desc", "Projects colored points and lines in 3D space")
 	TOOL.Information = {
 		{ name = "left_0", stage = 0, text = "Create emitter" },
 		{ name = "right_0", stage = 0, text = "Link emitter to any entity (makes it draw local to that entity instead)" },
@@ -14,13 +14,13 @@ if CLIENT then
 	WireToolSetup.setToolMenuIcon("icon16/wand.png")
 end
 WireToolSetup.BaseLang()
-WireToolSetup.SetupMax( 10 )
+WireToolSetup.SetupMax(10)
 
 TOOL.ClientConVar = {
 	model = "models/jaanus/wiretool/wiretool_range.mdl",
 }
 
-function TOOL:RightClick( trace )
+function TOOL:RightClick(trace)
 	if CLIENT then return true end
 
 	local ent = trace.Entity
@@ -43,7 +43,7 @@ function TOOL:RightClick( trace )
 			end
 
 			self.Target:Link(ent)
-			self:GetOwner():ChatPrint( "Holoemitter linked to entity (".. tostring(ent)..")" )
+			self:GetOwner():ChatPrint("Holoemitter linked to entity (" .. tostring(ent) .. ")")
 		end
 	end
 
@@ -58,11 +58,11 @@ function TOOL:Reload()
 	end
 end
 
-function TOOL.BuildCPanel( panel )
+function TOOL.BuildCPanel(panel)
 	WireToolHelpers.MakePresetControl(panel, "wire_holoemitter")
-	WireDermaExts.ModelSelect(panel, "wire_holoemitter_model", list.Get( "Wire_Misc_Tools_Models" ), 1)
+	WireDermaExts.ModelSelect(panel, "wire_holoemitter_model", list.Get("Wire_Misc_Tools_Models"), 1)
 
 	panel:NumSlider("Max fade time", "cl_wire_holoemitter_maxfadetime", 0, 100, 1)
-	panel:Help( "Client side max fade time. Set to 0 to never fade (WARNING: May cause FPS issues if set to 0 or too high)" )
+	panel:Help("Client side max fade time. Set to 0 to never fade (WARNING: May cause FPS issues if set to 0 or too high)")
 	panel:CheckBox("Keep latest dot indefinitely (prevent fading).", "wire_holoemitter_keeplatestdot")
 end

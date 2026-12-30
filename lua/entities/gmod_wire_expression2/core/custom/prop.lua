@@ -5,9 +5,9 @@ report any wishes, issues to Mr.Faul@gmx.de (GER or ENG pls)
 
 E2Lib.RegisterExtension("propcore", false, "Allows E2 chips to create and manipulate props", "Can be used to teleport props to arbitrary locations, including other player's faces")
 PropCore = {}
-local sbox_E2_maxProps = CreateConVar( "sbox_E2_maxProps", "-1", FCVAR_ARCHIVE )
-local sbox_E2_maxPropsPerSecond = CreateConVar( "sbox_E2_maxPropsPerSecond", "4", FCVAR_ARCHIVE )
-local sbox_E2_PropCore = CreateConVar( "sbox_E2_PropCore", "2", FCVAR_ARCHIVE ) -- 2: Players can affect their own props, 1: Only admins, 0: Disabled
+local sbox_E2_maxProps = CreateConVar("sbox_E2_maxProps", "-1", FCVAR_ARCHIVE)
+local sbox_E2_maxPropsPerSecond = CreateConVar("sbox_E2_maxPropsPerSecond", "4", FCVAR_ARCHIVE)
+local sbox_E2_PropCore = CreateConVar("sbox_E2_PropCore", "2", FCVAR_ARCHIVE) -- 2: Players can affect their own props, 1: Only admins, 0: Disabled
 local sbox_E2_canMakeStatue = CreateConVar("sbox_E2_canMakeStatue", "1", FCVAR_ARCHIVE)
 local wire_expression2_propcore_sents_whitelist = CreateConVar("wire_expression2_propcore_sents_whitelist", 0, FCVAR_ARCHIVE, "If 1 - players can spawn sents only from the default sent list. If 0 - players can spawn sents from both the registered list and the entity tab.", 0, 1)
 local wire_expression2_propcore_sents_enabled = CreateConVar("wire_expression2_propcore_sents_enabled", 1, FCVAR_ARCHIVE, "If 1 - this allows sents to be spawned. (Doesn't affect the sentSpawn whitelist). If 0 - prevents sentSpawn from being used at all.", 0, 1)
@@ -42,12 +42,12 @@ function PropCore.ValidSpawn(ply, model, vehicleType)
 	local limithit = playerMeta.LimitHit
 	playerMeta.LimitHit = function() end
 
-	if not (util.IsValidProp( model ) and WireLib.CanModel(ply, model)) then
+	if not (util.IsValidProp(model) and WireLib.CanModel(ply, model)) then
 		ret = false
 	elseif vehicleType then
-		ret = gamemode.Call( "PlayerSpawnVehicle", ply, model, vehicleType, list.Get( "Vehicles" )[vehicleType] ) ~= false
+		ret = gamemode.Call("PlayerSpawnVehicle", ply, model, vehicleType, list.Get("Vehicles")[vehicleType]) ~= false
 	else
-		ret = gamemode.Call( "PlayerSpawnProp", ply, model ) ~= false
+		ret = gamemode.Call("PlayerSpawnProp", ply, model) ~= false
 	end
 
 	playerMeta.LimitHit = limithit
@@ -56,9 +56,9 @@ end
 local ValidSpawn = PropCore.ValidSpawn
 
 local canHaveInvalidPhysics = {
-	delete=true, parent=true, deparent=true, solid=true,
-	shadow=true, draw=true, use=true, pos=true, ang=true,
-	manipulate=true, noDupe=true, dissolve=true
+	delete = true, parent = true, deparent = true, solid = true,
+	shadow = true, draw = true, use = true, pos = true, ang = true,
+	manipulate = true, noDupe = true, dissolve = true
 }
 
 function PropCore.ValidAction(self, entity, cmd, bone)
@@ -82,13 +82,13 @@ function PropCore.ValidAction(self, entity, cmd, bone)
 		if not entity.e2_propcore_last_action then
 			entity.e2_propcore_last_action = {}
 		end
-		if 	entity.e2_propcore_last_action[cmd] and entity.e2_propcore_last_action[cmd] == CurTime() then
+		if entity.e2_propcore_last_action[cmd] and entity.e2_propcore_last_action[cmd] == CurTime() then
 			return self:throw("You can only perform one type of action per tick!", false)
 		end
 		entity.e2_propcore_last_action[cmd] = CurTime()
 	end
 
-	return sbox_E2_PropCore:GetInt()==2 or (sbox_E2_PropCore:GetInt()==1 and self.player:IsAdmin())
+	return sbox_E2_PropCore:GetInt() == 2 or (sbox_E2_PropCore:GetInt() == 1 and self.player:IsAdmin())
 end
 local ValidAction = PropCore.ValidAction
 
@@ -104,7 +104,7 @@ function PropCore.CreateProp(self, model, pos, angles, freeze, vehicleType)
 	if not WithinPropcoreLimits(self.player) then return self:throw("Prop limit reached! (cooldown or max)", NULL) end
 	if not ValidSpawn(self.player, model, vehicleType) then return NULL end
 
-	pos = WireLib.clampPos( pos )
+	pos = WireLib.clampPos(pos)
 
 	local prop
 
@@ -127,44 +127,44 @@ function PropCore.CreateProp(self, model, pos, angles, freeze, vehicleType)
 		prop:SetAngles(angles)
 		prop:SetVehicleClass(vehicleType)
 
-		if self.data.propSpawnEffect then DoPropSpawnedEffect( prop ) end
+		if self.data.propSpawnEffect then DoPropSpawnedEffect(prop) end
 
 		prop:Spawn()
-		prop:SetKeyValue( "limitview", 0 )
+		prop:SetKeyValue("limitview", 0)
 
-		gamemode.Call( "PlayerSpawnedVehicle", self.player, prop )
+		gamemode.Call("PlayerSpawnedVehicle", self.player, prop)
 	else
-		prop = self.data.propSpawnEffect and MakeProp( self.player, pos, angles, model, {}, {} ) or MakePropNoEffect( self.player, pos, angles, model, {}, {} )
+		prop = self.data.propSpawnEffect and MakeProp(self.player, pos, angles, model, {}, {}) or MakePropNoEffect(self.player, pos, angles, model, {}, {})
 	end
 
-	if not IsValid( prop ) then return NULL end
+	if not IsValid(prop) then return NULL end
 
 	prop:Activate()
 
 	local phys = prop:GetPhysicsObject()
-	if IsValid( phys ) then
-		if angles ~= nil then setAng( phys, angles ) end
+	if IsValid(phys) then
+		if angles ~= nil then setAng(phys, angles) end
 		phys:Wake()
-		if freeze > 0 then phys:EnableMotion( false ) end
+		if freeze > 0 then phys:EnableMotion(false) end
 	end
 
-	self.player:AddCleanup( cleanupCategory, prop )
+	self.player:AddCleanup(cleanupCategory, prop)
 
 	if self.data.propSpawnUndo then
-		undo.Create( undoCategory )
-			undo.AddEntity( prop )
-			undo.SetPlayer( self.player )
-		undo.Finish( undoName .. " (" .. model .. ")" )
+		undo.Create(undoCategory)
+			undo.AddEntity(prop)
+			undo.SetPlayer(self.player)
+		undo.Finish(undoName .. " (" .. model .. ")")
 	end
 
-	prop:CallOnRemove( "wire_expression2_propcore_remove",
-		function( prop )
-			self.data.spawnedProps[ prop ] = nil
+	prop:CallOnRemove("wire_expression2_propcore_remove",
+		function(prop)
+			self.data.spawnedProps[prop] = nil
 			E2totalspawnedprops = E2totalspawnedprops - 1
 		end
 	)
 
-	self.data.spawnedProps[ prop ] = self.data.propSpawnUndo
+	self.data.spawnedProps[prop] = self.data.propSpawnUndo
 	E2totalspawnedprops = E2totalspawnedprops + 1
 	self.player.E2tempSpawnedProps = self.player.E2tempSpawnedProps + 1
 
@@ -176,13 +176,13 @@ function PropCore.PhysManipulate(this, pos, rot, freeze, gravity, notsolid)
 	local phys = this:GetPhysicsObject()
 	local physOrThis = IsValid(phys) and phys or this
 
-	if pos ~= nil then setPos( physOrThis, pos ) end
-	if rot ~= nil then setAng( physOrThis, rot ) end
+	if pos ~= nil then setPos(physOrThis, pos) end
+	if rot ~= nil then setAng(physOrThis, rot) end
 
-	if IsValid( phys ) then
-		if freeze ~= nil and this:GetUnFreezable() ~= true then phys:EnableMotion( freeze == 0 ) end
-		if gravity ~= nil then phys:EnableGravity( gravity ~= 0 ) end
-		if notsolid ~= nil then this:SetSolid( notsolid ~= 0 and SOLID_NONE or SOLID_VPHYSICS ) end
+	if IsValid(phys) then
+		if freeze ~= nil and this:GetUnFreezable() ~= true then phys:EnableMotion(freeze == 0) end
+		if gravity ~= nil then phys:EnableGravity(gravity ~= 0) end
+		if notsolid ~= nil then this:SetSolid(notsolid ~= 0 and SOLID_NONE or SOLID_VPHYSICS) end
 		phys:Wake()
 	end
 end
@@ -203,19 +203,19 @@ local blacklistedSents = {
 function PropCore.CreateSent(self, class, pos, angles, freeze, data)
 	if not wire_expression2_propcore_sents_enabled:GetBool() then return self:throw("Sent spawning is disabled by server! (wire_expression2_propcore_sents_enabled)", NULL) end
 	if blacklistedSents[class] then return self:throw("Sent class '" .. class .. "' is blacklisted!", NULL) end
-	if hook.Run( "Expression2_CanSpawnSent", class, self ) == false then return self:throw("A hook prevented this sent to be spawned!", nil) end
+	if hook.Run("Expression2_CanSpawnSent", class, self) == false then return self:throw("A hook prevented this sent to be spawned!", nil) end
 	if not WithinPropcoreLimits(self.player) then return self:throw("Prop limit reached! (cooldown or max)", NULL) end
 	-- Same logic as in PropCore.ValidSpawn
 	-- Decided not to put it in a function, as it's only used twice, and abstraction may lead to problems for future devs.
 	local limithit = playerMeta.LimitHit
 	playerMeta.LimitHit = function() end
-	if gamemode.Call( "PlayerSpawnSENT", self.player, class ) == false then
+	if gamemode.Call("PlayerSpawnSENT", self.player, class) == false then
 		playerMeta.LimitHit = limithit
 		return NULL
 	end
 	playerMeta.LimitHit = limithit
 
-	pos = WireLib.clampPos( pos )
+	pos = WireLib.clampPos(pos)
 
 	local entity
 
@@ -235,8 +235,8 @@ function PropCore.CreateSent(self, class, pos, angles, freeze, data)
 		if data.Model and isstring(data.Model) then
 			if #data.Model == 0 and sentParams.Model[2] and isstring(sentParams.Model[2]) then data.Model = sentParams.Model[2] end -- Let's try being forgiving (defaulting the model, if provided empty model path).
 
-			if not util.IsValidProp( data.Model ) then return self:throw("'" .. data.Model .. "' is not a valid model!", NULL) end
-			if not WireLib.CanModel( self.player, data.Model ) then return self:throw("You are not allowed to spawn model '" .. data.Model .. "'", NULL) end
+			if not util.IsValidProp(data.Model) then return self:throw("'" .. data.Model .. "' is not a valid model!", NULL) end
+			if not WireLib.CanModel(self.player, data.Model) then return self:throw("You are not allowed to spawn model '" .. data.Model .. "'", NULL) end
 		end
 
 		-- Not sure if we should check for invalid parameters, as it's not really a problem if the user provides more parameters than needed (they will be ignored), but the check
@@ -244,24 +244,24 @@ function PropCore.CreateSent(self, class, pos, angles, freeze, data)
 		-- ( Although I'm not sure that compiler would allow injection(I couldn't make it), some smart lads could still find a workaround, so it's better to be safe than sorry :) )
 		-- ( On a second thought, having this check is a good thing, as misspelled parameters will be caught, and nerves will be saved :D )
 		for k, v in pairs(data) do
-			if not sentParams[k] then return self:throw("Invalid parameter name '" .. tostring(k).."'. You can use sentGetData(\""..class.."\") to get list of valid parameters.", NULL) end
-			if k=="_preFactory" or k=="_postFactory" then return self:throw("'"..k.."' is reserved parameter name. You can't assign value to it!", NULL) end
+			if not sentParams[k] then return self:throw("Invalid parameter name '" .. tostring(k) .. "'. You can use sentGetData(\"" .. class .. "\") to get list of valid parameters.", NULL) end
+			if k == "_preFactory" or k == "_postFactory" then return self:throw("'" .. k .. "' is reserved parameter name. You can't assign value to it!", NULL) end
 		end
 
 		local entityData = {}
 
 		-- Apply data and cast types.
-		for param, org in pairs( sentParams ) do
-			if TypeID(org)==TYPE_FUNCTION then continue end -- Skipping pre/post factories.
+		for param, org in pairs(sentParams) do
+			if TypeID(org) == TYPE_FUNCTION then continue end -- Skipping pre/post factories.
 
 			local value = data[param]
 
-			if value~=nil then -- Attempting to set provided value (need to cast from E2 to Lua type).
+			if value ~= nil then -- Attempting to set provided value (need to cast from E2 to Lua type).
 				local res = castE2ValueToLuaValue(org[1], value)
-				if res==nil then return self:throw("Incorrect parameter '".. param .. "' type during spawning '" .. class .. "'. Expected '" .. typeIDToString(org[1]) .. "'. Received '" .. string.lower(type(value)) .. "'", NULL) end
+				if res == nil then return self:throw("Incorrect parameter '" .. param .. "' type during spawning '" .. class .. "'. Expected '" .. typeIDToString(org[1]) .. "'. Received '" .. string.lower(type(value)) .. "'", NULL) end
 
 				entityData[param] = res
-			elseif org[2]~=nil then -- Attempting to set default value if none provided.
+			elseif org[2] ~= nil then -- Attempting to set default value if none provided.
 				entityData[param] = org[2]
 			else
 				self:throw("Missing parameter '" .. param .. "' and no default value is registered.", NULL)
@@ -303,7 +303,7 @@ function PropCore.CreateSent(self, class, pos, angles, freeze, data)
 				entity:PostEntityCopy()
 			end
 			if entity.PostEntityPaste then
-				entity:PostEntityPaste(self.player, entity, {[entity:EntIndex()] = entity})
+				entity:PostEntityPaste(self.player, entity, { [entity:EntIndex()] = entity })
 			end
 		end)
 
@@ -323,24 +323,24 @@ function PropCore.CreateSent(self, class, pos, angles, freeze, data)
 		if spawn_function then
 			local mockTrace = {
 				FractionLeftSolid = 0,
-				HitNonWorld       = true,
-				Fraction          = 0,
-				Entity            = NULL,
-				HitPos            = Vector(pos),
-				HitNormal         = Vector(0, 0, 0),
-				HitBox            = 0,
-				Normal            = Vector(1, 0, 0),
-				Hit               = true,
-				HitGroup          = 0,
-				MatType           = 0,
-				StartPos          = Vector(0, 0, 0),
-				PhysicsBone       = 0,
-				WorldToLocal      = Vector(0, 0, 0),
+				HitNonWorld = true,
+				Fraction = 0,
+				Entity = NULL,
+				HitPos = Vector(pos),
+				HitNormal = Vector(0, 0, 0),
+				HitBox = 0,
+				Normal = Vector(1, 0, 0),
+				Hit = true,
+				HitGroup = 0,
+				MatType = 0,
+				StartPos = Vector(0, 0, 0),
+				PhysicsBone = 0,
+				WorldToLocal = Vector(0, 0, 0),
 			}
 
 			entity = spawn_function(scripted_ents.GetStored(class).t, self.player, mockTrace, class)
 		else
-			entity = ents.Create( class )
+			entity = ents.Create(class)
 			if IsValid(entity) then
 				entity:SetPos(pos)
 				entity:SetAngles(angles)
@@ -354,29 +354,29 @@ function PropCore.CreateSent(self, class, pos, angles, freeze, data)
 		end
 	end
 
-	if not IsValid( entity ) then return NULL end
+	if not IsValid(entity) then return NULL end
 
 	entity:Activate()
 
 	local phys = entity:GetPhysicsObject()
-	if IsValid( phys ) then
-		if angles ~= nil then setAng( phys, angles ) end
+	if IsValid(phys) then
+		if angles ~= nil then setAng(phys, angles) end
 		phys:Wake()
-		if freeze > 0 then phys:EnableMotion( false ) end
+		if freeze > 0 then phys:EnableMotion(false) end
 	end
 
-	self.player:AddCleanup( "e2_spawned_sents", entity )
+	self.player:AddCleanup("e2_spawned_sents", entity)
 
 	if self.data.propSpawnUndo then
-		undo.Create( "e2_spawned_sent" )
-			undo.AddEntity( entity )
-			undo.SetPlayer( self.player )
-		undo.Finish( "E2 Sent" .. " (" .. class .. ")" )
+		undo.Create("e2_spawned_sent")
+			undo.AddEntity(entity)
+			undo.SetPlayer(self.player)
+		undo.Finish("E2 Sent" .. " (" .. class .. ")")
 	end
 
-	entity:CallOnRemove( "wire_expression2_propcore_remove",
-		function( entity )
-			self.data.spawnedProps[ entity ] = nil
+	entity:CallOnRemove("wire_expression2_propcore_remove",
+		function(entity)
+			self.data.spawnedProps[entity] = nil
 
 			if IsValid(self.player) then
 				self.player.E2totalspawnedprops = E2totalspawnedprops - 1
@@ -384,16 +384,16 @@ function PropCore.CreateSent(self, class, pos, angles, freeze, data)
 		end
 	)
 
-	self.data.spawnedProps[ entity ] = self.data.propSpawnUndo
+	self.data.spawnedProps[entity] = self.data.propSpawnUndo
 	E2totalspawnedprops = E2totalspawnedprops + 1
 	self.player.E2tempSpawnedProps = self.player.E2tempSpawnedProps + 1
 
 	return entity
 end
 
-local function sentDataFormatDefaultVal( val )
+local function sentDataFormatDefaultVal(val)
 	if val == nil then return "<no default value>" end
-	return TypeID(val)==TYPE_BOOL and (val==true and "true (1)" or "false (0)") or tostring(val)
+	return TypeID(val) == TYPE_BOOL and (val == true and "true (1)" or "false (0)") or tostring(val)
 end
 
 local CreateSent = PropCore.CreateSent
@@ -467,46 +467,46 @@ end
 __e2setcost(40)
 e2function entity propSpawn(string model, number frozen)
 	if not ValidAction(self, nil, "spawn") then return NULL end
-	return CreateProp(self,model,self.entity:GetPos()+self.entity:GetUp()*25,self.entity:GetAngles(),frozen)
+	return CreateProp(self, model, self.entity:GetPos() + self.entity:GetUp() * 25, self.entity:GetAngles(), frozen)
 end
 
 e2function entity propSpawn(entity template, number frozen)
 	if not ValidAction(self, nil, "spawn") then return NULL end
 	if not IsValid(template) then return NULL end
-	return CreateProp(self,template:GetModel(),self.entity:GetPos()+self.entity:GetUp()*25,self.entity:GetAngles(),frozen)
+	return CreateProp(self, template:GetModel(), self.entity:GetPos() + self.entity:GetUp() * 25, self.entity:GetAngles(), frozen)
 end
 
 e2function entity propSpawn(string model, vector pos, number frozen)
 	if not ValidAction(self, nil, "spawn") then return NULL end
-	return CreateProp(self,model,Vector(pos[1],pos[2],pos[3]),self.entity:GetAngles(),frozen)
+	return CreateProp(self, model, Vector(pos[1], pos[2], pos[3]), self.entity:GetAngles(), frozen)
 end
 
 e2function entity propSpawn(entity template, vector pos, number frozen)
 	if not ValidAction(self, nil, "spawn") then return NULL end
 	if not IsValid(template) then return NULL end
-	return CreateProp(self,template:GetModel(),Vector(pos[1],pos[2],pos[3]),self.entity:GetAngles(),frozen)
+	return CreateProp(self, template:GetModel(), Vector(pos[1], pos[2], pos[3]), self.entity:GetAngles(), frozen)
 end
 
 e2function entity propSpawn(string model, angle rot, number frozen)
 	if not ValidAction(self, nil, "spawn") then return NULL end
-	return CreateProp(self,model,self.entity:GetPos()+self.entity:GetUp()*25,Angle(rot[1],rot[2],rot[3]),frozen)
+	return CreateProp(self, model, self.entity:GetPos() + self.entity:GetUp() * 25, Angle(rot[1], rot[2], rot[3]), frozen)
 end
 
 e2function entity propSpawn(entity template, angle rot, number frozen)
 	if not ValidAction(self, nil, "spawn") then return NULL end
 	if not IsValid(template) then return NULL end
-	return CreateProp(self,template:GetModel(),self.entity:GetPos()+self.entity:GetUp()*25,Angle(rot[1],rot[2],rot[3]),frozen)
+	return CreateProp(self, template:GetModel(), self.entity:GetPos() + self.entity:GetUp() * 25, Angle(rot[1], rot[2], rot[3]), frozen)
 end
 
 e2function entity propSpawn(string model, vector pos, angle rot, number frozen)
 	if not ValidAction(self, nil, "spawn") then return NULL end
-	return CreateProp(self,model,Vector(pos[1],pos[2],pos[3]),Angle(rot[1],rot[2],rot[3]),frozen)
+	return CreateProp(self, model, Vector(pos[1], pos[2], pos[3]), Angle(rot[1], rot[2], rot[3]), frozen)
 end
 
 e2function entity propSpawn(entity template, vector pos, angle rot, number frozen)
 	if not ValidAction(self, nil, "spawn") then return NULL end
 	if not IsValid(template) then return NULL end
-	return CreateProp(self,template:GetModel(),Vector(pos[1],pos[2],pos[3]),Angle(rot[1],rot[2],rot[3]),frozen)
+	return CreateProp(self, template:GetModel(), Vector(pos[1], pos[2], pos[3]), Angle(rot[1], rot[2], rot[3]), frozen)
 end
 
 --------------------------------------------------------------------------------
@@ -514,42 +514,42 @@ end
 __e2setcost(150)
 e2function entity sentSpawn(string class)
 	if not ValidAction(self, nil, "spawn") then return NULL end
-	return CreateSent(self, class, self.entity:GetPos()+self.entity:GetUp()*25, self.entity:GetAngles(), 1, {})
+	return CreateSent(self, class, self.entity:GetPos() + self.entity:GetUp() * 25, self.entity:GetAngles(), 1, {})
 end
 
 e2function entity sentSpawn(string class, vector pos)
 	if not ValidAction(self, nil, "spawn") then return NULL end
-	return CreateSent(self, class, Vector(pos[1],pos[2],pos[3]), self.entity:GetAngles(), 1, {})
+	return CreateSent(self, class, Vector(pos[1], pos[2], pos[3]), self.entity:GetAngles(), 1, {})
 end
 
 e2function entity sentSpawn(string class, table data)
 	if not ValidAction(self, nil, "spawn") then return NULL end
-	return CreateSent(self, class, self.entity:GetPos()+self.entity:GetUp()*25, self.entity:GetAngles(), 1, data)
+	return CreateSent(self, class, self.entity:GetPos() + self.entity:GetUp() * 25, self.entity:GetAngles(), 1, data)
 end
 
 e2function entity sentSpawn(string class, vector pos, table data)
 	if not ValidAction(self, nil, "spawn") then return NULL end
-	return CreateSent(self, class, Vector(pos[1],pos[2],pos[3]), self.entity:GetAngles(), 1, data)
+	return CreateSent(self, class, Vector(pos[1], pos[2], pos[3]), self.entity:GetAngles(), 1, data)
 end
 
 e2function entity sentSpawn(string class, vector pos, angle rot)
 	if not ValidAction(self, nil, "spawn") then return NULL end
-	return CreateSent(self, class, Vector(pos[1],pos[2],pos[3]), Angle(rot[1],rot[2],rot[3]), 1, {})
+	return CreateSent(self, class, Vector(pos[1], pos[2], pos[3]), Angle(rot[1], rot[2], rot[3]), 1, {})
 end
 
 e2function entity sentSpawn(string class, vector pos, angle rot, table data)
 	if not ValidAction(self, nil, "spawn") then return NULL end
-	return CreateSent(self, class, Vector(pos[1],pos[2],pos[3]), Angle(rot[1],rot[2],rot[3]), 1, data)
+	return CreateSent(self, class, Vector(pos[1], pos[2], pos[3]), Angle(rot[1], rot[2], rot[3]), 1, data)
 end
 
 e2function entity sentSpawn(string class, vector pos, angle rot, number frozen)
 	if not ValidAction(self, nil, "spawn") then return NULL end
-	return CreateSent(self, class, Vector(pos[1],pos[2],pos[3]), Angle(rot[1],rot[2],rot[3]), frozen, {})
+	return CreateSent(self, class, Vector(pos[1], pos[2], pos[3]), Angle(rot[1], rot[2], rot[3]), frozen, {})
 end
 
 e2function entity sentSpawn(string class, vector pos, angle rot, number frozen, table data)
 	if not ValidAction(self, nil, "spawn") then return NULL end
-	return CreateSent(self, class, Vector(pos[1],pos[2],pos[3]), Angle(rot[1],rot[2],rot[3]), frozen, data)
+	return CreateSent(self, class, Vector(pos[1], pos[2], pos[3]), Angle(rot[1], rot[2], rot[3]), frozen, data)
 end
 
 --------------------------------------------------------------------------------
@@ -561,8 +561,8 @@ e2function array sentGetWhitelisted()
 
 	local sents = list.Get("wire_spawnable_ents_registry")
 
-	for classname, tbl in pairs( sents ) do
-		res[#res+1] = classname
+	for classname, tbl in pairs(sents) do
+		res[#res + 1] = classname
 	end
 
 	return res
@@ -576,10 +576,10 @@ e2function table sentGetData(string class)
 	local res = newE2Table()
 
 	local sent = list.Get("wire_spawnable_ents_registry")[class]
-	if not sent then self:throw("No class '"..class.."' found in sent registry", res) end
+	if not sent then self:throw("No class '" .. class .. "' found in sent registry", res) end
 
-	for key, tbl in pairs( sent ) do
-		if key=="_preFactory" or key=="_postFactory" then continue end
+	for key, tbl in pairs(sent) do
+		if key == "_preFactory" or key == "_postFactory" then continue end
 
 		local subt = newE2Table({
 			type = typeIDToString(tbl[1]),
@@ -596,9 +596,9 @@ __e2setcost(10)
 [nodiscard]
 e2function table sentGetData(string class, string key)
 	local sent = list.Get("wire_spawnable_ents_registry")[class]
-	if not sent then self:throw("No class '"..class.."' found in sent registry", "") end
-	if not sent[key] then self:throw("Class '"..class.."' does not have any value at key '"..key.."'", "") end
-	if key=="_preFactory" or key=="_postFactory" then self:throw("Prohibited key '"..key.."'", "") end
+	if not sent then self:throw("No class '" .. class .. "' found in sent registry", "") end
+	if not sent[key] then self:throw("Class '" .. class .. "' does not have any value at key '" .. key .. "'", "") end
+	if key == "_preFactory" or key == "_postFactory" then self:throw("Prohibited key '" .. key .. "'", "") end
 
 	local res = newE2Table({
 		type = typeIDToString(tbl[1]),
@@ -617,10 +617,10 @@ e2function table sentGetDataTypes(string class)
 	local res = newE2Table()
 
 	local sent = list.Get("wire_spawnable_ents_registry")[class]
-	if not sent then self:throw("No class '"..class.."' found in sent registry", res) end
+	if not sent then self:throw("No class '" .. class .. "' found in sent registry", res) end
 
-	for key, tbl in pairs( sent ) do
-		if key=="_preFactory" or key=="_postFactory" then continue end
+	for key, tbl in pairs(sent) do
+		if key == "_preFactory" or key == "_postFactory" then continue end
 
 		res:Set(key, typeIDToString(tbl[1]))
 	end
@@ -632,9 +632,9 @@ __e2setcost(5)
 [nodiscard]
 e2function string sentGetDataType(string class, string key)
 	local sent = list.Get("wire_spawnable_ents_registry")[class]
-	if not sent then self:throw("No class '"..class.."' found in sent registry", "") end
-	if not sent[key] then self:throw("Class '"..class.."' does not have any value at key '"..key.."'", "") end
-	if key=="_preFactory" or key=="_postFactory" then self:throw("Prohibited key '"..key.."'", "") end
+	if not sent then self:throw("No class '" .. class .. "' found in sent registry", "") end
+	if not sent[key] then self:throw("Class '" .. class .. "' does not have any value at key '" .. key .. "'", "") end
+	if key == "_preFactory" or key == "_postFactory" then self:throw("Prohibited key '" .. key .. "'", "") end
 
 	return typeIDToString(sent[key][1])
 end
@@ -647,10 +647,10 @@ e2function table sentGetDataDefaultValues(string class)
 	local res = newE2Table()
 
 	local sent = list.Get("wire_spawnable_ents_registry")[class]
-	if not sent then self:throw("No class '"..class.."' found in sent registry", res) end
+	if not sent then self:throw("No class '" .. class .. "' found in sent registry", res) end
 
-	for key, tbl in pairs( sent ) do
-		if key=="_preFactory" or key=="_postFactory" then continue end
+	for key, tbl in pairs(sent) do
+		if key == "_preFactory" or key == "_postFactory" then continue end
 
 		res:Set(key, sentDataFormatDefaultVal(tbl[2]))
 	end
@@ -662,9 +662,9 @@ __e2setcost(5)
 [nodiscard]
 e2function string sentGetDataDefaultValue(string class, string key)
 	local sent = list.Get("wire_spawnable_ents_registry")[class]
-	if not sent then self:throw("No class '"..class.."' found in sent registry", "") end
-	if not sent[key] then self:throw("Class '"..class.."' does not have any value at key '"..key.."'", "") end
-	if key=="_preFactory" or key=="_postFactory" then self:throw("Prohibited key '"..key.."'", "") end
+	if not sent then self:throw("No class '" .. class .. "' found in sent registry", "") end
+	if not sent[key] then self:throw("Class '" .. class .. "' does not have any value at key '" .. key .. "'", "") end
+	if key == "_preFactory" or key == "_postFactory" then self:throw("Prohibited key '" .. key .. "'", "") end
 
 	return sentDataFormatDefaultVal(sent[key][2])
 end
@@ -677,10 +677,10 @@ e2function table sentGetDataDescriptions(string class)
 	local res = newE2Table()
 
 	local sent = list.Get("wire_spawnable_ents_registry")[class]
-	if not sent then self:throw("No class '"..class.."' found in sent registry", res) end
+	if not sent then self:throw("No class '" .. class .. "' found in sent registry", res) end
 
-	for key, tbl in pairs( sent ) do
-		if key=="_preFactory" or key=="_postFactory" then continue end
+	for key, tbl in pairs(sent) do
+		if key == "_preFactory" or key == "_postFactory" then continue end
 
 		res:Set(key, tbl[3] or "<no description>")
 	end
@@ -692,9 +692,9 @@ __e2setcost(5)
 [nodiscard]
 e2function string sentGetDataDescription(string class, string key)
 	local sent = list.Get("wire_spawnable_ents_registry")[class]
-	if not sent then self:throw("No class '"..class.."' found in sent registry", "") end
-	if not sent[key] then self:throw("Class '"..class.."' does not have any value at key '"..key.."'", "") end
-	if key=="_preFactory" or key=="_postFactory" then self:throw("Prohibited key '"..key.."'", "") end
+	if not sent then self:throw("No class '" .. class .. "' found in sent registry", "") end
+	if not sent[key] then self:throw("Class '" .. class .. "' does not have any value at key '" .. key .. "'", "") end
+	if key == "_preFactory" or key == "_postFactory" then self:throw("Prohibited key '" .. key .. "'", "") end
 
 	return sent[key][3] or "<no description>"
 end
@@ -840,7 +840,7 @@ end
 
 e2function void entity:propBreak()
 	if not ValidAction(self, this, "break") then return end
-	this:Fire("break",1,0)
+	this:Fire("break", 1, 0)
 end
 
 hook.Add("EntityTakeDamage", "WireUnbreakable", function(ent, dmginfo)
@@ -865,7 +865,7 @@ e2function void entity:propMakeBreakable(number breakable)
 
 	if unbreakable then
 		self.entity:CallOnRemove("wire_expression2_propcore_propMakeBreakable-" .. this:EntIndex(),
-			function( e )
+			function(e)
 				this.wire_unbreakable = nil
 			end
 		)
@@ -913,10 +913,10 @@ e2function void entity:use()
 end
 
 __e2setcost(30)
-local function removeAllIn( self, tbl )
+local function removeAllIn(self, tbl)
 	local count = 0
-	for k,v in pairs( tbl ) do
-		if (IsValid(v) and isOwner(self,v) and not v:IsPlayer()) then
+	for k, v in pairs(tbl) do
+		if (IsValid(v) and isOwner(self, v) and not v:IsPlayer()) then
 			count = count + 1
 			v:Remove()
 		end
@@ -927,8 +927,8 @@ end
 e2function number table:propDelete()
 	if not ValidAction(self, nil, "Tdelete") then return 0 end
 
-	local count = removeAllIn( self, this.s )
-	count = count + removeAllIn( self, this.n )
+	local count = removeAllIn(self, this.s)
+	count = count + removeAllIn(self, this.n)
 
 	self.prf = self.prf + count
 
@@ -938,7 +938,7 @@ end
 e2function number array:propDelete()
 	if not ValidAction(self, nil, "Tdelete") then return 0 end
 
-	local count = removeAllIn( self, this )
+	local count = removeAllIn(self, this)
 
 	self.prf = self.prf + count
 
@@ -946,8 +946,8 @@ e2function number array:propDelete()
 end
 
 e2function void propDeleteAll()
-	for ent in pairs( self.data.spawnedProps ) do
-		if IsValid( ent ) then
+	for ent in pairs(self.data.spawnedProps) do
+		if IsValid(ent) then
 			ent:Remove()
 		end
 	end
@@ -978,7 +978,7 @@ e2function void entity:propNoDupe(number noDupe)
 	if not ValidAction(self, this, "noDupe") then return end
 	noDupe = noDupe ~= 0
 
-	if not canMarkDupeable(this, self.player) then return self:throw("Can't mark this entity as "..(noDupe and "un" or "").."dupeable!", nil) end
+	if not canMarkDupeable(this, self.player) then return self:throw("Can't mark this entity as " .. (noDupe and "un" or "") .. "dupeable!", nil) end
 
 	this.markedNoDupeBy = self.player:SteamID()
 	this.DoNotDuplicate = noDupe
@@ -1003,13 +1003,13 @@ end
 --- Makes <this> not render at all
 e2function void entity:propDraw(number drawEnable)
 	if not ValidAction(self, this, "draw") then return end
-	this:SetNoDraw( drawEnable == 0 )
+	this:SetNoDraw(drawEnable == 0)
 end
 
 --- Makes <this>'s shadow not render at all
 e2function void entity:propShadow(number shadowEnable)
 	if not ValidAction(self, this, "shadow") then return end
-	this:DrawShadow( shadowEnable ~= 0 )
+	this:DrawShadow(shadowEnable ~= 0)
 end
 
 e2function void entity:propSleep(number sleep)
@@ -1030,26 +1030,26 @@ e2function void entity:propGravity(number gravity)
 	if physCount > 1 then
 		for physID = 0, physCount - 1 do
 			local phys = this:GetPhysicsObjectNum(physID)
-			if IsValid(phys) then phys:EnableGravity( gravity ~= 0 ) end
+			if IsValid(phys) then phys:EnableGravity(gravity ~= 0) end
 		end
 	else
 		PhysManipulate(this, nil, nil, nil, gravity, nil)
 	end
 end
 
-e2function void entity:propDrag( number drag )
+e2function void entity:propDrag(number drag)
 	if not PropCore.ValidAction(self, this, "drag") then return end
 	local phys = this:GetPhysicsObject()
-	if IsValid( phys ) then
-		phys:EnableDrag( drag ~= 0 )
+	if IsValid(phys) then
+		phys:EnableDrag(drag ~= 0)
 	end
 end
 
-e2function void entity:propInertia( vector inertia )
+e2function void entity:propInertia(vector inertia)
 	if not PropCore.ValidAction(self, this, "inertia") then return end
 	if inertia:IsZero() then return end
 	local phys = this:GetPhysicsObject()
-	if IsValid( phys ) then
+	if IsValid(phys) then
 		phys:SetInertia(inertia)
 	end
 end
@@ -1057,14 +1057,14 @@ end
 e2function void entity:propSetBuoyancy(number buoyancy)
 	if not ValidAction(self, this, "buoyancy") then return end
 	local phys = this:GetPhysicsObject()
-	if IsValid( phys ) then
-		phys:SetBuoyancyRatio( math.Clamp(buoyancy, 0, 1) )
+	if IsValid(phys) then
+		phys:SetBuoyancyRatio(math.Clamp(buoyancy, 0, 1))
 	end
 end
 
 e2function void entity:propSetFriction(number friction)
 	if not ValidAction(self, this, "friction") then return end
-	this:SetFriction( math.Clamp(friction, -1000, 1000) )
+	this:SetFriction(math.Clamp(friction, -1000, 1000))
 end
 
 e2function number entity:propGetFriction()
@@ -1074,7 +1074,7 @@ end
 
 e2function void entity:propSetElasticity(number elasticity)
 	if not ValidAction(self, this, "elasticity") then return end
-	this:SetElasticity( math.Clamp(elasticity, -1000, 1000) )
+	this:SetElasticity(math.Clamp(elasticity, -1000, 1000))
 end
 
 e2function number entity:propGetElasticity()
@@ -1092,7 +1092,7 @@ end
 
 e2function void entity:propPhysicalMaterial(string physprop)
 	if not ValidAction(self, this, "physprop") then return end
-	construct.SetPhysProp(self.player, this, 0, nil, {nil, Material = physprop})
+	construct.SetPhysProp(self.player, this, 0, nil, { nil, Material = physprop })
 end
 
 e2function string entity:propPhysicalMaterial()
@@ -1104,7 +1104,7 @@ end
 e2function void entity:propSetVelocity(vector velocity)
 	if not ValidAction(self, this, "velocitynxt") then return end
 	local phys = this:GetPhysicsObject()
-	if IsValid( phys ) then
+	if IsValid(phys) then
 		phys:SetVelocity(velocity)
 	end
 end
@@ -1112,7 +1112,7 @@ end
 e2function void entity:propSetVelocityInstant(vector velocity)
 	if not ValidAction(self, this, "velocityins") then return end
 	local phys = this:GetPhysicsObject()
-	if IsValid( phys ) then
+	if IsValid(phys) then
 		phys:SetVelocityInstantaneous(velocity)
 	end
 end
@@ -1120,7 +1120,7 @@ end
 e2function void entity:propSetAngVelocity(vector velocity)
 	if not ValidAction(self, this, "angvel") then return end
 	local phys = this:GetPhysicsObject()
-	if IsValid( phys ) then
+	if IsValid(phys) then
 		phys:SetAngleVelocity(velocity)
 	end
 end
@@ -1128,7 +1128,7 @@ end
 e2function void entity:propSetAngVelocityInstant(vector velocity)
 	if not ValidAction(self, this, "angvelinst") then return end
 	local phys = this:GetPhysicsObject()
-	if IsValid( phys ) then
+	if IsValid(phys) then
 		phys:SetAngleVelocityInstantaneous(velocity)
 	end
 end
@@ -1177,7 +1177,7 @@ end
 
 e2function void bone:boneFreeze(isFrozen)
 	if not boneVerify(self, this) then return end
-	this:EnableMotion( isFrozen == 0 )
+	this:EnableMotion(isFrozen == 0)
 	this:Wake()
 end
 
@@ -1189,12 +1189,12 @@ e2function void bone:setCollisions(enable)
 	this:Wake()
 end
 
-e2function void bone:setDrag( number drag )
+e2function void bone:setDrag(number drag)
 	if not boneVerify(self, this) then return end
-	this:EnableDrag( drag ~= 0 )
+	this:EnableDrag(drag ~= 0)
 end
 
-e2function void bone:setInertia( vector inertia )
+e2function void bone:setInertia(vector inertia)
 	if not boneVerify(self, this) then return end
 	if inertia:IsZero() then return end
 	this:SetInertia(inertia)
@@ -1202,7 +1202,7 @@ end
 
 e2function void bone:setBuoyancy(number buoyancy)
 	if not boneVerify(self, this) then return end
-	this:SetBuoyancyRatio( math.Clamp(buoyancy, 0, 1) )
+	this:SetBuoyancyRatio(math.Clamp(buoyancy, 0, 1))
 end
 
 e2function void bone:setPhysicalMaterial(string material)
@@ -1455,17 +1455,17 @@ end
 
 -- Checks if there is recursive parenting, if so then returns false
 -- Also checks if parent/child chain length is > 16, and if so, hard errors.
-local function parent_check( self, child, parent )
+local function parent_check(self, child, parent)
 	local parents = 0
 	while parent:IsValid() do
 		parents = parents + 1
 		parent = parent:GetParent()
 	end
 
-	return ( parents + getChildLength(child, 1) ) <= 16
+	return (parents + getChildLength(child, 1)) <= 16
 end
 
-local function parent_antispam( child )
+local function parent_antispam(child)
 	if (child.E2_propcore_antispam or 0) > CurTime() then
 		return false
 	end
@@ -1478,9 +1478,9 @@ e2function void entity:parentTo(entity target)
 	if not ValidAction(self, this, "parent") then return self:throw("You do not have permission to parent to this prop!", nil) end
 	if not IsValid(target) then return self:throw("Target prop is invalid.", nil) end
 	if not isOwner(self, target) then return self:throw("You do not own the target prop!", nil) end
-	if not parent_antispam( this ) then return self:throw("You are parenting too fast!", nil) end
+	if not parent_antispam(this) then return self:throw("You are parenting too fast!", nil) end
 	if this == target then return self:throw("You cannot parent a prop to itself") end
-	if not parent_check( self, this, target ) then return self:throw("Parenting chain of entities can't exceed 16 or crash may occur", nil) end
+	if not parent_check(self, this, target) then return self:throw("Parenting chain of entities can't exceed 16 or crash may occur", nil) end
 
 	this:SetParent(target)
 end
@@ -1489,9 +1489,9 @@ e2function void entity:parentToAttachment(entity target, string attachmentName)
 	if not ValidAction(self, this, "parent") then return self:throw("You do not have permission to parent to this prop!", nil) end
 	if not IsValid(target) then return self:throw("Target prop is invalid.", nil) end
 	if not isOwner(self, target) then return self:throw("You do not own the target prop!", nil) end
-	if not parent_antispam( this ) then return self:throw("You are parenting too fast!", nil) end
+	if not parent_antispam(this) then return self:throw("You are parenting too fast!", nil) end
 	if this == target then return self:throw("You cannot parent a prop to itself") end
-	if not parent_check( self, this, target ) then return self:throw("Parenting chain of entities can't exceed 16 or crash may occur", nil) end
+	if not parent_check(self, this, target) then return self:throw("Parenting chain of entities can't exceed 16 or crash may occur", nil) end
 	if attachmentName == nil then return self:throw("You cannot parent to nil attachment!", nil) end
 
 	this:SetParent(target)
@@ -1501,7 +1501,7 @@ end
 __e2setcost(5)
 e2function void entity:deparent()
 	if not ValidAction(self, this, "deparent") then return end
-	this:SetParent( nil )
+	this:SetParent(nil)
 end
 e2function void entity:parentTo() = e2function void entity:deparent()
 
@@ -1586,8 +1586,8 @@ registerCallback("construct",
 
 registerCallback("destruct",
 	function(self)
-		for ent, undo in pairs( self.data.spawnedProps ) do
-			if undo == false and IsValid( ent ) then
+		for ent, undo in pairs(self.data.spawnedProps) do
+			if undo == false and IsValid(ent) then
 				ent:Remove()
 			end
 		end
@@ -1617,7 +1617,7 @@ __e2setcost(20)
 
 e2function table collision:toTable()
 	local E2CD = newE2Table()
-	for k,v in pairs(this) do
+	for k, v in pairs(this) do
 		local type = typefilter[string.lower(type(v))]
 		if type then
 			if type == "v" then
@@ -1636,7 +1636,7 @@ end
 
 __e2setcost(5)
 
-local function GetHitPos(self,collision)
+local function GetHitPos(self, collision)
 	if not collision then return self:throw("Invalid collision data!") end
 	return Vector(collision.HitPos)
 end
@@ -1644,84 +1644,84 @@ end
 -- * Vectors
 
 e2function vector collision:hitPos()
-	return GetHitPos(self,this)
+	return GetHitPos(self, this)
 end
 
 e2function vector collision:pos()
-	return GetHitPos(self,this)
+	return GetHitPos(self, this)
 end
 
 e2function vector collision:position()
-	return GetHitPos(self,this)
+	return GetHitPos(self, this)
 end
 
 e2function vector collision:ourOldVelocity()
-	if not this then return self:throw("Invalid collision data!",Vector(0,0,0)) end
+	if not this then return self:throw("Invalid collision data!", Vector(0, 0, 0)) end
 	return Vector(this.OurOldVelocity)
 end
 
 e2function vector collision:entityOldVelocity()
-	if not this then return self:throw("Invalid collision data!",Vector(0,0,0)) end
+	if not this then return self:throw("Invalid collision data!", Vector(0, 0, 0)) end
 	return Vector(this.OurOldVelocity)
 end
 
 e2function vector collision:theirOldVelocity()
-	if not this then return self:throw("Invalid collision data!",Vector(0,0,0)) end
+	if not this then return self:throw("Invalid collision data!", Vector(0, 0, 0)) end
 	return Vector(this.TheirOldVelocity)
 end
 
 e2function vector collision:hitEntityOldVelocity()
-	if not this then return self:throw("Invalid collision data!",Vector(0,0,0)) end
+	if not this then return self:throw("Invalid collision data!", Vector(0, 0, 0)) end
 	return Vector(this.TheirOldVelocity)
 end
 
 e2function vector collision:hitNormal()
-	if not this then return self:throw("Invalid collision data!",Vector(0,0,0)) end
+	if not this then return self:throw("Invalid collision data!", Vector(0, 0, 0)) end
 	return Vector(this.HitNormal)
 end
 
 e2function vector collision:hitSpeed()
-	if not this then return self:throw("Invalid collision data!",Vector(0,0,0)) end
+	if not this then return self:throw("Invalid collision data!", Vector(0, 0, 0)) end
 	return Vector(this.HitSpeed)
 end
 
 e2function vector collision:ourNewVelocity()
-	if not this then return self:throw("Invalid collision data!",Vector(0,0,0)) end
+	if not this then return self:throw("Invalid collision data!", Vector(0, 0, 0)) end
 	return Vector(this.OurNewVelocity)
 end
 
 e2function vector collision:entityNewVelocity()
-	if not this then return self:throw("Invalid collision data!",Vector(0,0,0)) end
+	if not this then return self:throw("Invalid collision data!", Vector(0, 0, 0)) end
 	return Vector(this.OurNewVelocity)
 end
 
 e2function vector collision:theirNewVelocity()
-	if not this then return self:throw("Invalid collision data!",Vector(0,0,0)) end
+	if not this then return self:throw("Invalid collision data!", Vector(0, 0, 0)) end
 	return Vector(this.TheirNewVelocity)
 end
 
 e2function vector collision:hitEntityNewVelocity()
-	if not this then return self:throw("Invalid collision data!",Vector(0,0,0)) end
+	if not this then return self:throw("Invalid collision data!", Vector(0, 0, 0)) end
 	return Vector(this.TheirNewVelocity)
 end
 
 e2function vector collision:ourOldAngularVelocity()
-	if not this then return self:throw("Invalid collision data!",Vector(0,0,0)) end
+	if not this then return self:throw("Invalid collision data!", Vector(0, 0, 0)) end
 	return Vector(this.OurOldAngularVelocity)
 end
 
 e2function vector collision:entityOldAngularVelocity()
-	if not this then return self:throw("Invalid collision data!",Vector(0,0,0)) end
+	if not this then return self:throw("Invalid collision data!", Vector(0, 0, 0)) end
 	return Vector(this.OurOldAngularVelocity)
 end
 
 e2function vector collision:theirOldAngularVelocity()
-	if not this then return self:throw("Invalid collision data!",Vector(0,0,0)) end
+	if not this then return self:throw("Invalid collision data!", Vector(0, 0, 0)) end
 	return Vector(this.TheirOldAngularVelocity)
 end
 
 e2function vector collision:hitEntityOldAngularVelocity()
-	if not this then return self:throw("Invalid collision data!",Vector(0,0,0)) end
+	if not this then return self:throw("Invalid collision data!", Vector(0, 0, 0)) end
 	return Vector(this.TheirOldAngularVelocity)
 end
 
@@ -1729,61 +1729,61 @@ end
 __e2setcost(2)
 
 e2function number collision:speed()
-	if not this then return self:throw("Invalid collision data!",0) end
+	if not this then return self:throw("Invalid collision data!", 0) end
 	return this.Speed
 end
 
 e2function number collision:ourSurfaceProps()
-	if not this then return self:throw("Invalid collision data!",0) end
+	if not this then return self:throw("Invalid collision data!", 0) end
 	return this.OurSurfaceProps
 end
 
 e2function number collision:entitySurfaceProps()
-	if not this then return self:throw("Invalid collision data!",0) end
+	if not this then return self:throw("Invalid collision data!", 0) end
 	return this.OurSurfaceProps
 end
 
 e2function number collision:theirSurfaceProps()
-	if not this then return self:throw("Invalid collision data!",0) end
+	if not this then return self:throw("Invalid collision data!", 0) end
 	return this.TheirSurfaceProps
 end
 
 e2function number collision:hitEntitySurfaceProps()
-	if not this then return self:throw("Invalid collision data!",0) end
+	if not this then return self:throw("Invalid collision data!", 0) end
 	return this.TheirSurfaceProps
 end
 
 e2function number collision:deltaTime()
-	if not this then return self:throw("Invalid collision data!",0) end
+	if not this then return self:throw("Invalid collision data!", 0) end
 	return this.DeltaTime
 end
 
 -- * Entities
 
 e2function entity collision:hitEntity()
-	if not this then return self:throw("Invalid collision data!",Entity(0)) end
+	if not this then return self:throw("Invalid collision data!", Entity(0)) end
 	return this.HitEntity
 end
 
 
-__e2setcost( 20 )
+__e2setcost(20)
 
 local processNextTick = false
 local registered_chips = {}
 
 local function E2CollisionEventHandler()
-	for chip,ctx in pairs(registered_chips) do
+	for chip, ctx in pairs(registered_chips) do
 		if IsValid(chip) then
 			if not chip.error then
-				for _,i in ipairs(ctx.data.E2QueuedCollisions) do
+				for _, i in ipairs(ctx.data.E2QueuedCollisions) do
 					if ctx.data.E2TrackedCollisions[i.us:EntIndex()] then
 						if i.cb then
 							-- Arguments for this were checked when we set it up, no need to typecheck
-							i.cb:UnsafeExtCall({i.us,i.xcd.HitEntity,i.xcd},ctx)
+							i.cb:UnsafeExtCall({ i.us, i.xcd.HitEntity, i.xcd }, ctx)
 							if chip.error then break end
 						end
 						-- It's okay to ExecuteEvent regardless, it'll just return when it fails to find the registered event
-						chip:ExecuteEvent("entityCollision",{i.us,i.xcd.HitEntity,i.xcd})
+						chip:ExecuteEvent("entityCollision", { i.us, i.xcd.HitEntity, i.xcd })
 						if chip.error then break end
 					end
 				end
@@ -1795,14 +1795,14 @@ local function E2CollisionEventHandler()
 	processNextTick = false
 end
 
-local function startCollisionTracking(self,ent,entIndex,lambda)
+local function startCollisionTracking(self, ent, entIndex, lambda)
 	local ctx = self
 	local callbackID = ent:AddCallback("PhysicsCollide",
-	function( us, cd )
-		table.insert(ctx.data.E2QueuedCollisions,{us=us,xcd=cd,cb=lambda})
+	function(us, cd)
+		table.insert(ctx.data.E2QueuedCollisions, { us = us, xcd = cd, cb = lambda })
 		if not processNextTick then
 			processNextTick = true
-			timer.Simple(0,E2CollisionEventHandler) -- A timer set to 0 runs next GM:Tick() hook
+			timer.Simple(0, E2CollisionEventHandler) -- A timer set to 0 runs next GM:Tick() hook
 		end
 	end)
 	self.data.E2TrackedCollisions[entIndex] = callbackID -- This ID is needed to remove the physcollide callback
@@ -1811,7 +1811,7 @@ local function startCollisionTracking(self,ent,entIndex,lambda)
 	end)
 end
 
-e2function number trackCollision( entity ent )
+e2function number trackCollision(entity ent)
 	-- If it's not registered, collisions will just stack up infinitely and not be flushed.
 	if not self.entity.registered_events["entityCollision"] then
 		self:forceThrow("event entityCollision(eexcd) is needed to use trackCollision(e)!")
@@ -1819,15 +1819,15 @@ e2function number trackCollision( entity ent )
 	if IsValid(ent) then
 		local entIndex = ent:EntIndex()
 		if self.data.E2TrackedCollisions[entIndex] then
-			return self:throw("Attempting to track collisions for an already tracked entity",0)
+			return self:throw("Attempting to track collisions for an already tracked entity", 0)
 		end
-		startCollisionTracking(self,ent,entIndex)
+		startCollisionTracking(self, ent, entIndex)
 		return 1
 	end
-	return self:throw("Attempting to track collisions for an invalid entity",0)
+	return self:throw("Attempting to track collisions for an invalid entity", 0)
 end
 
-e2function number trackCollision( entity ent, function cb )
+e2function number trackCollision(entity ent, function cb)
 	-- However, since this one IS providing a callback, we can just register it and run the CB
 	if not registered_chips[self.entity] then
 		registered_chips[self.entity] = self
@@ -1835,27 +1835,27 @@ e2function number trackCollision( entity ent, function cb )
 	if IsValid(ent) then
 		local entIndex = ent:EntIndex()
 		if self.data.E2TrackedCollisions[entIndex] then
-			return self:throw("Attempting to track collisions for an already tracked entity",0)
+			return self:throw("Attempting to track collisions for an already tracked entity", 0)
 		end
 		-- First, double check the arg sig lines up
 		if cb.arg_sig ~= "eexcd" then
 			local arg_sig = "(void)"
 			if #cb.arg_sig > 0 then
-				arg_sig = "("..cb.arg_sig..")"
+				arg_sig = "(" .. cb.arg_sig .. ")"
 			end
-			self:forceThrow("Collision callback expecting arguments (eexcd), got "..arg_sig)
+			self:forceThrow("Collision callback expecting arguments (eexcd), got " .. arg_sig)
 		end
-		startCollisionTracking(self,ent,entIndex,cb)
+		startCollisionTracking(self, ent, entIndex, cb)
 		return 1
 	end
-	return self:throw("Attempting to track collisions for an invalid entity",0)
+	return self:throw("Attempting to track collisions for an invalid entity", 0)
 end
 
-__e2setcost( 5 )
+__e2setcost(5)
 
-e2function number isTrackingCollision( entity ent )
+e2function number isTrackingCollision(entity ent)
 	if not IsValid(ent) then
-		return self:throw("Attempting to check tracking of collisions for an invalid entity",0)
+		return self:throw("Attempting to check tracking of collisions for an invalid entity", 0)
 	end
 	if self.data.E2TrackedCollisions[ent:EntIndex()] then
 		return 1
@@ -1864,7 +1864,7 @@ e2function number isTrackingCollision( entity ent )
 	end
 end
 
-e2function void stopTrackingCollision( entity ent )
+e2function void stopTrackingCollision(entity ent)
 	if IsValid(ent) then
 		local entIndex = ent:EntIndex()
 		if self.data.E2TrackedCollisions[entIndex] then
@@ -1873,20 +1873,20 @@ e2function void stopTrackingCollision( entity ent )
 			ent:RemoveCallback("PhysicsCollide", callbackID)
 			self.data.E2TrackedCollisions[entIndex] = nil
 		else
-			return self:throw("Attempting to stop tracking collisions for an untracked entity",nil)
+			return self:throw("Attempting to stop tracking collisions for an untracked entity", nil)
 		end
 	else
-		return self:throw("Attempting to stop tracking collisions for an invalid entity",nil)
+		return self:throw("Attempting to stop tracking collisions for an invalid entity", nil)
 	end
 end
 
-registerCallback("construct", function( self )
+registerCallback("construct", function(self)
 	self.data.E2TrackedCollisions = {}
 	self.data.E2QueuedCollisions = {}
 end)
 
-registerCallback("destruct", function( self )
-	for k,v in pairs(self.data.E2TrackedCollisions) do
+registerCallback("destruct", function(self)
+	for k, v in pairs(self.data.E2TrackedCollisions) do
 		local ent = Entity(tonumber(k))
 		if IsValid(ent) then
 			ent:RemoveCallOnRemove("E2Chip_CCB" .. v)
@@ -1901,9 +1901,9 @@ end)
 
 
 E2Lib.registerEvent("entityCollision", {
-	{"Entity", "e"},
-	{"HitEntity", "e"},
-	{"CollisionData", "xcd"},
+	{ "Entity", "e" },
+	{ "HitEntity", "e" },
+	{ "CollisionData", "xcd" },
 },
 	function(ctx) -- Event constructor
 		registered_chips[ctx.entity] = ctx

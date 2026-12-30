@@ -1,13 +1,13 @@
 AddCSLuaFile()
-DEFINE_BASECLASS( "base_wire_entity" )
-ENT.PrintName       = "Wire FX Emitter"
-ENT.WireDebugName	= "FX Emitter"
+DEFINE_BASECLASS("base_wire_entity")
+ENT.PrintName = "Wire FX Emitter"
+ENT.WireDebugName = "FX Emitter"
 
 function ENT:SetupDataTables()
-	self:NetworkVar( "Bool", 0, "On" )
-	self:NetworkVar( "Int", 0, "Effect" )
-	self:NetworkVar( "Float", 0, "Delay" )
-	self:NetworkVar( "Vector", 0, "FXDir" )
+	self:NetworkVar("Bool", 0, "On")
+	self:NetworkVar("Int", 0, "Effect")
+	self:NetworkVar("Float", 0, "Delay")
+	self:NetworkVar("Vector", 0, "FXDir")
 end
 
 function ENT:GetFXPos()
@@ -16,14 +16,14 @@ end
 
 -- Effect registration
 
-ENT.Effects				= {}
+ENT.Effects = {}
 ENT.fxcount = 0
 local fx_emitter = ENT
 
 ComboBox_Wire_FX_Emitter_Options = {}
 
 function AddFXEmitterEffect(name, func, nicename)
-	fx_emitter.fxcount = fx_emitter.fxcount+1
+	fx_emitter.fxcount = fx_emitter.fxcount + 1
 	-- Maintain a global reference for these effects
 	ComboBox_Wire_FX_Emitter_Options[name] = fx_emitter.fxcount
 	if CLIENT then
@@ -41,7 +41,7 @@ function AddFXEmitterEffect(name, func, nicename)
 end
 
 -- Modular effect adding.. stuff
-include( "wire/fx_emitter_default.lua" )
+include("wire/fx_emitter_default.lua")
 
 
 if CLIENT then
@@ -51,24 +51,24 @@ if CLIENT then
 		-- Don't draw if we are in camera mode
 		local ply = LocalPlayer()
 		local wep = ply:GetActiveWeapon()
-		if ( wep:IsValid() ) then
+		if (wep:IsValid()) then
 			local weapon_name = wep:GetClass()
-			if ( weapon_name == "gmod_camera" ) then return end
+			if (weapon_name == "gmod_camera") then return end
 		end
 
-		BaseClass.Draw( self )
+		BaseClass.Draw(self)
 	end
 
 	function ENT:Think()
 		if not self:GetOn() then return end
 
-		if ( self.Delay > CurTime() ) then return end
+		if (self.Delay > CurTime()) then return end
 		self.Delay = CurTime() + self:GetDelay()
 
 		local Effect = self:GetEffect()
 
 		-- Missing effect... replace it if possible :/
-		if ( not self.Effects[ Effect ] ) then if ( self.Effects[1] ) then Effect = 1 else return end end
+		if (not self.Effects[Effect]) then if (self.Effects[1]) then Effect = 1 else return end end
 
 		local Angle = self:GetAngles()
 
@@ -76,19 +76,19 @@ if CLIENT then
 		if FXDir and not FXDir:IsZero() then Angle = FXDir:Angle() else self:GetUp():Angle() end
 
 		local FXPos = self:GetFXPos()
-		if not FXPos or FXDir:IsZero() then FXPos=self:GetPos() + Angle:Forward() * 12 end
+		if not FXPos or FXDir:IsZero() then FXPos = self:GetPos() + Angle:Forward() * 12 end
 
-		local b, e = pcall( self.Effects[Effect], FXPos, Angle )
+		local b, e = pcall(self.Effects[Effect], FXPos, Angle)
 
 		if (not b) then
 			-- Report the error
 			Print(self.Effects)
 			Print(FXPos)
 			Print(Angle)
-			Msg("Error in Emitter "..tostring(Effect).."\n -> "..tostring(e).."\n")
+			Msg("Error in Emitter " .. tostring(Effect) .. "\n -> " .. tostring(e) .. "\n")
 
 			-- Remove the naughty function
-			self.Effects[ Effect ] = nil
+			self.Effects[Effect] = nil
 		end
 	end
 
@@ -98,19 +98,19 @@ end
 -- Server
 
 function ENT:Initialize()
-	self:SetModel( "models/props_lab/tpplug.mdl" )
-	self:PhysicsInit( SOLID_VPHYSICS )
-	self:SetMoveType( MOVETYPE_VPHYSICS )
-	self:SetSolid( SOLID_VPHYSICS )
+	self:SetModel("models/props_lab/tpplug.mdl")
+	self:PhysicsInit(SOLID_VPHYSICS)
+	self:SetMoveType(MOVETYPE_VPHYSICS)
+	self:SetSolid(SOLID_VPHYSICS)
 
-	self:DrawShadow( false )
-	self:SetCollisionGroup( COLLISION_GROUP_WEAPON )
+	self:DrawShadow(false)
+	self:SetCollisionGroup(COLLISION_GROUP_WEAPON)
 
 	local phys = self:GetPhysicsObject()
 	if phys:IsValid() then
 		phys:Wake()
 	end
-	self.Inputs = WireLib.CreateInputs(self, {"On", "Effect", "Delay", "Direction [VECTOR]"})
+	self.Inputs = WireLib.CreateInputs(self, { "On", "Effect", "Delay", "Direction [VECTOR]" })
 end
 
 function ENT:Setup(delay, effect)
@@ -118,7 +118,7 @@ function ENT:Setup(delay, effect)
 	if effect then self:SetEffect(effect) end
 end
 
-function ENT:TriggerInput( inputname, value, iter )
+function ENT:TriggerInput(inputname, value, iter)
 	if inputname == "Direction" then
 		self:SetFXDir(value:GetNormal())
 	elseif inputname == "Effect" then
@@ -139,5 +139,5 @@ function ENT:ApplyDupeInfo(ply, ent, info, GetEntByID)
 	if info.Delay then self:SetDelay(info.Delay) end
 end
 
-duplicator.RegisterEntityClass("gmod_wire_fx_emitter", WireLib.MakeWireEnt, "Data", "delay", "effect" )
+duplicator.RegisterEntityClass("gmod_wire_fx_emitter", WireLib.MakeWireEnt, "Data", "delay", "effect")
 -- Note: delay and effect are here for backwards compatibility, they're now stored in the DataTable

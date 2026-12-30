@@ -61,7 +61,7 @@ include("savestate.lua")
 local cvar_allow_interface = CreateConVar(
 	"sv_wire_mapinterface",
 	"1",
-	{FCVAR_NOTIFY, FCVAR_ARCHIVE, FCVAR_GAMEDLL},
+	{ FCVAR_NOTIFY, FCVAR_ARCHIVE, FCVAR_GAMEDLL },
 	"Enable or disable all Wire Map Interface entities. Default: 1",
 	0,
 	1
@@ -71,7 +71,7 @@ local cvar_allow_interface = CreateConVar(
 local cvar_min_trigger_time = CreateConVar(
 	"sv_wire_mapinterface_min_trigger_time",
 	"0.01",
-	{FCVAR_NOTIFY, FCVAR_ARCHIVE, FCVAR_GAMEDLL},
+	{ FCVAR_NOTIFY, FCVAR_ARCHIVE, FCVAR_GAMEDLL },
 	"Sets minimum time between Wiremod input triggers per Wire Map Interface entity and Wiremod input. Default: 0.01",
 	0,
 	1
@@ -81,7 +81,7 @@ local cvar_min_trigger_time = CreateConVar(
 local cvar_max_sub_entities = CreateConVar(
 	"sv_wire_mapinterface_max_sub_entities",
 	"32",
-	{FCVAR_NOTIFY, FCVAR_ARCHIVE, FCVAR_GAMEDLL},
+	{ FCVAR_NOTIFY, FCVAR_ARCHIVE, FCVAR_GAMEDLL },
 	"Sets maximum count of sub entities per Wire Map Interface entity that can get wire ports. Default: 32",
 	1,
 	128
@@ -403,7 +403,7 @@ function ENT:GetEntitiesByTargetnameOrClass(nameOrClass)
 			return nil
 		end
 
-		return {ent}
+		return { ent }
 	end
 
 	local byName = ents.FindByName(nameOrClass)
@@ -503,7 +503,7 @@ function ENT:GetFirstEntityByTargetnameOrClass(nameOrClass)
 		-- e.g. the player who spawned the Wiremod button.
 
 		local lastOwner = self._lastWireDeviceEntOwner
-		if not IsValid(lastOwner)  then
+		if not IsValid(lastOwner) then
 			return nil
 		end
 
@@ -513,7 +513,7 @@ function ENT:GetFirstEntityByTargetnameOrClass(nameOrClass)
 	local byName = ents.FindByName(nameOrClass)
 	if #byName > 0 then
 		local first = next(byName)
-		if not IsValid(first)  then
+		if not IsValid(first) then
 			return nil
 		end
 
@@ -523,7 +523,7 @@ function ENT:GetFirstEntityByTargetnameOrClass(nameOrClass)
 	local byClass = ents.FindByClass(nameOrClass)
 	if #byClass > 0 then
 		local first = next(byClass)
-		if not IsValid(first)  then
+		if not IsValid(first) then
 			return nil
 		end
 
@@ -651,4 +651,3 @@ function ENT:OnRemove()
 
 	table.Empty(wireEnts)
 end
-

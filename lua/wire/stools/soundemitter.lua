@@ -1,32 +1,32 @@
-WireToolSetup.setCategory( "Other/Sound" )
-WireToolSetup.open( "soundemitter", "Sound Emitter", "gmod_wire_soundemitter", nil, "Sound Emitters" )
+WireToolSetup.setCategory("Other/Sound")
+WireToolSetup.open("soundemitter", "Sound Emitter", "gmod_wire_soundemitter", nil, "Sound Emitters")
 
 if CLIENT then
-	language.Add( "tool.wire_soundemitter.name", "Sound Emitter Tool (Wire)" )
-	language.Add( "tool.wire_soundemitter.desc", "Plays a selected sound with adjustable volume and pitch" )
+	language.Add("tool.wire_soundemitter.name", "Sound Emitter Tool (Wire)")
+	language.Add("tool.wire_soundemitter.desc", "Plays a selected sound with adjustable volume and pitch")
 	TOOL.Information = {
 		{ name = "left", text = "Create/Update " .. TOOL.Name },
 		{ name = "right", text = "Open Sound Browser" },
 	}
 
-	WireToolSetup.setToolMenuIcon( "bull/various/subwoofer" )
+	WireToolSetup.setToolMenuIcon("bull/various/subwoofer")
 end
 WireToolSetup.BaseLang()
 
-WireToolSetup.SetupMax( 10 )
+WireToolSetup.SetupMax(10)
 
 if SERVER then
 	function TOOL:GetConVars()
-		return self:GetClientInfo( "sound" )
+		return self:GetClientInfo("sound")
 	end
 end
 
 TOOL.ClientConVar = {
-	model     = "models/cheeze/wires/speaker.mdl",
-	sound     = "synth/square.wav",
+	model = "models/cheeze/wires/speaker.mdl",
+	sound = "synth/square.wav",
 }
 
-function TOOL:RightClick( trace )
+function TOOL:RightClick(trace)
 	if SERVER and not game.SinglePlayer() then return false end
 	RunConsoleCommand("wire_sound_browser_open", self:GetClientInfo("sound"), "1")
 
@@ -70,7 +70,7 @@ function TOOL.BuildCPanel(panel)
 	SoundPrePlay:SetTall(20)
 	SoundPrePlay:SetVisible(true)
 	SoundPrePlay.DoClick = function()
-		RunConsoleCommand("play",SoundNameText:GetValue())
+		RunConsoleCommand("play", SoundNameText:GetValue())
 	end
 
 	local SoundPreStop = vgui.Create("DButton", SoundPre)

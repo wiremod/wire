@@ -1,16 +1,16 @@
 AddCSLuaFile()
-DEFINE_BASECLASS( "base_wire_entity" )
-ENT.PrintName       = "Wire Oscilloscope"
-ENT.WireDebugName	= "Oscilloscope"
+DEFINE_BASECLASS("base_wire_entity")
+ENT.PrintName = "Wire Oscilloscope"
+ENT.WireDebugName = "Oscilloscope"
 
 if CLIENT then
 
 	function ENT:SendData()
 		net.Start("wire_interactiveprop_action")
 
-		local data	= WireLib.GetInteractiveModel(self:GetModel()).widgets
+		local data = WireLib.GetInteractiveModel(self:GetModel()).widgets
 		net.WriteEntity(self)
-		for i=1, #data do
+		for i = 1, #data do
 			net.WriteFloat(self.InteractiveData[i])
 		end
 		net.SendToServer()
@@ -18,12 +18,12 @@ if CLIENT then
 
 	function ENT:GetPanel()
 		if not self.IsInteractive then return end
-		local data	= WireLib.GetInteractiveModel(self:GetModel())
+		local data = WireLib.GetInteractiveModel(self:GetModel())
 		return WireLib.GetInteractiveWidgetBody(self, data)
 	end
 
 
-	function ENT:AddButton(id,button)
+	function ENT:AddButton(id, button)
 		if not self.IsInteractive then return end
 		self.Buttons[id] = button
 	end
@@ -39,7 +39,7 @@ if CLIENT then
 		self.IsInteractive = false
 		if interactive_model then
 			self.IsInteractive = true
-			for i=1, #WireLib.GetInteractiveModel(self:GetModel()).widgets do
+			for i = 1, #WireLib.GetInteractiveModel(self:GetModel()).widgets do
 				self.InteractiveData[i] = 0
 			end
 		end
@@ -56,26 +56,26 @@ if CLIENT then
 		return self.Nodes
 	end
 
-	function ENT:AddNode(x,y)
-		self.Nodes[#self.Nodes+1] = {
+	function ENT:AddNode(x, y)
+		self.Nodes[#self.Nodes + 1] = {
 			X = x,
 			Y = y
 		}
 
-		if #self.Nodes > self:GetNWFloat("Length",50) then
-			for i=#self.Nodes,self:GetNWFloat("Length",50),-1 do
-				table.remove(self.Nodes,1)
+		if #self.Nodes > self:GetNWFloat("Length", 50) then
+			for i = #self.Nodes, self:GetNWFloat("Length", 50), -1 do
+				table.remove(self.Nodes, 1)
 			end
 		end
 	end
 
-	net.Receive( "wire_oscilloscope_send_node", function( length )
+	net.Receive("wire_oscilloscope_send_node", function(length)
 		local ent = net.ReadEntity()
 		local x = net.ReadFloat()
 		local y = net.ReadFloat()
 
 		if IsValid(ent) and ent.AddNode then
-			ent:AddNode(x,y)
+			ent:AddNode(x, y)
 		end
 	end)
 
@@ -83,35 +83,35 @@ if CLIENT then
 		self:DrawModel(flags)
 
 		local length = self:GetNWFloat("Length", 50)
-		local r,g,b = self:GetNWFloat("R"), self:GetNWFloat("G"), self:GetNWFloat("B")
+		local r, g, b = self:GetNWFloat("R"), self:GetNWFloat("G"), self:GetNWFloat("B")
 		if r == 0 and g == 0 and b == 0 then g = 200 end
 
 		self.GPU:RenderToGPU(function()
-			surface.SetDrawColor(10,20,5,255)
-			surface.DrawRect(0,0,1024,1024)
+			surface.SetDrawColor(10, 20, 5, 255)
+			surface.DrawRect(0, 0, 1024, 1024)
 
 			local nodes = self:GetNodeList()
-			for i=1,length do
-				local i_next = i+1
+			for i = 1, length do
+				local i_next = i + 1
 				if not nodes[i_next] then continue end
 
-				local nx1 = nodes[i].X*512+512
-				local ny1 = -nodes[i].Y*512+512
-				local nx2 = nodes[i_next].X*512+512
-				local ny2 = -nodes[i_next].Y*512+512
+				local nx1 = nodes[i].X * 512 + 512
+				local ny1 = -nodes[i].Y * 512 + 512
+				local nx2 = nodes[i_next].X * 512 + 512
+				local ny2 = -nodes[i_next].Y * 512 + 512
 
-				if ((nx1-nx2)*(nx1-nx2) + (ny1-ny2)*(ny1-ny2) < 512*512) then
-					local a = math.max(1, 3.75-(3*i)/length)^1.33
-					local a2 = math.max(1, a/2)
+				if ((nx1 - nx2) * (nx1 - nx2) + (ny1 - ny2) * (ny1 - ny2) < 512 * 512) then
+					local a = math.max(1, 3.75 - (3 * i) / length) ^ 1.33
+					local a2 = math.max(1, a / 2)
 
-					for i=-3,3 do
-						surface.SetDrawColor(r/a, g/a, b/a, 255)
-						surface.DrawLine(nx1, ny1+i, nx2, ny2+i)
-						surface.SetDrawColor(r/a, g/a, b/a, 255)
-						surface.DrawLine(nx1+i, ny1, nx2+i, ny2)
+					for i = -3, 3 do
+						surface.SetDrawColor(r / a, g / a, b / a, 255)
+						surface.DrawLine(nx1, ny1 + i, nx2, ny2 + i)
+						surface.SetDrawColor(r / a, g / a, b / a, 255)
+						surface.DrawLine(nx1 + i, ny1, nx2 + i, ny2)
 					end
 
-					surface.SetDrawColor(r/a2, g/a2, b/a2, 255)
+					surface.SetDrawColor(r / a2, g / a2, b / a2, 255)
 					surface.DrawLine(nx1, ny1, nx2, ny2)
 				end
 			end
@@ -136,15 +136,15 @@ end
 
 -- Server
 
-local wire_oscilloscope_maxlength = CreateConVar("wire_oscilloscope_maxlength", 100, {FCVAR_ARCHIVE}, "Maximum number of nodes")
+local wire_oscilloscope_maxlength = CreateConVar("wire_oscilloscope_maxlength", 100, { FCVAR_ARCHIVE }, "Maximum number of nodes")
 
-util.AddNetworkString( "wire_oscilloscope_send_node" )
+util.AddNetworkString("wire_oscilloscope_send_node")
 function ENT:SetNextNode(x, y)
 	net.Start("wire_oscilloscope_send_node")
 		net.WriteEntity(self)
 		net.WriteFloat(x)
 		net.WriteFloat(y)
-	net.SendPVS( self:GetPos() )
+	net.SendPVS(self:GetPos())
 end
 
 function ENT:Setup(IsInteractive)
@@ -155,12 +155,12 @@ function ENT:InitInteractive()
 	local model = self:GetModel()
 	local outputs = {}
 	local interactivemodel = WireLib.GetInteractiveModel(model)
-	for i=1, #interactivemodel.widgets do
-		outputs[i+1] = interactivemodel.widgets[i].name
+	for i = 1, #interactivemodel.widgets do
+		outputs[i + 1] = interactivemodel.widgets[i].name
 	end
 	self.BlockInput = false
 	self.NextPrompt = 0
-	self.Outputs=WireLib.CreateOutputs(self,outputs)
+	self.Outputs = WireLib.CreateOutputs(self, outputs)
 	self.IsInteractive = true
 	self:UpdateOverlay()
 end
@@ -190,31 +190,31 @@ end
 
 
 
-function ENT:Prompt( ply )
+function ENT:Prompt(ply)
 	if not self.IsInteractive then return end
 	if ply then
 		if CurTime() < self.NextPrompt then return end -- anti spam
 		self.NextPrompt = CurTime() + 0.1
 
-		if IsValid( self.User ) then
-			WireLib.AddNotify(ply,"That interactive prop is in use by another player!",NOTIFY_ERROR,5,6)
+		if IsValid(self.User) then
+			WireLib.AddNotify(ply, "That interactive prop is in use by another player!", NOTIFY_ERROR, 5, 6)
 			return
 		end
 
 		self.User = ply
 
-		net.Start( "wire_interactiveprop_show" )
-			net.WriteEntity( self )
-		net.Send( ply )
+		net.Start("wire_interactiveprop_show")
+			net.WriteEntity(self)
+		net.Send(ply)
 	else
-		self:Prompt( self:GetPlayer() ) -- prompt for owner
+		self:Prompt(self:GetPlayer()) -- prompt for owner
 	end
 end
 
 function ENT:Use(ply)
-	if not IsValid( ply ) then return end
+	if not IsValid(ply) then return end
 	if not self.IsInteractive then return end
-	self:Prompt( ply )
+	self:Prompt(ply)
 end
 
 function ENT:Unprompt()
@@ -224,9 +224,9 @@ end
 
 
 function ENT:Initialize()
-	self:PhysicsInit( SOLID_VPHYSICS )
-	self:SetMoveType( MOVETYPE_VPHYSICS )
-	self:SetSolid( SOLID_VPHYSICS )
+	self:PhysicsInit(SOLID_VPHYSICS)
+	self:SetMoveType(MOVETYPE_VPHYSICS)
+	self:SetSolid(SOLID_VPHYSICS)
 
 	self.Inputs = WireLib.CreateInputs(self, { "X", "Y", "R", "G", "B", "Pause", "Length", "Update Frequency" })
 
@@ -243,7 +243,7 @@ function ENT:Think()
 		local y = math.max(-1, math.min(self.Inputs.Y.Value or 0, 1))
 		self:SetNextNode(x, y)
 
-		self:NextThink(CurTime()+(self.updaterate or 0.08))
+		self:NextThink(CurTime() + (self.updaterate or 0.08))
 		return true
 	end
 end
@@ -274,8 +274,8 @@ end
 	5: Length
 	6: Update frequency
 ]]
-local address_lookup = {nil,nil,"R","G","B","Length","Update Frequency"}
-function ENT:WriteCell( address, value )
+local address_lookup = { nil, nil, "R", "G", "B", "Length", "Update Frequency" }
+function ENT:WriteCell(address, value)
 	address = math.floor(address)
 	address = address + 1
 	if address == 1 then
@@ -283,11 +283,11 @@ function ENT:WriteCell( address, value )
 	elseif address == 2 then
 		self.Inputs.Y.Value = value
 	elseif address_lookup[address] then
-		self:TriggerInput( address_lookup[address], value )
+		self:TriggerInput(address_lookup[address], value)
 	end
 end
 
-function ENT:ReadCell( address )
+function ENT:ReadCell(address)
 	address = math.floor(address)
 	address = address + 1
 	if address == 1 then
@@ -297,7 +297,7 @@ function ENT:ReadCell( address )
 	elseif address == 4 then
 		return self.updaterate
 	elseif address_lookup[address] then
-		return self:GetNWFloat( address_lookup[address] )
+		return self:GetNWFloat(address_lookup[address])
 	end
 
 	return 0

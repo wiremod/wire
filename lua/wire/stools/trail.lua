@@ -1,15 +1,15 @@
-WireToolSetup.setCategory( "Visuals" )
-WireToolSetup.open( "trail", "Trail", "gmod_wire_trail", nil, "Trails" )
+WireToolSetup.setCategory("Visuals")
+WireToolSetup.open("trail", "Trail", "gmod_wire_trail", nil, "Trails")
 
 if CLIENT then
-	language.Add( "tool.wire_trail.name", "Trail Tool (Wire)" )
-	language.Add( "tool.wire_trail.desc", "Leaves a trail with adjustable color, width and length as it moves" )
+	language.Add("tool.wire_trail.name", "Trail Tool (Wire)")
+	language.Add("tool.wire_trail.desc", "Leaves a trail with adjustable color, width and length as it moves")
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 
 	WireToolSetup.setToolMenuIcon("icon16/rainbow.png")
 end
 WireToolSetup.BaseLang()
-WireToolSetup.SetupMax( 20 )
+WireToolSetup.SetupMax(20)
 
 TOOL.ClientConVar = {
 	material = ""
@@ -22,5 +22,5 @@ end
 
 function TOOL.BuildCPanel(panel)
 	WireToolHelpers.MakePresetControl(panel, "wire_trail")
-	panel:AddControl( "MatSelect", { Height = "2", ConVar = "wire_trail_material", Options = list.Get( "trail_materials" ), ItemWidth = 64, ItemHeight = 64 } )
+	panel:AddControl("MatSelect", { Height = "2", ConVar = "wire_trail_material", Options = list.Get("trail_materials"), ItemWidth = 64, ItemHeight = 64 })
 end

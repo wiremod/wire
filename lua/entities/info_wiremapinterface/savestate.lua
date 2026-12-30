@@ -173,7 +173,7 @@ local function buildSpawnId(...)
 		g_mapName = game.GetMap()
 	end
 
-	local tmp = {...}
+	local tmp = { ... }
 
 	tmp = table.concat(tmp, "_")
 
@@ -305,4 +305,3 @@ function ENT:ValidateDupedMapId(mapCreationID, spawnIdC)
 
 	return true
 end
-

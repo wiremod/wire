@@ -65,14 +65,14 @@ if CLIENT then
 				["$vertexcolor"] = 1,
 				["$vertexalpha"] = 1,
 			}
-			materialCache[name] = CreateMaterial(imageName.."_DImage", "UnlitGeneric", materialParameters)
+			materialCache[name] = CreateMaterial(imageName .. "_DImage", "UnlitGeneric", materialParameters)
 		end
 		return materialCache[name]
 	end
 
 	-- Handles rendertarget caching
 	local RT_CACHE_SIZE = 64
-	local RenderTargetCache = { }
+	local RenderTargetCache = {}
 
 	-- Todo: Just dynamically create table elements instead of having them pre-defined?
 	for i = 1, RT_CACHE_SIZE do
@@ -113,7 +113,7 @@ if CLIENT then
 	-- Frees an used RT
 	local function FreeRT(rt)
 
-		for i, RT in pairs( RenderTargetCache ) do
+		for i, RT in pairs(RenderTargetCache) do
 			if RT[2] == rt then
 
 				RT[1] = false
@@ -121,7 +121,7 @@ if CLIENT then
 			end
 		end
 
-		ErrorNoHalt("RT Screen ",rt," could not be freed (not found)\n")
+		ErrorNoHalt("RT Screen ", rt, " could not be freed (not found)\n")
 
 	end
 
@@ -130,10 +130,10 @@ if CLIENT then
 	--
 	local fontData =
 	{
-		font="lucida console",
-		size=40,
-		weight=800,
-		antialias= true,
+		font = "lucida console",
+		size = 40,
+		weight = 800,
+		antialias = true,
 		additive = false,
 	}
 	surface.CreateFont("WireGPU_ConsoleFont", fontData)
@@ -151,14 +151,14 @@ if CLIENT then
 	--
 	-- Create screen textures and materials
 	--
-	WireGPU_matScreen = CreateMaterial("sprites/GPURT","UnlitGeneric",{
+	WireGPU_matScreen = CreateMaterial("sprites/GPURT", "UnlitGeneric", {
 		["$vertexcolor"] = 1,
 		["$vertexalpha"] = 1,
 		["$translucent"] = 1,
 		["$ignorez"] = 1,
 		["$nolod"] = 1,
 		})
-	WireGPU_matBuffer = CreateMaterial("sprites/GPUBUF","UnlitGeneric",{
+	WireGPU_matBuffer = CreateMaterial("sprites/GPUBUF", "UnlitGeneric", {
 		["$vertexcolor"] = 1,
 		["$vertexalpha"] = 1,
 		["$translucent"] = 1,
@@ -210,7 +210,7 @@ if CLIENT then
 	end
 
 	function GPU:FreeRT()
-		FreeRT( self.RT )
+		FreeRT(self.RT)
 		self.RT = nil
 	end
 
@@ -255,25 +255,25 @@ if CLIENT then
 			Vector(x+w, y+h),
 			Vector(x  , y+h),
 			]]
-			{ x = x  , y = y   },
-			{ x = x+w, y = y   },
-			{ x = x+w, y = y+h },
-			{ x = x  , y = y+h },
+			{ x = x, y = y },
+			{ x = x + w, y = y },
+			{ x = x + w, y = y + h },
+			{ x = x, y = y + h },
 		}
 
 		-- rotation and scaling
 		local rotated_texcoords = texcoords[rotation] or texcoords[0]
-		for index,vertex in ipairs(vertices) do
+		for index, vertex in ipairs(vertices) do
 			local tex = rotated_texcoords[index]
 			if tex.u == 0 then
-				vertex.u = tex.u-scale
+				vertex.u = tex.u - scale
 			else
-				vertex.u = tex.u+scale+uvclipx
+				vertex.u = tex.u + scale + uvclipx
 			end
 			if tex.v == 0 then
-				vertex.v = tex.v-scale
+				vertex.v = tex.v - scale
 			else
-				vertex.v = tex.v+scale+uvclipy
+				vertex.v = tex.v + scale + uvclipy
 			end
 		end
 
@@ -310,20 +310,20 @@ if CLIENT then
 		local monitor, pos, ang = self:GetInfo()
 
 		if zoffset then
-			pos = pos + ang:Up()*zoffset
+			pos = pos + ang:Up() * zoffset
 		end
 
 		if emulateRT then
-			pos = pos - ang:Right()*(monitor.y2-monitor.y1)/2
-			pos = pos - ang:Forward()*(monitor.x2-monitor.x1)/2
+			pos = pos - ang:Right() * (monitor.y2 - monitor.y1) / 2
+			pos = pos - ang:Forward() * (monitor.x2 - monitor.x1) / 2
 		end
 
-		local h = width and width*monitor.RatioX or height or 1024
-		local w = width or h/monitor.RatioX
-		local x = -w/2
-		local y = -h/2
+		local h = width and width * monitor.RatioX or height or 1024
+		local w = width or h / monitor.RatioX
+		local x = -w / 2
+		local y = -h / 2
 
-		local res = monitor.RS*1024/h
+		local res = monitor.RS * 1024 / h
 		cam.Start3D2D(pos, ang, res)
 			local ok, err = xpcall(renderfunction, debug.traceback, x, y, w, h, monitor, pos, ang, res)
 			if not ok then ErrorNoHalt(err) end
@@ -341,11 +341,11 @@ if CLIENT then
 		local res = monitor.RS
 		cam.Start3D2D(pos, ang, res)
 			local ok, err = xpcall(function()
-				local aspect = 1/monitor.RatioX
-				local w = (width  or 1024)*aspect
+				local aspect = 1 / monitor.RatioX
+				local w = (width or 1024) * aspect
 				local h = (height or 1024)
-				local x = -w/2
-				local y = -h/2
+				local x = -w / 2
+				local y = -h / 2
 
 				local translucent = self.translucent;
 
@@ -354,11 +354,11 @@ if CLIENT then
 				end
 
 				if not translucent then
-					surface.SetDrawColor(0,0,0,255)
-					surface.DrawRect(-512*aspect,-512,1024*aspect,1024)
+					surface.SetDrawColor(0, 0, 0, 255)
+					surface.DrawRect(-512 * aspect, -512, 1024 * aspect, 1024)
 				end
 
-				surface.SetDrawColor(255,255,255,255)
+				surface.SetDrawColor(255, 255, 255, 255)
 				surface.SetMaterial(WireGPU_matScreen)
 
 				render.PushFilterMag(self.texture_filtering or TEXFILTER.POINT)
@@ -424,21 +424,21 @@ if CLIENT then
 		local model = ent:GetModel()
 		local monitor = WireGPU_Monitors[model]
 
-		local h = 1024*monitor.RS
-		local w = h/monitor.RatioX
-		local x = -w/2
-		local y = -h/2
+		local h = 1024 * monitor.RS
+		local w = h / monitor.RatioX
+		local x = -w / 2
+		local y = -h / 2
 
 		local corners = {
-			{ x  , y   },
-			{ x  , y+h },
-			{ x+w, y   },
-			{ x+w, y+h },
+			{ x, y },
+			{ x, y + h },
+			{ x + w, y },
+			{ x + w, y + h },
 		}
 
 		local mins, maxs = screen:OBBMins(), screen:OBBMaxs()
 
-		local timerid = "wire_gpulib_updatebounds"..screen:EntIndex()
+		local timerid = "wire_gpulib_updatebounds" .. screen:EntIndex()
 		local function setbounds()
 			if not screen:IsValid() then
 				timer.Remove(timerid)
@@ -464,12 +464,12 @@ if CLIENT then
 			local pos = ent:LocalToWorld(monitor.offset)
 
 			screen.ExtraRBoxPoints = screen.ExtraRBoxPoints or {}
-			for i,x,y in ipairs_map(corners, unpack) do
+			for i, x, y in ipairs_map(corners, unpack) do
 				local p = Vector(x, y, 0)
 				p:Rotate(ang)
-				p = screen:WorldToLocal(p+pos)
+				p = screen:WorldToLocal(p + pos)
 
-				screen.ExtraRBoxPoints[i+1000] = p
+				screen.ExtraRBoxPoints[i + 1000] = p
 			end
 
 			Wire_UpdateRenderBounds(screen)
@@ -532,20 +532,20 @@ if CLIENT then
 			if blockCount > 256 then error("GPULib usermessage read error") return end
 
 			-- Read block flags
-			local dataFlags = um:ReadChar()+128
+			local dataFlags = um:ReadChar() + 128
 			if dataFlags == 240 then return end
 
-			local offsetSize  = dataFlags % 4
-			local repeatCount = math.floor(dataFlags/4) % 4
-			local dataCount   = math.floor(dataFlags/16) % 4
-			local valueSize   = math.floor(dataFlags/64) % 4
+			local offsetSize = dataFlags % 4
+			local repeatCount = math.floor(dataFlags / 4) % 4
+			local dataCount = math.floor(dataFlags / 16) % 4
+			local valueSize = math.floor(dataFlags / 64) % 4
 
 			local Repeat = 0
 			local Count = 0
 
 			if offsetSize > 0 then
 				local deltaOffset = 0
-				if offsetSize == 1 then deltaOffset = um:ReadChar () end
+				if offsetSize == 1 then deltaOffset = um:ReadChar() end
 				if offsetSize == 2 then deltaOffset = um:ReadShort() end
 				if offsetSize == 3 then deltaOffset = um:ReadFloat() end
 				currentOffset = currentOffset + deltaOffset
@@ -553,12 +553,12 @@ if CLIENT then
 			end
 
 			if dataCount == 0 then Count = 1 end
-			if dataCount == 1 then Count = um:ReadChar()+130 end
+			if dataCount == 1 then Count = um:ReadChar() + 130 end
 			if dataCount == 2 then Count = 2 end
 			if dataCount == 3 then Count = 3 end
 
 			if repeatCount == 0 then Repeat = 1 end
-			if repeatCount == 1 then Repeat = um:ReadChar()+130 end
+			if repeatCount == 1 then Repeat = um:ReadChar() + 130 end
 			if repeatCount == 2 then Repeat = 2 end
 			if repeatCount == 3 then Repeat = 4 end
 
@@ -568,16 +568,16 @@ if CLIENT then
 				blockText[3][dataCount+1] or ("[cnt "..Count.."* ]"),
 				blockText[4][valueSize+1])]]--
 
-			for i=1,Count do
+			for i = 1, Count do
 				local Value = 0
-				if valueSize == 0 then Value = um:ReadChar()  end
+				if valueSize == 0 then Value = um:ReadChar() end
 				if valueSize == 1 then Value = um:ReadShort() end
 				if valueSize == 2 then Value = um:ReadLong() end
 				if valueSize == 3 then Value = um:ReadFloat() end
 
-				for j=1,Repeat do
+				for j = 1, Repeat do
 					--print("    ["..currentOffset.."] = "..Value)
-					writeHandler[GPUIdx](currentOffset,Value)
+					writeHandler[GPUIdx](currentOffset, Value)
 					currentOffset = currentOffset + 1
 				end
 			end
@@ -611,10 +611,10 @@ elseif SERVER then
 	-- Get size of the value to write
 	------------------------------------------------------------------------------
 	local function getSize(value)
-		if (value >= -128)   and (value <= 127)             and (math.floor(value) == value) then return 1,false end
-		if (value >= -32768) and (value <= 32767)           and (math.floor(value) == value) then return 2,false end
-		if (value >= -2147483648) and (value <= 2147483647) and (math.floor(value) == value) then return 4,false end
-		return 4,true
+		if (value >= -128) and (value <= 127) and (math.floor(value) == value) then return 1, false end
+		if (value >= -32768) and (value <= 32767) and (math.floor(value) == value) then return 2, false end
+		if (value >= -2147483648) and (value <= 2147483647) and (math.floor(value) == value) then return 4, false end
+		return 4, true
 	end
 
 
@@ -630,14 +630,14 @@ elseif SERVER then
 	------------------------------------------------------------------------------
 	-- Write a single value to cache
 	------------------------------------------------------------------------------
-	function CACHEMGR:Write(Address,Value)
-		local valueSize,valueFloat
+	function CACHEMGR:Write(Address, Value)
+		local valueSize, valueFloat
 		if Value then
-			valueSize,valueFloat = getSize(Value)
+			valueSize, valueFloat = getSize(Value)
 			self.CacheBytes = self.CacheBytes + valueSize
 		end
 
-		table.insert(self.Cache,{ Address, Value, valueSize, valueFloat })
+		table.insert(self.Cache, { Address, Value, valueSize, valueFloat })
 		--if #self.Cache > 2048 then self:Flush() end
 	end
 
@@ -645,13 +645,13 @@ elseif SERVER then
 	------------------------------------------------------------------------------
 	-- Send value right away
 	------------------------------------------------------------------------------
-	function CACHEMGR:WriteNow(Address,Value,forcePlayer)
+	function CACHEMGR:WriteNow(Address, Value, forcePlayer)
 		umsg.Start("wire_memsync", forcePlayer)
 			umsg.Long(self.EntIndex)
-			umsg.Char(195-128)
+			umsg.Char(195 - 128)
 			umsg.Float(Address)
 			umsg.Float(Value)
-			umsg.Char(240-128)
+			umsg.Char(240 - 128)
 		umsg.End()
 	end
 
@@ -667,20 +667,20 @@ elseif SERVER then
 		-- Sort cache so all addresses are continiously layed out
 		-- Do not sort if order at which values are written matters
 		if not self.ValueOrderMatters then
-			table.sort(self.Cache,function(A,B)
+			table.sort(self.Cache, function(A, B)
 				return A[1] < B[1]
 			end)
 		end
 
 		-- RLE-encode the data
 		local compressInfo = {}
-		for _,data in ipairs(self.Cache) do
-			local address,value,size,isfloat = data[1],(data[2] or 0),(data[3] or 1),(data[4] or false)
+		for _, data in ipairs(self.Cache) do
+			local address, value, size, isfloat = data[1], (data[2] or 0), (data[3] or 1), (data[4] or false)
 			local compressBlock = compressInfo[#compressInfo]
 			local sequentialBlock
 			local previousBlockEnd
 			if compressBlock then
-				previousBlockEnd = compressBlock.Offset+#compressBlock.Data*compressBlock.Repeat
+				previousBlockEnd = compressBlock.Offset + #compressBlock.Data * compressBlock.Repeat
 				sequentialBlock = previousBlockEnd == address
 			end
 
@@ -694,7 +694,7 @@ elseif SERVER then
 					Size = size,
 					IsFloat = isfloat,
 				}
-				table.insert(compressInfo,compressBlock)
+				table.insert(compressInfo, compressBlock)
 			elseif sequentialBlock and
 				(compressBlock.Size == size) then
 				-- Add to previous block of data
@@ -710,12 +710,12 @@ elseif SERVER then
 						Size = size,
 						IsFloat = isfloat,
 					}
-					if not sequentialBlock then compressBlock.SetOffset = address-previousBlockEnd end
-					table.insert(compressInfo,compressBlock)
+					if not sequentialBlock then compressBlock.SetOffset = address - previousBlockEnd end
+					table.insert(compressInfo, compressBlock)
 				else
 					-- Append to a group of values, unless the block is too big
-					if #compressBlock.Data*compressBlock.Repeat*compressBlock.Size < 196 then
-						table.insert(compressBlock.Data,value)
+					if #compressBlock.Data * compressBlock.Repeat * compressBlock.Size < 196 then
+						table.insert(compressBlock.Data, value)
 					else
 						-- Add it to a new block instead
 						compressBlock = {
@@ -725,8 +725,8 @@ elseif SERVER then
 							Size = size,
 							IsFloat = isfloat,
 						}
-						if not sequentialBlock then compressBlock.SetOffset = address-previousBlockEnd end
-						table.insert(compressInfo,compressBlock)
+						if not sequentialBlock then compressBlock.SetOffset = address - previousBlockEnd end
+						table.insert(compressInfo, compressBlock)
 					end
 				end
 			else
@@ -738,8 +738,8 @@ elseif SERVER then
 					Size = size,
 					IsFloat = isfloat,
 				}
-				if not sequentialBlock then compressBlock.SetOffset = address-previousBlockEnd end
-				table.insert(compressInfo,compressBlock)
+				if not sequentialBlock then compressBlock.SetOffset = address - previousBlockEnd end
+				table.insert(compressInfo, compressBlock)
 			end
 		end
 
@@ -751,7 +751,7 @@ elseif SERVER then
 		umsg.Long(self.EntIndex)
 
 		-- Start sending all compressed blocks
-		for k,v in ipairs(compressInfo) do
+		for k, v in ipairs(compressInfo) do
 			--======================================================================--
 			-- Generate flags for sending the data
 			--======================================================================--
@@ -793,7 +793,7 @@ elseif SERVER then
 			if v.Repeat > 1 then
 				if v.Repeat == 2 then dataFlags = dataFlags + 8
 				elseif v.Repeat == 4 then dataFlags = dataFlags + 12
-				else                      dataFlags = dataFlags + 4
+				else dataFlags = dataFlags + 4
 				end
 			end
 
@@ -810,9 +810,9 @@ elseif SERVER then
 			if v.Size == 1 then dataFlags = dataFlags + 0   end
 			if v.Size == 2 then dataFlags = dataFlags + 64  end
 			if (v.Size == 4) and (not v.IsFloat) then dataFlags = dataFlags + 128 end
-			if (v.Size == 4) and (    v.IsFloat) then dataFlags = dataFlags + 192 end
+			if (v.Size == 4) and (v.IsFloat) then dataFlags = dataFlags + 192 end
 
-			umsg.Char(dataFlags-128)
+			umsg.Char(dataFlags - 128)
 			messageSize = messageSize + 4
 
 
@@ -821,26 +821,26 @@ elseif SERVER then
 			--======================================================================--
 			if v.SetOffset then
 				local offsetSize = getSize(v.SetOffset)
-				if offsetSize == 1 then umsg.Char (v.SetOffset) messageSize = messageSize + 1 end
+				if offsetSize == 1 then umsg.Char(v.SetOffset) messageSize = messageSize + 1 end
 				if offsetSize == 2 then umsg.Short(v.SetOffset) messageSize = messageSize + 2 end
 				if offsetSize == 4 then umsg.Float(v.SetOffset) messageSize = messageSize + 4 end
 			end
 
 			if (#v.Data > 2) then
 				if (#v.Data ~= 3) or (v.IsFloat) then
-					umsg.Char(#v.Data-130) messageSize = messageSize + 1
+					umsg.Char(#v.Data - 130) messageSize = messageSize + 1
 				end
 			end
 
 			if (v.Repeat > 1) and
 				(v.Repeat ~= 2) and
-				(v.Repeat ~= 4) then umsg.Char(v.Repeat-130) messageSize = messageSize + 1 end
+				(v.Repeat ~= 4) then umsg.Char(v.Repeat - 130) messageSize = messageSize + 1 end
 
-			for _,value in ipairs(v.Data) do
-				if v.Size == 1 then umsg.Char (value) messageSize = messageSize + 1 end
+			for _, value in ipairs(v.Data) do
+				if v.Size == 1 then umsg.Char(value) messageSize = messageSize + 1 end
 				if v.Size == 2 then umsg.Short(value) messageSize = messageSize + 2 end
 				if (v.Size == 4) and (not v.IsFloat) then umsg.Long(value)  messageSize = messageSize + 4 end
-				if (v.Size == 4) and (    v.IsFloat) then umsg.Float(value) messageSize = messageSize + 4 end
+				if (v.Size == 4) and (v.IsFloat) then umsg.Float(value) messageSize = messageSize + 4 end
 			end
 
 
@@ -848,18 +848,18 @@ elseif SERVER then
 			-- Check size of next data block. If it fits into usermessage, continue.
 			-- Otherwise just create new message
 			--======================================================================--
-			if compressInfo[k+1] then
-				local nextSize = #compressInfo[k+1].Data*compressInfo[k+1].Repeat*compressInfo[k+1].Size
+			if compressInfo[k + 1] then
+				local nextSize = #compressInfo[k + 1].Data * compressInfo[k + 1].Repeat * compressInfo[k + 1].Size
 				if nextSize + messageSize > 248 then
-					umsg.Char(240-128)
+					umsg.Char(240 - 128)
 					umsg.End()
 					messageSize = 4
 					umsg.Start("wire_memsync", forcePlayer)
 					umsg.Long(self.EntIndex)
-					compressInfo[k+1].SetOffset = compressInfo[k+1].Offset -- Force set offset
+					compressInfo[k + 1].SetOffset = compressInfo[k + 1].Offset -- Force set offset
 				end
 			else
-				umsg.Char(240-128)
+				umsg.Char(240 - 128)
 				umsg.End()
 			end
 		end

@@ -14,11 +14,11 @@ local chipChatReplacement
 
 --[[************************************************************************]]--
 
-registerCallback("destruct",function(self)
+registerCallback("destruct", function(self)
 	ChatAlert[self.entity] = nil
 end)
 
-hook.Add("PlayerSay","Exp2TextReceiving", function(ply, text, teamchat)
+hook.Add("PlayerSay", "Exp2TextReceiving", function(ply, text, teamchat)
 	chipHideChat, chipChatReplacement = nil, nil
 
 	local entry = { text, CurTime(), ply, teamchat }
@@ -38,14 +38,14 @@ hook.Add("PlayerSay","Exp2TextReceiving", function(ply, text, teamchat)
 		end
 	end
 
-	local hide, repl = 	chipHideChat, chipChatReplacement
+	local hide, repl = chipHideChat, chipChatReplacement
 	chipHideChat, chipChatReplacement = nil, nil
 
 	if hide then return "" end
 	return repl
 end)
 
-hook.Add("EntityRemoved","Exp2ChatPlayerDisconnect", function(ply)
+hook.Add("EntityRemoved", "Exp2ChatPlayerDisconnect", function(ply)
 	TextList[ply:EntIndex()] = nil
 end)
 

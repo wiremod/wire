@@ -5,22 +5,22 @@
 GateActions("Find")
 
 local forbidden_classes = {
-	["info_player_allies"]          = true,
-	["info_player_axis"]            = true,
-	["info_player_combine"]         = true,
-	["info_player_counterterrorist"]= true,
-	["info_player_deathmatch"]      = true,
-	["info_player_logo"]            = true,
-	["info_player_rebel"]           = true,
-	["info_player_start"]           = true,
-	["info_player_terrorist"]       = true,
-	["info_player_blu"]             = true,
-	["info_player_red"]             = true,
-	["prop_dynamic"]                = true,
-	["physgun_beam"]                = true,
-	["player_manager"]              = true,
-	["predicted_viewmodel"]         = true,
-	["gmod_ghost"]                  = true,
+	["info_player_allies"] = true,
+	["info_player_axis"] = true,
+	["info_player_combine"] = true,
+	["info_player_counterterrorist"] = true,
+	["info_player_deathmatch"] = true,
+	["info_player_logo"] = true,
+	["info_player_rebel"] = true,
+	["info_player_start"] = true,
+	["info_player_terrorist"] = true,
+	["info_player_blu"] = true,
+	["info_player_red"] = true,
+	["prop_dynamic"] = true,
+	["physgun_beam"] = true,
+	["player_manager"] = true,
+	["predicted_viewmodel"] = true,
+	["gmod_ghost"] = true,
 }
 
 local FIND_RATE = 1 -- seconds between allowed searches
@@ -51,11 +51,11 @@ GateActions["find_incone"] = {
 		end
 		gate._findNextTime = now + FIND_RATE
 
-		if not isvector(Position)      then Position   = Vector(0, 0, 0) end
-		if not isvector(Direction)     then Direction  = Vector(0, 0, 1) end
-		if not Length  or Length  <= 0 then Length     = 1024 end
-		if not Degrees or Degrees <= 0 then Degrees    = 45 end
-		if not isstring(Filter)        then Filter     = "" end
+		if not isvector(Position) then Position = Vector(0, 0, 0) end
+		if not isvector(Direction) then Direction = Vector(0, 0, 1) end
+		if not Length or Length <= 0 then Length = 1024 end
+		if not Degrees or Degrees <= 0 then Degrees = 45 end
+		if not isstring(Filter) then Filter = "" end
 
 		Direction = Direction:GetNormalized()
 
@@ -67,8 +67,8 @@ GateActions["find_incone"] = {
 		end
 
 		local cosDegrees = math.cos(math.rad(Degrees))
-		local findlist   = ents.FindInSphere(Position, Length)
-		local result     = {}
+		local findlist = ents.FindInSphere(Position, Length)
+		local result = {}
 
 		for _, ent in ipairs(findlist) do
 			if IsValid(ent) and not ignoreLookup[ent] and not forbidden_classes[ent:GetClass()] then
@@ -109,8 +109,8 @@ GateActions["find_inbox"] = {
 		end
 		gate._findNextTime = now + FIND_RATE
 
-		if not isvector(Min)    then Min    = Vector(0, 0, 0) end
-		if not isvector(Max)    then Max    = Vector(0, 0, 0) end
+		if not isvector(Min) then Min = Vector(0, 0, 0) end
+		if not isvector(Max) then Max = Vector(0, 0, 0) end
 		if not isstring(Filter) then Filter = "" end
 
 		local rMin = Vector(math.min(Min.x, Max.x), math.min(Min.y, Max.y), math.min(Min.z, Max.z))
@@ -124,7 +124,7 @@ GateActions["find_inbox"] = {
 		end
 
 		local findlist = ents.FindInBox(rMin, rMax)
-		local result   = {}
+		local result = {}
 
 		for _, ent in ipairs(findlist) do
 			if IsValid(ent) and not ignoreLookup[ent] and not forbidden_classes[ent:GetClass()] then

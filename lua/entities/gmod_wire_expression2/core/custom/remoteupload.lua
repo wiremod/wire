@@ -21,44 +21,44 @@ local function checkE2Chip(self, this)
 end
 
 __e2setcost(1000)
-e2function void entity:remoteUpload( string filepath )
+e2function void entity:remoteUpload(string filepath)
 	if not checkE2Chip(self, this) then return end
 	if not check(self.player) then return end
 
-	umsg.Start( "e2_remoteupload_request", self.player )
-		umsg.Entity( this )
-		umsg.String( filepath )
+	umsg.Start("e2_remoteupload_request", self.player)
+		umsg.Entity(this)
+		umsg.String(filepath)
 	umsg.End()
 end
 
 __e2setcost(250)
-e2function void entity:remoteSetCode( string code )
+e2function void entity:remoteSetCode(string code)
 	if not checkE2Chip(self, this) then return end
 	if not check(self.player) then return end
 
-	timer.Simple( 0, function()
-		this:Setup( code, {}, nil, nil, "remoteSetCode" )
-	end )
+	timer.Simple(0, function()
+		this:Setup(code, {}, nil, nil, "remoteSetCode")
+	end)
 end
 
-e2function void entity:remoteSetCode( string main, table includes )
+e2function void entity:remoteSetCode(string main, table includes)
 	if not checkE2Chip(self, this) then return end
 	if not check(self.player) then return end
 
 	local luatable = {}
 
-	for k,v in pairs( includes.s ) do
+	for k, v in pairs(includes.s) do
 		self.prf = self.prf + 0.3
 		if includes.stypes[k] == "s" then
 			luatable[k] = v
 		else
-			error( "Non-string value given to remoteSetCode", 2 )
+			error("Non-string value given to remoteSetCode", 2)
 		end
 	end
 
-	timer.Simple( 0, function()
-		this:Setup( main, luatable, nil, nil, "remoteSetCode" )
-	end )
+	timer.Simple(0, function()
+		this:Setup(main, luatable, nil, nil, "remoteSetCode")
+	end)
 end
 
 __e2setcost(20)
@@ -73,7 +73,7 @@ e2function table getCodeIncludes()
 	local e2table = E2Lib.newE2Table()
 	local size = 0
 
-	for k,v in pairs( includes ) do
+	for k, v in pairs(includes) do
 		size = size + 1
 		e2table.s[k] = v
 		e2table.stypes[k] = "s"

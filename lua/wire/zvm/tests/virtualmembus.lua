@@ -1,7 +1,7 @@
 local Test = {}
 
-function Test.Run(CPU,TestSuite)
-	TestSuite:Deploy(CPU,"CPUGET R0,43 MOV [R0],1 MOV R1,[R0]",Test.CompileError)
+function Test.Run(CPU, TestSuite)
+	TestSuite:Deploy(CPU, "CPUGET R0,43 MOV [R0],1 MOV R1,[R0]", Test.CompileError)
 	local bus = TestSuite.CreateVirtualMemBus(4) -- get external ram device of size 4
 	TestSuite.Initialize(CPU, bus, nil) -- reinitialize the CPU with the membus
 	CPU.Clk = 1

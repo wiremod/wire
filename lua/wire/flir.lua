@@ -38,7 +38,7 @@ FLIR.RenderStack = {}
 FLIR.enabled = false
 
 FLIR.gcvar = CreateClientConVar("wire_flir_gain", 2.2, true, false, "Brightness of FLIR ents. Higher = less detail, more visible.", 0, 10)
-cvars.AddChangeCallback("wire_flir_gain", function(_,_,v)
+cvars.AddChangeCallback("wire_flir_gain", function(_, _, v)
 	FLIR.gain = v
 end)
 
@@ -59,13 +59,13 @@ function FLIR.Render(self, flags)
 end
 
 FLIR.mapcol = {
-	[ "$pp_colour_brightness" ] = 0.5,
-	[ "$pp_colour_contrast" ] = 0.4
+	["$pp_colour_brightness"] = 0.5,
+	["$pp_colour_contrast"] = 0.4
 }
 
 FLIR.skycol = {
-	[ "$pp_colour_contrast" ] = 0.2,
-	[ "$pp_colour_brightness" ] = 1
+	["$pp_colour_contrast"] = 0.2,
+	["$pp_colour_brightness"] = 1
 }
 
 FLIR.desat = {
@@ -162,7 +162,7 @@ function FLIR.start()
 	hook.Add("RenderScreenspaceEffects", "wire_flir", function()
 		--post-processing
 		DrawColorModify(FLIR.desat)
-		DrawBloom(0.5,1.0,2,2,2,1, 1, 1, 1)
+		DrawBloom(0.5, 1.0, 2, 2, 2, 1, 1, 1, 1)
 		DrawBokehDOF(1, 0.1, 0.1)
 
 		render.SetLightingMode(0)

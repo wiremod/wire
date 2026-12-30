@@ -1,18 +1,18 @@
 AddCSLuaFile()
-DEFINE_BASECLASS( "base_wire_entity" )
-ENT.PrintName		= "Wire Explosive"
-ENT.WireDebugName 	= "Explosive"
+DEFINE_BASECLASS("base_wire_entity")
+ENT.PrintName = "Wire Explosive"
+ENT.WireDebugName = "Explosive"
 
 if CLIENT then return end -- No more client
 
-local wire_explosive_delay = CreateConVar( "wire_explosive_delay", 0.2, FCVAR_ARCHIVE )
-local wire_explosive_range = CreateConVar( "wire_explosive_range", 512, FCVAR_ARCHIVE )
+local wire_explosive_delay = CreateConVar("wire_explosive_delay", 0.2, FCVAR_ARCHIVE)
+local wire_explosive_range = CreateConVar("wire_explosive_range", 512, FCVAR_ARCHIVE)
 
 function ENT:Initialize()
 
-	self:PhysicsInit( SOLID_VPHYSICS )
-	self:SetMoveType( MOVETYPE_VPHYSICS )
-	self:SetSolid( SOLID_VPHYSICS )
+	self:PhysicsInit(SOLID_VPHYSICS)
+	self:SetMoveType(MOVETYPE_VPHYSICS)
+	self:SetSolid(SOLID_VPHYSICS)
 
 	local phys = self:GetPhysicsObject()
 	if (phys:IsValid()) then
@@ -36,8 +36,8 @@ end
 
 function ENT:TriggerInput(iname, value)
 	if (iname == "Detonate") then
-		if ( not self.exploding and not self.reloading ) then
-			if ( math.abs(value) == self.key ) then
+		if (not self.exploding and not self.reloading) then
+			if (math.abs(value) == self.key) then
 				self:Trigger()
 			end
 		end
@@ -46,10 +46,10 @@ function ENT:TriggerInput(iname, value)
 	end
 end
 
-function ENT:Setup( key, damage, delaytime, removeafter, radius, affectother, notaffected, delayreloadtime, maxhealth, bulletproof, explosionproof, fallproof, explodeatzero, resetatexplode, fireeffect, coloreffect, invisibleatzero )
+function ENT:Setup(key, damage, delaytime, removeafter, radius, affectother, notaffected, delayreloadtime, maxhealth, bulletproof, explosionproof, fallproof, explodeatzero, resetatexplode, fireeffect, coloreffect, invisibleatzero)
 
 	self.key = key
-	self.Damage = math.Clamp( damage, 0, 1500 )
+	self.Damage = math.Clamp(damage, 0, 1500)
 	self.Delaytime = delaytime
 	self.Removeafter = removeafter
 	self.Radius = math.Clamp(radius, 1, wire_explosive_range:GetFloat())
@@ -84,10 +84,10 @@ function ENT:Setup( key, damage, delaytime, removeafter, radius, affectother, no
 	]]
 
 	self.NormInfo = ""
-	if (self.Damage > 0) then self.NormInfo = self.NormInfo.."Damage: "..self.Damage end
-	if (self.Radius > 0 or self.Delaytime > 0) then self.NormInfo = self.NormInfo.."\n" end
-	if (self.Radius > 0 ) then self.NormInfo = self.NormInfo.." Rad: "..self.Radius end
-	if (self.Delaytime > 0) then self.NormInfo = self.NormInfo.." Delay: "..self.Delaytime end
+	if (self.Damage > 0) then self.NormInfo = self.NormInfo .. "Damage: " .. self.Damage end
+	if (self.Radius > 0 or self.Delaytime > 0) then self.NormInfo = self.NormInfo .. "\n" end
+	if (self.Radius > 0) then self.NormInfo = self.NormInfo .. " Rad: " .. self.Radius end
+	if (self.Delaytime > 0) then self.NormInfo = self.NormInfo .. " Delay: " .. self.Delaytime end
 
 	self:ShowOutput()
 
@@ -110,11 +110,11 @@ function ENT:Setup( key, damage, delaytime, removeafter, radius, affectother, no
 		coloreffect = coloreffect,
 		invisibleatzero = invisibleatzero
 	}
-	table.Merge( self:GetTable(), ttable )
+	table.Merge(self:GetTable(), ttable)
 end
 
 function ENT:ResetHealth()
-	self:SetHealth( self:GetMaxHealth() )
+	self:SetHealth(self:GetMaxHealth())
 	Wire_TriggerOutput(self, "Health", self:GetMaxHealth())
 
 	-- put the fires out and try to stop exploding
@@ -125,17 +125,17 @@ function ENT:ResetHealth()
 
 	if (self.ColorEffect) then self:SetColor(Color(255, 255, 255, 255)) end
 
-	self:SetNoDraw( false )
+	self:SetNoDraw(false)
 
 	self:ShowOutput()
 end
 
-function ENT:OnTakeDamage( dmginfo )
+function ENT:OnTakeDamage(dmginfo)
 
 	local inflictor = dmginfo:GetInflictor()
 	if inflictor:IsValid() and inflictor:GetClass() == "gmod_wire_explosive" and not self.Affectother then return end
 
-	if ( not self.Notaffected ) then self:TakePhysicsDamage( dmginfo ) end
+	if (not self.Notaffected) then self:TakePhysicsDamage(dmginfo) end
 
 	if (dmginfo:IsBulletDamage() and self.BulletProof) or
 		(dmginfo:IsExplosionDamage() and self.ExplosionProof) or
@@ -161,9 +161,9 @@ end
 
 -- Start exploding
 function ENT:Trigger()
-	if ( self.Delaytime > 0 ) then
+	if (self.Delaytime > 0) then
 		self.ExplodeTime = CurTime() + self.Delaytime
-		if (self.FireEffect) then self:Ignite( self.Delaytime + 3, 0 ) end
+		if (self.FireEffect) then self:Ignite(self.Delaytime + 3, 0) end
 	end
 	self.exploding = true
 	-- Force reset of counter
@@ -213,7 +213,7 @@ end
 
 function ENT:Explode()
 
-	if ( not self:IsValid() ) then return end
+	if (not self:IsValid()) then return end
 
 	self:Extinguish()
 
@@ -224,19 +224,19 @@ function ENT:Explode()
 
 	if (self.InvisibleAtZero) then
 		self:SetCollisionGroup(COLLISION_GROUP_DEBRIS)
-		self:SetNoDraw( true )
+		self:SetNoDraw(true)
 		self:SetColor(Color(255, 255, 255, 0))
 	end
 
-	if ( self.Damage > 0 ) then
-		util.BlastDamage( self, ply, self:GetPos(), self.Radius, self.Damage )
+	if (self.Damage > 0) then
+		util.BlastDamage(self, ply, self:GetPos(), self.Radius, self.Damage)
 	end
 
 	local effectdata = EffectData()
-	effectdata:SetOrigin( self:GetPos() )
-	util.Effect( "Explosion", effectdata, true, true )
+	effectdata:SetOrigin(self:GetPos())
+	util.Effect("Explosion", effectdata, true, true)
 
-	if ( self.Removeafter ) then
+	if (self.Removeafter) then
 		self:Remove()
 		return
 	end
@@ -254,22 +254,22 @@ end
 function ENT:ShowOutput()
 	local txt = ""
 	if (self.reloading and self.Delayreloadtime > 0) then
-		txt = "Rearming... "..self.count
+		txt = "Rearming... " .. self.count
 		if (self.ColorEffect and not self.InvisibleAtZero) then
 			local c = 255 * ((self.Delayreloadtime - self.count) / self.Delayreloadtime)
 			self:SetColor(Color(255, c, c, 255))
 		end
 		if (self.InvisibleAtZero) then
-			self:SetNoDraw( false )
+			self:SetNoDraw(false)
 			self:SetColor(Color(255, 255, 255, 255 * ((self.Delayreloadtime - self.count) / self.Delayreloadtime)))
 			self:SetRenderMode(RENDERMODE_TRANSALPHA)
 		end
 	elseif (self.exploding) then
-		txt = "Triggered... "..self.count
+		txt = "Triggered... " .. self.count
 	else
-		txt = self.NormInfo.."\nHealth: "..self:Health().."/"..self:GetMaxHealth()
+		txt = self.NormInfo .. "\nHealth: " .. self:Health() .. "/" .. self:GetMaxHealth()
 	end
 	self:SetOverlayText(txt)
 end
 
-duplicator.RegisterEntityClass( "gmod_wire_explosive", WireLib.MakeWireEnt, "Data", "key", "damage", "delaytime", "removeafter", "radius", "affectother", "notaffected", "delayreloadtime", "maxhealth", "bulletproof", "explosionproof", "fallproof", "explodeatzero", "resetatexplode", "fireeffect", "coloreffect", "invisibleatzero" )
+duplicator.RegisterEntityClass("gmod_wire_explosive", WireLib.MakeWireEnt, "Data", "key", "damage", "delaytime", "removeafter", "radius", "affectother", "notaffected", "delayreloadtime", "maxhealth", "bulletproof", "explosionproof", "fallproof", "explodeatzero", "resetatexplode", "fireeffect", "coloreffect", "invisibleatzero")

@@ -2,14 +2,14 @@
 ModelPlug = ModelPlug or {}
 local list_set = list.Set
 
-function ModelPlug.ListAddModels( listName, models, value )
+function ModelPlug.ListAddModels(listName, models, value)
 	value = value or {}
 	for k, v in ipairs(models) do
 		list_set(listName, v, value)
 	end
 end
 
-function ModelPlug.ListAddGenerics( listName, tbl )
+function ModelPlug.ListAddGenerics(listName, tbl)
 	for k, v in pairs(tbl) do
 		list_set(listName, k, v)
 	end

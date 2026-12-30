@@ -1,6 +1,6 @@
 -- Replicated from serverside, same function as the one below except this takes precedence
-local holoDisplayCVar = CreateConVar("wire_holograms_display_owners_maxdist", "-1", {FCVAR_REPLICATED})
-local holoDisplayCVarCL = CreateClientConVar( "wire_holograms_display_owners_maxdist_cl" , "-1", true, false,
+local holoDisplayCVar = CreateConVar("wire_holograms_display_owners_maxdist", "-1", { FCVAR_REPLICATED })
+local holoDisplayCVarCL = CreateClientConVar("wire_holograms_display_owners_maxdist_cl", "-1", true, false,
 "The maximum distance that wire_holograms_display_owners will allow names to be seen. -1 for original function.", -1, 32768)
 
 local function WireHologramsShowOwners()
@@ -34,12 +34,12 @@ local function WireHologramsShowOwners()
 		entList = ents.FindByClass("gmod_wire_hologram")
 	end
 
-	local names = setmetatable({}, {__index = function(t, ply)
+	local names = setmetatable({}, { __index = function(t, ply)
 		local name = ply:IsValid() and ply:Nick() or "(disconnected)"
 		t[ply] = name
 
 		return name
-	end})
+	end })
 
 	surface.SetFont("DebugOverlay")
 

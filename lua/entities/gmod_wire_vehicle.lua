@@ -1,21 +1,21 @@
 AddCSLuaFile()
-DEFINE_BASECLASS( "base_wire_entity" )
-ENT.PrintName       = "Wire Vehicle Controller"
+DEFINE_BASECLASS("base_wire_entity")
+ENT.PrintName = "Wire Vehicle Controller"
 ENT.WireDebugName = "Vehicle Controller"
 
 if CLIENT then return end -- No more client
 
 function ENT:Initialize()
-	self:PhysicsInit( SOLID_VPHYSICS )
-	self:SetMoveType( MOVETYPE_VPHYSICS )
-	self:SetSolid( SOLID_VPHYSICS )
+	self:PhysicsInit(SOLID_VPHYSICS)
+	self:SetMoveType(MOVETYPE_VPHYSICS)
+	self:SetSolid(SOLID_VPHYSICS)
 
-	self.Inputs = Wire_CreateInputs( self, { "Throttle", "Steering", "Handbrake", "Engine", "Lock", "Vehicle [ENTITY]" } )
-	self.Outputs = Wire_CreateOutputs( self, { "Vehicle [ENTITY]" } )
+	self.Inputs = Wire_CreateInputs(self, { "Throttle", "Steering", "Handbrake", "Engine", "Lock", "Vehicle [ENTITY]" })
+	self.Outputs = Wire_CreateOutputs(self, { "Vehicle [ENTITY]" })
 end
 
-function ENT:LinkEnt( pod )
-	pod = WireLib.GetClosestRealVehicle(pod,self:GetPos(),self:GetPlayer())
+function ENT:LinkEnt(pod)
+	pod = WireLib.GetClosestRealVehicle(pod, self:GetPos(), self:GetPlayer())
 
 	if not IsValid(pod) or not pod:IsVehicle() then return false, "Must link to a vehicle" end
 
@@ -24,7 +24,7 @@ function ENT:LinkEnt( pod )
 	if not WireLib.CanTool(ply, pod, "wire_vehicle") then return false, "You do not have permission to access this vehicle" end
 
 	self.Vehicle = pod
-	WireLib.SendMarks(self, {pod})
+	WireLib.SendMarks(self, { pod })
 	WireLib.TriggerOutput(self, "Vehicle", pod)
 	return true
 end
@@ -45,20 +45,20 @@ function ENT:TriggerInput(iname, value)
 	elseif not IsValid(self.Vehicle) then
 		return
 	elseif (iname == "Handbrake") then
-		self.Vehicle:Fire("handbrake"..(value~=0 and "on" or "off"), 1, 0)
+		self.Vehicle:Fire("handbrake" .. (value ~= 0 and "on" or "off"), 1, 0)
 	elseif (iname == "Engine") then
-		self.Vehicle:Fire("turn"..(value~=0 and "on" or "off"), 1, 0)
-		if value~=0 then self.Vehicle:Fire("handbrakeoff", 1, 0) end
+		self.Vehicle:Fire("turn" .. (value ~= 0 and "on" or "off"), 1, 0)
+		if value ~= 0 then self.Vehicle:Fire("handbrakeoff", 1, 0) end
 	elseif (iname == "Lock") then
-		self.Vehicle:Fire((value~=0 and "" or "un").."lock", 1, 0)
+		self.Vehicle:Fire((value ~= 0 and "" or "un") .. "lock", 1, 0)
 	end
 end
 
 function ENT:Think()
 	if IsValid(self.Vehicle) then
-		local delta = CurTime()%1/1000 -- A miniscule constant change
-		if self.Steering then self.Vehicle:Fire("steer",   self.Steering+delta, 0) end
-		if self.Throttle then self.Vehicle:Fire("throttle",self.Throttle+delta, 0) end
+		local delta = CurTime() % 1 / 1000 -- A miniscule constant change
+		if self.Steering then self.Vehicle:Fire("steer", self.Steering + delta, 0) end
+		if self.Throttle then self.Vehicle:Fire("throttle", self.Throttle + delta, 0) end
 	end
 	self:NextThink(CurTime())
 	return true

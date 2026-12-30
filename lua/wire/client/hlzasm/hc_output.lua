@@ -34,7 +34,7 @@ function HCOMP:Resolve(block)
 			-- Write RM if more than 1 operand
 			if #block.Operands > 0 then self.WritePointer = self.WritePointer + 1 end
 			-- Write all segment prefixes and constant operands
-			for i=1,#block.Operands do
+			for i = 1, #block.Operands do
 				if block.Operands[i].Segment       then self.WritePointer = self.WritePointer + 1 end
 				if block.Operands[i].Constant      then self.WritePointer = self.WritePointer + 1 end
 				if block.Operands[i].MemoryPointer then self.WritePointer = self.WritePointer + 1 end
@@ -44,9 +44,9 @@ function HCOMP:Resolve(block)
 			self.WritePointer = self.WritePointer + 6
 		end
 		-- Preventive setting up __PTR__ as constant number (const = currentOpcodeOffset + currentOpcodeSize)
-		for i=1,#block.Operands do
+		for i = 1, #block.Operands do
 			if istable(block.Operands[i].Constant) then
-				for j=1, #block.Operands[i].Constant do
+				for j = 1, #block.Operands[i].Constant do
 					if (block.Operands[i].Constant[j].Data == "__PTR__") then
 							block.Operands[i].Constant[j].Data = self.WritePointer
 							block.Operands[i].Constant[j].Type = self.TOKEN.NUMBER
@@ -59,20 +59,20 @@ function HCOMP:Resolve(block)
 	-- Account for extra data in the block
 	if block.Data then
 		if self.Settings.SeparateDataSegment == true then
-			for index,value in ipairs(block.Data) do
-				if isnumber(value)then -- Data is a number
+			for index, value in ipairs(block.Data) do
+				if isnumber(value) then -- Data is a number
 					self.DataPointer = self.DataPointer + 1
-				elseif istable(value)then -- Data is a constant expression
+				elseif istable(value) then -- Data is a constant expression
 					self.WritePointer = self.DataPointer + 1
 				else -- Data is a string
 					self.DataPointer = self.DataPointer + #value
 				end
 			end
 		else
-			for index,value in ipairs(block.Data) do
-				if isnumber(value)then -- Data is a number
+			for index, value in ipairs(block.Data) do
+				if isnumber(value) then -- Data is a number
 					self.WritePointer = self.WritePointer + 1
-				elseif istable(value)then -- Data is a constant expression
+				elseif istable(value) then -- Data is a constant expression
 					self.WritePointer = self.WritePointer + 1
 				else -- Data is a string
 					self.WritePointer = self.WritePointer + #value
@@ -102,7 +102,7 @@ function HCOMP:Resolve(block)
 
 	-- Output the block if required
 	if self.Settings.OutputResolveListing then
-		self:PrintBlock(block,"rlist")
+		self:PrintBlock(block, "rlist")
 	end
 	-- Output the block as library if required
 	if self.Settings.GenerateLibrary then
@@ -120,29 +120,29 @@ function HCOMP:OutputLibrary(block)
 	-- Write label
 	if block.Label then
 		if self.DBString then
-			self:PrintLine("lib",self.DBString)
+			self:PrintLine("lib", self.DBString)
 			self.DBString = nil
 		end
 		if not self.LabelLookup[block.Label.Name] then
-			self.LabelLookup[block.Label.Name] = "_"..self.LabelLookupCounter
+			self.LabelLookup[block.Label.Name] = "_" .. self.LabelLookupCounter
 			self.LabelLookupCounter = self.LabelLookupCounter + 1
 		end
-		self:PrintLine("lib",self.LabelLookup[block.Label.Name]..":")
+		self:PrintLine("lib", self.LabelLookup[block.Label.Name] .. ":")
 	end
 
 	-- Resolve constant values in the block
 	if block.Opcode then
-		for i=1,#block.Operands do
+		for i = 1, #block.Operands do
 			if block.Operands[i].Constant and (not tonumber(block.Operands[i].Constant)) then
 				if block.PointerOffset ~= 0
-				then block.Operands[i].Constant = self:PrintTokens(block.Operands[i].Constant).."+"..block.PointerOffset
+				then block.Operands[i].Constant = self:PrintTokens(block.Operands[i].Constant) .. "+" .. block.PointerOffset
 				else block.Operands[i].Constant = self:PrintTokens(block.Operands[i].Constant)
 				end
 			end
 
 			if block.Operands[i].MemoryPointer and (not tonumber(block.Operands[i].MemoryPointer)) then
 				if block.PointerOffset ~= 0
-				then block.Operands[i].MemoryPointer = self:PrintTokens(block.Operands[i].MemoryPointer).."+"..block.PointerOffset
+				then block.Operands[i].MemoryPointer = self:PrintTokens(block.Operands[i].MemoryPointer) .. "+" .. block.PointerOffset
 				else block.Operands[i].MemoryPointer = self:PrintTokens(block.Operands[i].MemoryPointer)
 				end
 			end
@@ -151,8 +151,8 @@ function HCOMP:OutputLibrary(block)
 
 	-- Resolve constant values in data
 	if block.Data then
-		for index,value in ipairs(block.Data) do
-			if istable(value)then -- Data is a constant expression
+		for index, value in ipairs(block.Data) do
+			if istable(value) then -- Data is a constant expression
 				block.Data[index] = self:PrintTokens(value)
 			end
 		end
@@ -160,15 +160,15 @@ function HCOMP:OutputLibrary(block)
 
 	-- Write binary code
 	local tempWriteByte = self.WriteByte
-	self.WriteByte = function(self,value,block)
+	self.WriteByte = function(self, value, block)
 		if not self.DBString then
-			self.DBString = "db "..value
+			self.DBString = "db " .. value
 		else
 			if #self.DBString > 40 then
-				self:PrintLine("lib",self.DBString)
-				self.DBString = "db "..value
+				self:PrintLine("lib", self.DBString)
+				self.DBString = "db " .. value
 			else
-				self.DBString = self.DBString..","..value
+				self.DBString = self.DBString .. "," .. value
 			end
 		end
 	end
@@ -189,22 +189,22 @@ function HCOMP:Output(block)
 	end
 	-- Resolve constant values in the block
 	if block.Opcode then
-		for i=1,#block.Operands do
+		for i = 1, #block.Operands do
 			if block.Operands[i].Constant and (not tonumber(block.Operands[i].Constant)) then
 				-- Prepare expression to parse
 				self:RestoreParserState(block.Operands[i].Constant)
 				-- Try to parse the expression
-				local c,v = self:ConstantExpression(true)
+				local c, v = self:ConstantExpression(true)
 				if not c then
 					if (#block.Operands[i].Constant == 1) and
 						(block.Operands[i].Constant[1].Type == self.TOKEN.IDENT) then
-						self:Error("Undefined label or variable: "..block.Operands[i].Constant[1].Data,block)
+						self:Error("Undefined label or variable: " .. block.Operands[i].Constant[1].Data, block)
 					elseif (#block.Operands[i].Constant == 2) and
 						(block.Operands[i].Constant[1].Type == self.TOKEN.AND) and
 						(block.Operands[i].Constant[2].Type == self.TOKEN.IDENT) then
-						self:Error("Undefined function or array: "..block.Operands[i].Constant[2].Data,block)
+						self:Error("Undefined function or array: " .. block.Operands[i].Constant[2].Data, block)
 					else
-						self:Error("Must be constant expression: "..self:PrintTokens(block.Operands[i].Constant),block)
+						self:Error("Must be constant expression: " .. self:PrintTokens(block.Operands[i].Constant), block)
 					end
 				end
 				-- Set the result
@@ -218,17 +218,17 @@ function HCOMP:Output(block)
 				-- Prepare expression to parse
 				self:RestoreParserState(block.Operands[i].MemoryPointer)
 				-- Try to parse the expression
-				local c,v = self:ConstantExpression(true)
+				local c, v = self:ConstantExpression(true)
 				if not c then
 					if (#block.Operands[i].MemoryPointer == 1) and
 						(block.Operands[i].MemoryPointer[1].Type == self.TOKEN.IDENT) then
-						self:Error("Undefined label or variable: "..block.Operands[i].MemoryPointer[1].Data,block)
+						self:Error("Undefined label or variable: " .. block.Operands[i].MemoryPointer[1].Data, block)
 					elseif (#block.Operands[i].MemoryPointer == 2) and
 						(block.Operands[i].MemoryPointer[1].Type == self.TOKEN.AND) and
 						(block.Operands[i].MemoryPointer[2].Type == self.TOKEN.IDENT) then
-						self:Error("Undefined function or array: "..block.Operands[i].MemoryPointer[2].Data,block)
+						self:Error("Undefined function or array: " .. block.Operands[i].MemoryPointer[2].Data, block)
 					else
-						self:Error("Must be constant expression: "..self:PrintTokens(block.Operands[i].MemoryPointer),block)
+						self:Error("Must be constant expression: " .. self:PrintTokens(block.Operands[i].MemoryPointer), block)
 					end
 				end
 				-- Set the result
@@ -242,19 +242,19 @@ function HCOMP:Output(block)
 
 	-- Resolve constant values in data
 	if block.Data then
-		for index,value in ipairs(block.Data) do
-			if istable(value)then -- Data is a constant expression
+		for index, value in ipairs(block.Data) do
+			if istable(value) then -- Data is a constant expression
 				-- Prepare expression to parse
 				self:RestoreParserState(value)
 				-- Try to parse the expression
 				self.IgnoreStringInExpression = true
-				local c,v = self:ConstantExpression(true)
+				local c, v = self:ConstantExpression(true)
 				if not c then
 					if (#value == 1) and
 						(value[1].Type == self.TOKEN.IDENT) then
-						self:Error("Undefined label or variable: "..value[1].Data,block)
+						self:Error("Undefined label or variable: " .. value[1].Data, block)
 					else
-						self:Error("Must be constant expression: "..self:PrintTokens(value),block)
+						self:Error("Must be constant expression: " .. self:PrintTokens(value), block)
 					end
 				end
 				self.IgnoreStringInExpression = false
@@ -267,7 +267,7 @@ function HCOMP:Output(block)
 
 	-- Output the block
 	if self.Settings.OutputFinalListing then
-		self:PrintBlock(block,"flist")
+		self:PrintBlock(block, "flist")
 	end
 	self:WriteBlock(block)
 end
@@ -294,8 +294,8 @@ RegisterName[20] = "GS"
 RegisterName[21] = "FS"
 RegisterName[22] = "KS"
 RegisterName[23] = "LS"
-for port=0,1023 do RegisterName[1024+port] = "port"..port end
-for reg=0,31 do RegisterName[96+reg] = "R"..reg end
+for port = 0, 1023 do RegisterName[1024 + port] = "port" .. port end
+for reg = 0, 31 do RegisterName[96 + reg] = "R" .. reg end
 HCOMP.RegisterName = RegisterName
 
 local SegmentRegisterName = {}
@@ -315,37 +315,37 @@ SegmentRegisterName[13] = "ESI"
 SegmentRegisterName[14] = "EDI"
 SegmentRegisterName[15] = "ESP"
 SegmentRegisterName[16] = "EBP"
-for reg=0,31 do SegmentRegisterName[17+reg] = "R"..reg end
+for reg = 0, 31 do SegmentRegisterName[17 + reg] = "R" .. reg end
 HCOMP.SegmentRegisterName = RegisterName
 
 
 
 --------------------------------------------------------------------------------
 -- Print a block in a readable format
-function HCOMP:PrintBlock(block,file,isLibrary)
+function HCOMP:PrintBlock(block, file, isLibrary)
 	-- Print corresponding label
 	if block.Label then
 		if (self.Settings.OutputLabelsInListing == true) or (isLibrary) then
-			self:PrintLine(file,block.Label.Name..":")-- /".."/ offset "..block.Label.Value)
+			self:PrintLine(file, block.Label.Name .. ":")-- /".."/ offset "..block.Label.Value)
 		end
 	end
 
 	-- Print a comment
 	if block.Comment and (not isLibrary) then
-		self:PrintLine(file,"/".."/ "..block.Comment)
+		self:PrintLine(file, "/" .. "/ " .. block.Comment)
 	end
 
 	-- Print the opcode
 	if block.Opcode then -- instruction
 		local printText = ""
 		if (self.Settings.OutputOffsetsInListing == true) and (not isLibrary) then
-			printText = printText .. string.format("%6d ",block.Offset)
+			printText = printText .. string.format("%6d ", block.Offset)
 		else
 			printText = printText .. "   "
 		end
 		printText = printText .. block.Opcode .. " "
 
-		for i=1,#block.Operands do
+		for i = 1, #block.Operands do
 			if block.Operands[i].Segment then
 				printText = printText .. (SegmentRegisterName[block.Operands[i].Segment] or "???") .. ":"
 			end
@@ -396,25 +396,25 @@ function HCOMP:PrintBlock(block,file,isLibrary)
 				printText = printText .. (RegisterName[block.Operands[i].Register] or "???")
 			end
 
-			if i < #block.Operands then printText = printText.."," end
+			if i < #block.Operands then printText = printText .. "," end
 		end
 
-		self:PrintLine(file,printText)
+		self:PrintLine(file, printText)
 	end
 
 	-- Print the data
 	if block.Data then
 		local printText = ""
 		if (self.Settings.OutputOffsetsInListing == true) and (not isLibrary) then
-			printText = printText .. string.format("%6d db ",block.Offset)
+			printText = printText .. string.format("%6d db ", block.Offset)
 		else
 			printText = printText .. "   db "
 		end
 
-		for index,value in ipairs(block.Data) do
-			if isnumber(value)then -- Data is a number
+		for index, value in ipairs(block.Data) do
+			if isnumber(value) then -- Data is a number
 				printText = printText .. value
-			elseif istable(value)then -- Data is an expression
+			elseif istable(value) then -- Data is an expression
 				printText = printText .. self:PrintTokens(value)
 			else -- Data is a string
 				printText = printText .. "\"" .. value .. "\""
@@ -423,33 +423,33 @@ function HCOMP:PrintBlock(block,file,isLibrary)
 				printText = printText .. ","
 			end
 		end
-		self:PrintLine(file,printText)
+		self:PrintLine(file, printText)
 	end
 
 	-- Add zero padding
 	if block.ZeroPadding and (block.ZeroPadding > 0) then
 		if (self.Settings.OutputOffsetsInListing == true) and (not isLibrary) then
-			self:PrintLine(file,string.format("%6d alloc %d",block.Offset,block.ZeroPadding))
+			self:PrintLine(file, string.format("%6d alloc %d", block.Offset, block.ZeroPadding))
 		else
-			self:PrintLine(file,string.format("alloc %d",block.ZeroPadding))
+			self:PrintLine(file, string.format("alloc %d", block.ZeroPadding))
 		end
 	end
 
 	-- Parse marker commands
 	if block.SetWritePointer then
 		if (self.Settings.OutputOffsetsInListing == true) and (not isLibrary) then
-			self:PrintLine(file,string.format("%6d org %d",block.Offset,block.SetWritePointer))
+			self:PrintLine(file, string.format("%6d org %d", block.Offset, block.SetWritePointer))
 		else
-			self:PrintLine(file,string.format("org %d",block.SetWritePointer))
+			self:PrintLine(file, string.format("org %d", block.SetWritePointer))
 		end
 	end
 
 	-- Parse marker commands
 	if block.SetPointerOffset then
 		if (self.Settings.OutputOffsetsInListing == true) and (not isLibrary) then
-			self:PrintLine(file,string.format("%6d offset %d",block.Offset,block.SetPointerOffset))
+			self:PrintLine(file, string.format("%6d offset %d", block.Offset, block.SetPointerOffset))
 		else
-			self:PrintLine(file,string.format("offset %d",block.SetPointerOffset))
+			self:PrintLine(file, string.format("offset %d", block.SetPointerOffset))
 		end
 	end
 end
@@ -459,71 +459,71 @@ end
 
 --------------------------------------------------------------------------------
 -- Print a leaf in a readable format with specific nesting level
-function HCOMP:PrintLeaf(leaf,level)
+function HCOMP:PrintLeaf(leaf, level)
 	-- Generate string for padding
 	if not level then level = 0 end
-	local pad = string.rep("  ",level)
+	local pad = string.rep("  ", level)
 
 	if istable(leaf) then
 		if leaf.PreviousLeaf then
 --      self:PrintLine("ctree",pad.."previous leaf:")
-			self:PrintLeaf(leaf.PreviousLeaf,level)
+			self:PrintLeaf(leaf.PreviousLeaf, level)
 		end
 
 		if leaf.Opcode then
 			if leaf.Opcode == "LABEL" then
-				self:PrintLine("ctree",pad..leaf.Label.Name..": ("..string.lower(leaf.Label.Type)..")")
+				self:PrintLine("ctree", pad .. leaf.Label.Name .. ": (" .. string.lower(leaf.Label.Type) .. ")")
 			elseif leaf.Opcode == "DATA" then
 				if leaf.Label then
-					self:PrintLine("ctree",pad..leaf.Label.Name..": ("..string.lower(leaf.Label.Type)..")")
+					self:PrintLine("ctree", pad .. leaf.Label.Name .. ": (" .. string.lower(leaf.Label.Type) .. ")")
 				end
-				self:PrintLine("ctree",pad.."  ["..(leaf.ZeroPadding or 0).." zero bytes, "..(#(leaf.Data or {})).." data bytes]")
+				self:PrintLine("ctree", pad .. "  [" .. (leaf.ZeroPadding or 0) .. " zero bytes, " .. (#(leaf.Data or {})) .. " data bytes]")
 			elseif leaf.Opcode == "MARKER" then
-				self:PrintLine("ctree",pad.."  [marker]")
+				self:PrintLine("ctree", pad .. "  [marker]")
 			else
-				self:PrintLine("ctree",pad..leaf.Opcode)
-				for i=1,#leaf.Operands do self:PrintLeaf(leaf.Operands[i],level+1) end
+				self:PrintLine("ctree", pad .. leaf.Opcode)
+				for i = 1, #leaf.Operands do self:PrintLeaf(leaf.Operands[i], level + 1) end
 			end
 		else
 			if leaf.Constant then
 				if istable(leaf.Constant) then
-					self:PrintLine("ctree",pad..self:PrintTokens(leaf.Constant))
+					self:PrintLine("ctree", pad .. self:PrintTokens(leaf.Constant))
 				else
-					self:PrintLine("ctree",pad..leaf.Constant)
+					self:PrintLine("ctree", pad .. leaf.Constant)
 				end
 			elseif leaf.Memory then
-				self:PrintLine("ctree",pad.."#"..leaf.Memory.Name)
+				self:PrintLine("ctree", pad .. "#" .. leaf.Memory.Name)
 			elseif leaf.Register then
-				self:PrintLine("ctree",pad..RegisterName[leaf.Register])
+				self:PrintLine("ctree", pad .. RegisterName[leaf.Register])
 			elseif leaf.MemoryRegister then
-				self:PrintLine("ctree",pad.."#"..RegisterName[leaf.MemoryRegister])
+				self:PrintLine("ctree", pad .. "#" .. RegisterName[leaf.MemoryRegister])
 			elseif leaf.MemoryPointer then
 				if istable(leaf.MemoryPointer) then
 					if leaf.MemoryPointer.Opcode then
-						self:PrintLine("ctree",pad.."#[")
-						self:PrintLeaf(leaf.MemoryPointer,level+1)
-						self:PrintLine("ctree",pad.." ]")
+						self:PrintLine("ctree", pad .. "#[")
+						self:PrintLeaf(leaf.MemoryPointer, level + 1)
+						self:PrintLine("ctree", pad .. " ]")
 					else
-						self:PrintLine("ctree",pad.."#"..self:PrintTokens(leaf.MemoryPointer))
+						self:PrintLine("ctree", pad .. "#" .. self:PrintTokens(leaf.MemoryPointer))
 					end
 				else
-					self:PrintLine("ctree",pad.."#"..leaf.MemoryPointer)
+					self:PrintLine("ctree", pad .. "#" .. leaf.MemoryPointer)
 				end
 			elseif leaf.Stack then
 				if istable(leaf.Stack) then
-					self:PrintLine("ctree",pad.."stack[")
-					self:PrintLeaf(leaf.Stack,level+1)
-					self:PrintLine("ctree",pad.."     ]")
+					self:PrintLine("ctree", pad .. "stack[")
+					self:PrintLeaf(leaf.Stack, level + 1)
+					self:PrintLine("ctree", pad .. "     ]")
 				else
-					self:PrintLine("ctree",pad.."stack["..leaf.Stack.."]")
+					self:PrintLine("ctree", pad .. "stack[" .. leaf.Stack .. "]")
 				end
 			elseif leaf.PointerToLabel then
-				self:PrintLine("ctree",pad.."&"..leaf.PointerToLabel.Name)
+				self:PrintLine("ctree", pad .. "&" .. leaf.PointerToLabel.Name)
 			elseif leaf.TrigonometryHack then
-				self:PrintLine("ctree",pad.."(trigonometry hack)")
+				self:PrintLine("ctree", pad .. "(trigonometry hack)")
 			else
-				for k,v in pairs(leaf) do
-					print(k,v)
+				for k, v in pairs(leaf) do
+					print(k, v)
 				end
 				self:Error("Internal error 295")
 			end
@@ -538,7 +538,7 @@ end
 
 --------------------------------------------------------------------------------
 -- Generate RM for an operand
-function HCOMP:OperandRM(operand,block)
+function HCOMP:OperandRM(operand, block)
 	if operand.Constant then
 		if not operand.Segment then
 			operand.Value = operand.Constant
@@ -563,32 +563,32 @@ function HCOMP:OperandRM(operand,block)
 		return 25
 	elseif operand.Register then
 		if not operand.Segment then
-			if (operand.Register >=  1)   and (operand.Register <=  8)  then return operand.Register end
-			if (operand.Register >= 16)   and (operand.Register <= 23)  then return operand.Register-16+9 end
-			if (operand.Register >= 1024) and (operand.Register < 2048) then return operand.Register-1024+1000 end
-			if (operand.Register >=  96)  and (operand.Register <= 127) then return operand.Register-96+2048 end
+			if (operand.Register >= 1) and (operand.Register <= 8) then return operand.Register end
+			if (operand.Register >= 16) and (operand.Register <= 23) then return operand.Register - 16 + 9 end
+			if (operand.Register >= 1024) and (operand.Register < 2048) then return operand.Register - 1024 + 1000 end
+			if (operand.Register >= 96) and (operand.Register <= 127) then return operand.Register - 96 + 2048 end
 		else
-			if (operand.Register >=  1) and (operand.Register <=  8) then return operand.Register+26 end
+			if (operand.Register >= 1) and (operand.Register <= 8) then return operand.Register + 26 end
 			if (operand.Register >= 16) and (operand.Register <= 23) then
-				self:Error("Invalid instruction operand (cannot use segment prefix for segment register access)",block)
+				self:Error("Invalid instruction operand (cannot use segment prefix for segment register access)", block)
 			end
 			if (operand.Register >= 1024) and (operand.Register < 2048) then
-				self:Error("Invalid instruction operand (cannot use segment prefix for port access)",block)
+				self:Error("Invalid instruction operand (cannot use segment prefix for port access)", block)
 			end
-			if (operand.Register >=  96) and (operand.Register <= 127) then return operand.Register-96+2112 end
+			if (operand.Register >= 96) and (operand.Register <= 127) then return operand.Register - 96 + 2112 end
 		end
 	elseif operand.MemoryRegister then
-		if (operand.MemoryRegister >=  1) and (operand.MemoryRegister <=  8) then return operand.MemoryRegister+16 end
+		if (operand.MemoryRegister >= 1) and (operand.MemoryRegister <= 8) then return operand.MemoryRegister + 16 end
 		if (operand.MemoryRegister >= 16) and (operand.MemoryRegister <= 23) then
-			self:Error("Invalid instruction operand (cannot use segment register for memory access)",block)
+			self:Error("Invalid instruction operand (cannot use segment register for memory access)", block)
 		end
 		if (operand.MemoryRegister >= 1024) and (operand.MemoryRegister < 2048) then
-			self:Error("Invalid instruction operand (cannot use port for memory access)",block)
+			self:Error("Invalid instruction operand (cannot use port for memory access)", block)
 		end
-		if (operand.MemoryRegister >=  96) and (operand.MemoryRegister <= 127) then return operand.MemoryRegister-96+2080 end
+		if (operand.MemoryRegister >= 96) and (operand.MemoryRegister <= 127) then return operand.MemoryRegister - 96 + 2080 end
 	end
 
-	self:Error("Invalid instruction operand",block)
+	self:Error("Invalid instruction operand", block)
 end
 
 
@@ -600,18 +600,18 @@ function HCOMP:WriteBlock(block)
 	-- Write the opcode
 	if block.Opcode then
 		if not self.OpcodeNumber[block.Opcode] then
-			self:Error("Undefined opcode: "..block.Opcode,block)
+			self:Error("Undefined opcode: " .. block.Opcode, block)
 			return
 		end
-		local Opcode,RM = self.OpcodeNumber[block.Opcode],nil
+		local Opcode, RM = self.OpcodeNumber[block.Opcode], nil
 		local negativeOp = Opcode and Opcode < 0
 		if negativeOp then
-			Opcode = Opcode*-1
+			Opcode = Opcode * -1
 		end
 		-- Generate RM if more than 1 operand
 		if #block.Operands > 0 then
-			RM = self:OperandRM(block.Operands[1],block)
-			if #block.Operands > 1 then RM = RM + self:OperandRM(block.Operands[2],block)*10000 end
+			RM = self:OperandRM(block.Operands[1], block)
+			if #block.Operands > 1 then RM = RM + self:OperandRM(block.Operands[2], block) * 10000 end
 		end
 
 		-- Generate segment offset marker
@@ -620,42 +620,42 @@ function HCOMP:WriteBlock(block)
 
 		if not self.Settings.FixedSizeOutput then -- Variable-size instructions
 			-- Write opcode
-			self:WriteByte(Opcode,block,negativeOp)
+			self:WriteByte(Opcode, block, negativeOp)
 			-- Write RM
-			if RM then self:WriteByte(RM,block) end
+			if RM then self:WriteByte(RM, block) end
 
 			-- Write segment offsets
-			if (#block.Operands > 0) and (block.Operands[1].Segment) then self:WriteByte(block.Operands[1].Segment,block) end
-			if (#block.Operands > 1) and (block.Operands[2].Segment) then self:WriteByte(block.Operands[2].Segment,block) end
+			if (#block.Operands > 0) and (block.Operands[1].Segment) then self:WriteByte(block.Operands[1].Segment, block) end
+			if (#block.Operands > 1) and (block.Operands[2].Segment) then self:WriteByte(block.Operands[2].Segment, block) end
 
 			-- Write immediate bytes
-			if (#block.Operands > 0) and (block.Operands[1].Value) then self:WriteByte(block.Operands[1].Value,block) end
-			if (#block.Operands > 1) and (block.Operands[2].Value) then self:WriteByte(block.Operands[2].Value,block) end
+			if (#block.Operands > 0) and (block.Operands[1].Value) then self:WriteByte(block.Operands[1].Value, block) end
+			if (#block.Operands > 1) and (block.Operands[2].Value) then self:WriteByte(block.Operands[2].Value, block) end
 		else -- Fixed-size instructions
 			-- Write opcode
-			self:WriteByte(Opcode + 2000,block,negativeOp)
+			self:WriteByte(Opcode + 2000, block, negativeOp)
 
 			-- Write RM
-			self:WriteByte(RM or 0,block)
+			self:WriteByte(RM or 0, block)
 
 			-- Write segment offsets
-			if #block.Operands > 0 then self:WriteByte(block.Operands[1].Segment or -4,block) else self:WriteByte(-4,block) end
-			if #block.Operands > 1 then self:WriteByte(block.Operands[2].Segment or -4,block) else self:WriteByte(-4,block) end
+			if #block.Operands > 0 then self:WriteByte(block.Operands[1].Segment or -4, block) else self:WriteByte(-4, block) end
+			if #block.Operands > 1 then self:WriteByte(block.Operands[2].Segment or -4, block) else self:WriteByte(-4, block) end
 
 			-- Write immediate bytes
-			if #block.Operands > 0 then self:WriteByte(block.Operands[1].Value or 0,block) else self:WriteByte(0,block) end
-			if #block.Operands > 1 then self:WriteByte(block.Operands[2].Value or 0,block) else self:WriteByte(0,block) end
+			if #block.Operands > 0 then self:WriteByte(block.Operands[1].Value or 0, block) else self:WriteByte(0, block) end
+			if #block.Operands > 1 then self:WriteByte(block.Operands[2].Value or 0, block) else self:WriteByte(0, block) end
 		end
 	end
 
 	-- Write the data
 	if block.Data then
-		for index,value in ipairs(block.Data) do
+		for index, value in ipairs(block.Data) do
 			if isnumber(value) then -- Data is a number
-				self:WriteByte(value,block)
+				self:WriteByte(value, block)
 			else -- Data is a string
-				for charIdx=1,#value do
-					self:WriteByte(string.byte(value,charIdx),block)
+				for charIdx = 1, #value do
+					self:WriteByte(string.byte(value, charIdx), block)
 				end
 			end
 		end
@@ -663,7 +663,7 @@ function HCOMP:WriteBlock(block)
 
 	-- Write zero padding
 	if block.ZeroPadding then
-		for i=1,block.ZeroPadding do self:WriteByte(0,block) end
+		for i = 1, block.ZeroPadding do self:WriteByte(0, block) end
 	end
 
 	-- Set write pointer

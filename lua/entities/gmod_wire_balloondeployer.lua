@@ -87,7 +87,7 @@ function ENT:DeployBalloon()
 	balloon.Indestructible = not self.Popable
 
 	local hit_entity = self
-	local hit_pos  = self:LocalToWorld(Vector(0, 0, self:OBBMaxs().z))
+	local hit_pos = self:LocalToWorld(Vector(0, 0, self:OBBMaxs().z))
 
 	local trace = util.TraceLine({
 		start = hit_pos,

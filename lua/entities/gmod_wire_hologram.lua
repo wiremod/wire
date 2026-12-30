@@ -4,9 +4,9 @@ ENT.PrintName = "Wire Hologram"
 ENT.DisableDuplicator = true
 
 function ENT:SetupDataTables()
-	self:NetworkVar( "Entity", 0, "PlayerEnt" )
-	self:NetworkVar( "Bool", 0, "InvertModel" )
-	self:NetworkVar( "Bool", 1, "DisableShading" )
+	self:NetworkVar("Entity", 0, "PlayerEnt")
+	self:NetworkVar("Bool", 0, "InvertModel")
+	self:NetworkVar("Bool", 1, "DisableShading")
 end
 
 function ENT:GetPlayer()
@@ -35,7 +35,7 @@ if CLIENT then
 	local vis_buffer = {}
 	local player_color_buffer = {}
 
-	net.Receive( "holoQueueClear", function()
+	net.Receive("holoQueueClear", function()
 		local id = net.ReadUInt(16)
 
 		--Holo Clips
@@ -59,7 +59,7 @@ if CLIENT then
 		self.bone_scale = {}
 		self:DoScale()
 		self:GetPlayer() -- populate steamid
-		self.blocked = blocked[self.steamid]~=nil
+		self.blocked = blocked[self.steamid] ~= nil
 
 		self.clips = {}
 		self:DoClip()
@@ -259,18 +259,18 @@ if CLIENT then
 			self:SetModelScale((scale.x + scale.y + scale.z) / 3, 0)
 		end
 
-		if not table.IsEmpty( self.bone_scale ) then
+		if not table.IsEmpty(self.bone_scale) then
 			local count = self:GetBoneCount() or -1
 
 			for i = count, 0, -1 do
-				local bone_scale = self.bone_scale[i] or Vector(1,1,1)
+				local bone_scale = self.bone_scale[i] or Vector(1, 1, 1)
 				self:ManipulateBoneScale(i, bone_scale) -- Note: Using ManipulateBoneScale currently causes RenderBounds to be reset every frame!
 			end
 		end
 
 		local propmax = self:OBBMaxs()
 		local propmin = self:OBBMins()
-		self:SetRenderBounds(Vector(scale.x * propmin.x, scale.y * propmin.y, scale.z * propmin.z),Vector(scale.x * propmax.x, scale.y * propmax.y, scale.z * propmax.z))
+		self:SetRenderBounds(Vector(scale.x * propmin.x, scale.y * propmin.y, scale.z * propmin.z), Vector(scale.x * propmax.x, scale.y * propmax.y, scale.z * propmax.z))
 	end
 
 	net.Receive("wire_holograms_set_scale", function(netlen)
@@ -376,7 +376,7 @@ if CLIENT then
 		function(cmd)
 			local help = {}
 			for _, ply in player.Iterator() do
-				table.insert(help, cmd.." \""..ply:SteamID().."\" // "..ply:Name())
+				table.insert(help, cmd .. " \"" .. ply:SteamID() .. "\" // " .. ply:Name())
 			end
 			return help
 		end)
@@ -401,7 +401,7 @@ if CLIENT then
 			for steamid in pairs(blocked) do
 				local ply = player.GetBySteamID(steamid)
 				local name = ply and ply:GetName() or "(disconnected)"
-				table.insert(help, cmd.." \""..steamid.."\" // "..name)
+				table.insert(help, cmd .. " \"" .. steamid .. "\" // " .. name)
 			end
 			return help
 		end)
@@ -421,12 +421,12 @@ if CLIENT then
 end
 
 -- Server
-util.AddNetworkString( "holoQueueClear" )
+util.AddNetworkString("holoQueueClear")
 
 function ENT:OnRemove()
 	-- Let all clients know this holo was removed, incase it was in a different PVS from them since creation
-	net.Start( "holoQueueClear" )
-		net.WriteUInt( self:EntIndex(), 16 )
+	net.Start("holoQueueClear")
+		net.WriteUInt(self:EntIndex(), 16)
 	net.Broadcast()
 end
 

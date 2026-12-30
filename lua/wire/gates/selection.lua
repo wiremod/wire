@@ -10,14 +10,14 @@ GateActions["min"] = {
 	inputs = { "A", "B", "C", "D", "E", "F", "G", "H" },
 	compact_inputs = 2,
 	output = function(gate, ...)
-		return math.min(unpack({...}))
+		return math.min(unpack({ ... }))
 	end,
 	label = function(Out, ...)
 		local txt = "min("
-		for k,v in ipairs({...}) do
-			if (v) then txt = txt..v..", " end
+		for k, v in ipairs({ ... }) do
+			if (v) then txt = txt .. v .. ", " end
 		end
-		return string.sub(txt, 1, -3)..") = "..Out
+		return string.sub(txt, 1, -3) .. ") = " .. Out
 	end
 }
 
@@ -27,14 +27,14 @@ GateActions["max"] = {
 	inputs = { "A", "B", "C", "D", "E", "F", "G", "H" },
 	compact_inputs = 2,
 	output = function(gate, ...)
-		return math.max(unpack({...}))
+		return math.max(unpack({ ... }))
 	end,
 	label = function(Out, ...)
 		local txt = "max("
-		for k,v in ipairs({...}) do
-			if (v) then txt = txt..v..", " end
+		for k, v in ipairs({ ... }) do
+			if (v) then txt = txt .. v .. ", " end
 		end
-		return string.sub(txt, 1, -3)..") = "..Out
+		return string.sub(txt, 1, -3) .. ") = " .. Out
 	end
 }
 
@@ -58,7 +58,7 @@ GateActions["minmax"] = {
 			Min = Max
 			Max = temp
 		end
-		return "Min: "..Min.."  Max: "..Max.."  Value: "..Value.." = "..Out
+		return "Min: " .. Min .. "  Max: " .. Max .. "  Value: " .. Value .. " = " .. Out
 	end
 }
 
@@ -70,7 +70,7 @@ GateActions["if"] = {
 		return C
 	end,
 	label = function(Out, A, B, C)
-		return "if "..A.." then "..B.." else "..C.." = "..Out
+		return "if " .. A .. " then " .. B .. " else " .. C .. " = " .. Out
 	end
 }
 
@@ -80,13 +80,13 @@ GateActions["select"] = {
 	output = function(gate, Choice, ...)
 		local idx = math.floor(Choice)
 		if (idx > 0) and (idx <= 8) then
-			return ({...})[idx]
+			return ({ ... })[idx]
 		end
 
 		return 0
 	end,
 	label = function(Out, Choice)
-		return "Select Choice:"..Choice.." Out:"..Out
+		return "Select Choice:" .. Choice .. " Out:" .. Out
 	end
 }
 
@@ -106,22 +106,22 @@ GateActions["router"] = {
 		return unpack(result)
 	end,
 	label = function(Out, Path, Data)
-		return "Router Path:"..Path.." Data:"..Data
+		return "Router Path:" .. Path .. " Data:" .. Data
 	end
 }
 
 local SegmentInfo = {
 	None = { 0, 0, 0, 0, 0, 0, 0 },
-	[0]  = { 1, 1, 1, 1, 1, 1, 0 },
-	[1]  = { 0, 1, 1, 0, 0, 0, 0 },
-	[2]  = { 1, 1, 0, 1, 1, 0, 1 },
-	[3]  = { 1, 1, 1, 1, 0, 0, 1 },
-	[4]  = { 0, 1, 1, 0, 0, 1, 1 },
-	[5]  = { 1, 0, 1, 1, 0, 1, 1 },
-	[6]  = { 1, 0, 1, 1, 1, 1, 1 },
-	[7]  = { 1, 1, 1, 0, 0, 0, 0 },
-	[8]  = { 1, 1, 1, 1, 1, 1, 1 },
-	[9]  = { 1, 1, 1, 1, 0, 1, 1 },
+	[0] = { 1, 1, 1, 1, 1, 1, 0 },
+	[1] = { 0, 1, 1, 0, 0, 0, 0 },
+	[2] = { 1, 1, 0, 1, 1, 0, 1 },
+	[3] = { 1, 1, 1, 1, 0, 0, 1 },
+	[4] = { 0, 1, 1, 0, 0, 1, 1 },
+	[5] = { 1, 0, 1, 1, 0, 1, 1 },
+	[6] = { 1, 0, 1, 1, 1, 1, 1 },
+	[7] = { 1, 1, 1, 0, 0, 0, 0 },
+	[8] = { 1, 1, 1, 1, 1, 1, 1 },
+	[9] = { 1, 1, 1, 1, 0, 1, 1 },
 }
 
 GateActions["7seg"] = {
@@ -145,9 +145,9 @@ GateActions["timedec"] = {
 	name = "Time/Date decoder",
 	description = "Converts a Time in seconds and a Date in years a human-readable format.",
 	inputs = { "Time", "Date" },
-	outputs = { "Hours","Minutes","Seconds","Year","Day" },
+	outputs = { "Hours", "Minutes", "Seconds", "Year", "Day" },
 	output = function(gate, Time, Date)
-		return math.floor(Time / 3600),math.floor(Time / 60) % 60,math.floor(Time) % 60,math.floor(Date / 366),math.floor(Date) % 366
+		return math.floor(Time / 3600), math.floor(Time / 60) % 60, math.floor(Time) % 60, math.floor(Date / 366), math.floor(Date) % 366
 	end,
 	label = function(Out, A)
 		return "Date decoder"

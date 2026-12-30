@@ -17,9 +17,9 @@ Obj.directionality = 0
 function Obj:Draw(egp)
 	local objectPosition
 	if self.parententity and self.parententity:IsValid() then
-		objectPosition = self.parententity:LocalToWorld(Vector(self.target_x,self.target_y,self.target_z))
+		objectPosition = self.parententity:LocalToWorld(Vector(self.target_x, self.target_y, self.target_z))
 	else
-		objectPosition = Vector(self.target_x,self.target_y,self.target_z)
+		objectPosition = Vector(self.target_x, self.target_y, self.target_z)
 	end
 
 	if egp.gmod_wire_egp_hud then
@@ -31,30 +31,30 @@ function Obj:Draw(egp)
 
 	local eyePosition = EyePos()
 
-	local direction = objectPosition-eyePosition
+	local direction = objectPosition - eyePosition
 
 	local ratioX, ratioY
 	if egp.gmod_wire_egp_emitter then
 		ratioX = 4
 		ratioY = 4
 		-- localise the positions
-		eyePosition = egp:WorldToLocal(eyePosition) - Vector( -64, 0, 135 )
+		eyePosition = egp:WorldToLocal(eyePosition) - Vector(-64, 0, 135)
 		direction = egp:WorldToLocal(direction + egp:GetPos())
 	elseif egp.gmod_wire_egp then
-		local monitor = WireGPU_Monitors[ egp:GetModel() ]
+		local monitor = WireGPU_Monitors[egp:GetModel()]
 		if not monitor then self.x = math.huge self.y = math.huge return end
-		local Ang = egp:LocalToWorldAngles( monitor.rot )
-		local Pos = egp:LocalToWorld( monitor.offset )
+		local Ang = egp:LocalToWorldAngles(monitor.rot)
+		local Pos = egp:LocalToWorld(monitor.offset)
 
 		ratioY = 1 / monitor.RS
 		ratioX = monitor.RatioX * ratioY
 
 		eyePosition = WorldToLocal(eyePosition, Angle(), Pos, Ang)
-		eyePosition:Rotate(Angle(0,0,90))
-		eyePosition = eyePosition + Vector(256/ratioX, 0, -256/ratioY)
+		eyePosition:Rotate(Angle(0, 0, 90))
+		eyePosition = eyePosition + Vector(256 / ratioX, 0, -256 / ratioY)
 
 		direction = WorldToLocal(direction, Angle(), Vector(), Ang)
-		direction:Rotate(Angle(0,0,90))
+		direction:Rotate(Angle(0, 0, 90))
 	end
 
 	-- plane/ray intersection:
@@ -66,7 +66,7 @@ function Obj:Draw(egp)
 	]]
 
 	local fraction = -eyePosition.y / direction.y
-	local screenPosition = eyePosition+direction*fraction
+	local screenPosition = eyePosition + direction * fraction
 
 	if fraction < 0 then -- hide for fraction < 0
 		self.x = math.huge
@@ -85,12 +85,12 @@ function Obj:Draw(egp)
 end
 
 function Obj:Transmit()
-	net.WriteFloat( self.target_x )
-	net.WriteFloat( self.target_y )
-	net.WriteFloat( self.target_z )
-	net.WriteEntity( self.parententity )
+	net.WriteFloat(self.target_x)
+	net.WriteFloat(self.target_y)
+	net.WriteFloat(self.target_z)
+	net.WriteEntity(self.parententity)
 	net.WriteInt(self.angle * 64, 16)
-	net.WriteInt( self.directionality, 2 )
+	net.WriteInt(self.directionality, 2)
 end
 
 function Obj:Receive()
@@ -100,7 +100,7 @@ function Obj:Receive()
 	tbl.target_z = net.ReadFloat()
 	local parententity = net.ReadEntity()
 	if parententity and parententity:IsValid() then tbl.parententity = parententity end
-	tbl.angle = net.ReadInt(16)/64
+	tbl.angle = net.ReadInt(16) / 64
 	tbl.directionality = net.ReadInt(2)
 	return tbl
 end

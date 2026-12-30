@@ -146,10 +146,10 @@ end
 local EGPObject = {}
 EGPObject.__index = EGPObject
 function EGPObject:__tostring()
-	return "[EGPObject] ".. (self.Name or "NULL")
+	return "[EGPObject] " .. (self.Name or "NULL")
 end
 function EGPObject:__eq(a, b)
-	return  a and b and a.ID == b.ID
+	return a and b and a.ID == b.ID
 end
 function EGPObject:IsValid()
 	return self and self.ID ~= nil
@@ -434,12 +434,12 @@ EGP.Create = create
 EGP.HomeScreen = {}
 
 local mat
-if CLIENT then mat = Material else mat = function( str ) return str end end
+if CLIENT then mat = Material else mat = function(str) return str end end
 
 -- Create table
 local tbl = {
 	{ objects.Box, { x = 256, y = 256, h = 356, w = 356, material = mat("expression 2/cog"), r = 150, g = 34, b = 34, a = 255 } },
-	{ objects.Text, {x = 256, y = 256, text = "EGP 3", font = "WireGPU_ConsoleFont", valign = 1, halign = 1, size = 50, r = 135, g = 135, b = 135, a = 255 } }
+	{ objects.Text, { x = 256, y = 256, text = "EGP 3", font = "WireGPU_ConsoleFont", valign = 1, halign = 1, size = 50, r = 135, g = 135, b = 135, a = 255 } }
 }
 
 --[[ Old homescreen (EGP v2 home screen design contest winner)

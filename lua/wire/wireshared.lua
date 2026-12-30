@@ -22,7 +22,7 @@ local hook = hook
 -- Returns a noniterable version of tbl. So indexing still works, but pairs(tbl) won't find anything
 -- Useful for hiding entity lookup tables, since Garrydupe uses util.TableToJSON, which crashes on tables with entity keys
 function table.MakeNonIterable(tbl) -- luacheck: ignore
-	return setmetatable({}, { __index = tbl, __setindex = tbl})
+	return setmetatable({}, { __index = tbl, __setindex = tbl })
 end
 
 -- Compacts an array by rejecting entries according to cb.
@@ -55,18 +55,18 @@ function table.RemoveFastByValue(tbl, value)
 	end
 end
 
-function string.GetNormalizedFilepath( path ) -- luacheck: ignore
+function string.GetNormalizedFilepath(path) -- luacheck: ignore
 	local null = string.find(path, "\x00", 1, true)
-	if null then path = string.sub(path, 1, null-1) end
+	if null then path = string.sub(path, 1, null - 1) end
 
-	local tbl = string.Explode( "[/\\]+", path, true )
+	local tbl = string.Explode("[/\\]+", path, true)
 	local i = 1
 	while i <= #tbl do
-		if tbl[i] == "." or tbl[i]=="" then
+		if tbl[i] == "." or tbl[i] == "" then
 			table.remove(tbl, i)
 		elseif tbl[i] == ".." then
 			table.remove(tbl, i)
-			if i>1 then
+			if i > 1 then
 				i = i - 1
 				table.remove(tbl, i)
 			end
@@ -149,38 +149,38 @@ end
 -- criterion is optional and should be a function(a,b) returning whether a is less than b. (same as table.sort's criterions)
 function pairs_sortkeys(tbl, criterion)
 	local tmp = {}
-	for k, _ in pairs(tbl) do table.insert(tmp,k) end
+	for k, _ in pairs(tbl) do table.insert(tmp, k) end
 	table.sort(tmp, criterion)
 
 	local iter, state, index, k = ipairs(tmp)
 	return function()
-		index,k = iter(state, index)
+		index, k = iter(state, index)
 		if index == nil then return nil end
-		return k,tbl[k]
+		return k, tbl[k]
 	end
 end
 
 -- sorts by values
 function pairs_sortvalues(tbl, criterion)
 	local crit = criterion and
-		function(a,b)
-			return criterion(tbl[a],tbl[b])
+		function(a, b)
+			return criterion(tbl[a], tbl[b])
 		end
 	or
-		function(a,b)
+		function(a, b)
 			return tbl[a] < tbl[b]
 		end
 
 	local tmp = {}
 	tbl = tbl or {}
-	for k, _ in pairs(tbl) do table.insert(tmp,k) end
+	for k, _ in pairs(tbl) do table.insert(tmp, k) end
 	table.sort(tmp, crit)
 
 	local iter, state, index, k = ipairs(tmp)
 	return function()
-		index,k = iter(state, index)
+		index, k = iter(state, index)
 		if index == nil then return nil end
-		return k,tbl[k]
+		return k, tbl[k]
 	end
 end
 
@@ -199,9 +199,9 @@ function ipairs_map(tbl, mapfunction)
 	local iter, state, k = ipairs(tbl)
 	return function(state, k)
 		local v
-		k,v = iter(state, k)
+		k, v = iter(state, k)
 		if k == nil then return nil end
-		return k,mapfunction(v)
+		return k, mapfunction(v)
 	end, state, k
 end
 
@@ -210,9 +210,9 @@ function pairs_map(tbl, mapfunction)
 	local iter, state, k = pairs(tbl)
 	return function(state, k)
 		local v
-		k,v = iter(state, k)
+		k, v = iter(state, k)
 		if k == nil then return nil end
-		return k,mapfunction(v)
+		return k, mapfunction(v)
 	end, state, k
 end
 
@@ -252,20 +252,20 @@ do -- containers
 		end
 
 		function autocleanup:__index(index)
-			local data  = rawget(self, "data")
+			local data = rawget(self, "data")
 
 			local element = data[index]
 			if element then return element end
 
 			local depth = rawget(self, "depth")
 			if depth == 0 then return nil end
-			element = new(autocleanup, depth-1, self, index)
+			element = new(autocleanup, depth - 1, self, index)
 
 			return element
 		end
 
 		function autocleanup:__newindex(index, value)
-			local data   = rawget(self, "data")
+			local data = rawget(self, "data")
 			local parent = rawget(self, "parent")
 			local parentindex = rawget(self, "parentindex")
 
@@ -307,12 +307,12 @@ do
 
 	if CLIENT then
 		local sounds = {
-			[NOTIFYSOUND_DRIP1   ] = "ambient/water/drip1.wav",
-			[NOTIFYSOUND_DRIP2   ] = "ambient/water/drip2.wav",
-			[NOTIFYSOUND_DRIP3   ] = "ambient/water/drip3.wav",
-			[NOTIFYSOUND_DRIP4   ] = "ambient/water/drip4.wav",
-			[NOTIFYSOUND_DRIP5   ] = "ambient/water/drip4.wav", -- Non-existent sound, left for compatibility
-			[NOTIFYSOUND_ERROR1  ] = "buttons/button10.wav",
+			[NOTIFYSOUND_DRIP1] = "ambient/water/drip1.wav",
+			[NOTIFYSOUND_DRIP2] = "ambient/water/drip2.wav",
+			[NOTIFYSOUND_DRIP3] = "ambient/water/drip3.wav",
+			[NOTIFYSOUND_DRIP4] = "ambient/water/drip4.wav",
+			[NOTIFYSOUND_DRIP5] = "ambient/water/drip4.wav", -- Non-existent sound, left for compatibility
+			[NOTIFYSOUND_ERROR1] = "buttons/button10.wav",
 			[NOTIFYSOUND_CONFIRM1] = "buttons/button3.wav",
 			[NOTIFYSOUND_CONFIRM2] = "buttons/button14.wav",
 			[NOTIFYSOUND_CONFIRM3] = "buttons/button15.wav",
@@ -361,9 +361,9 @@ end -- wire_addnotify
 if CLIENT then
 	net.Receive("wire_clienterror", function(netlen)
 		local message = net.ReadString()
-		print("sv: "..message)
+		print("sv: " .. message)
 		local lines = string.Explode("\n", message)
-		for i,line in ipairs(lines) do
+		for i, line in ipairs(lines) do
 			if i == 1 then
 				WireLib.AddNotify(line, NOTIFY_ERROR, 7, NOTIFYSOUND_ERROR1)
 			else
@@ -390,9 +390,9 @@ local function PlyQueue()
 		__flushing = false,
 		__ack_timeout = 0,
 		add = function(self, item)
-			local n=#self+1
-			if n>queue_limit then return end
-			self[n]=item
+			local n = #self + 1
+			if n > queue_limit then return end
+			self[n] = item
 		end
 	}
 end
@@ -401,7 +401,7 @@ local net_Send = SERVER and net.Send or net.SendToServer
 WireLib.NetQueue = {
 	__index = {
 		add = SERVER and function(self, item, ply)
-			if ply==nil then
+			if ply == nil then
 				for _, ply in player.Iterator() do self.plyqueues[ply]:add(item) end
 			else
 				self.plyqueues[ply]:add(item)
@@ -424,11 +424,11 @@ WireLib.NetQueue = {
 			self.flushing = false
 		end,
 		flushQueue = function(self, ply, queue)
-			if queue[1]==nil then return end
+			if queue[1] == nil then return end
 			local t = CurTime()
-			if queue.__flushing and t<queue.__ack_timeout then return end
+			if queue.__flushing and t < queue.__ack_timeout then return end
 			queue.__flushing = true
-			queue.__ack_timeout = t+ack_timeout
+			queue.__ack_timeout = t + ack_timeout
 
 			net.Start(self.name)
 				local written = 0
@@ -439,19 +439,19 @@ WireLib.NetQueue = {
 				end
 				net.WriteUInt(0, 1)
 			net_Send(ply)
-			for i=1,#queue do queue[i]=queue[i+written] end
+			for i = 1, #queue do queue[i] = queue[i + written] end
 		end,
 		receive = function(self, ply)
-			if net.ReadUInt(1)==0 then -- An empty message indicates a receive Ack
+			if net.ReadUInt(1) == 0 then -- An empty message indicates a receive Ack
 				local plyqueue = self.plyqueues[ply]
 				plyqueue.__flushing = false
 				self:flushQueue(ply, plyqueue)
 			else
 				if self.receivecb then
-					for i=1, max_items_per_flush do
-						if net.BytesLeft()<=0 then break end
+					for i = 1, max_items_per_flush do
+						if net.BytesLeft() <= 0 then break end
 						self.receivecb()
-						if net.ReadUInt(1)==0 then break end
+						if net.ReadUInt(1) == 0 then break end
 					end
 				end
 				net.Start(self.name) net.WriteUInt(0, 1) net_Send(ply) -- Send an empty message to Ack
@@ -465,7 +465,7 @@ WireLib.NetQueue = {
 			name = name,
 			receivecb = receivecb,
 			flushing = false,
-			plyqueues = setmetatable({},{__index = function(t,k) local v=PlyQueue() t[k]=v return v end})
+			plyqueues = setmetatable({}, { __index = function(t, k) local v = PlyQueue() t[k] = v return v end })
 		}, t)
 
 		net.Receive(name, function(len, ply) queue:receive(ply or NULL) end)
@@ -629,8 +629,8 @@ else
 end
 
 local WirePortQueue = WireLib.NetQueue("wire_ports")
-local CMD_DELETE,CMD_PORT,CMD_LINK = 0,1,2
-local PORT_TYPE_INPUT,PORT_TYPE_OUTPUT = 0,1
+local CMD_DELETE, CMD_PORT, CMD_LINK = 0, 1, 2
+local PORT_TYPE_INPUT, PORT_TYPE_OUTPUT = 0, 1
 local entEntIndex = EntityMeta.EntIndex
 
 if SERVER then
@@ -639,9 +639,9 @@ if SERVER then
 	local ents_with_outputs = {}
 	--local IOlookup = { [INPUT] = ents_with_inputs, [OUTPUT] = ents_with_outputs }
 
-	timer.Create("Debugger.PoolTypeStrings",1,1,function()
+	timer.Create("Debugger.PoolTypeStrings", 1, 1, function()
 		if WireLib.Debugger and WireLib.Debugger.formatPort then
-			for typename,_ in pairs(WireLib.Debugger.formatPort) do util.AddNetworkString(typename) end -- Reduce bandwidth
+			for typename, _ in pairs(WireLib.Debugger.formatPort) do util.AddNetworkString(typename) end -- Reduce bandwidth
 		end
 	end)
 
@@ -680,7 +680,7 @@ if SERVER then
 				net.WriteString(Name)
 				net.WriteString(CurPort.Type)
 				net.WriteString(CurPort.Desc or "")
-				if porttype==PORT_TYPE_INPUT then
+				if porttype == PORT_TYPE_INPUT then
 					net.WriteBool(CurPort.SrcId and true or false)
 				end
 			end
@@ -717,7 +717,7 @@ if SERVER then
 
 		if inputs then
 			for Name, CurPort in pairs_sortvalues(inputs, WireLib.PortComparator) do
-				ent_input_array[#ent_input_array+1] = { Name, CurPort.Type, CurPort.Desc or "", CurPort.Num }
+				ent_input_array[#ent_input_array + 1] = { Name, CurPort.Type, CurPort.Desc or "", CurPort.Num }
 			end
 			SendPortInfo(WirePortQueue, eid, PORT_TYPE_INPUT, inputs)
 		end
@@ -732,7 +732,7 @@ if SERVER then
 
 		if outputs then
 			for Name, CurPort in pairs_sortvalues(outputs, WireLib.PortComparator) do
-				ent_output_array[#ent_output_array+1] = { Name, CurPort.Type, CurPort.Desc or "", CurPort.Num }
+				ent_output_array[#ent_output_array + 1] = { Name, CurPort.Type, CurPort.Desc or "", CurPort.Num }
 			end
 			SendPortInfo(WirePortQueue, eid, PORT_TYPE_OUTPUT, outputs)
 		end
@@ -772,7 +772,7 @@ elseif CLIENT then
 	function WirePortQueue.receivecb()
 		local cmd, eid = net.ReadUInt(2), net.ReadUInt(MAX_EDICT_BITS)
 		if cmd == CMD_DELETE then
-			if net.ReadUInt(1)==PORT_TYPE_INPUT then
+			if net.ReadUInt(1) == PORT_TYPE_INPUT then
 				-- print("Delete",eid,"input")
 				ents_with_inputs[eid] = nil
 			else
@@ -780,23 +780,23 @@ elseif CLIENT then
 				ents_with_outputs[eid] = nil
 			end
 		elseif cmd == CMD_PORT then
-			if net.ReadUInt(1)==PORT_TYPE_INPUT then
+			if net.ReadUInt(1) == PORT_TYPE_INPUT then
 				local entry = {}
-				for i=1, net.ReadUInt(8) do
-					entry[i] = {net.ReadString(), net.ReadString(), net.ReadString(), net.ReadBool()}
+				for i = 1, net.ReadUInt(8) do
+					entry[i] = { net.ReadString(), net.ReadString(), net.ReadString(), net.ReadBool() }
 					-- print("Port",eid,entry[i][1],entry[i][2],entry[i][3],entry[i][4])
 				end
-				ents_with_inputs[eid]=entry
+				ents_with_inputs[eid] = entry
 			else
 				local entry = {}
-				for i=1, net.ReadUInt(8) do
-					entry[i] = {net.ReadString(), net.ReadString(), net.ReadString()}
+				for i = 1, net.ReadUInt(8) do
+					entry[i] = { net.ReadString(), net.ReadString(), net.ReadString() }
 					-- print("Port",eid,entry[i][1],entry[i][2],entry[i][3])
 				end
-				ents_with_outputs[eid]=entry
+				ents_with_outputs[eid] = entry
 			end
 		elseif cmd == CMD_LINK then
-			for i=1, net.ReadUInt(8) do
+			for i = 1, net.ReadUInt(8) do
 				local num, state = net.ReadUInt(8), net.ReadBool()
 				-- print("Link",eid,num, state)
 				local entry = ents_with_inputs[eid]
@@ -828,7 +828,7 @@ end
 	Used by custom spawn menu search & gate tool search, for example
 	Credits go to: http://lua-users.org/lists/lua-l/2009-07/msg00461.html
 ]]
-function WireLib.levenshtein( s, t )
+function WireLib.levenshtein(s, t)
 	local d, sn, tn = {}, #s, #t
 	local byte, min = string.byte, math.min
 	for i = 0, sn do d[i * tn] = i end
@@ -836,7 +836,7 @@ function WireLib.levenshtein( s, t )
 	for i = 1, sn do
 		local si = byte(s, i)
 		for j = 1, tn do
-			d[i*tn+j] = min(d[(i-1)*tn+j]+1, d[i*tn+j-1]+1, d[(i-1)*tn+j-1]+(si == byte(t,j) and 0 or 1))
+			d[i * tn + j] = min(d[(i - 1) * tn + j] + 1, d[i * tn + j - 1] + 1, d[(i - 1) * tn + j - 1] + (si == byte(t, j) and 0 or 1))
 		end
 	end
 	return d[#d]
@@ -861,56 +861,56 @@ local numbers = {
 		short = "sep",
 		symbol = "Y",
 		prefix = "yotta",
-		zeroes = 10^24,
+		zeroes = 10 ^ 24,
 	},
 	{
 		name = "sextillion",
 		short = "sex",
 		symbol = "Z",
 		prefix = "zetta",
-		zeroes = 10^21,
+		zeroes = 10 ^ 21,
 	},
 	{
 		name = "quintillion",
 		short = "quint",
 		symbol = "E",
 		prefix = "exa",
-		zeroes = 10^18,
+		zeroes = 10 ^ 18,
 	},
 	{
 		name = "quadrillion",
 		short = "quad",
 		symbol = "P",
 		prefix = "peta",
-		zeroes = 10^15,
+		zeroes = 10 ^ 15,
 	},
 	{
 		name = "trillion",
 		short = "T",
 		symbol = "T",
 		prefix = "tera",
-		zeroes = 10^12,
+		zeroes = 10 ^ 12,
 	},
 	{
 		name = "billion",
 		short = "B",
 		symbol = "B",
 		prefix = "giga",
-		zeroes = 10^9,
+		zeroes = 10 ^ 9,
 	},
 	{
 		name = "million",
 		short = "M",
 		symbol = "M",
 		prefix = "mega",
-		zeroes = 10^6,
+		zeroes = 10 ^ 6,
 	},
 	{
 		name = "thousand",
 		short = "K",
 		symbol = "K",
 		prefix = "kilo",
-		zeroes = 10^3
+		zeroes = 10 ^ 3
 	}
 }
 
@@ -924,7 +924,7 @@ local one = {
 
 -- returns a table of tables that inherit from the above info
 local floor = math.floor
-function nicenumber.info( n, steps )
+function nicenumber.info(n, steps)
 	if not n or n < 0 then return {} end
 	if n > 10 ^ 300 then n = 10 ^ 300 end
 
@@ -943,7 +943,7 @@ function nicenumber.info( n, steps )
 			cursteps = cursteps + 1
 			if cursteps > steps then break end
 
-			t[#t+1] = setmetatable({value = nn},{__index = numbers[i]})
+			t[#t + 1] = setmetatable({ value = nn }, { __index = numbers[i] })
 
 			n = n % numbers[i].zeroes
 
@@ -952,7 +952,7 @@ function nicenumber.info( n, steps )
 	end
 
 	if n >= 0 and displayones then
-		t[#t+1] = setmetatable({value = n},{__index = one})
+		t[#t + 1] = setmetatable({ value = n }, { __index = one })
 	end
 
 	return t
@@ -962,32 +962,32 @@ local sub = string.sub
 
 -- returns string
 -- example 12B 34M
-function nicenumber.format( n, steps )
-	local t = nicenumber.info( n, steps )
+function nicenumber.format(n, steps)
+	local t = nicenumber.info(n, steps)
 
 	steps = steps or #numbers
 
 	local str = ""
-	for i=1,#t do
+	for i = 1, #t do
 		if i > steps then break end
 		str = str .. t[i].value .. t[i].symbol .. " "
 	end
 
-	return sub( str, 1, -2 ) -- remove trailing space
+	return sub(str, 1, -2) -- remove trailing space
 end
 
 -- returns string with decimals
 -- example 12.34B
 local round = math.Round
-function nicenumber.formatDecimal( n, decimals )
-	local t = nicenumber.info( n, 1 )
+function nicenumber.formatDecimal(n, decimals)
+	local t = nicenumber.info(n, 1)
 
 	decimals = decimals or 2
 
 	local largest = t[1]
 	if largest then
 		n = n / largest.zeroes
-		return round( n, decimals ) .. largest.symbol
+		return round(n, decimals) .. largest.symbol
 	else
 		return "0"
 	end
@@ -1005,14 +1005,14 @@ local times = {
 	{ "m", 60 }, -- minutes
 	{ "s", 1 }, -- seconds
 }
-function nicenumber.nicetime( n )
-	n = math.abs( n )
+function nicenumber.nicetime(n)
+	n = math.abs(n)
 
 	if n == 0 then return "0s" end
 
 	local prev_name = ""
 	local prev_val = 0
-	for i=1,#times do
+	for i = 1, #times do
 		local name = times[i][1]
 		local num = times[i][2]
 
@@ -1106,21 +1106,21 @@ end
 -- 2*maxmass*maxvelocity should be enough impulse to do whatever you want.
 -- Timer resolves issue with table not existing until next tick on Linux
 local max_force, min_force
-hook.Add("InitPostEntity","WireForceLimit",function()
+hook.Add("InitPostEntity", "WireForceLimit", function()
 	timer.Simple(0, function()
-		max_force = 100000*physenv.GetPerformanceSettings().MaxVelocity
+		max_force = 100000 * physenv.GetPerformanceSettings().MaxVelocity
 		min_force = -max_force
 	end)
 end)
 
 -- Nan never equals itself, so if the value doesn't equal itself replace it with 0.
-function WireLib.clampForce( v )
+function WireLib.clampForce(v)
 	local x, y, z = v:Unpack()
 
 	return Vector(
-		clamp( x, min_force, max_force ),
-		clamp( y, min_force, max_force ),
-		clamp( z, min_force, max_force )
+		clamp(x, min_force, max_force),
+		clamp(y, min_force, max_force),
+		clamp(z, min_force, max_force)
 	)
 end
 
@@ -1154,14 +1154,14 @@ end
 -- Helper function for GetClosestRealVehicle
 -- we don't use constraint.GetAllConstrainedEntities here because it's far worse for performance
 local function getContraption(ent, already_checked, callback)
-	for _, con in pairs( ent.Constraints or {} ) do
+	for _, con in pairs(ent.Constraints or {}) do
 		if IsValid(con) then
-			for i=1, 6 do
+			for i = 1, 6 do
 				local e = con["Ent" .. i]
 				if e and not already_checked[e] then
 					already_checked[e] = true
 					callback(e)
-					getContraption(e,already_checked,callback)
+					getContraption(e, already_checked, callback)
 				end
 			end
 		end
@@ -1173,7 +1173,7 @@ end
 --  vehicle; the vehicle that the user would like to link a controller to
 --  position; the position to find the closest vehicle to. If unspecified, uses the vehicle's position
 --  notify_this_player; notifies this player if a different vehicle was selected. If unspecified, notifies no one.
-function WireLib.GetClosestRealVehicle(vehicle,position,notify_this_player)
+function WireLib.GetClosestRealVehicle(vehicle, position, notify_this_player)
 	if not IsValid(vehicle) then return vehicle end
 	if not position then position = vehicle:GetPos() end
 
@@ -1181,7 +1181,7 @@ function WireLib.GetClosestRealVehicle(vehicle,position,notify_this_player)
 	if IsValid(vehicle) and not IsRealVehicle(vehicle) then
 		local distance = math.huge
 
-		getContraption(vehicle,{[vehicle]=true},
+		getContraption(vehicle, { [vehicle] = true },
 			function(ent)
 				if IsRealVehicle(ent) then
 					local dist = position:DistToSqr(ent:GetPos())
@@ -1196,10 +1196,10 @@ function WireLib.GetClosestRealVehicle(vehicle,position,notify_this_player)
 		-- if vehicle is now a real vehicle, and we wanted to notify a player, do so now
 		if IsRealVehicle(vehicle) and IsValid(notify_this_player) and notify_this_player:IsPlayer() then
 			WireLib.AddNotify(notify_this_player,
-				"That wasn't a vehicle!\n"..
-				"The contraption has been scanned and this entity has instead been linked to the closest vehicle in this contraption.\n"..
+				"That wasn't a vehicle!\n" ..
+				"The contraption has been scanned and this entity has instead been linked to the closest vehicle in this contraption.\n" ..
 				"Hover your cursor over the controller to view the yellow line, which indicates the selected vehicle.",
-				NOTIFY_GENERIC,14,NOTIFYSOUND_DRIP1)
+				NOTIFY_GENERIC, 14, NOTIFYSOUND_DRIP1)
 		end
 	end
 
@@ -1208,7 +1208,7 @@ function WireLib.GetClosestRealVehicle(vehicle,position,notify_this_player)
 		WireLib.AddNotify(notify_this_player,
 			"The entity you linked to is not a 'real' vehicle, " ..
 			"and we were unable to find any 'real' vehicles attached to it. This controller might not work.",
-			NOTIFY_GENERIC,14,NOTIFYSOUND_DRIP1)
+			NOTIFY_GENERIC, 14, NOTIFYSOUND_DRIP1)
 	end
 
 	return vehicle
@@ -1313,7 +1313,7 @@ do
 end
 
 -- Generic clean-up system for tables with players as keys
-WireLib.PlayerTables = setmetatable({}, {__mode = "kv"})
+WireLib.PlayerTables = setmetatable({}, { __mode = "kv" })
 
 function WireLib.RegisterPlayerTable(tbl)
 	tbl = tbl or {}
@@ -1322,21 +1322,21 @@ function WireLib.RegisterPlayerTable(tbl)
 end
 
 hook.Add("PlayerDisconnected", "WireLib_PlayerDisconnect", function(ply)
-	for _,tbl in pairs(WireLib.PlayerTables) do
+	for _, tbl in pairs(WireLib.PlayerTables) do
 	tbl[ply] = nil
 	end
 end)
 
-local GetPos       = EntityMeta.GetPos
-local GetAngles    = EntityMeta.GetAngles
+local GetPos = EntityMeta.GetPos
+local GetAngles = EntityMeta.GetAngles
 
 function WireLib.GetComputeIfEntityTransformDirty(compute)
 	return setmetatable({}, {
-		__index=function(t,ent) local r={Vector(math.huge), Angle()} t[ent]=r return r end,
-		__call=function(t,ent)
+		__index = function(t, ent) local r = { Vector(math.huge), Angle() } t[ent] = r return r end,
+		__call = function(t, ent)
 			local data = t[ent]
 			local pos, ang = GetPos(ent), GetAngles(ent)
-			if pos~=data[1] or ang~=data[2] then
+			if pos ~= data[1] or ang ~= data[2] then
 				data[1] = pos
 				data[2] = ang
 				data[3] = compute(ent)
@@ -1383,7 +1383,7 @@ function WireLib.NotifyBuilder(msg, severity, color)
 end
 
 -- Worst case is about 200ms
-local regex_limits = {[0] = 50000000, 15000, 500, 150, 70, 40}
+local regex_limits = { [0] = 50000000, 15000, 500, 150, 70, 40 }
 
 function WireLib.CheckRegex(data, pattern, custom_limits)
 	local limits = custom_limits or regex_limits
@@ -1397,8 +1397,8 @@ function WireLib.CheckRegex(data, pattern, custom_limits)
 	-- Find extenders
 	local n = 0 for i in string.gmatch(stripped, "[%+%-%*]") do n = n + 1 end
 	local msg
-	if n<=#limits then
-		if #data*(#stripped + nrepl - n + nrepl2)>limits[n] then msg = n.." ext search length too long ("..limits[n].." max)" else return end
+	if n <= #limits then
+		if #data * (#stripped + nrepl - n + nrepl2) > limits[n] then msg = n .. " ext search length too long (" .. limits[n] .. " max)" else return end
 	else
 		msg = "too many extenders"
 	end

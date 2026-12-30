@@ -1,22 +1,22 @@
 AddCSLuaFile()
-DEFINE_BASECLASS( "base_wire_entity" )
-ENT.PrintName       = "Wire Holographic Emitter"
-ENT.WireDebugName	= "Holographic Emitter"
+DEFINE_BASECLASS("base_wire_entity")
+ENT.PrintName = "Wire Holographic Emitter"
+ENT.WireDebugName = "Holographic Emitter"
 
 if CLIENT then
-	local cvar = CreateClientConVar("cl_wire_holoemitter_maxfadetime",5,true,false) -- "cl_" in the cvar name isn't very neat... probably too late to change it now, though.
+	local cvar = CreateClientConVar("cl_wire_holoemitter_maxfadetime", 5, true, false) -- "cl_" in the cvar name isn't very neat... probably too late to change it now, though.
 	local keeplatest = CreateClientConVar("wire_holoemitter_keeplatestdot", "0", true, false)
 
 	-- Materials
-	local matbeam = Material( "tripmine_laser" )
-	local matpoint = Material( "sprites/gmdm_pickups/light" )
+	local matbeam = Material("tripmine_laser")
+	local matpoint = Material("sprites/gmdm_pickups/light")
 
 	function ENT:Initialize()
 		self.Points = {}
-		self.RBound = Vector(1024,1024,1024)
+		self.RBound = Vector(1024, 1024, 1024)
 	end
 
-	function ENT:AddPoint( Pos, Local, Color, DieTime, LineBeam, GroundBeam, Size )
+	function ENT:AddPoint(Pos, Local, Color, DieTime, LineBeam, GroundBeam, Size)
 		if Local ~= nil and Color ~= nil and DieTime ~= nil and LineBeam ~= nil and GroundBeam ~= nil and Size ~= nil then
 
 			local point = {}
@@ -32,7 +32,7 @@ if CLIENT then
 			end
 
 			point.SpawnTime = CurTime()
-			self.Points[#self.Points+1] = point
+			self.Points[#self.Points + 1] = point
 		end
 	end
 
@@ -41,15 +41,15 @@ if CLIENT then
 		if not IsValid(ent) or not ent.AddPoint then return end
 		local syncinterval = net.ReadFloat()
 		local count = net.ReadUInt(16)
-		for i=1, count do
+		for i = 1, count do
 			local pos = net.ReadVector()
 			local lcl = net.ReadBit() ~= 0
-			local color = Color(net.ReadUInt(8),net.ReadUInt(8),net.ReadUInt(8))
-			local dietime = net.ReadUInt(16)/100
+			local color = Color(net.ReadUInt(8), net.ReadUInt(8), net.ReadUInt(8))
+			local dietime = net.ReadUInt(16) / 100
 			local linebeam = net.ReadBit() ~= 0
 			local groundbeam = net.ReadBit() ~= 0
-			local size = net.ReadUInt(16)/100
-			timer.Simple(i/count*syncinterval,function()
+			local size = net.ReadUInt(16) / 100
+			timer.Simple(i / count * syncinterval, function()
 				if IsValid(ent) then
 					ent:AddPoint(pos, lcl, color, dietime, linebeam, groundbeam, size)
 				end
@@ -58,9 +58,9 @@ if CLIENT then
 	end)
 
 	function ENT:Think()
-		self:NextThink( CurTime() )
+		self:NextThink(CurTime())
 
-		if (self:GetNWBool( "Clear", false ) == true) then
+		if (self:GetNWBool("Clear", false) == true) then
 			self.Points = {}
 			return true
 		end
@@ -69,29 +69,29 @@ if CLIENT then
 
 		-- To make it visible across the entire map
 		local p = LocalPlayer():GetPos()
-		self:SetRenderBoundsWS( p - self.RBound, p + self.RBound )
+		self:SetRenderBoundsWS(p - self.RBound, p + self.RBound)
 
 		local cvarnum = cvar:GetFloat()
 
-		for k=#self.Points,1,-1 do
+		for k = #self.Points, 1, -1 do
 			local v = self.Points[k]
 
 			if k == #self.Points and keeplatest:GetBool() then continue end -- Check keep latest convar
 
 			if v.DieTime then
-				v.Color.a = 255-(CurTime()-v.SpawnTime)/(v.DieTime-v.SpawnTime)*255 -- Set alpha
+				v.Color.a = 255 - (CurTime() - v.SpawnTime) / (v.DieTime - v.SpawnTime) * 255 -- Set alpha
 
 				if v.DieTime < CurTime() then -- If the point's time has passed, remove it
-					table.remove( self.Points, k )
+					table.remove(self.Points, k)
 
-					if self.Points[k-1] then self.Points[k-1].LineBeam = false end -- Don't draw a line to this point anymore
+					if self.Points[k - 1] then self.Points[k - 1].LineBeam = false end -- Don't draw a line to this point anymore
 				end
 			end
 
 			if cvarnum ~= 0 and v.SpawnTime + cvarnum < CurTime() then -- If the clientside time limit is shorter than the DieTime
-				table.remove( self.Points, k )
+				table.remove(self.Points, k)
 
-				if self.Points[k-1] then self.Points[k-1].LineBeam = false end -- Don't draw a line to this point anymore
+				if self.Points[k - 1] then self.Points[k - 1].LineBeam = false end -- Don't draw a line to this point anymore
 			end
 		end
 
@@ -101,12 +101,12 @@ if CLIENT then
 	function ENT:Draw()
 		BaseClass.Draw(self)
 
-		local ent = self:GetNWEntity( "Link", false )
+		local ent = self:GetNWEntity("Link", false)
 		if not IsValid(ent) then ent = self end
 
 		local forcelocal = false
 		if ent:GetClass() == "gmod_wire_hologrid" then
-			local temp = ent:GetNWEntity( "reference", false )
+			local temp = ent:GetNWEntity("reference", false)
 			if IsValid(temp) then
 				ent = temp
 				forcelocal = true
@@ -117,34 +117,34 @@ if CLIENT then
 
 		local n = #self.Points
 
-		if (n == 0 or self:GetNWBool("Active",true) == false) then return end
+		if (n == 0 or self:GetNWBool("Active", true) == false) then return end
 
-		for k=1, n do
+		for k = 1, n do
 			local v = self.Points[k]
 			local Pos = v.Pos
 
 			if (v.Local or forcelocal) then
-				Pos = ent:LocalToWorld( Pos )
+				Pos = ent:LocalToWorld(Pos)
 			end
 
 			if (v.GroundBeam) then
-				render.SetMaterial( matbeam )
+				render.SetMaterial(matbeam)
 				render.DrawBeam(
 					selfpos,
 					Pos,
 					v.Size,
-					0,1,
+					0, 1,
 					v.Color
 				)
 			end
 
 			if (v.LineBeam and k < n) then
-				render.SetMaterial( matbeam )
+				render.SetMaterial(matbeam)
 
-				local NextPoint = self.Points[k+1]
+				local NextPoint = self.Points[k + 1]
 				local NextPos = NextPoint.Pos
 				if (NextPoint.Local or forcelocal) then
-					NextPos = ent:LocalToWorld( NextPos )
+					NextPos = ent:LocalToWorld(NextPos)
 				end
 
 				render.DrawBeam(
@@ -156,7 +156,7 @@ if CLIENT then
 				)
 			end
 
-			render.SetMaterial( matpoint )
+			render.SetMaterial(matpoint)
 			render.DrawSprite(
 				Pos,
 				v.Size, v.Size,
@@ -170,26 +170,26 @@ end
 
 -- Server
 
-local cvar = CreateConVar("wire_holoemitter_interval",0.3,{FCVAR_ARCHIVE,FCVAR_NOTIFY})
+local cvar = CreateConVar("wire_holoemitter_interval", 0.3, { FCVAR_ARCHIVE, FCVAR_NOTIFY })
 
 function ENT:Initialize()
-	self:PhysicsInit( SOLID_VPHYSICS )
-	self:SetMoveType( MOVETYPE_VPHYSICS )
-	self:SetSolid( SOLID_VPHYSICS )
-	self:DrawShadow( false )
-	self:AddEFlags( EFL_FORCE_CHECK_TRANSMIT )
+	self:PhysicsInit(SOLID_VPHYSICS)
+	self:SetMoveType(MOVETYPE_VPHYSICS)
+	self:SetSolid(SOLID_VPHYSICS)
+	self:DrawShadow(false)
+	self:AddEFlags(EFL_FORCE_CHECK_TRANSMIT)
 
-	self:SetNWBool( "Clear", false )
-	self:SetNWBool( "Active", true )
+	self:SetNWBool("Clear", false)
+	self:SetNWBool("Active", true)
 
 	self.bools = {}
 	self.bools.Local = true
 	self.bools.LineBeam = true
 	self.bools.GroundBeam = true
 
-	self.Inputs = WireLib.CreateInputs( self, {
+	self.Inputs = WireLib.CreateInputs(self, {
 		"Pos (The position of the point. Changing this value causes a new point to be added.) [VECTOR]",
-		"X (The X position of the point. Changing this value causes a new point to be added.\nIt's recommended to use the vector input, since that allows you to change all three coordinate values at once without creating a new point.)" ,
+		"X (The X position of the point. Changing this value causes a new point to be added.\nIt's recommended to use the vector input, since that allows you to change all three coordinate values at once without creating a new point.)",
 		"Y (The Y position of the point. Changing this value causes a new point to be added.\nIt's recommended to use the vector input, since that allows you to change all three coordinate values at once without creating a new point.)",
 		"Z (The Z position of the point. Changing this value causes a new point to be added.\nIt's recommended to use the vector input, since that allows you to change all three coordinate values at once without creating a new point.)",
 		"Local (If 1, position will be relative to the emitter.)",
@@ -201,27 +201,27 @@ function ENT:Initialize()
 		"Clear (Removes all points.)",
 		"Active"
 	})
-	self.Outputs = WireLib.CreateOutputs( self, { "Memory (Allows zGPU/zCPU to communicate with this device. Serves no other purpose.)" } ) -- Compatibility for older hispeed devices (such as gpu/cpu)
+	self.Outputs = WireLib.CreateOutputs(self, { "Memory (Allows zGPU/zCPU to communicate with this device. Serves no other purpose.)" }) -- Compatibility for older hispeed devices (such as gpu/cpu)
 
 	self.Points = {}
 
 	self.Data = {}
-	self.Data.Pos = Vector(0,0,0)
+	self.Data.Pos = Vector(0, 0, 0)
 	self.Data.Local = false
-	self.Data.Color = Vector(255,255,255)
+	self.Data.Color = Vector(255, 255, 255)
 	self.Data.FadeTime = 1
 	self.Data.LineBeam = false
 	self.Data.GroundBeam = false
 	self.Data.Size = 1
 
-	self:SetOverlayText( "Holo Emitter" )
+	self:SetOverlayText("Holo Emitter")
 end
 
 function ENT:AddPoint()
-	self.Points[#self.Points+1] = {
-		Pos = Vector(self.Data.Pos.x,self.Data.Pos.y,self.Data.Pos.z),
+	self.Points[#self.Points + 1] = {
+		Pos = Vector(self.Data.Pos.x, self.Data.Pos.y, self.Data.Pos.z),
 		Local = self.Data.Local,
-		Color = Vector(self.Data.Color.x,self.Data.Color.y,self.Data.Color.z),
+		Color = Vector(self.Data.Color.x, self.Data.Color.y, self.Data.Color.z),
 		FadeTime = self.Data.FadeTime,
 		LineBeam = self.Data.LineBeam,
 		GroundBeam = self.Data.GroundBeam,
@@ -229,7 +229,7 @@ function ENT:AddPoint()
 	}
 end
 
-function ENT:TriggerInput( name, value )
+function ENT:TriggerInput(name, value)
 	if (name == "X") then -- X
 		if (self.Data.Pos.x ~= value) then
 			self.Data.Pos.x = value
@@ -253,7 +253,7 @@ function ENT:TriggerInput( name, value )
 	else
 		-- Clear & Active
 		if (name == "Clear" or name == "Active") then
-			self:SetNWBool(name,value ~= 0)
+			self:SetNWBool(name, value ~= 0)
 		else
 			-- Other data
 			if (self.bools[name]) then value = value ~= 0 end
@@ -278,7 +278,7 @@ end
 -- 12 = Clear (removes all dots when = 1)
 -- 13 = Active
 
-function ENT:ReadCell( Address )
+function ENT:ReadCell(Address)
 	Address = math.floor(Address)
 	if (Address == 0) then
 		return 1
@@ -305,13 +305,13 @@ function ENT:ReadCell( Address )
 	elseif (Address == 11) then
 		return self.Data.Size
 	elseif (Address == 12) then
-		return self:GetNWBool("Clear",false) and 1 or 0
+		return self:GetNWBool("Clear", false) and 1 or 0
 	elseif (Address == 13) then
-		return self:GetNWBool("Active",true) and 1 or 0
+		return self:GetNWBool("Active", true) and 1 or 0
 	end
 end
 
-function ENT:WriteCell( Address, value )
+function ENT:WriteCell(Address, value)
 	Address = math.floor(Address)
 	if (Address == 0) then
 		self:AddPoint()
@@ -350,55 +350,55 @@ function ENT:WriteCell( Address, value )
 		self.Data.Size = value
 		return true
 	elseif (Address == 12) then
-		self:SetNWBool( "Clear", value ~= 0 )
+		self:SetNWBool("Clear", value ~= 0)
 		return true
 	elseif (Address == 13) then
-		self:SetNWBool( "Active", value ~= 0 )
+		self:SetNWBool("Active", value ~= 0)
 		return true
 	end
 	return false
 end
 
-function ENT:Link( ent )
+function ENT:Link(ent)
 	if IsValid(ent) and ent:GetClass() == "gmod_wire_hologrid" then -- Remove "Local" input if linking to a hologrid
-		WireLib.AdjustInputs( self, { "Pos [VECTOR]", "X" , "Y", "Z", "Color [VECTOR]", "FadeTime", "LineBeam", "GroundBeam", "Size", "Clear", "Active" } )
+		WireLib.AdjustInputs(self, { "Pos [VECTOR]", "X", "Y", "Z", "Color [VECTOR]", "FadeTime", "LineBeam", "GroundBeam", "Size", "Clear", "Active" })
 	else
-		local old = self:GetNWEntity( "Link" )
+		local old = self:GetNWEntity("Link")
 		if IsValid(old) and old:GetClass() == "gmod_wire_hologrid" then -- Put the "Local" input back
-			WireLib.AdjustInputs( self, { "Pos [VECTOR]", "X" , "Y", "Z", "Local", "Color [VECTOR]", "FadeTime", "LineBeam", "GroundBeam", "Size", "Clear", "Active" } )
+			WireLib.AdjustInputs(self, { "Pos [VECTOR]", "X", "Y", "Z", "Local", "Color [VECTOR]", "FadeTime", "LineBeam", "GroundBeam", "Size", "Clear", "Active" })
 		end
 	end
 
-	self:SetNWEntity( "Link", ent )
+	self:SetNWEntity("Link", ent)
 end
 
 function ENT:UnLink()
-	local old = self:GetNWEntity( "Link" )
+	local old = self:GetNWEntity("Link")
 	if IsValid(old) and old:GetClass() == "gmod_wire_hologrid" then -- Put the "Local" input back
-		WireLib.AdjustInputs( self, { "Pos [VECTOR]", "X" , "Y", "Z", "Local", "Color [VECTOR]", "FadeTime", "LineBeam", "GroundBeam", "Size", "Clear", "Active" } )
+		WireLib.AdjustInputs(self, { "Pos [VECTOR]", "X", "Y", "Z", "Local", "Color [VECTOR]", "FadeTime", "LineBeam", "GroundBeam", "Size", "Clear", "Active" })
 	end
 
-	self:SetNWEntity( "Link", NULL )
+	self:SetNWEntity("Link", NULL)
 end
 
 util.AddNetworkString("WireHoloEmitterData")
 function ENT:Think()
-	self:NextThink( CurTime() + cvar:GetFloat() )
+	self:NextThink(CurTime() + cvar:GetFloat())
 	if not next(self.Points) then return true end
 	net.Start("WireHoloEmitterData")
 		net.WriteEntity(self)
 		net.WriteFloat(cvar:GetFloat()) -- send sync interval
 		net.WriteUInt(#self.Points, 16) -- send nr of points
-		for _,v in pairs( self.Points ) do -- send each point
+		for _, v in pairs(self.Points) do -- send each point
 			net.WriteVector(v.Pos)
 			net.WriteBit(v.Local)
-			net.WriteUInt(v.Color.x,8)
-			net.WriteUInt(v.Color.y,8)
-			net.WriteUInt(v.Color.z,8)
-			net.WriteUInt(math.Clamp(v.FadeTime,0,100)*100,16)
+			net.WriteUInt(v.Color.x, 8)
+			net.WriteUInt(v.Color.y, 8)
+			net.WriteUInt(v.Color.z, 8)
+			net.WriteUInt(math.Clamp(v.FadeTime, 0, 100) * 100, 16)
 			net.WriteBit(v.LineBeam)
 			net.WriteBit(v.GroundBeam)
-			net.WriteUInt(math.Clamp(v.Size,0,100)*100, 16)
+			net.WriteUInt(math.Clamp(v.Size, 0, 100) * 100, 16)
 		end
 	net.Broadcast()
 
@@ -415,7 +415,7 @@ end
 function ENT:BuildDupeInfo()
 	local info = BaseClass.BuildDupeInfo(self) or {}
 
-	local link = self:GetNWEntity("Link",false)
+	local link = self:GetNWEntity("Link", false)
 	if (link) then
 		info.holoemitter_link = link:EntIndex()
 	end

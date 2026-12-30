@@ -8,8 +8,8 @@ if CLIENT then return end
 
 function ENT:Initialize()
 	self:PhysicsInit(SOLID_VPHYSICS)
-	WireLib.CreateInputs(self, {"Weight"})
-	WireLib.CreateOutputs(self, {"Weight"})
+	WireLib.CreateInputs(self, { "Weight" })
+	WireLib.CreateOutputs(self, { "Weight" })
 
 	local phys = self:GetPhysicsObject()
 	self:ShowOutput(phys:IsValid() and phys:GetMass() or 0)

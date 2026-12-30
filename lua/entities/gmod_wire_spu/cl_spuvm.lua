@@ -8,9 +8,9 @@ function ENT:OverrideVM()
 	self.VM.BaseReset = self.VM.Reset
 
 	-- Add additional VM functionality
-	for k,v in pairs(VM) do
+	for k, v in pairs(VM) do
 		if k == "OpcodeTable" then
-			for k2,v2 in pairs(v) do
+			for k2, v2 in pairs(v) do
 				self.VM.OpcodeTable[k2] = v2
 			end
 		else
@@ -25,24 +25,24 @@ function ENT:OverrideVM()
 
 	self.VM.Entity = self
 
-	self.VM.Interrupt = function(self,interruptNo,interruptParameter,isExternal,cascadeInterrupt)
+	self.VM.Interrupt = function(self, interruptNo, interruptParameter, isExternal, cascadeInterrupt)
 		self.IP = self.EntryPoint1
 		self.LADD = interruptParameter
 		self.LINT = interruptNo
 	end
 
 	-- Override ports
-	self.VM.WritePort = function(VM,Port,Value)
-		VM:WriteCell(63488+Port,Value)
+	self.VM.WritePort = function(VM, Port, Value)
+		VM:WriteCell(63488 + Port, Value)
 	end
-	self.VM.ReadPort = function(VM,Port)
-		return VM:ReadCell(63488+Port)
+	self.VM.ReadPort = function(VM, Port)
+		return VM:ReadCell(63488 + Port)
 	end
 
 	-- Override writecell
 	self.VM.BaseWriteCell = self.VM.WriteCell
-	self.VM.WriteCell = function(VM,Address,Value)
-		VM:BaseWriteCell(Address,Value)
+	self.VM.WriteCell = function(VM, Address, Value)
+		VM:BaseWriteCell(Address, Value)
 		if Address == 65534 then
 			VM:Reset()
 		elseif Address == 65530 then
@@ -65,24 +65,24 @@ function ENT:OverrideVM()
 	self.VM.InternalRegister[52] = nil --NIDT
 
 	-- Remove some instructions
-	self.VM.OperandCount[16]  = nil --RD
-	self.VM.OperandCount[17]  = nil --WD
-	self.VM.OperandCount[28]  = nil --SPG
-	self.VM.OperandCount[29]  = nil --CPG
-	self.VM.OperandCount[37]  = nil --HALT
-	self.VM.OperandCount[41]  = nil --IRET
-	self.VM.OperandCount[42]  = nil --STI
-	self.VM.OperandCount[43]  = nil --CLI
-	self.VM.OperandCount[44]  = nil --STP
-	self.VM.OperandCount[45]  = nil --CLP
-	self.VM.OperandCount[46]  = nil --STD
-	self.VM.OperandCount[48]  = nil --STEF
-	self.VM.OperandCount[49]  = nil --CLEF
-	self.VM.OperandCount[70]  = nil --EXTINT
-	self.VM.OperandCount[95]  = nil --ERPG
-	self.VM.OperandCount[96]  = nil --WRPG
-	self.VM.OperandCount[97]  = nil --RDPG
-	self.VM.OperandCount[99]  = nil --LIDTR
+	self.VM.OperandCount[16] = nil --RD
+	self.VM.OperandCount[17] = nil --WD
+	self.VM.OperandCount[28] = nil --SPG
+	self.VM.OperandCount[29] = nil --CPG
+	self.VM.OperandCount[37] = nil --HALT
+	self.VM.OperandCount[41] = nil --IRET
+	self.VM.OperandCount[42] = nil --STI
+	self.VM.OperandCount[43] = nil --CLI
+	self.VM.OperandCount[44] = nil --STP
+	self.VM.OperandCount[45] = nil --CLP
+	self.VM.OperandCount[46] = nil --STD
+	self.VM.OperandCount[48] = nil --STEF
+	self.VM.OperandCount[49] = nil --CLEF
+	self.VM.OperandCount[70] = nil --EXTINT
+	self.VM.OperandCount[95] = nil --ERPG
+	self.VM.OperandCount[96] = nil --WRPG
+	self.VM.OperandCount[97] = nil --RDPG
+	self.VM.OperandCount[99] = nil --LIDTR
 	self.VM.OperandCount[100] = nil --STATESTORE
 	self.VM.OperandCount[109] = nil --STATERESTORE
 	self.VM.OperandCount[110] = nil --EXTRET
@@ -124,7 +124,7 @@ function VM:Reset()
 	self.LS = 0
 
 	-- Extended registers
-	for reg=0,31 do self["R"..reg] = 0 end
+	for reg = 0, 31 do self["R" .. reg] = 0 end
 
 	self.ESZ = 32768    -- Stack size register
 	self.CMPR = 0       -- Compare register
@@ -154,7 +154,7 @@ function VM:Reset()
 	--  [65527] - Async thread frequency
 
 	if self.Channel then
-		for k,v in pairs(self.Channel) do
+		for k, v in pairs(self.Channel) do
 			v.Sound:Stop()
 		end
 	end
@@ -167,12 +167,12 @@ function VM:Reset()
 	self.Waveform[2] = WireSPU_GetSound("synth/tri.wav")
 	self.Waveform[3] = WireSPU_GetSound("synth/sine.wav")
 
-	for chan=0,3 do
+	for chan = 0, 3 do
 		self.Channel[chan] = {
-			Sound = CreateSound(self.Entity.SoundSources[chan],self.Waveform[chan]),
+			Sound = CreateSound(self.Entity.SoundSources[chan], self.Waveform[chan]),
 			Volume = 1.0,
 			Pitch = 100,
-			ADSR = {x=0, y=0, z=1, w=0},
+			ADSR = { x = 0, y = 0, z = 1, w = 0 },
 			ADSRStage = 0,
 			ADSRTime = 0,
 			ADSRMode = 1,
@@ -206,14 +206,14 @@ function VM:ReadString(address)
 			charString = charString .. string.char(currentChar)
 		else
 			if currentChar ~= 0 then
-				self:Interrupt(23,currentChar)
+				self:Interrupt(23, currentChar)
 				return ""
 			end
 		end
 
 		charCount = charCount + 1
 		if charCount > 8192 then
-			self:Interrupt(23,0)
+			self:Interrupt(23, 0)
 			return ""
 		end
 	end
@@ -230,13 +230,13 @@ function VM:CalculateADSR(deltaTime)
 			-- break up the ADSR envelope for easier reading
 			local curTime = deltaTime + chan.ADSRTime
 			chan.ADSRTime = curTime
-			local attackTime  = chan.ADSR.x / 1000
-			local decayTime   = chan.ADSR.y / 1000
-			local sustainVol  = chan.ADSR.z
+			local attackTime = chan.ADSR.x / 1000
+			local decayTime = chan.ADSR.y / 1000
+			local sustainVol = chan.ADSR.z
 			local releaseTime = chan.ADSR.w / 1000
-			local relVolume   = chan.ADSRVolume
-			local maxVolume   = chan.Volume
-			local curVolume   = chan.Sound:GetVolume()
+			local relVolume = chan.ADSRVolume
+			local maxVolume = chan.Volume
+			local curVolume = chan.Sound:GetVolume()
 
 			-- ADSR Stages:
 			-- 0: Idle
@@ -252,7 +252,7 @@ function VM:CalculateADSR(deltaTime)
 					curTime = curTime - attackTime
 					chan.ADSRTime = curTime
 				else
-					local mag = curTime/attackTime
+					local mag = curTime / attackTime
 					local vol = maxVolume * mag
 					chan.Sound:ChangeVolume(vol)
 					chan.ADSRVolume = vol
@@ -289,7 +289,7 @@ function VM:CalculateADSR(deltaTime)
 					local vol = (maxVolume * relVolume) - ((maxVolume * relVolume) * mag)
 					chan.Sound:ChangeVolume(vol)
 					--We don't set ADSRVolume here as ADSRVolume is used to calculate the release curve
-				elseif curVolume ~=0  then
+				elseif curVolume ~= 0  then
 					chan.ADSRStage = 0
 					chan.Sound:ChangeVolume(0)
 				end
@@ -453,7 +453,7 @@ VM.OpcodeTable[337] = function(self)  --CHMODF
 end
 VM.OpcodeTable[338] = function(self)  --CHADSR
 	self:Dyn_Emit("$L CHAN = math.floor($1)")
-	self:Dyn_Emit("$L VEC = VM:ReadVector4f($2 + VM."..(self.EmitOperandSegment[2] or "DS")..")")
+	self:Dyn_Emit("$L VEC = VM:ReadVector4f($2 + VM." .. (self.EmitOperandSegment[2] or "DS") .. ")")
 	self:Dyn_EmitInterruptCheck()
 
 	self:Dyn_Emit("if (CHAN >= 0) and (CHAN < WireSPU_MaxChannels) then")

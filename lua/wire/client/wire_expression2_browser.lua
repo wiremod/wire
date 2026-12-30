@@ -20,22 +20,22 @@ end
 
 local string_find = string.find
 local string_lower = string.lower
-function PANEL:Search( str, foldername, fullpath, parentfullpath, first_recursion )
+function PANEL:Search(str, foldername, fullpath, parentfullpath, first_recursion)
 	if not self.SearchFolders[fullpath] then
-		self.SearchFolders[fullpath] = (self.SearchFolders[parentfullpath] or self.Folders):AddNode( foldername )
+		self.SearchFolders[fullpath] = (self.SearchFolders[parentfullpath] or self.Folders):AddNode(foldername)
 
-		local files, folders = file.Find( fullpath .. "/*", "DATA" )
+		local files, folders = file.Find(fullpath .. "/*", "DATA")
 
 		local node = self.SearchFolders[fullpath]
 		if fullpath == self.startfolder then self.Root = node end -- get root
-		node.Icon:SetImage( "icon16/arrow_refresh.png" )
-		node:SetExpanded( true )
+		node.Icon:SetImage("icon16/arrow_refresh.png")
+		node:SetExpanded(true)
 
 		local myresults = 0
-		for i=1,#files do
-			if string_find( string_lower( files[i] ), str, 1, true ) ~= nil then
-				local filenode = node:AddNode( files[i], "icon16/page_white.png" )
-				filenode:SetFileName( fullpath .. "/" .. files[i] )
+		for i = 1, #files do
+			if string_find(string_lower(files[i]), str, 1, true) ~= nil then
+				local filenode = node:AddNode(files[i], "icon16/page_white.png")
+				filenode:SetFileName(fullpath .. "/" .. files[i])
 				myresults = myresults + 1
 			end
 
@@ -46,21 +46,21 @@ function PANEL:Search( str, foldername, fullpath, parentfullpath, first_recursio
 			if myresults == 0 then
 				if node ~= self.Root then node:Remove() end
 				if first_recursion then
-					coroutine.yield( false, myresults )
+					coroutine.yield(false, myresults)
 				else
 					return false, myresults
 				end
 			end
 
-			node.Icon:SetImage( "icon16/folder.png" )
+			node.Icon:SetImage("icon16/folder.png")
 			if first_recursion then
-				coroutine.yield( true, myresults )
+				coroutine.yield(true, myresults)
 			else
 				return true, myresults
 			end
 		else
-			for i=1,#folders do
-				local b, res = self:Search( str, folders[i], fullpath .. "/" .. folders[i], fullpath )
+			for i = 1, #folders do
+				local b, res = self:Search(str, folders[i], fullpath .. "/" .. folders[i], fullpath)
 				if b then
 					myresults = myresults + res
 				end
@@ -70,16 +70,16 @@ function PANEL:Search( str, foldername, fullpath, parentfullpath, first_recursio
 
 
 			if myresults > 0 then
-				node.Icon:SetImage( "icon16/folder.png" )
+				node.Icon:SetImage("icon16/folder.png")
 				if first_recursion then
-					coroutine.yield( true, myresults )
+					coroutine.yield(true, myresults)
 				else
 					return true, myresults
 				end
 			else
 				if node ~= self.Root then node:Remove() end
 				if first_recursion then
-					coroutine.yield( false, myresults )
+					coroutine.yield(false, myresults)
 				else
 					return false, myresults
 				end
@@ -88,78 +88,78 @@ function PANEL:Search( str, foldername, fullpath, parentfullpath, first_recursio
 	end
 
 	if first_recursion then
-		coroutine.yield( false, 0 )
+		coroutine.yield(false, 0)
 	else
 		return false, 0
 	end
 end
 
-function PANEL:CheckSearchResults( status, bool, count )
+function PANEL:CheckSearchResults(status, bool, count)
 	if bool ~= nil and count ~= nil then -- we're done searching
 		if count == 0 then
-			local node = self.Root:AddNode( "No results" )
-			node.Icon:SetImage( "icon16/exclamation.png" )
-			self.Root.Icon:SetImage( "icon16/folder.png" )
+			local node = self.Root:AddNode("No results")
+			node.Icon:SetImage("icon16/exclamation.png")
+			self.Root.Icon:SetImage("icon16/folder.png")
 		end
-		timer.Remove( "wire_expression2_search" )
+		timer.Remove("wire_expression2_search")
 		return true
 	elseif not status then -- something went wrong, abort
-		timer.Remove( "wire_expression2_search" )
+		timer.Remove("wire_expression2_search")
 		return true
 	end
 end
 
-function PANEL:StartSearch( str )
-	self:UpdateFolders( true )
+function PANEL:StartSearch(str)
+	self:UpdateFolders(true)
 
 	self.SearchFolders = {}
 
-	local crt = coroutine.create( self.Search )
-	local status, bool, count = coroutine.resume( crt, self, str, self.startfolder, self.startfolder, "", true )
-	self:CheckSearchResults( status, bool, count )
+	local crt = coroutine.create(self.Search)
+	local status, bool, count = coroutine.resume(crt, self, str, self.startfolder, self.startfolder, "", true)
+	self:CheckSearchResults(status, bool, count)
 
-	timer.Create( "wire_expression2_search", 0, 0, function()
-		for i=1,100 do -- Load loads of files/folders at a time
-			local status, bool, count = coroutine.resume( crt )
+	timer.Create("wire_expression2_search", 0, 0, function()
+		for i = 1, 100 do -- Load loads of files/folders at a time
+			local status, bool, count = coroutine.resume(crt)
 
-			if self:CheckSearchResults( status, bool, count ) then
+			if self:CheckSearchResults(status, bool, count) then
 				return -- exit loop etc
 			end
 		end
-	end )
+	end)
 end
 
 function PANEL:Init()
 	self:SetPaintBackground(false)
 
-	self.SearchBox = vgui.Create( "DTextEntry", self )
-	self.SearchBox:Dock( TOP )
-	self.SearchBox:DockMargin( 0,0,0,0 )
+	self.SearchBox = vgui.Create("DTextEntry", self)
+	self.SearchBox:Dock(TOP)
+	self.SearchBox:DockMargin(0, 0, 0, 0)
 	self.SearchBox:SetPlaceholderText("Search...")
 
-	local clearsearch = vgui.Create( "DImageButton", self.SearchBox )
-	clearsearch:SetMaterial( "icon16/cross.png" )
+	local clearsearch = vgui.Create("DImageButton", self.SearchBox)
+	clearsearch:SetMaterial("icon16/cross.png")
 	local src = self.SearchBox
 	function clearsearch:DoClick()
-		src:SetValue( "" )
+		src:SetValue("")
 		src:OnEnter()
 	end
-	clearsearch:DockMargin( 2,2,4,2 )
-	clearsearch:Dock( RIGHT )
-	clearsearch:SetSize( 14, 10 )
-	clearsearch:SetVisible( false )
+	clearsearch:DockMargin(2, 2, 4, 2)
+	clearsearch:Dock(RIGHT)
+	clearsearch:SetSize(14, 10)
+	clearsearch:SetVisible(false)
 
 	function self.SearchBox.OnEnter()
 		local str = self.SearchBox:GetValue()
 
 		if str ~= "" then
-			self:StartSearch( string.Replace( string.lower( str ), " ", "_" ) )
+			self:StartSearch(string.Replace(string.lower(str), " ", "_"))
 
-			clearsearch:SetVisible( true )
+			clearsearch:SetVisible(true)
 		else
-			timer.Remove( "wire_expression2_search" )
+			timer.Remove("wire_expression2_search")
 			self:UpdateFolders()
-			clearsearch:SetVisible( false )
+			clearsearch:SetVisible(false)
 		end
 	end
 
@@ -264,7 +264,7 @@ function PANEL:Init()
 	end)
 	self:AddRightClick(self.foldermenu, nil, "Rename to..", function()
 		--get full path and remove the current folder name
-		local fullpath = string.Split(self.File:GetFolder(),"/")
+		local fullpath = string.Split(self.File:GetFolder(), "/")
 		local oldFolderName = table.remove(fullpath)
 
 		Derma_StringRequestNoBlur("Rename folder \"" .. self.File:GetFolder() .. "\"", "Rename Folder", oldFolderName,
@@ -277,7 +277,7 @@ function PANEL:Init()
 					return
 				end
 
-				local newFolderPath = table.concat(fullpath,"/") .. "/" .. strTextOut
+				local newFolderPath = table.concat(fullpath, "/") .. "/" .. strTextOut
 				if file.Exists(newFolderPath, "DATA") then
 					WireLib.AddNotify("Folder already exists (" .. strTextOut .. ")", NOTIFY_ERROR, 7, NOTIFYSOUND_ERROR1)
 				elseif not file.Rename(self.File:GetFolder(), newFolderPath) then
@@ -313,7 +313,7 @@ function PANEL:OnFileOpen(filepath, newtab)
 	error("Please override wire_expression2_browser:OnFileOpen(filepath, newtab)", 0)
 end
 
-function PANEL:UpdateFolders( empty )
+function PANEL:UpdateFolders(empty)
 	self.Folders:Clear(true)
 	if IsValid(self.Root) then
 		self.Root:Remove()

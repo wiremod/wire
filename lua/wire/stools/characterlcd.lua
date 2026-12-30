@@ -1,15 +1,15 @@
-WireToolSetup.setCategory( "Visuals/Screens" )
-WireToolSetup.open( "characterlcd", "Character LCD", "gmod_wire_characterlcd", nil, "Character LCDs" )
+WireToolSetup.setCategory("Visuals/Screens")
+WireToolSetup.open("characterlcd", "Character LCD", "gmod_wire_characterlcd", nil, "Character LCDs")
 
 if CLIENT then
-	language.Add( "tool.wire_characterlcd.name", "Character LCD Tool (Wire)" )
-	language.Add( "tool.wire_characterlcd.desc", "Displays text by writing character codes to individual cells" )
+	language.Add("tool.wire_characterlcd.name", "Character LCD Tool (Wire)")
+	language.Add("tool.wire_characterlcd.desc", "Displays text by writing character codes to individual cells")
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 
 	WireToolSetup.setToolMenuIcon("icon16/application_xp_terminal.png")
 end
 WireToolSetup.BaseLang()
-WireToolSetup.SetupMax( 20 )
+WireToolSetup.SetupMax(20)
 
 if SERVER then
 	function TOOL:GetConVars()
@@ -25,23 +25,23 @@ if SERVER then
 end
 
 TOOL.ClientConVar = {
-	model		= "models/props_lab/monitor01b.mdl",
-	width		= 16,
-	height		= 2,
-	createflat	= 0,
-	bgred		= 148,
-	bggreen		= 178,
-	bgblue		= 15,
-	fgred		= 45,
-	fggreen		= 91,
-	fgblue		= 45,
+	model = "models/props_lab/monitor01b.mdl",
+	width = 16,
+	height = 2,
+	createflat = 0,
+	bgred = 148,
+	bggreen = 178,
+	bgblue = 15,
+	fgred = 45,
+	fggreen = 91,
+	fgblue = 45,
 	interactive = 1,
 
 }
 
 function TOOL.BuildCPanel(panel)
 	WireToolHelpers.MakePresetControl(panel, "wire_characterlcd")
-	WireDermaExts.ModelSelect(panel, "wire_characterlcd_model", list.Get( "WireScreenModels" ), 5)
+	WireDermaExts.ModelSelect(panel, "wire_characterlcd_model", list.Get("WireScreenModels"), 5)
 	panel:AddControl("Color", {
 		Label = "Background color:",
 		Red = "wire_characterlcd_bgred",

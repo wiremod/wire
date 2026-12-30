@@ -12,9 +12,9 @@ EGP.ConVars = {
 	MaxObjects = CreateConVar("wire_egp_max_objects", 300, { FCVAR_NOTIFY, FCVAR_SERVER_CAN_EXECUTE, FCVAR_ARCHIVE }, "Maximum objects on EGP screen"),
 	MaxPerSec = CreateConVar("wire_egp_max_bytes_per_sec", 10000, { FCVAR_NOTIFY, FCVAR_SERVER_CAN_EXECUTE, FCVAR_ARCHIVE }, "Maximum amount of data to transfer for EGP updates"), -- Keep between 2500-40000
 	MaxVertices = CreateConVar("wire_egp_max_poly_vertices", 1024, { FCVAR_NOTIFY, FCVAR_SERVER_CAN_EXECUTE, FCVAR_ARCHIVE }, "Maximum amount of vertices on a polygon"),
-	AllowEmitter = CreateConVar("wire_egp_allow_emitter", 1, { FCVAR_NOTIFY, FCVAR_SERVER_CAN_EXECUTE, FCVAR_ARCHIVE  }, "Should EGP emitters be allowed?"),
-	AllowHUD = CreateConVar("wire_egp_allow_hud", 1, { FCVAR_NOTIFY, FCVAR_SERVER_CAN_EXECUTE, FCVAR_ARCHIVE  }, "Should EGP HUDs be allowed?"),
-	AllowScreen = CreateConVar("wire_egp_allow_screen", 1, { FCVAR_NOTIFY, FCVAR_SERVER_CAN_EXECUTE, FCVAR_ARCHIVE  }, "Should EGP screens be allowed?"),
+	AllowEmitter = CreateConVar("wire_egp_allow_emitter", 1, { FCVAR_NOTIFY, FCVAR_SERVER_CAN_EXECUTE, FCVAR_ARCHIVE }, "Should EGP emitters be allowed?"),
+	AllowHUD = CreateConVar("wire_egp_allow_hud", 1, { FCVAR_NOTIFY, FCVAR_SERVER_CAN_EXECUTE, FCVAR_ARCHIVE }, "Should EGP HUDs be allowed?"),
+	AllowScreen = CreateConVar("wire_egp_allow_screen", 1, { FCVAR_NOTIFY, FCVAR_SERVER_CAN_EXECUTE, FCVAR_ARCHIVE }, "Should EGP screens be allowed?"),
 }
 
 -- Include all other files

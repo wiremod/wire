@@ -1,33 +1,33 @@
 AddCSLuaFile()
-DEFINE_BASECLASS( "base_wire_entity" )
-ENT.PrintName       = "Wire Thruster"
+DEFINE_BASECLASS("base_wire_entity")
+ENT.PrintName = "Wire Thruster"
 ENT.WantsTranslucency = true
-ENT.WireDebugName	= "Thruster"
+ENT.WireDebugName = "Thruster"
 
 WireLib.ThrusterNetEffects = {
 	["fire_smoke"] = true
 }
 
-function ENT:SetEffect( name )
-	self:SetNWString( "Effect", name )
-	self.neteffect = WireLib.ThrusterNetEffects[ name ]
+function ENT:SetEffect(name)
+	self:SetNWString("Effect", name)
+	self.neteffect = WireLib.ThrusterNetEffects[name]
 end
-function ENT:GetEffect( name )
-	return self:GetNWString( "Effect" )
-end
-
-function ENT:SetOn( boolon )
-	self:SetNWBool( "On", boolon, true )
-end
-function ENT:IsOn( name )
-	return self:GetNWBool( "On" )
+function ENT:GetEffect(name)
+	return self:GetNWString("Effect")
 end
 
-function ENT:SetOffset( v )
-	self:SetNWVector( "Offset", v, true )
+function ENT:SetOn(boolon)
+	self:SetNWBool("On", boolon, true)
 end
-function ENT:GetOffset( name )
-	return self:GetNWVector( "Offset" )
+function ENT:IsOn(name)
+	return self:GetNWBool("On")
+end
+
+function ENT:SetOffset(v)
+	self:SetNWVector("Offset", v, true)
+end
+function ENT:GetOffset(name)
+	return self:GetNWVector("Offset")
 end
 
 
@@ -37,7 +37,7 @@ if CLIENT then
 		self.EffectAvg = 0
 
 		local mx, mn = self:GetRenderBounds()
-		self:SetRenderBounds(mn + Vector(0,0,128), mx, 0)
+		self:SetRenderBounds(mn + Vector(0, 0, 128), mx, 0)
 	end
 
 	function ENT:DrawTranslucent(flags)
@@ -69,11 +69,11 @@ end
 -- Server
 
 function ENT:Initialize()
-	self:PhysicsInit( SOLID_VPHYSICS )
-	self:SetMoveType( MOVETYPE_VPHYSICS )
-	self:SetSolid( SOLID_VPHYSICS )
+	self:PhysicsInit(SOLID_VPHYSICS)
+	self:SetMoveType(MOVETYPE_VPHYSICS)
+	self:SetSolid(SOLID_VPHYSICS)
 
-	self:DrawShadow( false )
+	self:DrawShadow(false)
 
 	local phys = self:GetPhysicsObject()
 	if (phys:IsValid()) then
@@ -83,18 +83,18 @@ function ENT:Initialize()
 	local max = self:OBBMaxs()
 	local min = self:OBBMins()
 
-	self.ThrustOffset 	= Vector( 0, 0, max.z )
-	self.ThrustOffsetR 	= Vector( 0, 0, min.z )
+	self.ThrustOffset = Vector(0, 0, max.z)
+	self.ThrustOffsetR = Vector(0, 0, min.z)
 
-	self:SetForce( 2000 )
+	self:SetForce(2000)
 
 	self.oweffect = "fire"
 	self.uweffect = "same"
 
-	self:SetOffset( self.ThrustOffset )
+	self:SetOffset(self.ThrustOffset)
 	self:StartMotionController()
 
-	self:Switch( false )
+	self:Switch(false)
 
 	self.Inputs = Wire_CreateInputs(self, { "A" })
 
@@ -109,7 +109,7 @@ function ENT:OnRemove()
 	end
 end
 
-function ENT:SetForce( force, mul )
+function ENT:SetForce(force, mul)
 	if (force) then
 		self.force = force
 		self:ShowOutput()
@@ -118,7 +118,7 @@ function ENT:SetForce( force, mul )
 
 	local phys = self:GetPhysicsObject()
 	if (not phys:IsValid()) then
-		Msg("Warning: [",self,"] Physics object isn't valid!\n")
+		Msg("Warning: [", self, "] Physics object isn't valid!\n")
 		return
 	end
 
@@ -127,18 +127,18 @@ function ENT:SetForce( force, mul )
 		self.updateeffect = true
 	end
 
-	if ( self.mul > 0 ) then
-		self:SetOffset( self.ThrustOffset )
+	if (self.mul > 0) then
+		self:SetOffset(self.ThrustOffset)
 	else
-		self:SetOffset( self.ThrustOffsetR )
+		self:SetOffset(self.ThrustOffsetR)
 	end
 end
 
 function ENT:CalcForce(phys)
-	local ThrusterWorldForce = phys:LocalToWorldVector( self.ThrustOffset ) * (self.force * self.mul * -50)
+	local ThrusterWorldForce = phys:LocalToWorldVector(self.ThrustOffset) * (self.force * self.mul * -50)
 
 	-- Calculate the velocity
-	local ForceLinear, ForceAngular = phys:CalculateVelocityOffset(ThrusterWorldForce, phys:LocalToWorld( self.ThrustOffset ))
+	local ForceLinear, ForceAngular = phys:CalculateVelocityOffset(ThrusterWorldForce, phys:LocalToWorld(self.ThrustOffset))
 
 	self.ForceLinear = WireLib.clampForce(ForceLinear)
 	self.ForceAngular = WireLib.clampForce(ForceAngular)
@@ -184,14 +184,14 @@ function ENT:Setup(force, force_min, force_max, oweffect, uweffect, owater, uwat
 	if soundname and soundname ~= "" then
 		self.soundname = WireLib.SoundExists(soundname)
 	else
-		self:StopSound( self.soundname or "" )
+		self:StopSound(self.soundname or "")
 		self.soundname = nil
 	end
 end
 
 function ENT:TriggerInput(iname, value)
 	if (iname == "A") then
-		if ( (self.bidir) and (math.abs(value) > 0.01) and (math.abs(value) > self.force_min) ) or ( (value > 0.01) and (value > self.force_min) ) then
+		if ((self.bidir) and (math.abs(value) > 0.01) and (math.abs(value) > self.force_min)) or ((value > 0.01) and (value > self.force_min)) then
 			self:Switch(true, math.min(value, self.force_max))
 		else
 			self:Switch(false, 0)
@@ -204,10 +204,10 @@ function ENT:Think()
 		self.updateeffect = false
 		self:SetNWFloat("Thrust", self.effectforce)
 	end
-	self:NextThink(CurTime()+0.5)
+	self:NextThink(CurTime() + 0.5)
 end
 
-function ENT:PhysicsSimulate( phys, deltatime )
+function ENT:PhysicsSimulate(phys, deltatime)
 	if (not self:IsOn()) then return SIM_NOTHING end
 
 	if (self:WaterLevel() > 0) then
@@ -235,25 +235,25 @@ function ENT:PhysicsSimulate( phys, deltatime )
 	return self.ForceAngular, self.ForceLinear, SIM_GLOBAL_ACCELERATION
 end
 
-function ENT:Switch( on, mul )
+function ENT:Switch(on, mul)
 	if (not self:IsValid()) then return false end
 
 	local changed = (self:IsOn() ~= on)
-	self:SetOn( on )
+	self:SetOn(on)
 
 
 	if (on) then
 		if (changed) and self.soundname then
-			self:StopSound( self.soundname )
-			self:EmitSound( self.soundname )
+			self:StopSound(self.soundname)
+			self:EmitSound(self.soundname)
 		end
 
 		self.mul = mul
 
-		self:SetForce( nil, mul )
+		self:SetForce(nil, mul)
 	else
 		if self.soundname then
-			self:StopSound( self.soundname )
+			self:StopSound(self.soundname)
 		end
 
 		self.mul = 0
@@ -287,10 +287,10 @@ function ENT:OnRestore()
 	local max = self:OBBMaxs()
 	local min = self:OBBMins()
 
-	self.ThrustOffset 	= Vector( 0, 0, max.z )
-	self.ThrustOffsetR 	= Vector( 0, 0, min.z )
+	self.ThrustOffset = Vector(0, 0, max.z)
+	self.ThrustOffsetR = Vector(0, 0, min.z)
 
-	self:SetOffset( self.ThrustOffset )
+	self:SetOffset(self.ThrustOffset)
 	self:StartMotionController()
 
 	BaseClass.OnRestore(self)

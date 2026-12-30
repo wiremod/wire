@@ -1,34 +1,34 @@
 AddCSLuaFile()
-DEFINE_BASECLASS( "base_wire_entity" )
-ENT.PrintName       = "Wire CD Ray"
+DEFINE_BASECLASS("base_wire_entity")
+ENT.PrintName = "Wire CD Ray"
 ENT.WantsTranslucency = true
-ENT.WireDebugName	= "CD Ray"
+ENT.WireDebugName = "CD Ray"
 
 function ENT:SetupDataTables()
-	self:NetworkVar( "Float", 0, "BeamLength" )
+	self:NetworkVar("Float", 0, "BeamLength")
 end
 
 if CLIENT then return end -- No more client
 
 function ENT:Initialize()
-	self:PhysicsInit( SOLID_VPHYSICS )
-	self:SetMoveType( MOVETYPE_VPHYSICS )
-	self:SetSolid( SOLID_VPHYSICS )
-	self.Inputs = Wire_CreateInputs(self, {"Write","Read","Value","Range"})
-	self.Outputs = Wire_CreateOutputs(self, {"Data","Sector","LocalSector","Track","Stack","Address"})
+	self:PhysicsInit(SOLID_VPHYSICS)
+	self:SetMoveType(MOVETYPE_VPHYSICS)
+	self:SetSolid(SOLID_VPHYSICS)
+	self.Inputs = Wire_CreateInputs(self, { "Write", "Read", "Value", "Range" })
+	self.Outputs = Wire_CreateOutputs(self, { "Data", "Sector", "LocalSector", "Track", "Stack", "Address" })
 
 	self.Command = {}
-	self.Command[0]  = 0 -- [W] Write ray on
-	self.Command[1]  = 0 -- [W] Read ray on
-	self.Command[2]  = 0 -- [R] Current sector (global)
-	self.Command[3]  = 0 -- [R] Current sector (on track)
-	self.Command[4]  = 0 -- [R] Current track
-	self.Command[5]  = 0 -- [R] Current stack
-	self.Command[6]  = 0 -- [R] Current address (global)
-	self.Command[7]  = 0 -- [R] Current address (in current stack)
+	self.Command[0] = 0 -- [W] Write ray on
+	self.Command[1] = 0 -- [W] Read ray on
+	self.Command[2] = 0 -- [R] Current sector (global)
+	self.Command[3] = 0 -- [R] Current sector (on track)
+	self.Command[4] = 0 -- [R] Current track
+	self.Command[5] = 0 -- [R] Current stack
+	self.Command[6] = 0 -- [R] Current address (global)
+	self.Command[7] = 0 -- [R] Current address (in current stack)
 
-	self.Command[8]  = 0 -- [W] Buffer ready (read or write - pick the ray)
-	self.Command[9]  = 0 -- [W] Continious mode
+	self.Command[8] = 0 -- [W] Buffer ready (read or write - pick the ray)
+	self.Command[9] = 0 -- [W] Continious mode
 	self.Command[10] = 0 -- [W] Wait for address mode
 	self.Command[11] = 0 -- [W] Target address (in current stack)
 	self.Command[12] = 0 -- [W] Wait for track&sector mode
@@ -65,8 +65,8 @@ function ENT:ReadCell(Address)
 		end
 	end
 	if (Address >= 512) and (Address < 1024) then
-		if (self.WriteBuffer[Address-512]) then
-			return self.WriteBuffer[Address-512]
+		if (self.WriteBuffer[Address - 512]) then
+			return self.WriteBuffer[Address - 512]
 		else
 			return 0
 		end
@@ -85,16 +85,16 @@ function ENT:WriteCell(Address, value)
 	end
 	if (Address >= 512) and (Address < 1024) then
 		if (value ~= 0) then
-			self.WriteBuffer[Address-512] = value
+			self.WriteBuffer[Address - 512] = value
 		else
-			self.WriteBuffer[Address-512] = nil
+			self.WriteBuffer[Address - 512] = nil
 		end
 		return true
 	end
 	return false
 end
 
-function ENT:Setup(Range,DefaultZero)
+function ENT:Setup(Range, DefaultZero)
 	self.DefaultZero = DefaultZero
 	if Range then self:SetBeamLength(Range) end
 end
@@ -112,8 +112,8 @@ function ENT:TriggerInput(iname, value)
 		self.Command[8] = 1
 		self.Command[9] = 1
 		self.WriteBuffer[0] = value
-	elseif(iname == "Range")then
-		self:SetBeamLength(math.Clamp(value,0,32000))
+	elseif (iname == "Range") then
+		self:SetBeamLength(math.Clamp(value, 0, 32000))
 	end
 end
 
@@ -133,7 +133,7 @@ function ENT:DoJob()
 
 		if dojob then
 			if (self.Command[9] == 0) then self.Command[8] = 0 end
-			local sector_addr = self.Sector.."."..self.Track.."."..self.Stack-- {s=sector,t=track,st=stack}
+			local sector_addr = self.Sector .. "." .. self.Track .. "." .. self.Stack-- {s=sector,t=track,st=stack}
 			if (self.Command[0] ~= 0) then -- write ray
 				disk.DiskMemory[sector_addr] = table.Copy(self.WriteBuffer)
 			else -- read ray
@@ -151,7 +151,7 @@ function ENT:Think()
 		trace.start = vStart
 		trace.endpos = vStart + (vForward * self:GetBeamLength())
 		trace.filter = { self }
-	local trace = util.TraceLine( trace )
+	local trace = util.TraceLine(trace)
 
 	if ((self.Command[0] ~= 0) or (self.Command[1] ~= 0)) then
 		if (self.Command[0] == 1) then --write ray (blue)
@@ -172,13 +172,13 @@ function ENT:Think()
 
 		local vel = disk.Entity:GetPhysicsObject():GetAngleVelocity().z
 
-		local r = (lpos.x^2+lpos.y^2)^0.5 -- radius
-		local a = math.fmod(3.1415926+math.atan2(lpos.x,lpos.y),2*3.1415926) -- angle
-		local h = lpos.z-disk.StackStartHeight -- stack
+		local r = (lpos.x ^ 2 + lpos.y ^ 2) ^ 0.5 -- radius
+		local a = math.fmod(3.1415926 + math.atan2(lpos.x, lpos.y), 2 * 3.1415926) -- angle
+		local h = lpos.z - disk.StackStartHeight -- stack
 
 		local track = math.floor(r / disk.Precision)
-		local sector = math.floor(a*track)-- *disk.Precision)
-		local stack = math.floor(h/disk.Precision)
+		local sector = math.floor(a * track)-- *disk.Precision)
+		local stack = math.floor(h / disk.Precision)
 		if (disk.DiskStacks == 1) then stack = 0 end
 
 		if (self.PrevDiskEnt ~= disk) then
@@ -204,12 +204,12 @@ function ENT:Think()
 
 			if (not disk.TrackSectors[track]) then disk.TrackSectors[track] = 0 end
 
-			self.Command[2]  = disk.DiskSectors*stack+disk.TrackSectors[track]+sector -- [R] Current sector (global)
-			self.Command[3]  = sector -- [R] Current sector (on track)
-			self.Command[4]  = track -- [R] Current track
-			self.Command[5]  = stack -- [R] Current stack
-			self.Command[6]  = self.Command[2]*disk.BytesPerBlock -- [R] Current address (global)
-			self.Command[7]  = (disk.TrackSectors[track]+sector)*disk.BytesPerBlock -- [R] Current address (in current stack)
+			self.Command[2] = disk.DiskSectors * stack + disk.TrackSectors[track] + sector -- [R] Current sector (global)
+			self.Command[3] = sector -- [R] Current sector (on track)
+			self.Command[4] = track -- [R] Current track
+			self.Command[5] = stack -- [R] Current stack
+			self.Command[6] = self.Command[2] * disk.BytesPerBlock -- [R] Current address (global)
+			self.Command[7] = (disk.TrackSectors[track] + sector) * disk.BytesPerBlock -- [R] Current address (in current stack)
 
 			if ((self.Command[0] ~= 0) or (self.Command[1] ~= 0)) then
 				self.Sector = sector
@@ -224,23 +224,23 @@ function ENT:Think()
 			self.Command[23] = 0
 			self.Command[24] = 0
 
-			self.Command[2]  = 0
-			self.Command[3]  = 0
-			self.Command[4]  = 0
-			self.Command[5]  = 0
-			self.Command[6]  = 0
-			self.Command[7]  = 0
+			self.Command[2] = 0
+			self.Command[3] = 0
+			self.Command[4] = 0
+			self.Command[5] = 0
+			self.Command[6] = 0
+			self.Command[7] = 0
 		end
 	else
 		self.PrevDiskEnt = nil
 		self.Disk = nil
 
-		self.Command[2]  = 0
-		self.Command[3]  = 0
-		self.Command[4]  = 0
-		self.Command[5]  = 0
-		self.Command[6]  = 0
-		self.Command[7]  = 0
+		self.Command[2] = 0
+		self.Command[3] = 0
+		self.Command[4] = 0
+		self.Command[5] = 0
+		self.Command[6] = 0
+		self.Command[7] = 0
 
 		self.Command[21] = 0
 		self.Command[22] = 0
@@ -258,17 +258,17 @@ function ENT:Think()
 
 	-- Update output
 	if (self.WriteBuffer[0]) then
-		Wire_TriggerOutput(self, "Data",self.WriteBuffer[0])
+		Wire_TriggerOutput(self, "Data", self.WriteBuffer[0])
 	else
-		Wire_TriggerOutput(self, "Data",0)
+		Wire_TriggerOutput(self, "Data", 0)
 	end
-	Wire_TriggerOutput(self, "Sector", 	self.Command[2])
-	Wire_TriggerOutput(self, "LocalSector",	self.Command[3])
-	Wire_TriggerOutput(self, "Track", 	self.Command[4])
-	Wire_TriggerOutput(self, "Stack", 	self.Command[5])
-	Wire_TriggerOutput(self, "Address", 	self.Command[6])
+	Wire_TriggerOutput(self, "Sector", self.Command[2])
+	Wire_TriggerOutput(self, "LocalSector", self.Command[3])
+	Wire_TriggerOutput(self, "Track", self.Command[4])
+	Wire_TriggerOutput(self, "Stack", self.Command[5])
+	Wire_TriggerOutput(self, "Address", self.Command[6])
 
-	self:NextThink(CurTime()+0.01)
+	self:NextThink(CurTime() + 0.01)
 	return true
 end
 

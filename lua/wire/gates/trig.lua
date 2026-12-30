@@ -10,11 +10,11 @@ GateActions["quadratic"] = {
 	inputs = { "A", "B", "C" },
 	outputs = { "Pos", "Neg" },
 	output = function(gate, A, B, C)
-		local temp = math.sqrt(B^2 - 4*A*C)
-		return (-B + temp) / (2*A), (-B - temp) / (2*A)
+		local temp = math.sqrt(B ^ 2 - 4 * A * C)
+		return (-B + temp) / (2 * A), (-B - temp) / (2 * A)
 	end,
-	label = function(Out,A,B,C)
-		return ("AX^2 + BX + C\n(-%s +/- sqrt(%s^2 - 4*%s*%s)) / (2*%s) = %s,%s"):format( B, B, A, C, A, Out.Pos, Out.Neg )
+	label = function(Out, A, B, C)
+		return ("AX^2 + BX + C\n(-%s +/- sqrt(%s^2 - 4*%s*%s)) / (2*%s) = %s,%s"):format(B, B, A, C, A, Out.Pos, Out.Neg)
 	end
 }
 
@@ -25,7 +25,7 @@ GateActions["sin"] = {
 		return math.sin(A)
 	end,
 	label = function(Out, A)
-		return "sin("..A.."rad) = "..Out
+		return "sin(" .. A .. "rad) = " .. Out
 	end
 }
 
@@ -36,7 +36,7 @@ GateActions["cos"] = {
 		return math.cos(A)
 	end,
 	label = function(Out, A)
-		return "cos("..A.."rad) = "..Out
+		return "cos(" .. A .. "rad) = " .. Out
 	end
 }
 
@@ -47,7 +47,7 @@ GateActions["tan"] = {
 		return math.tan(A)
 	end,
 	label = function(Out, A)
-		return "tan("..A.."rad) = "..Out
+		return "tan(" .. A .. "rad) = " .. Out
 	end
 }
 
@@ -58,7 +58,7 @@ GateActions["asin"] = {
 		return math.asin(A)
 	end,
 	label = function(Out, A)
-		return "asin("..A..") = "..Out.."rad"
+		return "asin(" .. A .. ") = " .. Out .. "rad"
 	end
 }
 
@@ -69,7 +69,7 @@ GateActions["acos"] = {
 		return math.acos(A)
 	end,
 	label = function(Out, A)
-		return "acos("..A..") = "..Out.."rad"
+		return "acos(" .. A .. ") = " .. Out .. "rad"
 	end
 }
 
@@ -80,7 +80,7 @@ GateActions["atan"] = {
 		return math.atan(A)
 	end,
 	label = function(Out, A)
-		return "atan("..A..") = "..Out.."rad"
+		return "atan(" .. A .. ") = " .. Out .. "rad"
 	end
 }
 
@@ -91,7 +91,7 @@ GateActions["sin_d"] = {
 		return math.sin(math.rad(A))
 	end,
 	label = function(Out, A)
-		return "sin("..A.."deg) = "..Out
+		return "sin(" .. A .. "deg) = " .. Out
 	end
 }
 
@@ -102,7 +102,7 @@ GateActions["cos_d"] = {
 		return math.cos(math.rad(A))
 	end,
 	label = function(Out, A)
-		return "cos("..A.."deg) = "..Out
+		return "cos(" .. A .. "deg) = " .. Out
 	end
 }
 
@@ -113,7 +113,7 @@ GateActions["tan_d"] = {
 		return math.tan(math.rad(A))
 	end,
 	label = function(Out, A)
-		return "tan("..A.."deg) = "..Out
+		return "tan(" .. A .. "deg) = " .. Out
 	end
 }
 
@@ -124,7 +124,7 @@ GateActions["asin_d"] = {
 		return math.deg(math.asin(A))
 	end,
 	label = function(Out, A)
-		return "asin("..A..") = "..Out.."deg"
+		return "asin(" .. A .. ") = " .. Out .. "deg"
 	end
 }
 
@@ -135,7 +135,7 @@ GateActions["acos_d"] = {
 		return math.deg(math.acos(A))
 	end,
 	label = function(Out, A)
-		return "acos("..A..") = "..Out.."deg"
+		return "acos(" .. A .. ") = " .. Out .. "deg"
 	end
 }
 
@@ -146,7 +146,7 @@ GateActions["atan_d"] = {
 		return math.deg(math.atan(A))
 	end,
 	label = function(Out, A)
-		return "atan("..A..") = "..Out.."deg"
+		return "atan(" .. A .. ") = " .. Out .. "deg"
 	end
 }
 
@@ -157,7 +157,7 @@ GateActions["rad2deg"] = {
 		return math.deg(A)
 	end,
 	label = function(Out, A)
-		return A.."rad = "..Out.."deg"
+		return A .. "rad = " .. Out .. "deg"
 	end
 }
 
@@ -168,7 +168,7 @@ GateActions["deg2rad"] = {
 		return math.rad(A)
 	end,
 	label = function(Out, A)
-		return A.."deg = "..Out.."rad"
+		return A .. "deg = " .. Out .. "rad"
 	end
 }
 
@@ -197,10 +197,10 @@ GateActions["angdiff_d"] = {
 GateActions["atan2"] = {
 	name = "Atan2",
 	inputs = { "A", "B" },
-	output = function( gate, A, B )
-		return math.atan2( A, B )
+	output = function(gate, A, B)
+		return math.atan2(A, B)
 	end,
-	label = function( Out, A, B )
+	label = function(Out, A, B)
 		return "atan2(" .. A .. "," .. B .. ") = " .. Out
 	end
 }

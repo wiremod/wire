@@ -18,14 +18,14 @@ e2function number entity:createWire(entity ent2, string inputname, string output
 
 	local trigger = self.entity.trigger
 	self.entity.trigger = { false, {} } -- So the wire creation doesn't execute the E2 immediately because an input changed
-	WireLib.Link_Start(self.player:UniqueID(), this, this:WorldToLocal(this:GetPos()), inputname, "cable/rope", Vector(255,255,255), 0)
+	WireLib.Link_Start(self.player:UniqueID(), this, this:WorldToLocal(this:GetPos()), inputname, "cable/rope", Vector(255, 255, 255), 0)
 	WireLib.Link_End(self.player:UniqueID(), ent2, ent2:WorldToLocal(ent2:GetPos()), outputname, self.player)
 	self.entity.trigger = trigger
 
 	return 1
 end
 
-local ValidWireMat = {"cable/rope", "cable/cable2", "cable/xbeam", "cable/redlaser", "cable/blue_elec", "cable/physbeam", "cable/hydra", "arrowire/arrowire", "arrowire/arrowire2"}
+local ValidWireMat = { "cable/rope", "cable/cable2", "cable/xbeam", "cable/redlaser", "cable/blue_elec", "cable/physbeam", "cable/hydra", "arrowire/arrowire", "arrowire/arrowire2" }
 --- Creates a wire between the input <input> of <this> and the output <outputname> of <ent2>, using the <width>, <color>, <mat>
 e2function number entity:createWire(entity ent2, string inputname, string outputname, width, vector color, string mat)
 	if not IsValid(this) or not IsValid(ent2) then return self:throw("One or more invalid entities in createWire!", 0) end
@@ -39,11 +39,11 @@ e2function number entity:createWire(entity ent2, string inputname, string output
 		if CheckInput.SrcId == outputname and CheckInput.Src == ent2 then return 0 end -- Already wired
 	end
 
-	if(not table.HasValue(ValidWireMat,mat)) then
-		if(table.HasValue(ValidWireMat,"cable/"..mat)) then
-			mat = "cable/"..mat
-		elseif(table.HasValue(ValidWireMat,"arrowire/"..mat)) then
-			mat = "arrowire/"..mat
+	if (not table.HasValue(ValidWireMat, mat)) then
+		if (table.HasValue(ValidWireMat, "cable/" .. mat)) then
+			mat = "cable/" .. mat
+		elseif (table.HasValue(ValidWireMat, "arrowire/" .. mat)) then
+			mat = "arrowire/" .. mat
 		else
 			return 0
 		end
@@ -51,7 +51,7 @@ e2function number entity:createWire(entity ent2, string inputname, string output
 
 	local trigger = self.entity.trigger
 	self.entity.trigger = { false, {} } -- So the wire creation doesn't execute the E2 immediately because an input changed
-	WireLib.Link_Start(self.player:UniqueID(), this, this:WorldToLocal(this:GetPos()), inputname, mat, Vector(color[1],color[2],color[3]), width or 1)
+	WireLib.Link_Start(self.player:UniqueID(), this, this:WorldToLocal(this:GetPos()), inputname, mat, Vector(color[1], color[2], color[3]), width or 1)
 	WireLib.Link_End(self.player:UniqueID(), ent2, ent2:WorldToLocal(ent2:GetPos()), outputname, self.player)
 	self.entity.trigger = trigger
 
@@ -63,7 +63,7 @@ e2function number entity:deleteWire(string inputname)
 	if not IsValid(this) then return self:throw("Invalid entity!", 0) end
 	if not isOwner(self, this) then return self:throw("You do not own this entity!", 0) end
 
-	if inputname=="" or not this.Inputs or not this.Inputs[inputname] or not this.Inputs[inputname].Src then return self:throw("Invalid inputname!", 0) end
+	if inputname == "" or not this.Inputs or not this.Inputs[inputname] or not this.Inputs[inputname].Src then return self:throw("Invalid inputname!", 0) end
 	local trigger = self.entity.trigger
 	self.entity.trigger = { false, {} } -- So the wire deletion doesn't execute the E2 immediately because an input zero'd
 	WireLib.Link_Clear(this, inputname)
@@ -79,7 +79,7 @@ e2function array entity:getWireInputs()
 
 	local ret = {}
 	if not this.Inputs then return ret end
-	for k,v in pairs(this.Inputs) do
+	for k, v in pairs(this.Inputs) do
 		if k ~= "" then
 			table.insert(ret, k)
 		end
@@ -94,7 +94,7 @@ e2function array entity:getWireOutputs()
 
 	local ret = {}
 	if not this.Outputs then return ret end
-	for k,v in pairs(this.Outputs) do
+	for k, v in pairs(this.Outputs) do
 		if k ~= "" then
 			table.insert(ret, k)
 		end

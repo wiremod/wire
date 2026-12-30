@@ -3,7 +3,7 @@
 	----------------------------------------------------------
 	Renders beams
 --]]----------------------------------------------------------
-local WIRE_SCROLL_SPEED = 	0.5
+local WIRE_SCROLL_SPEED = 0.5
 local WIRE_SECONDS_PER_BLINK = 0.5
 local Wire_DisableWireRender = CreateClientConVar("cl_wire_disablewirerender", 0, true, false)
 
@@ -16,29 +16,29 @@ local BeamMatHR = Material("Models/effects/comball_tape")
 local scroll, scroll_offset = 0, 0
 
 --Precache everything we're going to use
-local CurTime              = CurTime
-local render_SetMaterial   = render.SetMaterial
-local render_StartBeam     = render.StartBeam
-local render_AddBeam       = render.AddBeam
-local render_EndBeam       = render.EndBeam
-local render_DrawBeam      = render.DrawBeam
-local EntityMeta           = FindMetaTable("Entity")
-local IsValid              = EntityMeta.IsValid
-local ent_GetTable         = EntityMeta.GetTable
-local ent_WorldToLocal     = EntityMeta.WorldToLocal
-local ent_LocalToWorld     = EntityMeta.LocalToWorld
-local Vector               = Vector
+local CurTime = CurTime
+local render_SetMaterial = render.SetMaterial
+local render_StartBeam = render.StartBeam
+local render_AddBeam = render.AddBeam
+local render_EndBeam = render.EndBeam
+local render_DrawBeam = render.DrawBeam
+local EntityMeta = FindMetaTable("Entity")
+local IsValid = EntityMeta.IsValid
+local ent_GetTable = EntityMeta.GetTable
+local ent_WorldToLocal = EntityMeta.WorldToLocal
+local ent_LocalToWorld = EntityMeta.LocalToWorld
+local Vector = Vector
 
 hook.Add("Think", "Wire.WireScroll", function()
 	scroll_offset = CurTime() * WIRE_SCROLL_SPEED
-end )
+end)
 
 local nodeTransformer = WireLib.GetComputeIfEntityTransformDirty(function(ent)
-	return setmetatable({}, {__index = function(t, k)
+	return setmetatable({}, { __index = function(t, k)
 		local transformed = ent_LocalToWorld(ent, k)
 		t[k] = transformed
 		return transformed
-	end})
+	end })
 end)
 
 hook.Add("EntityRemoved", "WireLib_Node_Cache_Cleanup", function(ent)
@@ -175,31 +175,31 @@ function Wire_UpdateRenderBounds(ent)
 	ent:SetRenderBounds(Wire_GetWireRenderBounds(ent))
 end
 
-function Wire_DrawTracerBeam( ent, beam_num, hilight, beam_length )
-	local entsTbl = EntityMeta.GetTable( ent )
+function Wire_DrawTracerBeam(ent, beam_num, hilight, beam_length)
+	local entsTbl = EntityMeta.GetTable(ent)
 	local beam_length = beam_length or entsTbl.GetBeamLength(ent, beam_num)
 	if beam_length == 0 then return end
 	local pos = EntityMeta.GetPos(ent)
 	local trace = {}
 	local target = entsTbl.GetTarget and entsTbl.GetTarget(ent) or nil
 
-	if target and ( target.X ~= 0 or target.Y ~= 0 or target.Z ~= 0 ) then
-		trace.endpos = pos + ( target - pos ):GetNormalized()*beam_length
-		if trace.endpos[1] ~= trace.endpos[1] then trace.endpos = pos+Vector(entsTbl.GetBeamLength(ent), 0, 0) end
+	if target and (target.X ~= 0 or target.Y ~= 0 or target.Z ~= 0) then
+		trace.endpos = pos + (target - pos):GetNormalized() * beam_length
+		if trace.endpos[1] ~= trace.endpos[1] then trace.endpos = pos + Vector(entsTbl.GetBeamLength(ent), 0, 0) end
 	elseif (entsTbl.GetSkewX and entsTbl.GetSkewY) then
 		local x, y = entsTbl.GetSkewX(ent, beam_num), entsTbl.GetSkewY(ent, beam_num)
 		if x ~= 0 or y ~= 0 then
 			local skew = Vector(x, y, 1)
-			skew = skew*(beam_length/skew:Length())
-			local beam_x = EntityMeta.GetRight(ent)*skew.x
-			local beam_y = EntityMeta.GetForward(ent)*skew.y
-			local beam_z = EntityMeta.GetUp(ent)*skew.z
+			skew = skew * (beam_length / skew:Length())
+			local beam_x = EntityMeta.GetRight(ent) * skew.x
+			local beam_y = EntityMeta.GetForward(ent) * skew.y
+			local beam_z = EntityMeta.GetUp(ent) * skew.z
 			trace.endpos = pos + beam_x + beam_y + beam_z
 		else
-			trace.endpos = pos + EntityMeta.GetUp(ent)*beam_length
+			trace.endpos = pos + EntityMeta.GetUp(ent) * beam_length
 		end
 	else
-		trace.endpos = pos + EntityMeta.GetUp(ent)*beam_length
+		trace.endpos = pos + EntityMeta.GetUp(ent) * beam_length
 	end
 
 	trace.start = pos
@@ -214,14 +214,14 @@ function Wire_DrawTracerBeam( ent, beam_num, hilight, beam_length )
 	render_DrawBeam(pos, trace.HitPos, 6, 0, 10, EntityMeta.GetColor(ent))
 	if hilight then	--This is intended behaivour
 		render_SetMaterial(BeamMatHR)
-		render_DrawBeam(pos, trace.HitPos, 6, 0, 10, Color(255,255,255,255))
+		render_DrawBeam(pos, trace.HitPos, 6, 0, 10, Color(255, 255, 255, 255))
 	end
 end
 
 hook.Add("InitPostEntity", "language_strings", function()
 	for class, tbl in pairs(scripted_ents.GetList()) do
 		if tbl.t.PrintName and tbl.t.PrintName ~= "" then
-			language.Add( class, tbl.t.PrintName )
+			language.Add(class, tbl.t.PrintName)
 		end
 	end
 end)
@@ -241,7 +241,7 @@ end
 local old_renderhalos = WireLib.__old_renderhalos or hook.GetTable().PostDrawEffects.RenderHalos
 WireLib.__old_renderhalos = old_renderhalos
 if old_renderhalos ~= nil then
-	hook.Add("PostDrawEffects","RenderHalos", function()
+	hook.Add("PostDrawEffects", "RenderHalos", function()
 		if hook.Run("ShouldDrawHalos") == false then return end
 
 		old_renderhalos()

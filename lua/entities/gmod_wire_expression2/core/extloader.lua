@@ -10,21 +10,21 @@ if ENT then
 	local wire_expression2_ENT = ENT
 
 	function wire_expression2_reload(ply, cmd, args)
-		if IsValid( ply ) and not ply:IsSuperAdmin() and not game.SinglePlayer() then
-			ply:PrintMessage( 2, "Sorry " .. ply:Name() .. ", you don't have access to this command." )
+		if IsValid(ply) and not ply:IsSuperAdmin() and not game.SinglePlayer() then
+			ply:PrintMessage(2, "Sorry " .. ply:Name() .. ", you don't have access to this command.")
 			return
 		end
 
-		local function _Msg( str )
-			if IsValid( ply ) then ply:PrintMessage( 2, str ) end
-			if not game.SinglePlayer() then MsgN( str ) end
+		local function _Msg(str)
+			if IsValid(ply) then ply:PrintMessage(2, str) end
+			if not game.SinglePlayer() then MsgN(str) end
 		end
 
-		timer.Remove( "E2_AutoReloadTimer" )
+		timer.Remove("E2_AutoReloadTimer")
 
-		_Msg( "Calling destructors for all Expression 2 chips." )
-		local chips = ents.FindByClass( "gmod_wire_expression2" )
-		for _, chip in ipairs( chips ) do
+		_Msg("Calling destructors for all Expression 2 chips.")
+		local chips = ents.FindByClass("gmod_wire_expression2")
+		for _, chip in ipairs(chips) do
 			if not chip.error then
 				chip:Destruct()
 			end
@@ -40,31 +40,31 @@ if ENT then
 		include("entities/gmod_wire_expression2/base/parser.lua")
 		include("entities/gmod_wire_expression2/base/compiler.lua")
 
-		_Msg( "Reloading Expression 2 extensions." )
+		_Msg("Reloading Expression 2 extensions.")
 		include("entities/gmod_wire_expression2/core/init.lua")
 
 		ENT = wire_expression2_ENT
 		wire_expression2_is_reload = true
-		include( "entities/gmod_wire_expression2/core/extloader.lua" )
+		include("entities/gmod_wire_expression2/core/extloader.lua")
 		wire_expression2_is_reload = nil
 		ENT = nil
 
-		_Msg( "Calling constructors for all Expression 2 chips." )
+		_Msg("Calling constructors for all Expression 2 chips.")
 		if not args or args[1] ~= "nosend" then
 			for _, p in player.Iterator() do
-				if IsValid( p ) then wire_expression2_sendfunctions( p ) end
+				if IsValid(p) then wire_expression2_sendfunctions(p) end
 			end
 		end
-		for _, chip in ipairs( chips ) do
-			pcall( chip.OnRestore, chip )
+		for _, chip in ipairs(chips) do
+			pcall(chip.OnRestore, chip)
 		end
 
-		_Msg( "Done reloading Expression 2 extensions." )
+		_Msg("Done reloading Expression 2 extensions.")
 
 		hook.Run("Expression2Reloaded")
 	end
 
-	concommand.Add( "wire_expression2_reload", wire_expression2_reload )
+	concommand.Add("wire_expression2_reload", wire_expression2_reload)
 
 end
 
@@ -90,7 +90,7 @@ end
 -- parses and executes an extension
 local function e2_include_pass2(name, luaname, contents)
 	local preprocessedSource = E2Lib.ExtPP.Pass2(contents, luaname)
-	E2Lib.currentextension = string.StripExtension( string.GetFileFromFilename(name) )
+	E2Lib.currentextension = string.StripExtension(string.GetFileFromFilename(name))
 	if not preprocessedSource then return include(name) end
 
 	local func = CompileString(preprocessedSource, luaname)
@@ -101,7 +101,7 @@ local function e2_include_pass2(name, luaname, contents)
 
 	local ok, err = pcall(func)
 	if not ok then -- an error occured while executing
-		if not err:find( "EXTENSION_DISABLED" ) then
+		if not err:find("EXTENSION_DISABLED") then
 			error(err, 0)
 		end
 		return

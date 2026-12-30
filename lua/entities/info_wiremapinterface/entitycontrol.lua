@@ -301,4 +301,3 @@ function ENT:SetWiredEntities(entities)
 	self:RemoveAllEntities()
 	self:AddEntitiesByTable(entities)
 end
-

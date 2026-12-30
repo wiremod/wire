@@ -8,9 +8,9 @@ TESTING = true
 include("wire/cpulib.lua")
 include("wire/client/hlzasm/hc_compiler.lua")
 
-local color_white = Color(255,255,255)
-local color_red = Color(255,0,0)
-local color_blue = Color(0,0,255)
+local color_white = Color(255, 255, 255)
+local color_red = Color(255, 0, 0)
+local color_blue = Color(0, 0, 255)
 
 ZVMTestSuite = {
 	TestFiles = {},
@@ -23,20 +23,20 @@ ZVMTestSuite = {
 }
 
 local testDirectory = "wire/zvm/tests"
-local benchmarkDirectory = testDirectory.."/benchmarks"
+local benchmarkDirectory = testDirectory .. "/benchmarks"
 
 function ZVMTestSuite.CMDRun(_, _, _, names)
 	ZVMTestSuite.Warnings = 0
 	ZVMTestSuite.TestFiles = {}
 	local subdirectory = ""
 	for filename in string.gmatch(names, "[^,]+") do
-		local files  = file.Find("lua/" .. testDirectory .. "/" .. filename .. ".lua", "GAME")
+		local files = file.Find("lua/" .. testDirectory .. "/" .. filename .. ".lua", "GAME")
 		if #files == 0 then
 			files = file.Find("lua/" .. benchmarkDirectory .. "/" .. filename .. ".lua", "GAME")
 			subdirectory = "/benchmarks/"
 		end
 			for _, i in ipairs(files) do
-				ZVMTestSuite.TestFiles[#ZVMTestSuite.TestFiles+1] = subdirectory..i
+				ZVMTestSuite.TestFiles[#ZVMTestSuite.TestFiles + 1] = subdirectory .. i
 			end
 	end
 	if #ZVMTestSuite.TestFiles == 0 and names ~= nil then
@@ -52,7 +52,7 @@ function ZVMTestSuite.CMDRun(_, _, _, names)
 end
 
 function ZVMTestSuite.RunAll()
-	local files,directories = file.Find(testDirectory .. "/*.lua", "LUA", "nameasc")
+	local files, directories = file.Find(testDirectory .. "/*.lua", "LUA", "nameasc")
 	ZVMTestSuite.TestFiles = files or {}
 	ZVMTestSuite.StartTesting()
 end
@@ -64,7 +64,7 @@ function ZVMTestSuite.StartTesting()
 	ZVMTestSuite.BenchmarksByTest = {}
 	ZVMTestSuite.StartTime = os.clock()
 	for ind, i in ipairs(ZVMTestSuite.TestFiles) do -- copy with reversed indexes so we can use cheap popping
-		ZVMTestSuite.TestQueue[(#ZVMTestSuite.TestFiles)+1-ind] = i
+		ZVMTestSuite.TestQueue[(#ZVMTestSuite.TestFiles) + 1 - ind] = i
 	end
 	print(#ZVMTestSuite.TestFiles .. " tests loaded")
 	ZVMTestSuite.RunNextTest()
@@ -94,7 +94,7 @@ function ZVMTestSuite.FinishTest(fail)
 		return ZVMTestSuite.RunNextTest()
 	else
 		local passed, failed = 0, 0
-		for ind,i in ipairs(ZVMTestSuite.TestFiles) do
+		for ind, i in ipairs(ZVMTestSuite.TestFiles) do
 			if ZVMTestSuite.TestStatuses[ind] then
 				failed = failed + 1
 				MsgC(color_red, "Error ", color_white, "in " .. i .. "\n")
@@ -112,8 +112,8 @@ function ZVMTestSuite.FinishTest(fail)
 		warnstring = ZVMTestSuite.Warnings .. " Compiler Warnings"
 		-- Sum the benchmarking statistics per each test
 		if ZVMTestSuite.BenchmarkConvar:GetBool() then
-			local sumKeys = {"PrecompileStringSize","TotalJitBytecodeSize","PrecompileSteps","Precompiles","FinalCompiledCount","ExecutionTime"}
-			local topKeys = {"BiggestPrecompileStringSize","BiggestJitBlock","LongestStepExecutionTime"}
+			local sumKeys = { "PrecompileStringSize", "TotalJitBytecodeSize", "PrecompileSteps", "Precompiles", "FinalCompiledCount", "ExecutionTime" }
+			local topKeys = { "BiggestPrecompileStringSize", "BiggestJitBlock", "LongestStepExecutionTime" }
 			local FinalBenchmark = {
 				PrecompileStringSize = 0, -- Total precompile string size
 				TotalJitBytecodeSize = 0, -- Total jit bytecode compiled
@@ -125,20 +125,20 @@ function ZVMTestSuite.FinishTest(fail)
 				ExecutionTime = 0, -- Total execution time during VM:Step
 				LongestStepExecutionTime = 0, -- Longest execution time during VM:Step
 			}
-			for _,benchmark in ipairs(ZVMTestSuite.Benchmarks) do
-				for _,key in ipairs(sumKeys) do
+			for _, benchmark in ipairs(ZVMTestSuite.Benchmarks) do
+				for _, key in ipairs(sumKeys) do
 					FinalBenchmark[key] = FinalBenchmark[key] + benchmark[key]
 				end
-				for _,key in ipairs(topKeys) do
-					FinalBenchmark[key] = math.max(FinalBenchmark[key],benchmark[key])
+				for _, key in ipairs(topKeys) do
+					FinalBenchmark[key] = math.max(FinalBenchmark[key], benchmark[key])
 				end
 			end
 			print("\n[Final benchmark stats]\n")
 			PrintTable(FinalBenchmark)
 			print("")
 		end
-		print(failed .. " Failed test" .. errormod .. ", " ..passed.. " Passed test" ..passmod.. ", " .. warnstring)
-		print("Took "..os.clock()-ZVMTestSuite.StartTime.." to execute tests")
+		print(failed .. " Failed test" .. errormod .. ", " .. passed .. " Passed test" .. passmod .. ", " .. warnstring)
+		print("Took " .. os.clock() - ZVMTestSuite.StartTime .. " to execute tests")
 	end
 end
 
@@ -165,7 +165,7 @@ function ZVMTestSuite.RunNextTest()
 	-- if the test provides a file table, we should use the table when grabbing files for the compiler/test
 	-- instead of the directory containing the tests
 	ZVMTestSuite.VirtualFiles = CPUTest.Files
-	local success, msg = pcall(CPUTest.Run,curVM,ZVMTestSuite)
+	local success, msg = pcall(CPUTest.Run, curVM, ZVMTestSuite)
 	if success ~= nil and success then
 		return ZVMTestSuite.FinishTest(false)
 	else
@@ -180,10 +180,10 @@ function ZVMTestSuite:LoadFile(FileName)
 	end
 	local testpath = "lua/" .. testDirectory .. "/" .. FileName
 	local datapath = "data_static/cpuchip/" .. FileName
-	if file.Exists(testpath,"GAME") then
-		return file.Read(testpath,"GAME")
-	elseif file.Exists(datapath,"GAME") then
-		return file.Read(datapath,"GAME")
+	if file.Exists(testpath, "GAME") then
+		return file.Read(testpath, "GAME")
+	elseif file.Exists(datapath, "GAME") then
+		return file.Read(datapath, "GAME")
 	end
 end
 
@@ -214,7 +214,7 @@ function ZVMTestSuite.InternalErrorCallback(msg)
 	end
 end
 
-function ZVMTestSuite.OnWriteByte(caller,address,data)
+function ZVMTestSuite.OnWriteByte(caller, address, data)
 	ZVMTestSuite.Buffer[address] = data
 end
 
@@ -257,13 +257,13 @@ function ZVMTestSuite.GetCPUName()
 end
 
 function ZVMTestSuite.CreateVirtualMemBus(MembusSize)
-	local virtualMemBus = {Size = MembusSize}
+	local virtualMemBus = { Size = MembusSize }
 	function virtualMemBus:ReadCell(Address)
 		if Address <= self.Size and Address > -1 then
 			return virtualMemBus[Address]
 		end
 	end
-	function virtualMemBus:WriteCell(Address,Value)
+	function virtualMemBus:WriteCell(Address, Value)
 		if Address <= self.Size and Address > -1 then
 			virtualMemBus[Address] = Value
 			return true
@@ -277,14 +277,14 @@ function ZVMTestSuite.CreateVirtualIOBus(IOBusSize)
 	local virtualIOBus = {
 		InPorts = {},
 		OutPorts = {},
-		Size = IOBusSize-1
+		Size = IOBusSize - 1
 	}
 	function virtualIOBus:ReadCell(Address)
 		if Address <= self.Size and Address > -1 then
 			return self.InPorts[Address]
 		end
 	end
-	function virtualIOBus:WriteCell(Address,Value)
+	function virtualIOBus:WriteCell(Address, Value)
 		if Address <= self.Size and Address > -1 then
 			self.OutPorts[Address] = Value
 			return true
@@ -299,13 +299,13 @@ function ZVMTestSuite.AddVirtualFunctions(VM)
 		return
 	end
 	function VM:FlashData(data)
-		ZVMTestSuite:FlashData(self,data)
+		ZVMTestSuite:FlashData(self, data)
 	end
 	function VM:RunStep()
 		ZVMTestSuite.Run(self)
 	end
-	function VM:TriggerInput(iname,name)
-		ZVMTestSuite.TriggerInput(self,iname,name)
+	function VM:TriggerInput(iname, name)
+		ZVMTestSuite.TriggerInput(self, iname, name)
 	end
 	function VM:SignalError(errorcode)
 		self.Error = errorcode
@@ -316,12 +316,12 @@ function ZVMTestSuite.AddVirtualFunctions(VM)
 	end
 end
 
-function ZVMTestSuite.FlashData(VM,data)
+function ZVMTestSuite.FlashData(VM, data)
 	if VM.Reset then
 		VM:Reset()
 	end
-	for k,v in pairs(data) do
-		VM:WriteCell(k,tonumber(v) or 0)
+	for k, v in pairs(data) do
+		VM:WriteCell(k, tonumber(v) or 0)
 		if VM.ROMSize then
 			if (k >= 0) and (k < VM.ROMSize) then
 				VM.ROM[k] = tonumber(v) or 0
@@ -330,8 +330,8 @@ function ZVMTestSuite.FlashData(VM,data)
 	end
 end
 
-function ZVMTestSuite:Deploy(device,code,errcallback)
-	self.Compile(code,"internal", nil, errcallback)
+function ZVMTestSuite:Deploy(device, code, errcallback)
+	self.Compile(code, "internal", nil, errcallback)
 	self.FlashData(device, self.GetCompileBuffer())
 end
 
@@ -339,15 +339,15 @@ end
 function ZVMTestSuite.Run(VM)
 	-- Calculate time-related variables
 	local CurrentTime = CurTime()
-	local DeltaTime = math.min(1/30,CurrentTime - (VM.PreviousTime or 0))
+	local DeltaTime = math.min(1 / 30, CurrentTime - (VM.PreviousTime or 0))
 	VM.PreviousTime = CurrentTime
-	local Cycles = math.max(1,math.floor(VM.Frequency*DeltaTime*0.5))
+	local Cycles = math.max(1, math.floor(VM.Frequency * DeltaTime * 0.5))
 	if VM.ZVMBenchmark then
 		-- Benchmark mode seems to consume twice as many cycles so we have to
 		-- raise the cycle count a bit.
 		Cycles = Cycles * 2
 	end
-	VM.TimerDT = (DeltaTime/Cycles)
+	VM.TimerDT = (DeltaTime / Cycles)
 
 	while (Cycles > 0) and (VM.Clk) and (not VM.VMStopped) and (VM.Idle == 0) do
 		-- Run VM step
@@ -380,7 +380,7 @@ function ZVMTestSuite.TriggerInput(VM, iname, value)
 	end
 end
 
-function ZVMTestSuite.Initialize(VM,Membus,IOBus)
+function ZVMTestSuite.Initialize(VM, Membus, IOBus)
 	-- CPU platform settings
 	VM.Clk = false -- whether the Clk input is on
 	VM.VMStopped = false -- whether the VM has halted itself (e.g. by running off the end of the program)
@@ -390,55 +390,55 @@ function ZVMTestSuite.Initialize(VM,Membus,IOBus)
 	ZVMTestSuite.AddVirtualFunctions(VM)
 	VM:Reset()
 
-	VM.ExternalWrite = function(VM,Address,Value)
+	VM.ExternalWrite = function(VM, Address, Value)
 		if Address >= 0 then -- Use MemBus
 			local MemBusSource = Membus
 			if MemBusSource then
 				if MemBusSource.ReadCell then
-					local result = MemBusSource:WriteCell(Address-VM.RAMSize,Value)
+					local result = MemBusSource:WriteCell(Address - VM.RAMSize, Value)
 					if result then return true
-					else VM:Interrupt(7,Address) return false
+					else VM:Interrupt(7, Address) return false
 					end
-				else VM:Interrupt(8,Address) return false
+				else VM:Interrupt(8, Address) return false
 				end
-			else VM:Interrupt(7,Address) return false
+			else VM:Interrupt(7, Address) return false
 			end
 		else -- Use IOBus
 			local IOBusSource = IOBus
 			if IOBusSource then
 				if IOBusSource.ReadCell then
-					local result = IOBusSource:WriteCell(-Address-1,Value)
+					local result = IOBusSource:WriteCell(-Address - 1, Value)
 					if result then return true
-					else VM:Interrupt(10,-Address-1) return false
+					else VM:Interrupt(10, -Address - 1) return false
 					end
-				else VM:Interrupt(8,Address+1) return false
+				else VM:Interrupt(8, Address + 1) return false
 				end
 			else return true
 			end
 		end
 	end
-	VM.ExternalRead = function(VM,Address)
+	VM.ExternalRead = function(VM, Address)
 		if Address >= 0 then -- Use MemBus
 			local MemBusSource = Membus
 			if MemBusSource then
 				if MemBusSource.ReadCell then
-					local result = MemBusSource:ReadCell(Address-VM.RAMSize)
+					local result = MemBusSource:ReadCell(Address - VM.RAMSize)
 					if isnumber(result) then return result
-					else VM:Interrupt(7,Address) return
+					else VM:Interrupt(7, Address) return
 					end
-				else VM:Interrupt(8,Address) return
+				else VM:Interrupt(8, Address) return
 				end
-			else VM:Interrupt(7,Address) return
+			else VM:Interrupt(7, Address) return
 			end
 		else -- Use IOBus
 			local IOBusSource = IOBus
 			if IOBusSource then
 				if IOBusSource.ReadCell then
-					local result = IOBusSource:ReadCell(-Address-1)
+					local result = IOBusSource:ReadCell(-Address - 1)
 					if isnumber(result) then return result
-					else VM:Interrupt(10,-Address-1) return
+					else VM:Interrupt(10, -Address - 1) return
 					end
-				else VM:Interrupt(8,Address+1) return
+				else VM:Interrupt(8, Address + 1) return
 				end
 			else return 0
 			end
@@ -465,20 +465,20 @@ function ZVMTestSuite.Initialize(VM,Membus,IOBus)
 				ExecutionSteps = 0, -- How many execution steps were performed by this VM
 			}
 			
-			table.insert(ZVMTestSuite.Benchmarks,VM.ZVMBenchmark)
+			table.insert(ZVMTestSuite.Benchmarks, VM.ZVMBenchmark)
 			VM.ZVMBenchmark.ProbableOwner = ZVMTestSuite.TestQueue[#ZVMTestSuite.TestQueue] or "Unknown"
 			if not ZVMTestSuite.BenchmarksByTest[VM.ZVMBenchmark.ProbableOwner] then
 				ZVMTestSuite.BenchmarksByTest[VM.ZVMBenchmark.ProbableOwner] = {}
 			end
-			table.insert(ZVMTestSuite.BenchmarksByTest[VM.ZVMBenchmark.ProbableOwner],VM.ZVMBenchmark)
+			table.insert(ZVMTestSuite.BenchmarksByTest[VM.ZVMBenchmark.ProbableOwner], VM.ZVMBenchmark)
 		end
 		-- Maybe having a "Longest precompile time" or something would be a good idea too but later.
 		VM.OriginalStep = VM.OriginalStep or VM.Step
-		function VM:Step(overrideSteps,extraEmitFunction)
+		function VM:Step(overrideSteps, extraEmitFunction)
 			local preStep = os.clock()
-			self:OriginalStep(overrideSteps,extraEmitFunction)
+			self:OriginalStep(overrideSteps, extraEmitFunction)
 			local postStep = os.clock()
-			local time = postStep-preStep
+			local time = postStep - preStep
 			if time > self.ZVMBenchmark.LongestStepExecutionTime then
 				self.ZVMBenchmark.LongestStepExecutionTime = time
 			end
@@ -518,7 +518,7 @@ function ZVMTestSuite.Initialize(VM,Membus,IOBus)
 		function VM:InvalidatePrecompileAddress(Address)
 			if self.IsAddressPrecompiled[Address] then
 				self.ZVMBenchmark.FinalCompiledCount = self.ZVMBenchmark.FinalCompiledCount - 1
-				for k,v in ipairs(self.IsAddressPrecompiled[Address]) do
+				for k, v in ipairs(self.IsAddressPrecompiled[Address]) do
 					self.PrecompiledData[v] = nil
 					self.IsAddressPrecompiled[Address][k] = nil
 				end
@@ -529,4 +529,4 @@ end
 
 
 concommand.Add("ZCPU_RUN_TESTS", ZVMTestSuite.CMDRun, nil, "Runs ZCPU Tests, pass a comma delimited list to only run tests with those names\nExample: ZCPU_RUN_TESTS example,file_example\n\nRun without args to run all tests")
-ZVMTestSuite.BenchmarkConvar = CreateConVar("ZCPU_TESTS_BENCHMARKING",0,0,"Whether or not to record and report benchmarking information for ZVM Tests",0,2)
+ZVMTestSuite.BenchmarkConvar = CreateConVar("ZCPU_TESTS_BENCHMARKING", 0, 0, "Whether or not to record and report benchmarking information for ZVM Tests", 0, 2)

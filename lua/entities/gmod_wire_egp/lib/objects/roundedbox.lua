@@ -7,53 +7,53 @@ local base = Obj.BaseClass
 local max, min, sin, cos, rad = math.max, math.min, math.sin, math.cos, math.rad
 
 function Obj:Calculate()
-	if EGP:CacheNeedsUpdate(self, {"x", "y", "w", "h", "angle", "fidelity", "radius"}) then
-		local xs,ys , sx,sy = self.x,self.y , self.w, self.h
+	if EGP:CacheNeedsUpdate(self, { "x", "y", "w", "h", "angle", "fidelity", "radius" }) then
+		local xs, ys, sx, sy = self.x, self.y, self.w, self.h
 		local polys = {}
-		local source = { {x=-1,y=-1} , {x=1,y=-1} , {x=1,y=1} , {x=-1,y=1} }
+		local source = { { x = -1, y = -1 }, { x = 1, y = -1 }, { x = 1, y = 1 }, { x = -1, y = 1 } }
 		local radius = max(0, min(min(sx, sy) / 2, self.radius))
-		local div, angle = 360/self.fidelity, rad(-self.angle)
-		for x=1,4 do
+		local div, angle = 360 / self.fidelity, rad(-self.angle)
+		for x = 1, 4 do
 			for i = 0, (self.fidelity + 1) / 4 do
-			local srx,sry = source[x].x,source[x].y
-			local scx,scy = srx*(sx-(radius*2))/2 , sry*(sy-(radius*2))/2
-			scx,scy = scx * cos(angle) - scy * sin(angle),
+			local srx, sry = source[x].x, source[x].y
+			local scx, scy = srx * (sx - (radius * 2)) / 2, sry * (sy - (radius * 2)) / 2
+			scx, scy = scx * cos(angle) - scy * sin(angle),
 				scx * sin(angle) + scy * cos(angle)
-			local a, r = rad(div*i+(x*90)), radius
-			local dir = {x = sin(-(a + angle)),y = cos(-(a + angle))}
-			local dirUV = {x = sin(-a),y = cos(-a)}
-			local ru,rv = (radius/sx), (radius/sy)
-			local u,v = 0.5 + (dirUV.x*ru) + (srx/2)*(1-(ru*2)),
-					0.5 + (dirUV.y*rv) + (sry/2)*(1-(rv*2))
-					polys[#polys+1] = {x=xs+scx+(dir.x*r),  y=ys+scy+(dir.y*r) , u=u,v=v}
+			local a, r = rad(div * i + (x * 90)), radius
+			local dir = { x = sin(-(a + angle)), y = cos(-(a + angle)) }
+			local dirUV = { x = sin(-a), y = cos(-a) }
+			local ru, rv = (radius / sx), (radius / sy)
+			local u, v = 0.5 + (dirUV.x * ru) + (srx / 2) * (1 - (ru * 2)),
+					0.5 + (dirUV.y * rv) + (sry / 2) * (1 - (rv * 2))
+					polys[#polys + 1] = { x = xs + scx + (dir.x * r), y = ys + scy + (dir.y * r), u = u, v = v }
 			end
 	end
 	self.vert_cache.verts = polys
 	end
 end
 
-Obj.Draw = function( self )
+Obj.Draw = function(self)
 	self:Calculate()
 
-	surface.SetDrawColor(self.r,self.g,self.b,self.a)
+	surface.SetDrawColor(self.r, self.g, self.b, self.a)
 	surface.DrawPoly(self.vert_cache.verts)
 end
-Obj.Transmit = function( self )
+Obj.Transmit = function(self)
 	net.WriteInt(self.radius, 16)
 	net.WriteUInt(self.fidelity, 8)
 	base.Transmit(self)
 end
-Obj.Receive = function( self )
+Obj.Receive = function(self)
 	local tbl = {}
 	tbl.radius = net.ReadInt(16)
 	tbl.fidelity = net.ReadUInt(8)
 	table.Merge(tbl, base.Receive(self))
 	return tbl
 end
-Obj.DataStreamInfo = function( self )
+Obj.DataStreamInfo = function(self)
 	local tbl = {}
-	table.Merge( tbl, base.DataStreamInfo( self ) )
-	table.Merge( tbl, { radius = self.radius, fidelity = self.fidelity } )
+	table.Merge(tbl, base.DataStreamInfo(self))
+	table.Merge(tbl, { radius = self.radius, fidelity = self.fidelity })
 	return tbl
 end
 function Obj:Contains(x, y)

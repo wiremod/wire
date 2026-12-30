@@ -9,15 +9,15 @@ local base = Obj.BaseClass
 local clamp = math.Clamp
 
 -- Returns whether c is to the left of the line from a to b.
-local function counterclockwise( a, b, c )
+local function counterclockwise(a, b, c)
 	return (a.x - c.x) * (b.y - c.y) - (b.x - c.x) * (a.y - c.y) > 0
 end
 
-Obj.Draw = function( self )
-	if (self.a>0 and #self.vertices>2) then
+Obj.Draw = function(self)
+	if (self.a > 0 and #self.vertices > 2) then
 		render.CullMode(counterclockwise(unpack(self.vertices)) and MATERIAL_CULLMODE_CCW or MATERIAL_CULLMODE_CW)
-		surface.SetDrawColor( self.r, self.g, self.b, self.a )
-		surface.DrawPoly( self.vertices )
+		surface.SetDrawColor(self.r, self.g, self.b, self.a)
+		surface.DrawPoly(self.vertices)
 		render.CullMode(MATERIAL_CULLMODE_CCW)
 	end
 end
@@ -25,34 +25,34 @@ Obj.Transmit = function(self, ent, ply)
 	net.WriteBool(self.VerticesUpdate)
 	if self.VerticesUpdate then
 		if (#self.vertices <= 255) then
-			net.WriteUInt( #self.vertices, 8 )
-			for i=1,#self.vertices do
-				net.WriteInt( self.vertices[i].x, 16 )
-				net.WriteInt( self.vertices[i].y, 16 )
-				net.WriteFloat( self.vertices[i].u or 0 )
-				net.WriteFloat( self.vertices[i].v or 0 )
+			net.WriteUInt(#self.vertices, 8)
+			for i = 1, #self.vertices do
+				net.WriteInt(self.vertices[i].x, 16)
+				net.WriteInt(self.vertices[i].y, 16)
+				net.WriteFloat(self.vertices[i].u or 0)
+				net.WriteFloat(self.vertices[i].v or 0)
 			end
 			self.VerticesUpdate = false
 		else
-			net.WriteUInt( 0, 8 )
-			EGP:InsertQueue( Ent, ply, EGP._SetVertex, "SetVertex", self.index, self.vertices )
+			net.WriteUInt(0, 8)
+			EGP:InsertQueue(Ent, ply, EGP._SetVertex, "SetVertex", self.index, self.vertices)
 		end
 	end
 	base.Transmit(self, ent, ply)
 end
 
-Obj.Receive = function( self )
+Obj.Receive = function(self)
 	local tbl = {}
 	if net.ReadBool() then
 		tbl.vertices = {}
 		for i = 1, net.ReadUInt(8) do
-			tbl.vertices[ i ] = { x = net.ReadInt(16), y = net.ReadInt(16), u = net.ReadFloat(), v = net.ReadFloat() }
+			tbl.vertices[i] = { x = net.ReadInt(16), y = net.ReadInt(16), u = net.ReadFloat(), v = net.ReadFloat() }
 		end
 	end
 	table.Merge(tbl, base.Receive(self))
 	return tbl
 end
-Obj.DataStreamInfo = function( self )
+Obj.DataStreamInfo = function(self)
 	return { material = self.material, r = self.r, g = self.g, b = self.b, a = self.a, filtering = self.filtering, parent = self.parent, x = self.x, y = self.y, angle = self.angle, vertices = self.vertices }
 end
 

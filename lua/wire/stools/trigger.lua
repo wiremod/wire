@@ -31,7 +31,7 @@ if CLIENT then
 		local ent = LocalPlayer():GetEyeTrace().Entity
 
 		if ent:IsValid() and ent:GetClass() == "gmod_wire_trigger" and not draw_triggers:GetBool() then
-			DrawTriggers({ent})
+			DrawTriggers({ ent })
 		end
 	end
 

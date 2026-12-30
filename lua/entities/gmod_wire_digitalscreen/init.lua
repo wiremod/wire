@@ -1,21 +1,21 @@
-AddCSLuaFile( "cl_init.lua" )
-AddCSLuaFile( "shared.lua" )
+AddCSLuaFile("cl_init.lua")
+AddCSLuaFile("shared.lua")
 include("shared.lua")
-DEFINE_BASECLASS( "base_wire_entity" )
+DEFINE_BASECLASS("base_wire_entity")
 
 ENT.WireDebugName = "DigitalScreen"
 
 
 function ENT:InitInteractive()
 	local model = self:GetModel()
-	local outputs = {"Memory"}
+	local outputs = { "Memory" }
 	local interactivemodel = WireLib.GetInteractiveModel(model)
-	for i=1, #interactivemodel.widgets do
-		outputs[i+1] = interactivemodel.widgets[i].name
+	for i = 1, #interactivemodel.widgets do
+		outputs[i + 1] = interactivemodel.widgets[i].name
 	end
 	self.BlockInput = false
 	self.NextPrompt = 0
-	self.Outputs=WireLib.CreateOutputs(self,outputs)
+	self.Outputs = WireLib.CreateOutputs(self, outputs)
 	self.IsInteractive = true
 	self:UpdateOverlay()
 end
@@ -43,30 +43,30 @@ function ENT:UpdateOverlay()
 end
 
 
-function ENT:Prompt( ply )
+function ENT:Prompt(ply)
 	if not self.IsInteractive then return end
 	if ply then
 		if CurTime() < self.NextPrompt then return end -- anti spam
 		self.NextPrompt = CurTime() + 0.1
 
-		if IsValid( self.User ) then
-			WireLib.AddNotify(ply,"That interactive prop is in use by another player!",NOTIFY_ERROR,5,6)
+		if IsValid(self.User) then
+			WireLib.AddNotify(ply, "That interactive prop is in use by another player!", NOTIFY_ERROR, 5, 6)
 			return
 		end
 
 		self.User = ply
 
-		net.Start( "wire_interactiveprop_show" )
-			net.WriteEntity( self )
-		net.Send( ply )
+		net.Start("wire_interactiveprop_show")
+			net.WriteEntity(self)
+		net.Send(ply)
 	else
-		self:Prompt( self:GetPlayer() ) -- prompt for owner
+		self:Prompt(self:GetPlayer()) -- prompt for owner
 	end
 end
 
 function ENT:Use(ply)
-	if not IsValid( ply ) then return end
-	self:Prompt( ply )
+	if not IsValid(ply) then return end
+	self:Prompt(ply)
 end
 
 function ENT:Unprompt()
@@ -120,7 +120,7 @@ function ENT:SendPixel()
 	if self.PixelX >= self.ScreenWidth then return end
 	if self.PixelY >= self.ScreenHeight then return end
 
-	local address = self.PixelY*self.ScreenWidth + self.PixelX
+	local address = self.PixelY * self.ScreenWidth + self.PixelX
 	self:WriteCell(address, self.PixelG)
 end
 
@@ -160,11 +160,11 @@ end
 
 local function numberToString(t, number, bytes)
 	local str = {}
-	for j=1,bytes do
+	for j = 1, bytes do
 		str[j] = string.char(number % 256)
 		number = math.floor(number / 256)
 	end
-	t[#t+1] = table.concat(str)
+	t[#t + 1] = table.concat(str)
 end
 
 ----------------------------------------------------
@@ -190,13 +190,13 @@ local function calcGlobalBW()
 	-- it's more likely that the net message library just isn't very efficient
 	-- the numbers here are picked somewhat arbitrarily, with a bit of guessing.
 	-- change in the future if necessary.
-	n = n + math.max(0,player.GetCount()-2) / 4
+	n = n + math.max(0, player.GetCount() - 2) / 4
 
 	-- during testing, lag seems to increase somewhat faster as more net messages are sent at the same time
 	-- so we double this value to compensate
 	n = n * 2
 
-	maxBandwidth = math.max(100,math.Round(math.min(defaultMaxBandwidth,maxBandwidth / n),2))
+	maxBandwidth = math.max(100, math.Round(math.min(defaultMaxBandwidth, maxBandwidth / n), 2))
 end
 local function addGlobalBW(e)
 	globalBandwidthLookup[e] = true
@@ -212,23 +212,23 @@ end
 
 local function buildData(datastr, memory, pixelbit, range, bytesRemaining, sTime)
 	if bytesRemaining < 15 then return 0 end
-	local lengthIndex = #datastr+1
+	local lengthIndex = #datastr + 1
 	datastr[lengthIndex] = "000"
-	numberToString(datastr,range.start,3) -- Address of range
+	numberToString(datastr, range.start, 3) -- Address of range
 	bytesRemaining = bytesRemaining - 6
 	local i, iend = range.start, range.start + range.length
-	while i<iend and bytesRemaining>0 and SysTime() - sTime < maxProcessingTime do
-		if i>=1048500 then
-			numberToString(datastr,memory[i],2)
+	while i < iend and bytesRemaining > 0 and SysTime() - sTime < maxProcessingTime do
+		if i >= 1048500 then
+			numberToString(datastr, memory[i], 2)
 			bytesRemaining = bytesRemaining - 2
 		else
-			numberToString(datastr,memory[i],pixelbit)
+			numberToString(datastr, memory[i], pixelbit)
 			bytesRemaining = bytesRemaining - pixelbit
 		end
 		i = i + 1
 	end
 	local lengthStr = {}
-	numberToString(lengthStr,i - range.start,3) -- Length of range
+	numberToString(lengthStr, i - range.start, 3) -- Length of range
 	datastr[lengthIndex] = lengthStr[1]
 	range.length = iend - i
 	range.start = i
@@ -239,7 +239,7 @@ end
 util.AddNetworkString("wire_digitalscreen")
 
 
-local pixelbits = {3, 1, 3, 4, 1} --The compressed pixel formats are in bytes
+local pixelbits = { 3, 1, 3, 4, 1 } --The compressed pixel formats are in bytes
 function ENT:FlushCache(ply)
 	if not next(self.ChangedCellRanges) then
 		removeGlobalBW(self)
@@ -254,9 +254,9 @@ function ENT:FlushCache(ply)
 
 	local range = self.ChangedCellRanges[self.ChangedStep]
 	local sTime = SysTime()
-	while range and bytesRemaining>0 and SysTime() - sTime < maxProcessingTime do
+	while range and bytesRemaining > 0 and SysTime() - sTime < maxProcessingTime do
 		bytesRemaining = buildData(datastr, self.Memory, pixelbit, range, bytesRemaining, sTime)
-		if range.length==0 then
+		if range.length == 0 then
 			self.ChangedStep = self.ChangedStep + 1
 			range = self.ChangedCellRanges[self.ChangedStep]
 		end
@@ -279,18 +279,18 @@ function ENT:FlushCache(ply)
 		self.ChangedStep = 1
 	end
 
-	numberToString(datastr,0,3)
+	numberToString(datastr, 0, 3)
 	datastr = util.Compress(table.concat(datastr))
 	local len = #datastr
 
 	net.Start("wire_digitalscreen")
-	net.WriteUInt(self:EntIndex(),16)
+	net.WriteUInt(self:EntIndex(), 16)
 	net.WriteUInt(pixelformat, 5)
 	net.WriteUInt(len, 32)
-	net.WriteData(datastr,len)
+	net.WriteData(datastr, len)
 
 	addGlobalBW(self)
-	self.UpdateRate = math.Round(math.max(len / maxBandwidth, 0.05),2)
+	self.UpdateRate = math.Round(math.max(len / maxBandwidth, 0.05), 2)
 
 	if ply then net.Send(ply) else net.Broadcast() end
 end
@@ -305,7 +305,7 @@ function ENT:Retransmit(ply)
 	self:FlushCache(ply)
 
 	local memory = self.Memory
-	for addr=0, self.ScreenWidth*self.ScreenHeight do
+	for addr = 0, self.ScreenWidth * self.ScreenHeight do
 		if memory[addr] then
 			self:MarkCellChanged(addr)
 		end
@@ -319,11 +319,11 @@ function ENT:ClearPixel(i)
 		-- R G B mode
 		i = i * 3
 		self.Memory[i] = 0
-		self.Memory[i+1] = 0
-		self.Memory[i+2] = 0
+		self.Memory[i + 1] = 0
+		self.Memory[i + 2] = 0
 		self:MarkCellChanged(i)
-		self:MarkCellChanged(i+1)
-		self:MarkCellChanged(i+2)
+		self:MarkCellChanged(i + 1)
+		self:MarkCellChanged(i + 2)
 		return
 	end
 
@@ -340,7 +340,7 @@ function ENT:ClearCellRange(start, length)
 end
 
 function ENT:WriteCell(Address, value)
-	Address = math.floor (Address)
+	Address = math.floor(Address)
 	value = math.floor(value or 0)
 	if Address < 0 then return false end
 	if Address >= 1048577 then return false end
@@ -355,21 +355,21 @@ function ENT:WriteCell(Address, value)
 			-- Color mode (0: RGBXXX; 1: R G B; 2: 24 bit RGB; 3: RRRGGGBBB; 4: XXX)
 			value = math.Clamp(value, 0, 9)
 		elseif Address == 1048570 then -- Clear row
-			local row = math.Clamp(value, 0, self.ScreenHeight-1)
+			local row = math.Clamp(value, 0, self.ScreenHeight - 1)
 			if self.Memory[1048569] == 1 then
-				self:ClearCellRange(row*self.ScreenWidth*3, self.ScreenWidth*3)
+				self:ClearCellRange(row * self.ScreenWidth * 3, self.ScreenWidth * 3)
 			else
-				self:ClearCellRange(row*self.ScreenWidth, self.ScreenWidth)
+				self:ClearCellRange(row * self.ScreenWidth, self.ScreenWidth)
 			end
 		elseif Address == 1048571 then -- Clear column
-			local col = math.Clamp(value, 0, self.ScreenWidth-1)
-			for i = col,col+self.ScreenWidth*(self.ScreenHeight-1),self.ScreenWidth do
+			local col = math.Clamp(value, 0, self.ScreenWidth - 1)
+			for i = col, col + self.ScreenWidth * (self.ScreenHeight - 1), self.ScreenWidth do
 				self:ClearPixel(i)
 			end
 		elseif Address == 1048572 then -- Height
 			self.ScreenHeight = math.Clamp(value, 1, 512)
 		elseif Address == 1048573 then -- Width
-			self.ScreenWidth  = math.Clamp(value, 1, 512)
+			self.ScreenWidth = math.Clamp(value, 1, 512)
 		elseif Address == 1048574 then -- Hardware Clear Screen
 
 			-- delete changed cells
@@ -378,7 +378,7 @@ function ENT:WriteCell(Address, value)
 
 			-- copy every value above pixel data
 			local mem = {}
-			for addr = 1048500,1048575 do
+			for addr = 1048500, 1048575 do
 				mem[addr] = self.Memory[addr]
 
 				if self.Memory[addr] then
@@ -403,7 +403,7 @@ end
 
 function ENT:Think()
 	self:FlushCache()
-	self:NextThink(CurTime()+self.UpdateRate)
+	self:NextThink(CurTime() + self.UpdateRate)
 	return true
 end
 
@@ -421,11 +421,11 @@ function ENT:TriggerInput(iname, value)
 		self:WriteCell(1048575, value)
 		self:SendPixel()
 	elseif (iname == "FillColor") then
-		self:WriteCell(1048574,value)
+		self:WriteCell(1048574, value)
 	elseif (iname == "ClearCol") then
-		self:WriteCell(1048571,math.Clamp( value, 0, 31 ))
+		self:WriteCell(1048571, math.Clamp(value, 0, 31))
 	elseif (iname == "ClearRow") then
-		self:WriteCell(1048570,math.Clamp( value, 0, 31 ))
+		self:WriteCell(1048570, math.Clamp(value, 0, 31))
 	end
 end
 

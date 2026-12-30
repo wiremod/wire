@@ -1,4 +1,4 @@
-E2Lib.RegisterExtension( "holo", true, "Allows E2 to create and manipulate non-solid models." )
+E2Lib.RegisterExtension("holo", true, "Allows E2 to create and manipulate non-solid models.")
 
 -- -----------------------------------------------------------------------------
 
@@ -8,16 +8,16 @@ end
 
 -- -----------------------------------------------------------------------------
 
-local wire_holograms_max = CreateConVar( "wire_holograms_max", "250", {FCVAR_ARCHIVE} )
-local wire_holograms_spawn_amount = CreateConVar( "wire_holograms_spawn_amount", "15", {FCVAR_ARCHIVE} ) -- This limit resets once a second
-local wire_holograms_burst_amount = CreateConVar( "wire_holograms_burst_amount", "80", {FCVAR_ARCHIVE} ) -- This limit goes down first, resets every burst_delay
-local wire_holograms_burst_delay = CreateConVar( "wire_holograms_burst_delay", "10", {FCVAR_ARCHIVE} )
-local wire_holograms_max_clips = CreateConVar( "wire_holograms_max_clips", "5", {FCVAR_ARCHIVE} ) -- Don't set higher than 16 without editing net.Start("wire_holograms_clip")
-local wire_holograms_modelany = CreateConVar( "wire_holograms_modelany", "0", {FCVAR_ARCHIVE},
+local wire_holograms_max = CreateConVar("wire_holograms_max", "250", { FCVAR_ARCHIVE })
+local wire_holograms_spawn_amount = CreateConVar("wire_holograms_spawn_amount", "15", { FCVAR_ARCHIVE }) -- This limit resets once a second
+local wire_holograms_burst_amount = CreateConVar("wire_holograms_burst_amount", "80", { FCVAR_ARCHIVE }) -- This limit goes down first, resets every burst_delay
+local wire_holograms_burst_delay = CreateConVar("wire_holograms_burst_delay", "10", { FCVAR_ARCHIVE })
+local wire_holograms_max_clips = CreateConVar("wire_holograms_max_clips", "5", { FCVAR_ARCHIVE }) -- Don't set higher than 16 without editing net.Start("wire_holograms_clip")
+local wire_holograms_modelany = CreateConVar("wire_holograms_modelany", "0", { FCVAR_ARCHIVE },
 	"1: Allow holograms to use models besides the official hologram models." ..
-	"2: Allow holograms to additionally use models not present on the server." )
-local wire_holograms_size_max = CreateConVar( "wire_holograms_size_max", "50", {FCVAR_ARCHIVE} )
-CreateConVar( "wire_holograms_display_owners_maxdist", "-1", {FCVAR_ARCHIVE + FCVAR_REPLICATED},
+	"2: Allow holograms to additionally use models not present on the server.")
+local wire_holograms_size_max = CreateConVar("wire_holograms_size_max", "50", { FCVAR_ARCHIVE })
+CreateConVar("wire_holograms_display_owners_maxdist", "-1", { FCVAR_ARCHIVE + FCVAR_REPLICATED },
 	"The maximum distance that wire_holograms_display_owners will allow names to be seen. -1 for original function. Server-side and has priority over clients.", -1, 32768)
 util.AddNetworkString("wire_holograms_set_visible")
 util.AddNetworkString("wire_holograms_clip")
@@ -38,92 +38,92 @@ local PlayerAmount = {}
 local BlockList = {}
 
 local ModelList = {
-	["cone"]              = "cone",
-	["cplane"]			  = "cplane",
-	["cube"]              = "cube",
-	["cylinder"]          = "cylinder",
-	["hq_cone"]           = "hq_cone",
-	["hq_cylinder"]       = "hq_cylinder",
-	["hq_dome"]           = "hq_dome",
-	["hq_hdome"]          = "hq_hdome",
-	["hq_hdome_thick"]    = "hq_hdome_thick",
-	["hq_hdome_thin"]     = "hq_hdome_thin",
-	["hq_icosphere"]      = "hq_icosphere",
-	["hq_sphere"]         = "hq_sphere",
-	["hq_torus"]          = "hq_torus",
-	["hq_torus_thick"]    = "hq_torus_thick",
-	["hq_torus_thin"]     = "hq_torus_thin",
-	["hq_torus_oldsize"]  = "hq_torus_oldsize",
-	["hq_tube"]           = "hq_tube",
-	["hq_tube_thick"]     = "hq_tube_thick",
-	["hq_tube_thin"]      = "hq_tube_thin",
-	["hq_stube"]          = "hq_stube",
-	["hq_stube_thick"]    = "hq_stube_thick",
-	["hq_stube_thin"]     = "hq_stube_thin",
-	["icosphere"]         = "icosphere",
-	["icosphere2"]        = "icosphere2",
-	["icosphere3"]        = "icosphere3",
-	["plane"]             = "plane",
-	["prism"]             = "prism",
-	["pyramid"]           = "pyramid",
-	["sphere"]            = "sphere",
-	["sphere2"]           = "sphere2",
-	["sphere3"]           = "sphere3",
-	["tetra"]             = "tetra",
-	["torus"]             = "torus",
-	["torus2"]            = "torus2",
-	["torus3"]            = "torus3",
+	["cone"] = "cone",
+	["cplane"] = "cplane",
+	["cube"] = "cube",
+	["cylinder"] = "cylinder",
+	["hq_cone"] = "hq_cone",
+	["hq_cylinder"] = "hq_cylinder",
+	["hq_dome"] = "hq_dome",
+	["hq_hdome"] = "hq_hdome",
+	["hq_hdome_thick"] = "hq_hdome_thick",
+	["hq_hdome_thin"] = "hq_hdome_thin",
+	["hq_icosphere"] = "hq_icosphere",
+	["hq_sphere"] = "hq_sphere",
+	["hq_torus"] = "hq_torus",
+	["hq_torus_thick"] = "hq_torus_thick",
+	["hq_torus_thin"] = "hq_torus_thin",
+	["hq_torus_oldsize"] = "hq_torus_oldsize",
+	["hq_tube"] = "hq_tube",
+	["hq_tube_thick"] = "hq_tube_thick",
+	["hq_tube_thin"] = "hq_tube_thin",
+	["hq_stube"] = "hq_stube",
+	["hq_stube_thick"] = "hq_stube_thick",
+	["hq_stube_thin"] = "hq_stube_thin",
+	["icosphere"] = "icosphere",
+	["icosphere2"] = "icosphere2",
+	["icosphere3"] = "icosphere3",
+	["plane"] = "plane",
+	["prism"] = "prism",
+	["pyramid"] = "pyramid",
+	["sphere"] = "sphere",
+	["sphere2"] = "sphere2",
+	["sphere3"] = "sphere3",
+	["tetra"] = "tetra",
+	["torus"] = "torus",
+	["torus2"] = "torus2",
+	["torus3"] = "torus3",
 
-	["rcube"]             = "rcube",
-	["rcube_thick"]       = "rcube_thick",
-	["rcube_thin"]     	  = "rcube_thin",
-	["hq_rcube"]          = "hq_rcube",
-	["hq_rcube_thick"]    = "hq_rcube_thick",
-	["hq_rcube_thin"]     = "hq_rcube_thin",
-	["rcylinder"]         = "rcylinder",
-	["rcylinder_thick"]   = "rcylinder_thick",
-	["rcylinder_thin"]    = "rcylinder_thin",
-	["hq_rcylinder"]      = "hq_rcylinder",
-	["hq_rcylinder_thick"]= "hq_rcylinder_thick",
+	["rcube"] = "rcube",
+	["rcube_thick"] = "rcube_thick",
+	["rcube_thin"] = "rcube_thin",
+	["hq_rcube"] = "hq_rcube",
+	["hq_rcube_thick"] = "hq_rcube_thick",
+	["hq_rcube_thin"] = "hq_rcube_thin",
+	["rcylinder"] = "rcylinder",
+	["rcylinder_thick"] = "rcylinder_thick",
+	["rcylinder_thin"] = "rcylinder_thin",
+	["hq_rcylinder"] = "hq_rcylinder",
+	["hq_rcylinder_thick"] = "hq_rcylinder_thick",
 	["hq_rcylinder_thin"] = "hq_rcylinder_thin",
-	["hq_cubinder"]       = "hq_cubinder",
-	["hexagon"]           = "hexagon",
-	["octagon"]           = "octagon",
-	["right_prism"]       = "right_prism",
+	["hq_cubinder"] = "hq_cubinder",
+	["hexagon"] = "hexagon",
+	["octagon"] = "octagon",
+	["right_prism"] = "right_prism",
 
 	-- Removed models with their replacements
 
-	["dome"]             = "hq_dome",
-	["dome2"]            = "hq_hdome",
-	["hqcone"]           = "hq_cone",
-	["hqcylinder"]       = "hq_cylinder",
-	["hqcylinder2"]      = "hq_cylinder",
-	["hqicosphere"]      = "hq_icosphere",
-	["hqicosphere2"]     = "hq_icosphere",
-	["hqsphere"]         = "hq_sphere",
-	["hqsphere2"]        = "hq_sphere",
-	["hqtorus"]          = "hq_torus_oldsize",
-	["hqtorus2"]         = "hq_torus_oldsize",
+	["dome"] = "hq_dome",
+	["dome2"] = "hq_hdome",
+	["hqcone"] = "hq_cone",
+	["hqcylinder"] = "hq_cylinder",
+	["hqcylinder2"] = "hq_cylinder",
+	["hqicosphere"] = "hq_icosphere",
+	["hqicosphere2"] = "hq_icosphere",
+	["hqsphere"] = "hq_sphere",
+	["hqsphere2"] = "hq_sphere",
+	["hqtorus"] = "hq_torus_oldsize",
+	["hqtorus2"] = "hq_torus_oldsize",
 
 	-- HQ models with their short names
 
-	["hqhdome"]          = "hq_hdome",
-	["hqhdome2"]         = "hq_hdome_thin",
-	["hqhdome3"]         = "hq_hdome_thick",
-	["hqtorus3"]         = "hq_torus_thick",
-	["hqtube"]           = "hq_tube",
-	["hqtube2"]          = "hq_tube_thin",
-	["hqtube3"]          = "hq_tube_thick",
-	["hqstube"]          = "hq_stube",
-	["hqstube2"]         = "hq_stube_thin",
-	["hqstube3"]         = "hq_stube_thick",
-	["hqrcube"]          = "hq_rcube",
-	["hqrcube2"]         = "hq_rcube_thick",
-	["hqrcube3"]         = "hq_rcube_thin",
-	["hqrcylinder"]      = "hq_rcylinder",
-	["hqrcylinder2"]     = "hq_rcylinder_thin",
-	["hqrcylinder3"]     = "hq_rcylinder_thick",
-	["hqcubinder"]       = "hq_cubinder"
+	["hqhdome"] = "hq_hdome",
+	["hqhdome2"] = "hq_hdome_thin",
+	["hqhdome3"] = "hq_hdome_thick",
+	["hqtorus3"] = "hq_torus_thick",
+	["hqtube"] = "hq_tube",
+	["hqtube2"] = "hq_tube_thin",
+	["hqtube3"] = "hq_tube_thick",
+	["hqstube"] = "hq_stube",
+	["hqstube2"] = "hq_stube_thin",
+	["hqstube3"] = "hq_stube_thick",
+	["hqrcube"] = "hq_rcube",
+	["hqrcube2"] = "hq_rcube_thick",
+	["hqrcube3"] = "hq_rcube_thin",
+	["hqrcylinder"] = "hq_rcylinder",
+	["hqrcylinder2"] = "hq_rcylinder_thin",
+	["hqrcylinder3"] = "hq_rcylinder_thick",
+	["hqcubinder"] = "hq_cubinder"
 }
 
 -- Return the absolute model path
@@ -134,7 +134,7 @@ end
 local added = {}
 local pathLookup = {}
 
-for _,v in pairs( ModelList ) do
+for _, v in pairs(ModelList) do
 	if not added[v] then
 		local path = modelPath(v)
 
@@ -187,7 +187,7 @@ local player_color_queue = {}
 			this is not the same as hologram ID - this refers to the queue ID
 		data - data to add to queue
 ]]
-local function add_queue( queue, ply, holo, id, data )
+local function add_queue(queue, ply, holo, id, data)
 	local plyqueue = queue[ply]
 	if not plyqueue then
 		plyqueue = {}
@@ -207,10 +207,10 @@ local function add_queue( queue, ply, holo, id, data )
 end
 
 -- call to remove all queued items for a specific hologram
-local function remove_from_queues( holo_ent )
-	local function remove_from_queue( queue )
-		for _, plyqueue in pairs( queue ) do
-			for holo, _ in pairs( plyqueue ) do
+local function remove_from_queues(holo_ent)
+	local function remove_from_queue(queue)
+		for _, plyqueue in pairs(queue) do
+			for holo, _ in pairs(plyqueue) do
 				if holo.ent == holo_ent then
 					plyqueue[holo] = nil
 				end
@@ -218,16 +218,16 @@ local function remove_from_queues( holo_ent )
 		end
 	end
 
-	remove_from_queue( scale_queue )
-	remove_from_queue( bone_scale_queue )
-	remove_from_queue( clip_queue )
-	remove_from_queue( vis_queue )
-	remove_from_queue( player_color_queue )
+	remove_from_queue(scale_queue)
+	remove_from_queue(bone_scale_queue)
+	remove_from_queue(clip_queue)
+	remove_from_queue(vis_queue)
+	remove_from_queue(player_color_queue)
 end
 
-local function remove_holo( Holo )
+local function remove_holo(Holo)
 	if IsValid(Holo.ent) then
-		remove_from_queues( Holo.ent )
+		remove_from_queues(Holo.ent)
 		Holo.ent:Remove()
 	end
 end
@@ -276,7 +276,7 @@ local function flush_clip_queue(queue, recipient)
 
 	net.Start("wire_holograms_clip")
 		for _, plyqueue in pairs(queue) do
-			for Holo,holoqueue in pairs(plyqueue) do
+			for Holo, holoqueue in pairs(plyqueue) do
 				for _, clip in pairs(holoqueue) do
 					if clip and clip.index then
 						net.WriteUInt(Holo.ent:EntIndex(), MAX_EDICT_BITS)
@@ -301,10 +301,10 @@ end
 local function flush_vis_queue()
 	if not next(vis_queue) then return end
 
-	for ply,plyqueue in pairs( vis_queue ) do
-		if IsValid( ply ) and next(plyqueue) ~= nil then
+	for ply, plyqueue in pairs(vis_queue) do
+		if IsValid(ply) and next(plyqueue) ~= nil then
 			net.Start("wire_holograms_set_visible")
-				for Holo,visible in pairs(plyqueue) do
+				for Holo, visible in pairs(plyqueue) do
 					net.WriteUInt(Holo.ent:EntIndex(), MAX_EDICT_BITS)
 					net.WriteBit(visible)
 				end
@@ -319,7 +319,7 @@ local function flush_player_color_queue()
 
 	net.Start("wire_holograms_set_player_color")
 		for _, plyqueue in pairs(player_color_queue) do
-			for Holo,color in pairs(plyqueue) do
+			for Holo, color in pairs(plyqueue) do
 				net.WriteUInt(Holo.ent:EntIndex(), MAX_EDICT_BITS)
 				net.WriteVector(color)
 			end
@@ -330,8 +330,8 @@ end
 
 
 registerCallback("postexecute", function(self)
-	if timer.Exists("wire_hologram_postexecute_"..self.uid) then return end
-	timer.Create("wire_hologram_postexecute_"..self.uid,0.1,1,function()
+	if timer.Exists("wire_hologram_postexecute_" .. self.uid) then return end
+	timer.Create("wire_hologram_postexecute_" .. self.uid, 0.1, 1, function()
 		if not IsValid(self.entity) then return end
 
 		flush_scale_queue()
@@ -353,13 +353,13 @@ local function rescale(Holo, scale, bone)
 	local minval = -maxval
 
 	if scale then
-		local x = math.Clamp( scale[1], minval, maxval )
-		local y = math.Clamp( scale[2], minval, maxval )
-		local z = math.Clamp( scale[3], minval, maxval )
+		local x = math.Clamp(scale[1], minval, maxval)
+		local y = math.Clamp(scale[2], minval, maxval)
+		local z = math.Clamp(scale[3], minval, maxval)
 		local scale = Vector(x, y, z)
 
 		if Holo.scale ~= scale then
-			add_queue( scale_queue, Holo.e2owner, Holo, nil, scale )
+			add_queue(scale_queue, Holo.e2owner, Holo, nil, scale)
 			Holo.scale = scale
 		end
 	end
@@ -368,15 +368,15 @@ local function rescale(Holo, scale, bone)
 		Holo.bone_scale = Holo.bone_scale or {}
 		if #bone == 2 then
 			local bidx, b_scale = bone[1], bone[2]
-			local x = math.Clamp( b_scale[1], minval, maxval )
-			local y = math.Clamp( b_scale[2], minval, maxval )
-			local z = math.Clamp( b_scale[3], minval, maxval )
+			local x = math.Clamp(b_scale[1], minval, maxval)
+			local y = math.Clamp(b_scale[2], minval, maxval)
+			local z = math.Clamp(b_scale[3], minval, maxval)
 			local scale = Vector(x, y, z)
 
-			add_queue( bone_scale_queue, Holo.e2owner, Holo, bidx, scale )
-			Holo.bone_scale[bidx] =  scale
+			add_queue(bone_scale_queue, Holo.e2owner, Holo, bidx, scale)
+			Holo.bone_scale[bidx] = scale
 		else  -- reset holo bone scale
-			add_queue( bone_scale_queue, Holo.e2owner, Holo, -1, Vector(0,0,0) )
+			add_queue(bone_scale_queue, Holo.e2owner, Holo, -1, Vector(0, 0, 0))
 			Holo.bone_scale = {}
 		end
 	end
@@ -390,8 +390,8 @@ local function check_clip(Holo, idx)
 		local clip = Holo.clips[idx]
 
 		clip.enabled = clip.enabled or false
-		clip.origin = clip.origin or Vector(0,0,0)
-		clip.normal = clip.normal or Vector(0,0,0)
+		clip.origin = clip.origin or Vector(0, 0, 0)
+		clip.normal = clip.normal or Vector(0, 0, 0)
 		clip.localentid = clip.localentid or 0
 
 		return clip
@@ -406,7 +406,7 @@ local function enable_clip(Holo, idx, enabled)
 	if clip and clip.enabled ~= enabled then
 		clip.enabled = enabled
 
-		add_queue( clip_queue, Holo.e2owner, Holo, "e"..idx, {index = idx, enabled=enabled} )
+		add_queue(clip_queue, Holo.e2owner, Holo, "e" .. idx, { index = idx, enabled = enabled })
 	end
 end
 
@@ -418,7 +418,7 @@ local function set_clip(Holo, idx, origin, normal, localentid)
 		clip.normal = normal
 		clip.localentid = localentid
 
-		add_queue( clip_queue, Holo.e2owner, Holo, "s"..idx, {
+		add_queue(clip_queue, Holo.e2owner, Holo, "s" .. idx, {
 			index = idx,
 			origin = origin,
 			normal = normal,
@@ -430,10 +430,10 @@ end
 local function set_visible(Holo, players, visible)
 	if not Holo.visible then Holo.visible = {} end
 	visible = (visible == 1) or (visible == true)
-	for _,ply in pairs( players ) do
-		if IsValid( ply ) and ply:IsPlayer() and Holo.visible[ply] ~= visible then
+	for _, ply in pairs(players) do
+		if IsValid(ply) and ply:IsPlayer() and Holo.visible[ply] ~= visible then
 			Holo.visible[ply] = visible
-			add_queue( vis_queue, ply, Holo, nil, visible )
+			add_queue(vis_queue, ply, Holo, nil, visible)
 		end
 	end
 end
@@ -442,7 +442,7 @@ local function reset_clholo(Holo, scale)
 	if Holo.clips then
 		for cidx, clip in pairs(Holo.clips) do
 			if clip.enabled then
-				add_queue( clip_queue, Holo.e2owner, Holo, "e"..cidx, {index=cidx,enabled=false} )
+				add_queue(clip_queue, Holo.e2owner, Holo, "e" .. cidx, { index = cidx, enabled = false })
 			end
 		end
 		Holo.clips = {}
@@ -451,7 +451,7 @@ local function reset_clholo(Holo, scale)
 	if Holo.visible then
 		for ply, state in pairs(Holo.visible) do
 			if not state then
-				add_queue( vis_queue, ply, Holo, nil, true )
+				add_queue(vis_queue, ply, Holo, nil, true)
 			end
 		end
 		Holo.visible = {}
@@ -459,38 +459,38 @@ local function reset_clholo(Holo, scale)
 end
 
 local function set_player_color(Holo, color)
-	add_queue( player_color_queue, Holo.e2owner, Holo, nil, color )
+	add_queue(player_color_queue, Holo.e2owner, Holo, nil, color)
 end
 
-hook.Add( "PlayerInitialSpawn", "wire_holograms_set_vars", function(ply)
+hook.Add("PlayerInitialSpawn", "wire_holograms_set_vars", function(ply)
 	local temp_scale_queue = {}
 	local temp_bone_scale_queue = {}
 	local temp_clip_queue = {}
 
-	for pl_uid,rep in pairs( E2HoloRepo ) do
-		for k,Holo in pairs( rep ) do
+	for pl_uid, rep in pairs(E2HoloRepo) do
+		for k, Holo in pairs(rep) do
 			if Holo and IsValid(Holo.ent) then
 				local clips = Holo.clips
 				local scale = Holo.scale
 				local bone_scales = Holo.bone_scale
 
-				add_queue( temp_scale_queue, ply, Holo, nil, scale )
+				add_queue(temp_scale_queue, ply, Holo, nil, scale)
 
 
 				if bone_scales and next(bone_scales) ~= nil then
-					for bidx,b_scale in pairs(bone_scales) do
-						add_queue( temp_bone_scale_queue, ply, Holo, bidx, b_scale )
+					for bidx, b_scale in pairs(bone_scales) do
+						add_queue(temp_bone_scale_queue, ply, Holo, bidx, b_scale)
 					end
 				end
 
 				if clips and next(clips) ~= nil then
-					for cidx,clip in pairs(clips) do
+					for cidx, clip in pairs(clips) do
 						if clip.enabled then
-							add_queue( temp_clip_queue, ply, Holo, "e"..cidx, {index=cidx,enabled=clip.enabled} )
+							add_queue(temp_clip_queue, ply, Holo, "e" .. cidx, { index = cidx, enabled = clip.enabled })
 						end
 
 						if clip.origin and clip.normal and clip.localentid then
-							add_queue( temp_clip_queue, ply, Holo, "s"..cidx, {
+							add_queue(temp_clip_queue, ply, Holo, "s" .. cidx, {
 								index = cidx,
 								origin = clip.origin,
 								normal = clip.normal,
@@ -511,7 +511,7 @@ end)
 -- -----------------------------------------------------------------------------
 
 local function MakeHolo(Player, Pos, Ang, model)
-	local prop = ents.Create( "gmod_wire_hologram" )
+	local prop = ents.Create("gmod_wire_hologram")
 	WireLib.setPos(prop, Pos)
 	WireLib.setAng(prop, Ang)
 	prop:SetModel(model)
@@ -523,9 +523,9 @@ end
 -- if shouldbenil is nil or false, assert that the hologram exists on @strict with an error. Otherwise, don't check (for holo creation, etc)
 local function CheckIndex(self, index, shouldbenil)
 	if index ~= index then return self:throw("holo index is NaN!", nil) end
-	index = math.Clamp(math.floor(index), -2^31, 2^31)
+	index = math.Clamp(math.floor(index), -2 ^ 31, 2 ^ 31)
 	local Holo
-	if index<0 then
+	if index < 0 then
 		Holo = E2HoloRepo[self.uid][-index]
 	else
 		Holo = self.data.holos[index]
@@ -543,9 +543,9 @@ end
 
 -- Sets the given index to the given hologram.
 local function SetIndex(self, index, Holo)
-	index = math.Clamp(math.floor(index), -2^31, 2^31)
+	index = math.Clamp(math.floor(index), -2 ^ 31, 2 ^ 31)
 	local rep = E2HoloRepo[self.uid]
-	if index<0 then
+	if index < 0 then
 		rep[-index] = Holo
 	else
 		local holos = self.data.holos
@@ -556,9 +556,9 @@ local function SetIndex(self, index, Holo)
 end
 
 local function CreateHolo(self, index, pos, scale, ang, color, model)
-	if not pos   then pos   = self.entity:GetPos() end
-	if not scale then scale = Vector(1,1,1) end
-	if not ang   then ang   = self.entity:GetAngles() end
+	if not pos   then pos = self.entity:GetPos() end
+	if not scale then scale = Vector(1, 1, 1) end
+	if not ang   then ang = self.entity:GetAngles() end
 
 	model = GetModel(self, model or "cube") or "models/holograms/cube.mdl"
 
@@ -574,29 +574,29 @@ local function CreateHolo(self, index, pos, scale, ang, color, model)
 		prop = Holo.ent
 		WireLib.setPos(prop, pos)
 		WireLib.setAng(prop, ang)
-		prop:SetModel( model )
+		prop:SetModel(model)
 	else
 		prop = MakeHolo(self.player, pos, ang, model, {}, {})
 		prop:Activate()
 		prop:Spawn()
 		prop:SetSolid(SOLID_NONE)
 		prop:SetMoveType(MOVETYPE_NONE)
-		PlayerAmount[self.uid] = PlayerAmount[self.uid]+1
+		PlayerAmount[self.uid] = PlayerAmount[self.uid] + 1
 		Holo.ent = prop
 		Holo.e2owner = self
 
-		prop:CallOnRemove( "holo_cleanup", function( ent, self, index ) --Give the player more holograms if we get removed
-			local Holo = CheckIndex( self, index )
+		prop:CallOnRemove("holo_cleanup", function(ent, self, index) --Give the player more holograms if we get removed
+			local Holo = CheckIndex(self, index)
 			if not Holo then return end
 
 			PlayerAmount[self.uid] = PlayerAmount[self.uid] - 1
-			SetIndex( self, index, nil )
-		end, self, index )
+			SetIndex(self, index, nil)
+		end, self, index)
 	end
 
 	if not IsValid(prop) then return NULL end
 
-	if color then WireLib.SetColor(Holo.ent, Color(color[1],color[2],color[3],color[4] or 255)) end
+	if color then WireLib.SetColor(Holo.ent, Color(color[1], color[2], color[3], color[4] or 255)) end
 
 	reset_clholo(Holo, scale) -- Reset scale, clips, and visible status
 
@@ -607,10 +607,10 @@ end
 
 -- -----------------------------------------------------------------------------
 
-local function CheckSpawnTimer( self, readonly )
+local function CheckSpawnTimer(self, readonly)
 	local holo = self.data.holo
 	if CurTime() >= holo.nextSpawn then
-		holo.nextSpawn = CurTime()+1
+		holo.nextSpawn = CurTime() + 1
 		if CurTime() >= holo.nextBurst then
 			holo.remainingSpawns = wire_holograms_burst_amount:GetInt()
 		elseif holo.remainingSpawns < wire_holograms_spawn_amount:GetInt() then
@@ -635,12 +635,12 @@ end
 -- Removes all holograms from the given chip.
 local function clearholos(self)
 	-- delete local holos
-	for index,Holo in pairs(self.data.holos) do remove_holo(Holo) end
+	for index, Holo in pairs(self.data.holos) do remove_holo(Holo) end
 
 	-- delete global holos owned by this chip
 	local rep = E2HoloRepo[self.uid]
 	if not rep then return end
-	for index,Holo in pairs(rep) do
+	for index, Holo in pairs(rep) do
 		if Holo.e2owner == self then remove_holo(Holo) end
 	end
 end
@@ -651,9 +651,9 @@ local function clearholos_all(ply_uid)
 		return
 	end
 
-	for k,Holo in pairs(E2HoloRepo[ply_uid]) do
+	for k, Holo in pairs(E2HoloRepo[ply_uid]) do
 		if Holo and IsValid(Holo.ent) then
-			Holo.ent:RemoveCallOnRemove( "holo_cleanup" )
+			Holo.ent:RemoveCallOnRemove("holo_cleanup")
 			remove_holo(Holo)
 		end
 	end
@@ -676,7 +676,7 @@ __e2setcost(30) -- temporary
 
 e2function entity holoCreate(index, vector position, vector scale, angle ang, vector color, string model)
 	if not checkOwner(self) then return NULL end
-	if BlockList[self.player:SteamID()] == true or CheckSpawnTimer( self ) == false then return NULL end
+	if BlockList[self.player:SteamID()] == true or CheckSpawnTimer(self) == false then return NULL end
 	local Holo = CheckIndex(self, index, true)
 	if not Holo and checkHoloCount(self) then return NULL end
 
@@ -688,7 +688,7 @@ end
 
 e2function entity holoCreate(index, vector position, vector scale, angle ang, vector4 color, string model)
 	if not checkOwner(self) then return NULL end
-	if BlockList[self.player:SteamID()] == true or CheckSpawnTimer( self ) == false then return NULL end
+	if BlockList[self.player:SteamID()] == true or CheckSpawnTimer(self) == false then return NULL end
 	local Holo = CheckIndex(self, index, true)
 	if not Holo and checkHoloCount(self) then return NULL end
 
@@ -700,7 +700,7 @@ end
 
 e2function entity holoCreate(index, vector position, vector scale, angle ang, vector color)
 	if not checkOwner(self) then return NULL end
-	if BlockList[self.player:SteamID()] == true or CheckSpawnTimer( self ) == false then return NULL end
+	if BlockList[self.player:SteamID()] == true or CheckSpawnTimer(self) == false then return NULL end
 	local Holo = CheckIndex(self, index, true)
 	if not Holo and checkHoloCount(self) then return NULL end
 
@@ -712,7 +712,7 @@ end
 
 e2function entity holoCreate(index, vector position, vector scale, angle ang, vector4 color)
 	if not checkOwner(self) then return NULL end
-	if BlockList[self.player:SteamID()] == true or CheckSpawnTimer( self ) == false then return NULL end
+	if BlockList[self.player:SteamID()] == true or CheckSpawnTimer(self) == false then return NULL end
 	local Holo = CheckIndex(self, index, true)
 	if not Holo and checkHoloCount(self) then return NULL end
 
@@ -724,7 +724,7 @@ end
 
 e2function entity holoCreate(index, vector position, vector scale, angle ang)
 	if not checkOwner(self) then return NULL end
-	if BlockList[self.player:SteamID()] == true or CheckSpawnTimer( self ) == false then return NULL end
+	if BlockList[self.player:SteamID()] == true or CheckSpawnTimer(self) == false then return NULL end
 	local Holo = CheckIndex(self, index, true)
 	if not Holo and checkHoloCount(self) then return NULL end
 
@@ -733,29 +733,29 @@ end
 
 e2function entity holoCreate(index, vector position, vector scale)
 	if not checkOwner(self) then return NULL end
-	if BlockList[self.player:SteamID()] == true or CheckSpawnTimer( self ) == false then return NULL end
+	if BlockList[self.player:SteamID()] == true or CheckSpawnTimer(self) == false then return NULL end
 	local Holo = CheckIndex(self, index, true)
 	if not Holo and checkHoloCount(self) then return NULL end
 
-	position = Vector(position[1],position[2],position[3])
+	position = Vector(position[1], position[2], position[3])
 
 	return CreateHolo(self, index, position, scale)
 end
 
 e2function entity holoCreate(index, vector position)
 	if not checkOwner(self) then return NULL end
-	if BlockList[self.player:SteamID()] == true or CheckSpawnTimer( self ) == false then return NULL end
+	if BlockList[self.player:SteamID()] == true or CheckSpawnTimer(self) == false then return NULL end
 	local Holo = CheckIndex(self, index, true)
 	if not Holo and checkHoloCount(self) then return NULL end
 
-	position = Vector(position[1],position[2],position[3])
+	position = Vector(position[1], position[2], position[3])
 
 	return CreateHolo(self, index, position)
 end
 
 e2function entity holoCreate(index)
 	if not checkOwner(self) then return NULL end
-	if BlockList[self.player:SteamID()] == true or CheckSpawnTimer( self ) == false then return NULL end
+	if BlockList[self.player:SteamID()] == true or CheckSpawnTimer(self) == false then return NULL end
 	local Holo = CheckIndex(self, index, true)
 	if not Holo and PlayerAmount[self.uid] >= wire_holograms_max:GetInt() then return NULL end
 
@@ -774,11 +774,11 @@ e2function void holoDeleteAll()
 	clearholos(self)
 end
 
-e2function void holoDeleteAll( all )
+e2function void holoDeleteAll(all)
 	if all > 0 then
-		clearholos_all( self.uid )
+		clearholos_all(self.uid)
 	else
-		clearholos( self )
+		clearholos(self)
 	end
 end
 
@@ -789,10 +789,10 @@ e2function void holoReset(index, string model, vector scale, vector color, strin
 	if not Holo then return end
 
 	Holo.ent:SetModel(model)
-	WireLib.SetColor(Holo.ent, Color(color[1],color[2],color[3],255))
+	WireLib.SetColor(Holo.ent, Color(color[1], color[2], color[3], 255))
 	E2Lib.setMaterial(Holo.ent, material)
 
-	remove_from_queues( Holo.ent )
+	remove_from_queues(Holo.ent)
 	reset_clholo(Holo, scale) -- Reset scale, clips, and visible status
 end
 
@@ -843,7 +843,7 @@ e2function void holoScaleUnits(index, vector size)
 	local Holo = CheckIndex(self, index)
 	if not Holo then return end
 
-	local propsize = Holo.ent:OBBMaxs()-Holo.ent:OBBMins()
+	local propsize = Holo.ent:OBBMaxs() - Holo.ent:OBBMins()
 
 	local x = size[1] / propsize.x
 	local y = size[2] / propsize.y
@@ -858,7 +858,7 @@ e2function vector holoScaleUnits(index)
 
 	local scale = Holo.scale or Vector(0, 0, 0) -- TODO: maybe 1,1,1?
 
-	local propsize = Holo.ent:OBBMaxs()-Holo.ent:OBBMins()
+	local propsize = Holo.ent:OBBMaxs() - Holo.ent:OBBMins()
 
 	return Vector(scale[1] * propsize.x, scale[2] * propsize.y, scale[3] * propsize.z)
 end
@@ -870,7 +870,7 @@ e2function void holoBoneScale(index, boneindex, vector scale)
 	if not Holo then return end
 	if not CheckBone(self, index, boneindex, Holo) then return end
 
-	rescale(Holo, nil, {boneindex, scale})
+	rescale(Holo, nil, { boneindex, scale })
 end
 
 e2function void holoBoneScale(index, string bone, vector scale)
@@ -879,7 +879,7 @@ e2function void holoBoneScale(index, string bone, vector scale)
 	local boneindex = Holo.ent:LookupBone(bone)
 	if boneindex == nil then return self:throw("Holo at index " .. index .. " does not have a bone ['" .. bone .. "']!", nil) end
 
-	rescale(Holo, nil, {boneindex, scale})
+	rescale(Holo, nil, { boneindex, scale })
 end
 
 e2function vector holoBoneScale(index, boneindex)
@@ -1047,21 +1047,21 @@ e2function void holoColor(index, vector color)
 	local Holo = CheckIndex(self, index)
 	if not Holo then return end
 
-	WireLib.SetColor(Holo.ent, Color(color[1],color[2],color[3],Holo.ent:GetColor().a))
+	WireLib.SetColor(Holo.ent, Color(color[1], color[2], color[3], Holo.ent:GetColor().a))
 end
 
 e2function void holoColor(index, vector4 color)
 	local Holo = CheckIndex(self, index)
 	if not Holo then return end
 
-	WireLib.SetColor(Holo.ent, Color(color[1],color[2],color[3],color[4]))
+	WireLib.SetColor(Holo.ent, Color(color[1], color[2], color[3], color[4]))
 end
 
 e2function void holoColor(index, vector color, alpha)
 	local Holo = CheckIndex(self, index)
 	if not Holo then return end
 
-	WireLib.SetColor(Holo.ent, Color(color[1],color[2],color[3],alpha))
+	WireLib.SetColor(Holo.ent, Color(color[1], color[2], color[3], alpha))
 end
 
 e2function void holoAlpha(index, alpha)
@@ -1078,21 +1078,21 @@ e2function void holoShadow(index, has_shadow)
 	local Holo = CheckIndex(self, index)
 	if not Holo then return end
 
-	Holo.ent:DrawShadow( has_shadow ~= 0 )
+	Holo.ent:DrawShadow(has_shadow ~= 0)
 end
 
-e2function void holoDisableShading( index, disable )
+e2function void holoDisableShading(index, disable)
 	local Holo = CheckIndex(self, index)
 	if not Holo then return end
 
-	Holo.ent:SetDisableShading( disable == 1 )
+	Holo.ent:SetDisableShading(disable == 1)
 end
 
-e2function void holoInvertModel( index, enable )
+e2function void holoInvertModel(index, enable)
 	local Holo = CheckIndex(self, index)
 	if not Holo then return end
 
-	Holo.ent:SetInvertModel( enable ~= 0 and true or false )
+	Holo.ent:SetInvertModel(enable ~= 0 and true or false)
 end
 
 -- -----------------------------------------------------------------------------
@@ -1100,7 +1100,7 @@ end
 e2function array holoModelList()
 	local mlist = {}
 
-	for k,_ in pairs( ModelList ) do
+	for k, _ in pairs(ModelList) do
 		mlist[#mlist + 1] = k
 	end
 
@@ -1156,9 +1156,9 @@ e2function void holoPlayerColor(index, vector color)
 	local Holo = CheckIndex(self, index)
 	if not Holo then return end
 
-	local r = color[1]/255
-	local g = color[2]/255
-	local b = color[3]/255
+	local r = color[1] / 255
+	local g = color[2] / 255
+	local b = color[3] / 255
 
 	set_player_color(Holo, Vector(r, g, b))
 end
@@ -1191,7 +1191,7 @@ end
 
 e2function void holoVisible(index, entity ply, visible)
 	local Holo = CheckIndex(self, index)
-	if not Holo or not IsValid( ply ) or not ply:IsPlayer() then return end
+	if not Holo or not IsValid(ply) or not ply:IsPlayer() then return end
 
 	set_visible(Holo, { ply }, visible)
 end
@@ -1337,12 +1337,12 @@ e2function number holoIndex(entity ent)
 	if ent:GetClass() ~= "gmod_wire_hologram" then return 0 end
 
 	-- check local holos
-	for k,Holo in pairs(self.data.holos) do
-		if(ent == Holo.ent) then return k end
+	for k, Holo in pairs(self.data.holos) do
+		if (ent == Holo.ent) then return k end
 	end
 
 	-- check global holos
-	for k,Holo in pairs(E2HoloRepo[self.uid]) do
+	for k, Holo in pairs(E2HoloRepo[self.uid]) do
 		if isnumber(k) and ent == Holo.ent then return -k end
 	end
 	return 0
@@ -1521,8 +1521,8 @@ registerCallback("construct", function(self)
 	--self.data.HoloEffect = false
 	self.data.holos = {}
 	self.data.holo = {
-		nextSpawn = CurTime()+1,
-		nextBurst = CurTime()+wire_holograms_burst_delay:GetInt(),
+		nextSpawn = CurTime() + 1,
+		nextBurst = CurTime() + wire_holograms_burst_delay:GetInt(),
 		remainingSpawns = wire_holograms_burst_amount:GetInt()
 	}
 end)
@@ -1535,24 +1535,24 @@ end)
 
 local function ConsoleMessage(ply, text)
 	if ply:IsValid() then
-		ply:PrintMessage( HUD_PRINTCONSOLE, text )
+		ply:PrintMessage(HUD_PRINTCONSOLE, text)
 	else
 		print(text)
 	end
 end
 
-concommand.Add( "wire_holograms_remove_all", function( ply, com, args )
+concommand.Add("wire_holograms_remove_all", function(ply, com, args)
 	if ply:IsValid() and not ply:IsAdmin() then return end
 
 	clearholos_all()
-end )
+end)
 
-concommand.Add( "wire_holograms_block", function( ply, com, args )
+concommand.Add("wire_holograms_block", function(ply, com, args)
 	if ply:IsValid() and not ply:IsAdmin() then return end
 
 	if not args[1] then
-		ConsoleMessage( ply, "Command requires a player's name (or part of their name)" )
-		ConsoleMessage( ply, "Usage: wire_holograms_block [name]" )
+		ConsoleMessage(ply, "Command requires a player's name (or part of their name)")
+		ConsoleMessage(ply, "Usage: wire_holograms_block [name]")
 		return
 	end
 
@@ -1562,30 +1562,30 @@ concommand.Add( "wire_holograms_block", function( ply, com, args )
 	if #players == 1 then
 		local v = players[1]
 		if BlockList[v:SteamID()] == true then
-			ConsoleMessage( ply, v:GetName() .. " is already in the holograms blocklist!" )
+			ConsoleMessage(ply, v:GetName() .. " is already in the holograms blocklist!")
 		else
 			local uid = v:UniqueID()
 			if E2HoloRepo[uid] then
 				clearholos_all(uid)
 			end
 			BlockList[v:SteamID()] = true
-			for _,p in player.Iterator() do
-				p:PrintMessage( HUD_PRINTTALK, "(ADMIN) " .. v:GetName() .. " added to holograms blocklist" )
+			for _, p in player.Iterator() do
+				p:PrintMessage(HUD_PRINTTALK, "(ADMIN) " .. v:GetName() .. " added to holograms blocklist")
 			end
 		end
 	elseif #players > 1 then
-		ConsoleMessage( ply, "More than one player matches that name!" )
+		ConsoleMessage(ply, "More than one player matches that name!")
 	else
-		ConsoleMessage( ply, "No player names found with " .. args[1] )
+		ConsoleMessage(ply, "No player names found with " .. args[1])
 	end
-end )
+end)
 
-concommand.Add( "wire_holograms_unblock", function( ply, com, args )
+concommand.Add("wire_holograms_unblock", function(ply, com, args)
 	if ply:IsValid() and not ply:IsAdmin() then return end
 
 	if not args[1] then
-		ConsoleMessage( ply, "Command requires a player's name (or part of their name)" )
-		ConsoleMessage( ply, "Usage: wire_holograms_unblock [name]" )
+		ConsoleMessage(ply, "Command requires a player's name (or part of their name)")
+		ConsoleMessage(ply, "Usage: wire_holograms_unblock [name]")
 		return
 	end
 
@@ -1596,39 +1596,39 @@ concommand.Add( "wire_holograms_unblock", function( ply, com, args )
 		local v = players[1]
 		if BlockList[v:SteamID()] == true then
 			BlockList[v:SteamID()] = nil
-			for _,player in player.Iterator() do
-				player:PrintMessage( HUD_PRINTTALK, "(ADMIN) " .. v:GetName() .. " removed from holograms blocklist" )
+			for _, player in player.Iterator() do
+				player:PrintMessage(HUD_PRINTTALK, "(ADMIN) " .. v:GetName() .. " removed from holograms blocklist")
 			end
 		else
-			ConsoleMessage( ply, v:GetName() .. " is not in the holograms blocklist!" )
+			ConsoleMessage(ply, v:GetName() .. " is not in the holograms blocklist!")
 		end
 	elseif #players > 1 then
-		ConsoleMessage( ply, "More than one player matches that name!" )
+		ConsoleMessage(ply, "More than one player matches that name!")
 	else
-		ConsoleMessage( ply, "No player names found with " .. args[1] )
+		ConsoleMessage(ply, "No player names found with " .. args[1])
 	end
-end )
+end)
 
-concommand.Add( "wire_holograms_block_id", function( ply, com, args )
+concommand.Add("wire_holograms_block_id", function(ply, com, args)
 	if ply:IsValid() and not ply:IsAdmin() then return end
 
 	local steamID = table.concat(args)
 
 	if not steamID:match("STEAM_[0-9]:[0-9]:[0-9]+") then
-		ConsoleMessage( ply, "Invalid SteamID format" )
-		ConsoleMessage( ply, "Usage: wire_holograms_block_id STEAM_X:X:XXXXXX" )
+		ConsoleMessage(ply, "Invalid SteamID format")
+		ConsoleMessage(ply, "Usage: wire_holograms_block_id STEAM_X:X:XXXXXX")
 		return
 	end
 
 	if BlockList[steamID] == true then
-		ConsoleMessage( ply, steamID .. " is already in the holograms blocklist!" )
+		ConsoleMessage(ply, steamID .. " is already in the holograms blocklist!")
 	else
 		BlockList[steamID] = true
-		for _,player in player.Iterator() do
-			player:PrintMessage( HUD_PRINTTALK, "(ADMIN) " .. steamID .. " added to holograms blocklist" )
+		for _, player in player.Iterator() do
+			player:PrintMessage(HUD_PRINTTALK, "(ADMIN) " .. steamID .. " added to holograms blocklist")
 		end
 		local uid
-		for _,v in player.Iterator() do
+		for _, v in player.Iterator() do
 			if v:SteamID() == steamID then
 				uid = v:UniqueID()
 				if (E2HoloRepo[uid]) then
@@ -1638,36 +1638,36 @@ concommand.Add( "wire_holograms_block_id", function( ply, com, args )
 			end
 		end
 	end
-end )
+end)
 
-concommand.Add( "wire_holograms_unblock_id", function( ply, com, args )
+concommand.Add("wire_holograms_unblock_id", function(ply, com, args)
 	if ply:IsValid() and not ply:IsAdmin() then return end
 
 	local steamID = table.concat(args)
 
 	if not steamID:match("STEAM_[0-9]:[0-9]:[0-9]+") then
-		ConsoleMessage( ply, "Invalid SteamID format" )
-		ConsoleMessage( ply, "Usage: wire_holograms_unblock_id STEAM_X:X:XXXXXX" )
+		ConsoleMessage(ply, "Invalid SteamID format")
+		ConsoleMessage(ply, "Usage: wire_holograms_unblock_id STEAM_X:X:XXXXXX")
 		return
 	end
 
 	if BlockList[steamID] == true then
 		BlockList[steamID] = nil
-		for _,player in player.Iterator() do
-			player:PrintMessage( HUD_PRINTTALK, "(ADMIN) " .. steamID .. " removed from holograms blocklist" )
+		for _, player in player.Iterator() do
+			player:PrintMessage(HUD_PRINTTALK, "(ADMIN) " .. steamID .. " removed from holograms blocklist")
 		end
 	else
-		ConsoleMessage( ply, steamID .. " is not in the holograms blocklist!" )
+		ConsoleMessage(ply, steamID .. " is not in the holograms blocklist!")
 	end
-end )
+end)
 
 -- -----------------------------------------------------------------------------
 
 wire_holograms = {} -- This global table is used to share certain functions and variables with UWSVN
 wire_holograms.CheckIndex = CheckIndex
 
-registerCallback( "postinit", function()
-	timer.Simple( 1, function()
+registerCallback("postinit", function()
+	timer.Simple(1, function()
 		wire_holograms = nil
-	end )
-end )
+	end)
+end)

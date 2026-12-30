@@ -1,9 +1,9 @@
-WireToolSetup.setCategory( "Visuals/Holographic" )
-WireToolSetup.open( "hologrid", "HoloGrid", "gmod_wire_hologrid", nil, "HoloGrids" )
+WireToolSetup.setCategory("Visuals/Holographic")
+WireToolSetup.open("hologrid", "HoloGrid", "gmod_wire_hologrid", nil, "HoloGrids")
 
 if CLIENT then
-	language.Add( "tool.wire_hologrid.name", "Holographic Grid Tool (Wire)" )
-	language.Add( "tool.wire_hologrid.desc", "Sets a linked HoloEmitter to use local or world coordinates" )
+	language.Add("tool.wire_hologrid.name", "Holographic Grid Tool (Wire)")
+	language.Add("tool.wire_hologrid.desc", "Sets a linked HoloEmitter to use local or world coordinates")
 
 	TOOL.Information = {
 		{ name = "left_0", stage = 0, text = "Create grid" },
@@ -15,11 +15,11 @@ if CLIENT then
 	WireToolSetup.setToolMenuIcon("icon16/wand.png")
 end
 WireToolSetup.BaseLang()
-WireToolSetup.SetupMax( 20 )
+WireToolSetup.SetupMax(20)
 
 if SERVER then
 	function TOOL:GetConVars()
-		return self:GetClientNumber( "usegps" )~=0
+		return self:GetClientNumber("usegps") ~= 0
 	end
 
 	-- Uses default WireToolObj:MakeEnt's WireLib.MakeWireEnt function
@@ -30,7 +30,7 @@ TOOL.ClientConVar = {
 	usegps = 0,
 }
 
-function TOOL:RightClick( trace )
+function TOOL:RightClick(trace)
 	if CLIENT then return true end
 
 	local ent = trace.Entity
@@ -49,9 +49,9 @@ function TOOL:RightClick( trace )
 			self:SetStage(0)
 			return true
 		end
-		self.Target:Link( ent )
+		self.Target:Link(ent)
 		self:SetStage(0)
-		self:GetOwner():ChatPrint( "Holoemitter linked to entity (".. tostring(ent)..")" )
+		self:GetOwner():ChatPrint("Holoemitter linked to entity (" .. tostring(ent) .. ")")
 	end
 
 	return true
@@ -67,7 +67,7 @@ function TOOL.Reload(trace)
 	end
 end
 
-function TOOL.BuildCPanel( panel )
-	WireDermaExts.ModelSelect(panel, "wire_hologrid_model", list.Get( "Wire_Misc_Tools_Models" ), 1)
+function TOOL.BuildCPanel(panel)
+	WireDermaExts.ModelSelect(panel, "wire_hologrid_model", list.Get("Wire_Misc_Tools_Models"), 1)
 	panel:CheckBox("Use GPS coordinates", "wire_hologrid_usegps")
 end

@@ -1,29 +1,29 @@
-WireToolSetup.setCategory( "Input, Output/Data Transfer" )
-WireToolSetup.open( "relay", "Relay", "gmod_wire_relay", nil, "Relays" )
+WireToolSetup.setCategory("Input, Output/Data Transfer")
+WireToolSetup.open("relay", "Relay", "gmod_wire_relay", nil, "Relays")
 
-if ( CLIENT ) then
-	language.Add( "Tool.wire_relay.name",      "Relay" )
-	language.Add( "Tool.wire_relay.desc",      "Routes a selected group of inputs to the outputs" )
+if (CLIENT) then
+	language.Add("Tool.wire_relay.name", "Relay")
+	language.Add("Tool.wire_relay.desc", "Routes a selected group of inputs to the outputs")
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 
 	WireToolSetup.setToolMenuIcon("icon16/transmit.png")
 end
 WireToolSetup.BaseLang()
-WireToolSetup.SetupMax( 20 )
+WireToolSetup.SetupMax(20)
 
 TOOL.ClientConVar = {
 	keygroupoff = "0",
-	keygroup1   = "1",
-	keygroup2   = "2",
-	keygroup3   = "3",
-	keygroup4   = "4",
-	keygroup5   = "5",
-	nokey       = "0",
-	toggle      = "1",
-	normclose   = "0",
-	poles       = "1",
-	throws      = "2",
-	model       = "models/kobilica/relay.mdl",
+	keygroup1 = "1",
+	keygroup2 = "2",
+	keygroup3 = "3",
+	keygroup4 = "4",
+	keygroup5 = "5",
+	nokey = "0",
+	toggle = "1",
+	normclose = "0",
+	poles = "1",
+	throws = "2",
+	model = "models/kobilica/relay.mdl",
 }
 
 if SERVER then
@@ -63,7 +63,7 @@ function TOOL.BuildCPanel(panel)
 	panel:AddControl("ComboBox", {
 		Label = "Normally:",
 		Options = {
-			["Open"]        = { wire_relay_normclose = "0" },
+			["Open"] = { wire_relay_normclose = "0" },
 			["Closed to 1"] = { wire_relay_normclose = "1" },
 			["Closed to 2"] = { wire_relay_normclose = "2" },
 			["Closed to 3"] = { wire_relay_normclose = "3" },

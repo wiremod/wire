@@ -482,7 +482,7 @@ function ENT:CompileCode(buffer, files, filepath)
 	local status, errormsg, overlaymsg = hook.Run("Expression2_CanCompile", self.player, self, buffer, filepath, files)
 	if status == false then return self:Error(errormsg or "A hook prevented this E2 from compiling", overlaymsg or "terminated") end
 
-	local status, directives, buffer = E2Lib.PreProcessor.Execute(buffer,nil,self)
+	local status, directives, buffer = E2Lib.PreProcessor.Execute(buffer, nil, self)
 	if not status then return self:Error(directives[1].message) end
 
 	self.buffer = buffer
@@ -605,7 +605,7 @@ function ENT:ResetContext()
 	self.Outputs = WireLib.AdjustSpecialOutputs(self, self.outports[1], conv_outputs, self.outports[4])
 
 	if self.extended then -- It was extended before the adjustment, recreate the wirelink
-		WireLib.CreateWirelinkOutput( self.player, self, {true} )
+		WireLib.CreateWirelinkOutput(self.player, self, { true })
 	end
 
 	self._original = string.Replace(string.Replace(self.original, "\"", string.char(163)), "\n", string.char(128))
@@ -753,17 +753,17 @@ function ENT:ReadCell(Address)
 	local ctx = selfTbl.context
 	ctx.data.hispeedIOError = false
 	ctx.data.readCellValue = 0
-	self:ExecuteEvent("readCell",{Address})
+	self:ExecuteEvent("readCell", { Address })
 	if ctx.data.hispeedIOError or self.error then return nil end
 	return ctx.data.readCellValue
 end
 
-function ENT:WriteCell(addr,value)
+function ENT:WriteCell(addr, value)
 	local selfTbl = self:GetTable()
 	if selfTbl.error or not selfTbl.registered_events["writeCell"] then return nil end
 	local ctx = selfTbl.context
 	ctx.data.hispeedIOError = false
-	self:ExecuteEvent("writeCell",{addr,value})
+	self:ExecuteEvent("writeCell", { addr, value })
 	if ctx.data.hispeedIOError or self.error then return nil end
 	return true
 end
@@ -917,7 +917,7 @@ function MakeWireExpression2(player, Pos, Ang, model, buffer, name, inputs, outp
 	-- Wait for ENT:SetupDataTables
 	self:SetInstancePlayer(self.player)
 
-	if isstring( buffer ) then -- if someone dupes an E2 with compile errors, then all these values will be invalid
+	if isstring(buffer) then -- if someone dupes an E2 with compile errors, then all these values will be invalid
 		buffer = string.Replace(string.Replace(buffer, string.char(163), "\""), string.char(128), "\n")
 
 		-- Check codeAuthor actually exists, it wont be present on old dupes
@@ -963,21 +963,21 @@ duplicator.RegisterEntityClass("gmod_wire_expression2", MakeWireExpression2, "Po
 --------------------------------------------------
 local average_ram = 0
 local enable = CreateConVar(
-	"wire_expression2_ram_emergency_shutdown_enable", "0", {FCVAR_ARCHIVE},
-	"Enable/disable the emergency shutdown feature." )
+	"wire_expression2_ram_emergency_shutdown_enable", "0", { FCVAR_ARCHIVE },
+	"Enable/disable the emergency shutdown feature.")
 
 local average_halt_multiplier = CreateConVar(
-	"wire_expression2_ram_emergency_shutdown_spike", "4", {FCVAR_ARCHIVE},
-	"if (current_ram > average_ram * spike_convar) then shut down all E2s" )
+	"wire_expression2_ram_emergency_shutdown_spike", "4", { FCVAR_ARCHIVE },
+	"if (current_ram > average_ram * spike_convar) then shut down all E2s")
 
 local halt_max_amount = CreateConVar(
-	"wire_expression2_ram_emergency_shutdown_total", "512", {FCVAR_ARCHIVE},
-	"This is in kilobytes, if (current_ram > total_convar) then shut down all E2s" )
+	"wire_expression2_ram_emergency_shutdown_total", "512", { FCVAR_ARCHIVE },
+	"This is in kilobytes, if (current_ram > total_convar) then shut down all E2s")
 
 local function enableEmergencyShutdown()
-	hook.Remove( "Think", "wire_expression2_emergency_shutdown" ) -- remove old hook
+	hook.Remove("Think", "wire_expression2_emergency_shutdown") -- remove old hook
 	if enable:GetBool() then
-		hook.Add( "Think", "wire_expression2_emergency_shutdown", function()
+		hook.Add("Think", "wire_expression2_emergency_shutdown", function()
 			local current_ram = collectgarbage("count")
 			if average_ram == 0 then -- set up initial value
 				average_ram = current_ram
@@ -989,7 +989,7 @@ local function enableEmergencyShutdown()
 					current_ram > halt_max_amount:GetInt() * 1000 then -- or if the current ram goes over a set limit
 
 					local e2s = ents.FindByClass("gmod_wire_expression2") -- find all E2s and halt them
-					for _,v in ipairs( e2s ) do
+					for _, v in ipairs(e2s) do
 						if not v.error then
 							-- immediately clear any memory the E2 may be holding
 							hook.Run("Wire_EmergencyRamClear")
@@ -998,11 +998,11 @@ local function enableEmergencyShutdown()
 							v:Construct()
 
 							-- Notify the user why we shut down
-							v:Error( "High server RAM usage detected! Emergency E2 shutdown!" )
+							v:Error("High server RAM usage detected! Emergency E2 shutdown!")
 						end
 					end
 					collectgarbage() -- collect the garbage now
-					timer.Simple(0,collectgarbage) -- timers fix everything
+					timer.Simple(0, collectgarbage) -- timers fix everything
 					average_ram = collectgarbage("count") -- reset average ram when we're done
 				end
 			end
@@ -1011,4 +1011,4 @@ local function enableEmergencyShutdown()
 end
 
 enableEmergencyShutdown()
-cvars.AddChangeCallback( "wire_expression2_ram_emergency_shutdown_enable", enableEmergencyShutdown )
+cvars.AddChangeCallback("wire_expression2_ram_emergency_shutdown_enable", enableEmergencyShutdown)

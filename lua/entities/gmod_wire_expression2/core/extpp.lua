@@ -216,9 +216,9 @@ function E2Lib.ExtPP.Pass2(contents, filename)
 
 			if thistype ~= "" then -- prepend a "this" argument to the list, with the parsed type
 				if is_operator then -- allow pseudo-member-operators. example: e2function matrix:operator*(factor)
-					table.insert(params, 1, {"this", getTypeId(thistype)})
+					table.insert(params, 1, { "this", getTypeId(thistype) })
 				else
-					table.insert(params, 1, {"this", getTypeId(thistype) .. ":"})
+					table.insert(params, 1, { "this", getTypeId(thistype) .. ":" })
 				end
 			end
 
@@ -290,7 +290,7 @@ function E2Lib.ExtPP.Pass2(contents, filename)
 						function registeredfunctions.]] .. mangled .. [[(self, args, typeids]] .. ((has_vararg and not vartbl_name) and ", ..." or "") .. [[)
 							]] .. (#param_names ~= 0 and ("local " .. table.concat(param_names, ", ") .. "=" .. table.concat(param_get, ",")) or "") .. [[
 							]] .. (vartbl_name and ("local " .. vartbl_name .. " = { unpack(args, " .. pivot .. ") }") or "") .. [[
-							]] .. (has_vararg and ("local typeids = { unpack(typeids, " .. pivot - (thistype == "" and 0 or 1) .. ") }" ) or "") .. [[
+							]] .. (has_vararg and ("local typeids = { unpack(typeids, " .. pivot - (thistype == "" and 0 or 1) .. ") }") or "") .. [[
 							]] .. ((has_vararg and not vartbl_name) and ("if not ... then return registeredfunctions." .. mangled .. "(self, args, typeids, unpack(args, " .. pivot .. ")) end") or "") .. [[
 					]]))
 				end

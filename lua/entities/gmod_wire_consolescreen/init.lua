@@ -6,14 +6,14 @@ ENT.WireDebugName = "ConsoleScreen"
 
 function ENT:InitInteractive()
 	local model = self:GetModel()
-	local outputs = {"Memory"}
+	local outputs = { "Memory" }
 	local interactivemodel = WireLib.GetInteractiveModel(model)
-	for i=1, #interactivemodel.widgets do
-		outputs[i+1] = interactivemodel.widgets[i].name
+	for i = 1, #interactivemodel.widgets do
+		outputs[i + 1] = interactivemodel.widgets[i].name
 	end
 	self.BlockInput = false
 	self.NextPrompt = 0
-	self.Outputs=WireLib.CreateOutputs(self,outputs)
+	self.Outputs = WireLib.CreateOutputs(self, outputs)
 	self.IsInteractive = true
 	self:UpdateOverlay()
 end
@@ -41,24 +41,24 @@ function ENT:UpdateOverlay()
 end
 
 
-function ENT:Prompt( ply )
+function ENT:Prompt(ply)
 	if not self.IsInteractive then return end
 	if ply then
 		if CurTime() < self.NextPrompt then return end -- anti spam
 		self.NextPrompt = CurTime() + 0.1
 
-		if IsValid( self.User ) then
-			WireLib.AddNotify(ply,"That interactive prop is in use by another player!",NOTIFY_ERROR,5,6)
+		if IsValid(self.User) then
+			WireLib.AddNotify(ply, "That interactive prop is in use by another player!", NOTIFY_ERROR, 5, 6)
 			return
 		end
 
 		self.User = ply
 
-		net.Start( "wire_interactiveprop_show" )
-			net.WriteEntity( self )
-		net.Send( ply )
+		net.Start("wire_interactiveprop_show")
+			net.WriteEntity(self)
+		net.Send(ply)
 	else
-		self:Prompt( self:GetPlayer() ) -- prompt for owner
+		self:Prompt(self:GetPlayer()) -- prompt for owner
 	end
 end
 
@@ -67,8 +67,8 @@ function ENT:Setup(IsInteractive)
 end
 
 function ENT:Use(ply)
-	if not IsValid( ply ) then return end
-	self:Prompt( ply )
+	if not IsValid(ply) then return end
+	self:Prompt(ply)
 end
 
 function ENT:Unprompt()
@@ -104,7 +104,7 @@ function ENT:Initialize()
 	self.Memory[2020] = 0
 	self.Memory[2021] = 0
 
-	self.Memory[2022] = 3/4
+	self.Memory[2022] = 3 / 4
 	self.Memory[2023] = 0
 	self.Memory[2024] = 0
 	self.Memory[2025] = 1
@@ -127,16 +127,16 @@ function ENT:Initialize()
 	self.Memory[2046] = 0
 	self.Memory[2047] = 1 -- CLK
 
-	self.Cache = GPUCacheManager(self,true)
+	self.Cache = GPUCacheManager(self, true)
 end
 
 function ENT:SendPixel()
 	if (self.Memory[2047] ~= 0) and (self.CharX >= 0) and (self.CharX < 30) and
 		(self.CharY >= 0) and (self.CharY < 18) then
-		local pixelno = math.floor(self.CharY)*30+math.floor(self.CharX)
+		local pixelno = math.floor(self.CharY) * 30 + math.floor(self.CharX)
 
-		self:WriteCell(pixelno*2, self.Char)
-		self:WriteCell(pixelno*2+1, self.CharParam)
+		self:WriteCell(pixelno * 2, self.Char)
+		self:WriteCell(pixelno * 2 + 1, self.CharParam)
 	end
 end
 
@@ -163,20 +163,20 @@ function ENT:WriteCell(Address, value)
 	end
 
 	self.Memory[Address] = value
-	self.Cache:Write(Address,value)
+	self.Cache:Write(Address, value)
 	return true
 end
 
 function ENT:Think()
 	self.Cache:Flush()
-	self:NextThink(CurTime()+0.1)
+	self:NextThink(CurTime() + 0.1)
 	return true
 end
 
 function ENT:Retransmit(ply)
 	self.Cache:Flush()
-	for address,value in pairs(self.Memory) do
-		self.Cache:Write(address,value)
+	for address, value in pairs(self.Memory) do
+		self.Cache:Write(address, value)
 	end
 	self.Cache:Flush(ply)
 end
@@ -198,95 +198,95 @@ function ENT:TriggerInput(iname, value)
 		self:WriteCell(2047, value)
 		self:SendPixel()
 	elseif iname == "Reset" then
-		self:WriteCell(2041,0)
-		self:WriteCell(2046,0)
-		self:WriteCell(2042,0)
+		self:WriteCell(2041, 0)
+		self:WriteCell(2046, 0)
+		self:WriteCell(2042, 0)
 	end
 end
 
 function ENT:ClientWriteCell(Address, value)
 	if Address == 2019 then -- Hardware Clear Viewport
-		local low = math.floor(math.Clamp(self.Memory[2033],0,17))
-		local high = math.floor(math.Clamp(self.Memory[2034],0,17))
-		local lowc = math.floor(math.Clamp(self.Memory[2031],0,29))
-		local highc = math.floor(math.Clamp(self.Memory[2032],0,29))
+		local low = math.floor(math.Clamp(self.Memory[2033], 0, 17))
+		local high = math.floor(math.Clamp(self.Memory[2034], 0, 17))
+		local lowc = math.floor(math.Clamp(self.Memory[2031], 0, 29))
+		local highc = math.floor(math.Clamp(self.Memory[2032], 0, 29))
 		for j = low, high do
-			for i = 2*lowc, 2*highc+1 do
-				self.Memory[i*60+value] = 0
+			for i = 2 * lowc, 2 * highc + 1 do
+				self.Memory[i * 60 + value] = 0
 			end
 		end
 	elseif Address == 2037 then -- Shift cells (number of cells, >0 right, <0 left)
-		local delta = math.floor(math.Clamp(math.abs(value),-30,30))
-		local low = math.floor(math.Clamp(self.Memory[2033],0,17))
-		local high = math.floor(math.Clamp(self.Memory[2034],0,17))
-		local lowc = math.floor(math.Clamp(self.Memory[2031],0,29))
-		local highc = math.floor(math.Clamp(self.Memory[2032],0,29))
+		local delta = math.floor(math.Clamp(math.abs(value), -30, 30))
+		local low = math.floor(math.Clamp(self.Memory[2033], 0, 17))
+		local high = math.floor(math.Clamp(self.Memory[2034], 0, 17))
+		local lowc = math.floor(math.Clamp(self.Memory[2031], 0, 29))
+		local highc = math.floor(math.Clamp(self.Memory[2032], 0, 29))
 		if value > 0 then
-			for j = low,high do
-				for i = highc,lowc+delta,-1 do
-					self.Memory[j*60+i*2] = self.Memory[j*60+i*2-delta*2]
-					self.Memory[j*60+i*2+1] = self.Memory[j*60+i*2+1-delta*2]
+			for j = low, high do
+				for i = highc, lowc + delta, -1 do
+					self.Memory[j * 60 + i * 2] = self.Memory[j * 60 + i * 2 - delta * 2]
+					self.Memory[j * 60 + i * 2 + 1] = self.Memory[j * 60 + i * 2 + 1 - delta * 2]
 				end
 			end
-			for j = low,high do
-				for i = lowc, lowc+delta-1 do
-					self.Memory[j*60+i*2] = 0
-					self.Memory[j*60+i*2+1] = 0
+			for j = low, high do
+				for i = lowc, lowc + delta - 1 do
+					self.Memory[j * 60 + i * 2] = 0
+					self.Memory[j * 60 + i * 2 + 1] = 0
 				end
 			end
 		else
-			for j = low,high do
-				for i = lowc,highc-delta do
-					self.Memory[j*60+i*2] = self.Memory[j*60+i*2+delta*2]
-					self.Memory[j*60+i*2+1] = self.Memory[j*60+i*2+1+delta*2]
+			for j = low, high do
+				for i = lowc, highc - delta do
+					self.Memory[j * 60 + i * 2] = self.Memory[j * 60 + i * 2 + delta * 2]
+					self.Memory[j * 60 + i * 2 + 1] = self.Memory[j * 60 + i * 2 + 1 + delta * 2]
 				end
 			end
-			for j = low,high do
-				for i = highc-delta+1,highc do
-					self.Memory[j*60+i*2] = 0
-					self.Memory[j*60+i*2+1] = 0
+			for j = low, high do
+				for i = highc - delta + 1, highc do
+					self.Memory[j * 60 + i * 2] = 0
+					self.Memory[j * 60 + i * 2 + 1] = 0
 				end
 			end
 		end
 	elseif Address == 2038 then -- Shift rows (number of rows, >0 shift down, <0 shift up)
-		local delta = math.floor(math.Clamp(math.abs(value),-30,30))
-		local low = math.floor(math.Clamp(self.Memory[2033],0,17))
-		local high = math.floor(math.Clamp(self.Memory[2034],0,17))
-		local lowc = math.floor(math.Clamp(self.Memory[2031],0,29))
-		local highc = math.floor(math.Clamp(self.Memory[2032],0,29))
+		local delta = math.floor(math.Clamp(math.abs(value), -30, 30))
+		local low = math.floor(math.Clamp(self.Memory[2033], 0, 17))
+		local high = math.floor(math.Clamp(self.Memory[2034], 0, 17))
+		local lowc = math.floor(math.Clamp(self.Memory[2031], 0, 29))
+		local highc = math.floor(math.Clamp(self.Memory[2032], 0, 29))
 		if value > 0 then
-			for j = low, high-delta do
-				for i = 2*lowc, 2*highc+1 do
-					self.Memory[j*60+i] = self.Memory[(j+delta)*60+i]
+			for j = low, high - delta do
+				for i = 2 * lowc, 2 * highc + 1 do
+					self.Memory[j * 60 + i] = self.Memory[(j + delta) * 60 + i]
 				end
 			end
-			for j = high-delta+1,high do
-				for i = 2*lowc, 2*highc+1 do
-						self.Memory[j*60+i] = 0
+			for j = high - delta + 1, high do
+				for i = 2 * lowc, 2 * highc + 1 do
+						self.Memory[j * 60 + i] = 0
 				end
 			end
 		else
-			for j = high,low+delta,-1 do
-				for i = 2*lowc, 2*highc+1 do
-					self.Memory[j*60+i] = self.Memory[(j-delta)*60+i]
+			for j = high, low + delta, -1 do
+				for i = 2 * lowc, 2 * highc + 1 do
+					self.Memory[j * 60 + i] = self.Memory[(j - delta) * 60 + i]
 				end
 			end
-			for j = low,low+delta-1 do
-				for i = 2*lowc, 2*highc+1 do
-					self.Memory[j*60+i] = 0
+			for j = low, low + delta - 1 do
+				for i = 2 * lowc, 2 * highc + 1 do
+					self.Memory[j * 60 + i] = 0
 				end
 			end
 		end
 	elseif Address == 2039 then -- Hardware Clear Row (Writing clears row)
 		for i = 0, 59 do
-			self.Memory[value*60+i] = 0
+			self.Memory[value * 60 + i] = 0
 		end
 	elseif Address == 2040 then -- Hardware Clear Column (Writing clears column)
 		for i = 0, 17 do
-			self.Memory[i*60+value] = 0
+			self.Memory[i * 60 + value] = 0
 		end
 	elseif Address == 2041 then -- Hardware Clear Screen
-		for i = 0, 18*30*2-1 do
+		for i = 0, 18 * 30 * 2 - 1 do
 			self.Memory[i] = 0
 		end
 		self.Cache:Reset()

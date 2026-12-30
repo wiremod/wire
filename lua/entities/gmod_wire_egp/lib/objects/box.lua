@@ -7,19 +7,19 @@ Obj.h = 0
 
 local base = Obj.BaseClass
 
-Obj.Draw = function( self )
-	if (self.a>0) then
-		surface.SetDrawColor( self.r, self.g, self.b, self.a )
-		surface.DrawTexturedRectRotated( self.x, self.y, self.w, self.h, self.angle )
+Obj.Draw = function(self)
+	if (self.a > 0) then
+		surface.SetDrawColor(self.r, self.g, self.b, self.a)
+		surface.DrawTexturedRectRotated(self.x, self.y, self.w, self.h, self.angle)
 	end
 end
 
-Obj.Transmit = function( self )
+Obj.Transmit = function(self)
 	EGP.SendSize(self)
 	base.Transmit(self)
 end
 
-Obj.Receive = function( self )
+Obj.Receive = function(self)
 	local tbl = {}
 	EGP.ReceiveSize(tbl)
 	table.Merge(tbl, base.Receive(self))

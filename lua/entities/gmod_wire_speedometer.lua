@@ -17,7 +17,7 @@ function ENT:Setup(xyz_mode, ang_vel)
 	self.AngVel = ang_vel
 
 	local outputs = xyz_mode and { "X", "Y", "Z" } or { "Out", "MPH", "KPH" }
-	if ang_vel then table.Add(outputs, { "AngVel_P", "AngVel_Y", "AngVel_R" } ) end
+	if ang_vel then table.Add(outputs, { "AngVel_P", "AngVel_Y", "AngVel_R" }) end
 
 	WireLib.AdjustOutputs(self, outputs)
 end

@@ -33,36 +33,36 @@ if CLIENT then
 end
 
 function Obj:Draw(ent, drawMat)
-	if (self.text and #self.text>0) then
-		surface_SetTextColor( self.r, self.g, self.b, self.a )
+	if (self.text and #self.text > 0) then
+		surface_SetTextColor(self.r, self.g, self.b, self.a)
 
-		local font = EGP.CreateFont( self.font, self.size )
-		surface_SetFont( font )
+		local font = EGP.CreateFont(self.font, self.size)
+		surface_SetFont(font)
 
 		if self.angle == 0 then
-			local w,h
+			local w, h
 			local x, y = self.x, self.y
 			if (self.halign ~= 0) then
-				w,h = surface_GetTextSize( self.text )
-				x = x - (w * ((self.halign%10)/2))
+				w, h = surface_GetTextSize(self.text)
+				x = x - (w * ((self.halign % 10) / 2))
 			end
 			if (self.valign) then
-				if (not h) then local _,new_h = surface_GetTextSize( self.text ) h = new_h end
-				y = y - (h * ((self.valign%10)/2))
+				if (not h) then local _, new_h = surface_GetTextSize(self.text) h = new_h end
+				y = y - (h * ((self.valign % 10) / 2))
 			end
 
-			surface_SetTextPos( x, y )
-			surface_DrawText( self.text )
+			surface_SetTextPos(x, y)
+			surface_DrawText(self.text)
 		else
-			local w,h
-			local x, y = 0,0
+			local w, h
+			local x, y = 0, 0
 			if (self.halign ~= 0) then
-				w,h = surface_GetTextSize( self.text )
-				x = (w * ((self.halign%10)/2))
+				w, h = surface_GetTextSize(self.text)
+				x = (w * ((self.halign % 10) / 2))
 			end
 			if (self.valign) then
-				if (not h) then local _,new_h = surface_GetTextSize( self.text ) h = new_h end
-				y = (h * ((self.valign%10)/2))
+				if (not h) then local _, new_h = surface_GetTextSize(self.text) h = new_h end
+				y = (h * ((self.valign % 10) / 2))
 			end
 
 			mat:Set(drawMat)
@@ -74,14 +74,14 @@ function Obj:Draw(ent, drawMat)
 
 			surface_SetTextPos(-x, -y)
 			cam_PushModelMatrix(mat, true)
-				local clip = DisableClipping( true )
-				surface_DrawText( self.text )
-				DisableClipping( clip )
+				local clip = DisableClipping(true)
+				surface_DrawText(self.text)
+				DisableClipping(clip)
 			cam_PopModelMatrix()
 		end
 	end
 end
-Obj.Transmit = function( self, Ent, ply )
+Obj.Transmit = function(self, Ent, ply)
 	EGP.SendPosAng(self)
 	local len = #self.text
 	if len <= 1024 then
@@ -93,12 +93,12 @@ Obj.Transmit = function( self, Ent, ply )
 	end
 	net.WriteString(self.font)
 	net.WriteUInt(math.Clamp(self.size, 0, 255), 8)
-	net.WriteUInt(math.Clamp(self.valign,0,2), 2)
-	net.WriteUInt(math.Clamp(self.halign,0,2), 2)
+	net.WriteUInt(math.Clamp(self.valign, 0, 2), 2)
+	net.WriteUInt(math.Clamp(self.halign, 0, 2), 2)
 	net.WriteInt(self.parent, 16)
 	EGP:SendColor(self)
 end
-Obj.Receive = function( self )
+Obj.Receive = function(self)
 	local tbl = {}
 	EGP.ReceivePosAng(tbl)
 	local len = net.ReadUInt(11)
@@ -110,9 +110,9 @@ Obj.Receive = function( self )
 	tbl.valign = net.ReadUInt(2)
 	tbl.halign = net.ReadUInt(2)
 	tbl.parent = net.ReadInt(16)
-	EGP:ReceiveColor( tbl, self )
+	EGP:ReceiveColor(tbl, self)
 	return tbl
 end
-Obj.DataStreamInfo = function( self )
+Obj.DataStreamInfo = function(self)
 	return { x = self.x, y = self.y, angle = self.angle, valign = self.valign, halign = self.halign, size = self.size, r = self.r, g = self.g, b = self.b, a = self.a, text = self.text, font = self.font, parent = self.parent }
 end

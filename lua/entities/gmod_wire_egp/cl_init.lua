@@ -4,7 +4,7 @@ DEFINE_BASECLASS("base_wire_entity")
 ENT.gmod_wire_egp = true
 
 function ENT:Initialize()
-	self.GPU = GPULib.WireGPU( self )
+	self.GPU = GPULib.WireGPU(self)
 	self.GPU.texture_filtering = TEXFILTER.ANISOTROPIC
 	self.GPU.translucent = self:GetTranslucent()
 
@@ -21,8 +21,8 @@ local egpDraw = EGP.Draw
 function ENT:_EGP_Update()
 	self.NeedsUpdate = false
 
-	self.GPU:RenderToGPU( function()
-		render.Clear( 0, 0, 0, 0, true )
+	self.GPU:RenderToGPU(function()
+		render.Clear(0, 0, 0, 0, true)
 		egpDraw(self)
 	end)
 end
@@ -44,7 +44,7 @@ function ENT:Draw(flags)
 		self:_EGP_Update()
 	end
 
-	self.GPU:Render(0,0,1024,1024,nil,-0.5,-0.5)
+	self.GPU:Render(0, 0, 1024, 1024, nil, -0.5, -0.5)
 	render.SetToneMappingScaleLinear(tone)
 end
 

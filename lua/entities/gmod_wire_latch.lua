@@ -1,26 +1,26 @@
 AddCSLuaFile()
-DEFINE_BASECLASS( "base_wire_entity" )
-ENT.PrintName		= "Wire Constraint Latch"
-ENT.Purpose         = "Controllable weld and nocollide between two selected entities"
+DEFINE_BASECLASS("base_wire_entity")
+ENT.PrintName = "Wire Constraint Latch"
+ENT.Purpose = "Controllable weld and nocollide between two selected entities"
 ENT.WireDebugName = "Latch"
 
 if CLIENT then return end -- No more client
 
 function ENT:Initialize()
-	self:PhysicsInit( SOLID_VPHYSICS )
-	self:SetMoveType( MOVETYPE_VPHYSICS )
-	self:SetSolid( SOLID_VPHYSICS )
+	self:PhysicsInit(SOLID_VPHYSICS)
+	self:SetMoveType(MOVETYPE_VPHYSICS)
+	self:SetSolid(SOLID_VPHYSICS)
 
-	self.Inputs = Wire_CreateInputs( self, { "Activate", "NoCollide", "Strength" } )
-	self.Outputs = Wire_CreateOutputs( self, { "Welded" } )
+	self.Inputs = Wire_CreateInputs(self, { "Activate", "NoCollide", "Strength" })
+	self.Outputs = Wire_CreateOutputs(self, { "Welded" })
 
 	-- masks containing all current states
 	self.nocollide_masks = {
 		-- Ent1, Ent2 , nocollide between the two
-		{ false, false, true  }, -- 1 nocollide between the two
-		{ true , false, false }, -- 2 nocollide Ent1 with all
-		{ false, true , false }, -- 3 nocollide Ent2 with all
-		{ true , true , false }  -- 4 nocollide both with all
+		{ false, false, true }, -- 1 nocollide between the two
+		{ true, false, false }, -- 2 nocollide Ent1 with all
+		{ false, true, false }, -- 3 nocollide Ent2 with all
+		{ true, true, false }  -- 4 nocollide both with all
 		-- all other values: { false, false, false }
 	}
 
@@ -36,11 +36,11 @@ function ENT:Initialize()
 end
 
 -- Run if weld is removed (will run *after* Create_Weld)
-local function Weld_Removed( weld, ent )
+local function Weld_Removed(weld, ent)
 	if IsValid(ent) then
 		if not ent.Constraint or ent.Constraint == weld then
 			ent.Constraint = nil
-			Wire_TriggerOutput( ent, "Welded", 0 )
+			Wire_TriggerOutput(ent, "Welded", 0)
 			ent:UpdateOverlay()
 		end
 	end
@@ -57,15 +57,15 @@ end
 
 function ENT:Create_Weld()
 	self:Remove_Weld()
-	self.Constraint = MakeWireLatch( self.Ent1, self.Ent2, self.Bone1, self.Bone2, self.weld_strength or 0 )
+	self.Constraint = MakeWireLatch(self.Ent1, self.Ent2, self.Bone1, self.Bone2, self.weld_strength or 0)
 
 	if self.Constraint then
-		self.Constraint:CallOnRemove( "Weld Latch Removed", Weld_Removed, self )
+		self.Constraint:CallOnRemove("Weld Latch Removed", Weld_Removed, self)
 	end
 end
 
 -- This function is called by the STOOL
-function ENT:SendVars( Ent1, Ent2, Bone1, Bone2, const )
+function ENT:SendVars(Ent1, Ent2, Bone1, Bone2, const)
 	self.Ent1 = Ent1
 	self.Ent2 = Ent2
 	self.Bone1 = Bone1
@@ -73,26 +73,26 @@ function ENT:SendVars( Ent1, Ent2, Bone1, Bone2, const )
 	self.Constraint = const
 end
 
-function ENT:TriggerInput( iname, value )
+function ENT:TriggerInput(iname, value)
 	if iname == "Activate" then
 		if value == 0 and self.Constraint then
 			self:Remove_Weld()
 
 		elseif value ~= 0 and not self.Constraint then
 			self:Create_Weld()
-			Wire_TriggerOutput( self, "Welded", 1 )
+			Wire_TriggerOutput(self, "Welded", 1)
 		end
 
 	elseif iname == "NoCollide" then
 		self.nocollide_status = value
-		local mask = self.nocollide_masks[value] or {false, false, false}
+		local mask = self.nocollide_masks[value] or { false, false, false }
 
-		if IsValid( self.Ent1 ) then
+		if IsValid(self.Ent1) then
 			local phys = self.Ent1:GetPhysicsObject()
 			if phys:IsValid() then phys:EnableCollisions(not mask[1]) end
 		end
 
-		if IsValid( self.Ent2 ) then
+		if IsValid(self.Ent2) then
 			local phys = self.Ent2:GetPhysicsObject()
 			if phys:IsValid() then phys:EnableCollisions(not mask[2]) end
 		end
@@ -101,7 +101,7 @@ function ENT:TriggerInput( iname, value )
 			if not self.Nocollide then
 				if self.Ent1 and self.Ent2 then
 					-- enable NoCollide between the two entities
-					self.Nocollide = constraint.NoCollide( self.Ent1, self.Ent2, self.Bone1, self.Bone2 )
+					self.Nocollide = constraint.NoCollide(self.Ent1, self.Ent2, self.Bone1, self.Bone2)
 				end
 			end
 		else
@@ -116,7 +116,7 @@ function ENT:TriggerInput( iname, value )
 		end
 
 	elseif iname == "Strength" then
-		local newvalue = math.max( value, 0 )
+		local newvalue = math.max(value, 0)
 		if newvalue ~= self.weld_strength then
 			self.weld_strength = newvalue
 
@@ -139,26 +139,26 @@ end
 function ENT:UpdateOverlay()
 	local desc = self.nocollide_description[self.nocollide_status]
 	if not desc then
-		if IsValid( self.Constraint ) then
-			self:SetOverlayText( "Welded" )
+		if IsValid(self.Constraint) then
+			self:SetOverlayText("Welded")
 		else
-			self:SetOverlayText( "Deactivated" )
+			self:SetOverlayText("Deactivated")
 		end
 		return
 	end
 	local text = self.Constraint and "Welded and " or "Not welded but "
 	text = text .. desc
-	self:SetOverlayText( text )
+	self:SetOverlayText(text)
 end
 
 -- duplicator support
 function ENT:BuildDupeInfo()
 	local info = BaseClass.BuildDupeInfo(self) or {}
-	if IsValid( self.Ent1 ) then
+	if IsValid(self.Ent1) then
 		info.Ent1 = self.Ent1:EntIndex()
 		info.Bone1 = self.Bone1
 	end
-	if IsValid( self.Ent2 ) then
+	if IsValid(self.Ent2) then
 		info.Ent2 = self.Ent2:EntIndex()
 		info.Bone2 = self.Bone2
 	end
@@ -190,16 +190,16 @@ end
 
 duplicator.RegisterEntityClass("gmod_wire_latch", WireLib.MakeWireEnt, "Data")
 
-function MakeWireLatch( Ent1, Ent2, Bone1, Bone2, forcelimit )
-	if ( not constraint.CanConstrain( Ent1, Bone1 ) ) then return false end
-	if ( not constraint.CanConstrain( Ent2, Bone2 ) ) then return false end
+function MakeWireLatch(Ent1, Ent2, Bone1, Bone2, forcelimit)
+	if (not constraint.CanConstrain(Ent1, Bone1)) then return false end
+	if (not constraint.CanConstrain(Ent2, Bone2)) then return false end
 
-	local Phys1 = Ent1:GetPhysicsObjectNum( Bone1 )
-	local Phys2 = Ent2:GetPhysicsObjectNum( Bone2 )
+	local Phys1 = Ent1:GetPhysicsObjectNum(Bone1)
+	local Phys2 = Ent2:GetPhysicsObjectNum(Bone2)
 
-	if ( Phys1 == Phys2 ) then return false end
+	if (Phys1 == Phys2) then return false end
 
-	local const = constraint.Weld( Ent1, Ent2, Bone1, Bone2, forcelimit or 0 )
+	local const = constraint.Weld(Ent1, Ent2, Bone1, Bone2, forcelimit or 0)
 
 	if not IsValid(const) then return nil end
 

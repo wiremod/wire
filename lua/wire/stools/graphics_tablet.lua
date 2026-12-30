@@ -4,18 +4,18 @@
 --There may be a few bits of code from the wire panel here and there as i used it as a starting point.
 --Credit to whoever created the first wire screen, from which all others seem to use the lagacy clientside drawing code (this one included)
 
-WireToolSetup.setCategory( "Input, Output/Mouse Interaction" )
-WireToolSetup.open( "graphics_tablet", "Graphics Tablet", "gmod_wire_graphics_tablet", nil, "Graphics Tablet" )
+WireToolSetup.setCategory("Input, Output/Mouse Interaction")
+WireToolSetup.open("graphics_tablet", "Graphics Tablet", "gmod_wire_graphics_tablet", nil, "Graphics Tablet")
 
-if ( CLIENT ) then
-	language.Add( "Tool.wire_graphics_tablet.name", "Graphics Tablet Tool (Wire)" )
-	language.Add( "Tool.wire_graphics_tablet.desc", "Tracks cursor coordinates and Use key presses on the tablet" )
+if (CLIENT) then
+	language.Add("Tool.wire_graphics_tablet.name", "Graphics Tablet Tool (Wire)")
+	language.Add("Tool.wire_graphics_tablet.desc", "Tracks cursor coordinates and Use key presses on the tablet")
 	TOOL.Information = { { name = "left", text = "Create/Update " .. TOOL.Name } }
 
-	WireToolSetup.setToolMenuIcon( "icon16/television.png" )
+	WireToolSetup.setToolMenuIcon("icon16/television.png")
 end
 WireToolSetup.BaseLang()
-WireToolSetup.SetupMax( 20 )
+WireToolSetup.SetupMax(20)
 
 if SERVER then
 	function TOOL:GetDataTables()
@@ -38,7 +38,7 @@ TOOL.ClientConVar = {
 function TOOL.BuildCPanel(panel)
 	panel:AddControl("Header", { Text = "#Tool.wire_graphics_tablet.name", Description = "#Tool.wire_graphics_tablet.desc" })
 
-	WireDermaExts.ModelSelect(panel, "wire_graphics_tablet_model", list.Get( "WireScreenModels" ), 5) -- screen with out a GPUlip setup
+	WireDermaExts.ModelSelect(panel, "wire_graphics_tablet_model", list.Get("WireScreenModels"), 5) -- screen with out a GPUlip setup
 	panel:CheckBox("Output mode: -1 to 1 (ticked), 0 to 1 (unticked)", "wire_graphics_tablet_outmode")
 	panel:CheckBox("Draw background", "wire_graphics_tablet_draw_background")
 	panel:CheckBox("Create flat to surface", "wire_graphics_tablet_createflat")

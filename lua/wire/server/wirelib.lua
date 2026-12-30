@@ -26,7 +26,7 @@ local HasPorts = WireLib.HasPorts -- Very important for checks!
 local entIsValid = FindMetaTable("Entity").IsValid
 local entGetTable = FindMetaTable("Entity").GetTable
 
-function WireLib.PortComparator(a,b)
+function WireLib.PortComparator(a, b)
 	return a.Num < b.Num
 end
 
@@ -105,7 +105,7 @@ WireLib.DT = {
 			return 0
 		end,
 		Validator = isnumber
-	},	-- Numbers
+	}, -- Numbers
 	VECTOR = {
 		Zero = Vector,
 		Validator = isvector
@@ -230,62 +230,62 @@ WireLib.DT = {
 WireLib.UnitConv = {
 	--- Speed units (natural unit: in/s)
 	speed = {
-		["u/s"]   = 1 / 0.75,
-		["u/m"]   = 60 * (1 / 0.75),
-		["u/h"]   = 3600 * (1 / 0.75),
-		["mm/s"]  = 25.4,
-		["cm/s"]  = 2.54,
-		["dm/s"]  = 0.254,
-		["m/s"]   = 0.0254,
-		["km/s"]  = 0.0000254,
-		["in/s"]  = 1,
-		["ft/s"]  = 1 / 12,
-		["yd/s"]  = 1 / 36,
-		["mi/s"]  = 1 / 63360,
+		["u/s"] = 1 / 0.75,
+		["u/m"] = 60 * (1 / 0.75),
+		["u/h"] = 3600 * (1 / 0.75),
+		["mm/s"] = 25.4,
+		["cm/s"] = 2.54,
+		["dm/s"] = 0.254,
+		["m/s"] = 0.0254,
+		["km/s"] = 0.0000254,
+		["in/s"] = 1,
+		["ft/s"] = 1 / 12,
+		["yd/s"] = 1 / 36,
+		["mi/s"] = 1 / 63360,
 		["nmi/s"] = 127 / 9260000,
-		["mm/m"]  = 60 * 25.4,
-		["cm/m"]  = 60 * 2.54,
-		["dm/m"]  = 60 * 0.254,
-		["m/m"]   = 60 * 0.0254,
-		["km/m"]  = 60 * 0.0000254,
-		["in/m"]  = 60,
-		["ft/m"]  = 60 / 12,
-		["yd/m"]  = 60 / 36,
-		["mi/m"]  = 60 / 63360,
+		["mm/m"] = 60 * 25.4,
+		["cm/m"] = 60 * 2.54,
+		["dm/m"] = 60 * 0.254,
+		["m/m"] = 60 * 0.0254,
+		["km/m"] = 60 * 0.0000254,
+		["in/m"] = 60,
+		["ft/m"] = 60 / 12,
+		["yd/m"] = 60 / 36,
+		["mi/m"] = 60 / 63360,
 		["nmi/m"] = 60 * 127 / 9260000,
-		["mm/h"]  = 3600 * 25.4,
-		["cm/h"]  = 3600 * 2.54,
-		["dm/h"]  = 3600 * 0.254,
-		["m/h"]   = 3600 * 0.0254,
-		["km/h"]  = 3600 * 0.0000254,
-		["in/h"]  = 3600,
-		["ft/h"]  = 3600 / 12,
-		["yd/h"]  = 3600 / 36,
-		["mi/h"]  = 3600 / 63360,
+		["mm/h"] = 3600 * 25.4,
+		["cm/h"] = 3600 * 2.54,
+		["dm/h"] = 3600 * 0.254,
+		["m/h"] = 3600 * 0.0254,
+		["km/h"] = 3600 * 0.0000254,
+		["in/h"] = 3600,
+		["ft/h"] = 3600 / 12,
+		["yd/h"] = 3600 / 36,
+		["mi/h"] = 3600 / 63360,
 		["nmi/h"] = 3600 * 127 / 9260000,
-		["mph"]   = 3600 / 63360,
+		["mph"] = 3600 / 63360,
 		["knots"] = 3600 * 127 / 9260000,
-		["mach"]  = 0.0254 / 295,
+		["mach"] = 0.0254 / 295,
 	},
 	--- Length units (natural unit: inches)
 	length = {
-		["u"]   = 1 / 0.75,
-		["mm"]  = 25.4,
-		["cm"]  = 2.54,
-		["dm"]  = 0.254,
-		["m"]   = 0.0254,
-		["km"]  = 0.0000254,
-		["in"]  = 1,
-		["ft"]  = 1 / 12,
-		["yd"]  = 1 / 36,
-		["mi"]  = 1 / 63360,
+		["u"] = 1 / 0.75,
+		["mm"] = 25.4,
+		["cm"] = 2.54,
+		["dm"] = 0.254,
+		["m"] = 0.0254,
+		["km"] = 0.0000254,
+		["in"] = 1,
+		["ft"] = 1 / 12,
+		["yd"] = 1 / 36,
+		["mi"] = 1 / 63360,
 		["nmi"] = 127 / 9260000,
 	},
 	--- Weight units (natural unit: kilograms)
 	weight = {
-		["g"]  = 1000,
+		["g"] = 1000,
 		["kg"] = 1,
-		["t"]  = 0.001,
+		["t"] = 0.001,
 		["oz"] = 1 / 0.028349523125,
 		["lb"] = 1 / 0.45359237,
 	},
@@ -352,7 +352,7 @@ function WireLib.CreateSpecialInputs(ent, names, types, descs)
 	descs = descs or {}
 	local ent_ports = {}
 	ent.Inputs = ent_ports
-	for n,v in pairs(names) do
+	for n, v in pairs(names) do
 		local name, desc, tp = ParsePortName(v, types[n] or "NORMAL", descs and descs[n])
 
 		local port = {
@@ -380,7 +380,7 @@ function WireLib.CreateSpecialOutputs(ent, names, types, descs)
 	descs = descs or {}
 	local ent_ports = {}
 	ent.Outputs = ent_ports
-	for n,v in pairs(names) do
+	for n, v in pairs(names) do
 		local name, desc, tp = ParsePortName(v, types[n] or "NORMAL", descs and descs[n])
 
 		local port = {
@@ -409,7 +409,7 @@ function WireLib.AdjustSpecialInputs(ent, names, types, descs)
 	local ent_ports = ent.Inputs
 	if not ent_ports then ent_ports = {} ent.Inputs = ent_ports end
 
-	for n,v in ipairs(names) do
+	for n, v in ipairs(names) do
 		local name, desc, tp = ParsePortName(v, types[n] or "NORMAL", descs and descs[n])
 
 		if (ent_ports[name]) then
@@ -439,7 +439,7 @@ function WireLib.AdjustSpecialInputs(ent, names, types, descs)
 		end
 	end
 
-	for portname,port in pairs(ent_ports) do
+	for portname, port in pairs(ent_ports) do
 		if (port.Keep) then
 			port.Keep = nil
 		else
@@ -508,7 +508,7 @@ function WireLib.AdjustSpecialOutputs(ent, names, types, descs)
 		end
 	end
 
-	for portname,port in pairs(ent_ports) do
+	for portname, port in pairs(ent_ports) do
 		if (port.Keep) then
 			port.Keep = nil
 		else
@@ -572,12 +572,12 @@ function WireLib.Restored(ent, force_outputs)
 
 	local ent_ports = ent.Inputs
 	if (ent_ports) then
-		for name,port in pairs(ent_ports) do
+		for name, port in pairs(ent_ports) do
 			if (not port.Material) then  -- Must be an old save
 				port.Name = name
 
 				if (port.Ropes) then
-					for _,rope in pairs(port.Ropes) do
+					for _, rope in pairs(port.Ropes) do
 						rope:Remove()
 					end
 					port.Ropes = nil
@@ -598,7 +598,7 @@ function WireLib.Restored(ent, force_outputs)
 
 	local ent_ports = ent.Outputs
 	if (ent_ports) then
-		for _,port in pairs(ent_ports) do
+		for _, port in pairs(ent_ports) do
 			port.Entity = ent
 			port.Type = port.Type or "NORMAL"
 		end
@@ -615,7 +615,7 @@ local function ClearPorts(ports, ConnectEnt, DontSendToCL, Removing)
 	while (Valid and (EmergencyBreak < 32)) do
 		local newValid = nil
 
-		for k,v in ipairs(ports) do
+		for k, v in ipairs(ports) do
 			local Ent, Name = v.Entity, v.Name
 			if (IsValid(Ent) and (not ConnectEnt or (ConnectEnt == Ent))) then
 				local ports = Ent.Inputs
@@ -694,7 +694,7 @@ local function Wire_Link(dst, dstid, src, srcid, path)
 		if (input.Src.Outputs) then
 			local oldOutput = input.Src.Outputs[input.SrcId]
 			if (oldOutput) then
-				for k,v in ipairs(oldOutput.Connected) do
+				for k, v in ipairs(oldOutput.Connected) do
 					if (v.Entity == dst) and (v.Name == dstid) then
 						table.remove(oldOutput.Connected, k)
 					end
@@ -787,7 +787,7 @@ local function Wire_Unlink(ent, iname, DontSendToCL, Removing)
 			local outputs = input.Src.Outputs or {}
 			local output = outputs[input.SrcId]
 			if (output) then
-				for k,v in ipairs(output.Connected) do
+				for k, v in ipairs(output.Connected) do
 					if (v.Entity == ent) and (v.Name == iname) then
 						table.remove(output.Connected, k)
 					end
@@ -832,7 +832,7 @@ function WireLib.Link_Start(idx, ent, pos, iname, material, color, width)
 		Path = input.Path,
 		OldPath = {}
 	}
-	for i=1, #input.Path do
+	for i = 1, #input.Path do
 		CurLink[idx].OldPath[i] = input.Path[i]
 		input.Path[i] = nil
 	end
@@ -887,7 +887,7 @@ function WireLib.Link_End(idx, ent, pos, oname, pl)
 	end
 	--Msg("input type= " .. input.Type .. "  output type= " .. (output.Type or "NIL") .. "\n")	-- I bet that was getting anoying (TAD2020)
 	if (input.Type ~= output.Type) and (input.Type ~= "ANY") and (output.Type ~= "ANY") then
-		local text = "Data Type Mismatch! Input takes "..input.Type.." and Output gives "..output.Type
+		local text = "Data Type Mismatch! Input takes " .. input.Type .. " and Output gives " .. output.Type
 		MsgN(text)
 		if pl then WireLib.AddNotify(pl, text, NOTIFY_GENERIC, 7) end
 		WireLib.Link_Cancel(idx)
@@ -912,14 +912,14 @@ function WireLib.Link_Cancel(idx)
 	if CurLink[idx].input then
 		CurLink[idx].Path = CurLink[idx].input.Path
 	else
-		WireLib.Paths.Add({Entity = CurLink[idx].Dst, Name = CurLink[idx].DstId, Width = 0})
+		WireLib.Paths.Add({ Entity = CurLink[idx].Dst, Name = CurLink[idx].DstId, Width = 0 })
 	end
 	CurLink[idx] = nil
 end
 
 
 function WireLib.Link_Clear(ent, iname, DontSendToCL, Removing)
-	WireLib.Paths.Add({Entity = ent, Name = iname, Width = 0})
+	WireLib.Paths.Add({ Entity = ent, Name = iname, Width = 0 })
 	Wire_Unlink(ent, iname, DontSendToCL, Removing)
 end
 
@@ -928,7 +928,7 @@ function WireLib.WireAll(ply, ient, oent, ipos, opos, material, color, width)
 
 	for iname, _ in pairs(ient.Inputs) do
 		if oent.Outputs[iname] then
-			WireLib.Link_Start(ply:UniqueID(), ient, ipos, iname, material or "arrowire/arrowire2", color or Color(255,255,255), width or 0)
+			WireLib.Link_Start(ply:UniqueID(), ient, ipos, iname, material or "arrowire/arrowire2", color or Color(255, 255, 255), width or 0)
 			WireLib.Link_End(ply:UniqueID(), oent, opos, iname, ply)
 		end
 	end
@@ -980,16 +980,16 @@ end)
 function WireLib.Weld(ent, traceEntity, tracePhysicsBone, DOR, collision, AllowWorldWeld)
 	if (not ent or not traceEntity or traceEntity:IsNPC() or traceEntity:IsPlayer()) then return end
 	local phys = ent:GetPhysicsObject()
-	if ( traceEntity:IsValid() ) or ( traceEntity:IsWorld() and AllowWorldWeld ) then
-		local const = constraint.Weld( ent, traceEntity, 0, tracePhysicsBone, 0, not collision, DOR )
+	if (traceEntity:IsValid()) or (traceEntity:IsWorld() and AllowWorldWeld) then
+		local const = constraint.Weld(ent, traceEntity, 0, tracePhysicsBone, 0, not collision, DOR)
 		-- Don't disable collision if it's not attached to anything
 		if (not collision) then
-			if phys:IsValid() then phys:EnableCollisions( false ) end
+			if phys:IsValid() then phys:EnableCollisions(false) end
 			ent.nocollide = true
 		end
 		return const
 	else
-		if phys:IsValid() then ent:GetPhysicsObject():EnableMotion( false ) end
+		if phys:IsValid() then ent:GetPhysicsObject():EnableMotion(false) end
 		return nil
 	end
 end
@@ -1024,11 +1024,11 @@ local function LookupEntityByIdOrWmiId(entIdx, spawnId, GetEntByID)
 	return nil
 end
 
-function WireLib.BuildDupeInfo( Ent )
+function WireLib.BuildDupeInfo(Ent)
 	if not Ent.Inputs then return {} end
 
 	local info = { Wires = {} }
-	for portname,input in pairs(Ent.Inputs) do
+	for portname, input in pairs(Ent.Inputs) do
 		local SrcEntity = input.Src
 
 		if IsValid(SrcEntity) then
@@ -1046,7 +1046,7 @@ function WireLib.BuildDupeInfo( Ent )
 			if input.Path then
 				info.Wires[portname].Path = {}
 
-				for _,v in ipairs(input.Path) do
+				for _, v in ipairs(input.Path) do
 					local vEntity = v.Entity
 
 					if IsValid(vEntity) then
@@ -1079,16 +1079,16 @@ hook.Add("Wire_ApplyDupeInfo", "Wire_AddWirelink", function(ply, inputEnt, outpu
 	if inputData.SrcId == "link" or inputData.SrcId == "wirelink" then -- If the target entity has no wirelink output, create one (& more old dupe compatibility)
 		inputData.SrcId = "wirelink"
 		if not outputEnt.extended then
-			WireLib.CreateWirelinkOutput( ply, outputEnt, {true} )
+			WireLib.CreateWirelinkOutput(ply, outputEnt, { true })
 		end
 	elseif inputData.SrcId == "entity" and ((outputEnt.Outputs and not outputEnt.Outputs.entity) or not outputEnt.Outputs) then -- if the input name is 'entity', and the target entity doesn't have that output...
-		WireLib.CreateEntityOutput( ply, outputEnt, {true} )
+		WireLib.CreateEntityOutput(ply, outputEnt, { true })
 	end
 end)
 
-function WireLib.ApplyDupeInfo( ply, inputEnt, info, GetEntByID )
+function WireLib.ApplyDupeInfo(ply, inputEnt, info, GetEntByID)
 	if info.extended and not inputEnt.extended then
-		WireLib.CreateWirelinkOutput( ply, inputEnt, {true} ) -- old dupe compatibility; use the new function
+		WireLib.CreateWirelinkOutput(ply, inputEnt, { true }) -- old dupe compatibility; use the new function
 	end
 
 	if not istable(info.Wires) then
@@ -1115,7 +1115,7 @@ function WireLib.ApplyDupeInfo( ply, inputEnt, info, GetEntByID )
 			end
 		end
 
-		if IsValid( outputEnt ) then
+		if IsValid(outputEnt) then
 			-- Sometimes you have to prepair the connection entities, before actually linking them during duplication.
 			-- Such cases are the Wire Map Interface and Wirelink support.
 			hook.Run("Wire_ApplyDupeInfo", ply, inputEnt, outputEnt, inputData)
@@ -1134,7 +1134,7 @@ function WireLib.ApplyDupeInfo( ply, inputEnt, info, GetEntByID )
 		WireLib.Link_Start(idx, inputEnt, inputData.StartPos, k, inputData.Material, inputData.Color, inputData.Width)
 
 		if inputData.Path then
-			for _,v in ipairs(inputData.Path) do
+			for _, v in ipairs(inputData.Path) do
 				local outputEnt = LookupEntityByIdOrWmiId(v.Entity, v.EntityWmiSpawnId, GetEntByID)
 				if IsValid(outputEnt) then
 					WireLib.Link_Node(idx, outputEnt, v.Pos)
@@ -1158,7 +1158,7 @@ function WireLib.RefreshSpecialOutputs(ent)
 	local descs = {}
 
 	if ent.Outputs then
-		for _,output in pairs(ent.Outputs) do
+		for _, output in pairs(ent.Outputs) do
 			local index = output.Num
 			names[index] = output.Name
 			types[index] = output.Type
@@ -1193,21 +1193,21 @@ function WireLib.AdjustOutputs(ent, names, descs)
 end
 
 -- Backwards compatibility
-Wire_CreateInputs				= WireLib.CreateInputs
-Wire_CreateOutputs				= WireLib.CreateOutputs
-Wire_AdjustInputs				= WireLib.AdjustInputs
-Wire_AdjustOutputs				= WireLib.AdjustOutputs
-Wire_Restored					= WireLib.Restored
-Wire_Remove						= WireLib.Remove
-Wire_TriggerOutput				= WireLib.TriggerOutput
-Wire_Link_Start					= WireLib.Link_Start
-Wire_Link_Node					= WireLib.Link_Node
-Wire_Link_End					= WireLib.Link_End
-Wire_Link_Cancel				= WireLib.Link_Cancel
-Wire_Link_Clear					= WireLib.Link_Clear
-Wire_CreateOutputIterator		= WireLib.CreateOutputIterator
-Wire_BuildDupeInfo				= WireLib.BuildDupeInfo
-Wire_ApplyDupeInfo				= WireLib.ApplyDupeInfo
+Wire_CreateInputs = WireLib.CreateInputs
+Wire_CreateOutputs = WireLib.CreateOutputs
+Wire_AdjustInputs = WireLib.AdjustInputs
+Wire_AdjustOutputs = WireLib.AdjustOutputs
+Wire_Restored = WireLib.Restored
+Wire_Remove = WireLib.Remove
+Wire_TriggerOutput = WireLib.TriggerOutput
+Wire_Link_Start = WireLib.Link_Start
+Wire_Link_Node = WireLib.Link_Node
+Wire_Link_End = WireLib.Link_End
+Wire_Link_Cancel = WireLib.Link_Cancel
+Wire_Link_Clear = WireLib.Link_Clear
+Wire_CreateOutputIterator = WireLib.CreateOutputIterator
+Wire_BuildDupeInfo = WireLib.BuildDupeInfo
+Wire_ApplyDupeInfo = WireLib.ApplyDupeInfo
 
 function WireLib.GetOwner(ent)
 	return E2Lib.getOwner({}, ent)
@@ -1229,23 +1229,23 @@ function WireLib.CanModel(ply, model, skin)
 	return true
 end
 
-function WireLib.MakeWireEnt( pl, Data, ... )
+function WireLib.MakeWireEnt(pl, Data, ...)
 	Data.Class = scripted_ents.Get(Data.Class).ClassName
-	if IsValid(pl) and not pl:CheckLimit(Data.Class:sub(6).."s") then return false end
+	if IsValid(pl) and not pl:CheckLimit(Data.Class:sub(6) .. "s") then return false end
 	if Data.Model and not WireLib.CanModel(pl, Data.Model, Data.Skin) then return false end
 
-	local ent = ents.Create( Data.Class )
+	local ent = ents.Create(Data.Class)
 	if not IsValid(ent) then return false end
 
-	duplicator.DoGeneric( ent, Data )
+	duplicator.DoGeneric(ent, Data)
 	ent:Spawn()
 	ent:Activate()
-	duplicator.DoGenericPhysics( ent, pl, Data ) -- Is deprecated, but is the only way to access duplicator.EntityPhysics.Load (its local)
+	duplicator.DoGenericPhysics(ent, pl, Data) -- Is deprecated, but is the only way to access duplicator.EntityPhysics.Load (its local)
 
 	ent:SetPlayer(pl)
 	if ent.Setup then ent:Setup(...) end
 
-	if IsValid(pl) then pl:AddCount( Data.Class:sub(6).."s", ent ) end
+	if IsValid(pl) then pl:AddCount(Data.Class:sub(6) .. "s", ent) end
 
 	local phys = ent:GetPhysicsObject()
 	if IsValid(phys) then
@@ -1260,7 +1260,7 @@ end
 -- Usage: WireLib.AddInputAlias( old, new ) works if used in the entity's file
 -- or WireLib.AddInputAlias( class, old, new ) if used elsewhere
 -- or WireLib.AddInputAlias( entity, old, new ) for a specific entity
-function WireLib.AddInputAlias( class, old, new )
+function WireLib.AddInputAlias(class, old, new)
 	if not new then
 		new = old
 		old = class
@@ -1271,12 +1271,12 @@ function WireLib.AddInputAlias( class, old, new )
 
 	if not class and ENT then
 		ENT_table = ENT
-	elseif isstring( class ) then
-		ENT_table = scripted_ents.GetStored( class )
-	elseif isentity( class ) and IsValid( class ) then
+	elseif isstring(class) then
+		ENT_table = scripted_ents.GetStored(class)
+	elseif isentity(class) and IsValid(class) then
 		ENT_table = class
 	else
-		error( "Invalid class or entity specified" )
+		error("Invalid class or entity specified")
 		return
 	end
 
@@ -1288,7 +1288,7 @@ end
 -- Usage: WireLib.AddOutputAlias( old, new ) works if used in the entity's file
 -- or WireLib.AddOutputAlias( class, old, new ) if used elsewhere
 -- or WireLib.AddOutputAlias( entity, old, new ) for a specific entity
-function WireLib.AddOutputAlias( class, old, new )
+function WireLib.AddOutputAlias(class, old, new)
 	if not new then
 		new = old
 		old = class
@@ -1299,12 +1299,12 @@ function WireLib.AddOutputAlias( class, old, new )
 
 	if not class and ENT then
 		ENT_table = ENT
-	elseif isstring( class ) then
-		ENT_table = scripted_ents.GetStored( class )
-	elseif isentity( class ) and IsValid( class ) then
+	elseif isstring(class) then
+		ENT_table = scripted_ents.GetStored(class)
+	elseif isentity(class) and IsValid(class) then
 		ENT_table = class
 	else
-		error( "Invalid class or entity specified" )
+		error("Invalid class or entity specified")
 		return
 	end
 
@@ -1340,9 +1340,9 @@ function WireLib.GetVersion()
 	local wirefolder = "addons/wire"
 	-- Brute force find the wire folder if it's not named wire
 	if not file.Exists(wirefolder, "GAME") then
-		for _, folder in pairs(({file.Find("addons/*", "GAME")})[2]) do
+		for _, folder in pairs(({ file.Find("addons/*", "GAME") })[2]) do
 			if folder:find("wire") and not folder:find("extra") then
-				wirefolder = "addons/"..folder
+				wirefolder = "addons/" .. folder
 				break
 			end
 		end
@@ -1371,7 +1371,7 @@ function WireLib.GetVersion()
 					local hash = ""
 					if file.Exists(path, "GAME") then
 						local t = file.Time(path, "GAME")
-						time =  tonumber(os.date("%y%m%d", t))
+						time = tonumber(os.date("%y%m%d", t))
 						time_str = os.date("%Y.%m.%d", t)
 						hash = file.Read(path, "GAME"):sub(1, 7)
 					end
@@ -1625,12 +1625,12 @@ if not WireLib.PatchedDuplicator then
 			CreatedEntities = createdEntities, CreatedConstraints = createdConstraints,
 			Player = player, HitPos = localPos,
 		}
-		hook.Run("AdvDupe_FinishPasting", {data}, 1)
+		hook.Run("AdvDupe_FinishPasting", { data }, 1)
 		return unpack(result)
 	end
 end
 
-local uniqueSoundsTbl = setmetatable({}, {__index=function(t,k) local r={[1]=0} t[k]=r return r end})
+local uniqueSoundsTbl = setmetatable({}, { __index = function(t, k) local r = { [1] = 0 } t[k] = r return r end })
 local maxUniqueSounds = CreateConVar("wire_sounds_unique_max", "200", FCVAR_ARCHIVE, "The maximum number of sound paths a player is allowed to cache", 0)
 local maxSoundLevel = CreateConVar("wire_sound_max_level", "255", FCVAR_ARCHIVE, "The maximum sounds volume (0 to disable)", 0, 255)
 
@@ -1691,7 +1691,7 @@ function WireLib.SoundExists(path, ply)
 	return path
 end
 
-local uniqueFontsTbl = setmetatable({}, {__index=function(t,k) local r={[1]=0} t[k]=r return r end})
+local uniqueFontsTbl = setmetatable({}, { __index = function(t, k) local r = { [1] = 0 } t[k] = r return r end })
 local maxUniqueFonts = CreateConVar("wire_fonts_unique_max", "50", FCVAR_ARCHIVE, "The maximum number of fonts a player is allowed to create", 0)
 
 function WireLib.CheckFont(font, ply)

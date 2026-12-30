@@ -10,12 +10,12 @@ GateActions["accumulator"] = {
 	inputs = { "A", "Hold", "Reset" },
 	timed = true,
 	output = function(gate, A, Hold, Reset)
-		local DeltaTime = CurTime()-(gate.PrevTime or CurTime())
-		gate.PrevTime = (gate.PrevTime or CurTime())+DeltaTime
+		local DeltaTime = CurTime() - (gate.PrevTime or CurTime())
+		gate.PrevTime = (gate.PrevTime or CurTime()) + DeltaTime
 		if (Reset > 0) then
 			gate.Accum = 0
 		elseif (Hold <= 0) then
-			gate.Accum = gate.Accum+A*DeltaTime
+			gate.Accum = gate.Accum + A * DeltaTime
 		end
 		return gate.Accum or 0
 	end,
@@ -24,7 +24,7 @@ GateActions["accumulator"] = {
 		gate.Accum = 0
 	end,
 	label = function(Out, A, Hold, Reset)
-		return "A:"..A.." Hold:"..Hold.." Reset:"..Reset.." = "..Out
+		return "A:" .. A .. " Hold:" .. Hold .. " Reset:" .. Reset .. " = " .. Out
 	end
 }
 
@@ -34,13 +34,13 @@ GateActions["smoother"] = {
 	inputs = { "A", "Rate" },
 	timed = true,
 	output = function(gate, A, Rate)
-		local DeltaTime = CurTime()-(gate.PrevTime or CurTime())
-		gate.PrevTime = (gate.PrevTime or CurTime())+DeltaTime
-		local Delta = A-gate.Accum
+		local DeltaTime = CurTime() - (gate.PrevTime or CurTime())
+		gate.PrevTime = (gate.PrevTime or CurTime()) + DeltaTime
+		local Delta = A - gate.Accum
 		if (Delta > 0) then
-			gate.Accum = gate.Accum+math.min(Delta, Rate*DeltaTime)
+			gate.Accum = gate.Accum + math.min(Delta, Rate * DeltaTime)
 		elseif (Delta < 0) then
-			gate.Accum = gate.Accum+math.max(Delta, -Rate*DeltaTime)
+			gate.Accum = gate.Accum + math.max(Delta, -Rate * DeltaTime)
 		end
 		return gate.Accum or 0
 	end,
@@ -49,7 +49,7 @@ GateActions["smoother"] = {
 		gate.Accum = 0
 	end,
 	label = function(Out, A, Rate)
-		return "A:"..A.." Rate:"..Rate.." = "..Out
+		return "A:" .. A .. " Rate:" .. Rate .. " = " .. Out
 	end
 }
 
@@ -59,12 +59,12 @@ GateActions["timer"] = {
 	inputs = { "Run", "Reset" },
 	timed = true,
 	output = function(gate, Run, Reset)
-		local DeltaTime = CurTime()-(gate.PrevTime or CurTime())
-		gate.PrevTime = (gate.PrevTime or CurTime())+DeltaTime
-		if ( Reset > 0 ) then
+		local DeltaTime = CurTime() - (gate.PrevTime or CurTime())
+		gate.PrevTime = (gate.PrevTime or CurTime()) + DeltaTime
+		if (Reset > 0) then
 			gate.Accum = 0
-		elseif ( Run > 0 ) then
-			gate.Accum = gate.Accum+DeltaTime
+		elseif (Run > 0) then
+			gate.Accum = gate.Accum + DeltaTime
 		end
 		return gate.Accum or 0
 	end,
@@ -73,33 +73,33 @@ GateActions["timer"] = {
 		gate.Accum = 0
 	end,
 	label = function(Out, Run, Reset)
-		return "Run:"..Run.." Reset:"..Reset.." = "..Out
+		return "Run:" .. Run .. " Reset:" .. Reset .. " = " .. Out
 	end
 }
 
 GateActions["ostime"] = {
 	name = "OS Time",
 	description = "Outputs the time of day on the server in seconds.",
-	inputs = { },
+	inputs = {},
 	timed = true,
 	output = function(gate)
-		return os.date("%H")*3600+os.date("%M")*60+os.date("%S")
+		return os.date("%H") * 3600 + os.date("%M") * 60 + os.date("%S")
 	end,
 	label = function(Out)
-		return "OS Time = "..Out
+		return "OS Time = " .. Out
 	end
 }
 
 GateActions["osdate"] = {
 	name = "OS Date",
 	description = "Outputs the date on the server in days.",
-	inputs = { },
+	inputs = {},
 	timed = true,
 	output = function(gate)
-		return os.date("%Y")*366+os.date("%j")
+		return os.date("%Y") * 366 + os.date("%j")
 	end,
 	label = function(Out)
-		return "OS Date = "..Out
+		return "OS Date = " .. Out
 	end
 }
 
@@ -109,12 +109,12 @@ GateActions["pulser"] = {
 	inputs = { "Run", "Reset", "TickTime" },
 	timed = true,
 	output = function(gate, Run, Reset, TickTime)
-		local DeltaTime = CurTime()-(gate.PrevTime or CurTime())
-		gate.PrevTime = (gate.PrevTime or CurTime())+DeltaTime
-		if ( Reset > 0 ) then
+		local DeltaTime = CurTime() - (gate.PrevTime or CurTime())
+		gate.PrevTime = (gate.PrevTime or CurTime()) + DeltaTime
+		if (Reset > 0) then
 			gate.Accum = 0
-		elseif ( Run > 0 ) then
-			gate.Accum = gate.Accum+DeltaTime
+		elseif (Run > 0) then
+			gate.Accum = gate.Accum + DeltaTime
 			if (gate.Accum >= TickTime) then
 				gate.Accum = gate.Accum - TickTime
 				return 1
@@ -127,7 +127,7 @@ GateActions["pulser"] = {
 		gate.Accum = 0
 	end,
 	label = function(Out, Run, Reset, TickTime)
-		return "Run:"..Run.." Reset:"..Reset.."TickTime:"..TickTime.." = "..Out
+		return "Run:" .. Run .. " Reset:" .. Reset .. "TickTime:" .. TickTime .. " = " .. Out
 	end
 }
 
@@ -137,13 +137,13 @@ GateActions["squarepulse"] = {
 	inputs = { "Run", "Reset", "PulseTime", "GapTime", "Min", "Max" },
 	timed = true,
 	output = function(gate, Run, Reset, PulseTime, GapTime, Min, Max)
-		local DeltaTime = CurTime()-(gate.PrevTime or CurTime())
-		gate.PrevTime = (gate.PrevTime or CurTime())+DeltaTime
+		local DeltaTime = CurTime() - (gate.PrevTime or CurTime())
+		gate.PrevTime = (gate.PrevTime or CurTime()) + DeltaTime
 
 		if (Reset > 0) then
 			gate.Accum = 0
 		elseif (Run > 0) then
-			gate.Accum = gate.Accum+DeltaTime
+			gate.Accum = gate.Accum + DeltaTime
 			if (gate.Accum <= PulseTime) then
 				return Max
 			end
@@ -158,7 +158,7 @@ GateActions["squarepulse"] = {
 		gate.Accum = 0
 	end,
 	label = function(Out, Run, Reset, PulseTime, GapTime)
-		return "Run:"..Run.." Reset:"..Reset.." PulseTime:"..PulseTime.." GapTime:"..GapTime.." = "..Out
+		return "Run:" .. Run .. " Reset:" .. Reset .. " PulseTime:" .. PulseTime .. " GapTime:" .. GapTime .. " = " .. Out
 	end
 }
 
@@ -168,8 +168,8 @@ GateActions["sawpulse"] = {
 	inputs = { "Run", "Reset", "SlopeRaiseTime", "PulseTime", "SlopeDescendTime", "GapTime", "Min", "Max" },
 	timed = true,
 	output = function(gate, Run, Reset, SlopeRaiseTime, PulseTime, SlopeDescendTime, GapTime, Min, Max)
-		local DeltaTime = CurTime()-(gate.PrevTime or CurTime())
-		gate.PrevTime = (gate.PrevTime or CurTime())+DeltaTime
+		local DeltaTime = CurTime() - (gate.PrevTime or CurTime())
+		gate.PrevTime = (gate.PrevTime or CurTime()) + DeltaTime
 
 		if Reset > 0 then
 			gate.Accum = 0
@@ -200,7 +200,7 @@ GateActions["sawpulse"] = {
 		gate.Accum = 0
 	end,
 	label = function(Out, Run, Reset, PulseTime, GapTime)
-		return "Run:"..Run.." Reset:"..Reset.." PulseTime:"..PulseTime.." GapTime:"..GapTime.." = "..Out
+		return "Run:" .. Run .. " Reset:" .. Reset .. " PulseTime:" .. PulseTime .. " GapTime:" .. GapTime .. " = " .. Out
 	end
 }
 
@@ -208,7 +208,7 @@ GateActions["sawpulse"] = {
 GateActions["derive"] = {
 	name = "Derivative",
 	description = "Outputs the rate of change (derivative) of the number.",
-	inputs = {"A"},
+	inputs = { "A" },
 	timed = true,
 	output = function(gate, A)
 		local t = CurTime()
@@ -217,7 +217,7 @@ GateActions["derive"] = {
 		local dA = A - gate.LastA
 		gate.LastA = A
 		if dT ~= 0 then
-			return dA/dT
+			return dA / dT
 		else
 			return 0;
 		end
@@ -227,7 +227,7 @@ GateActions["derive"] = {
 		gate.LastA = 0
 	end,
 	label = function(Out, A)
-		return "d/dt["..A.."] = "..Out
+		return "d/dt[" .. A .. "] = " .. Out
 	end
 }
 
@@ -238,40 +238,40 @@ GateActions["delay"] = {
 	outputs = { "Out", "TimeElapsed", "Remaining" },
 	timed = true,
 	output = function(gate, Clk, Delay, Hold, Reset)
-		local DeltaTime = CurTime()-(gate.PrevTime or CurTime())
-		gate.PrevTime = (gate.PrevTime or CurTime())+DeltaTime
+		local DeltaTime = CurTime() - (gate.PrevTime or CurTime())
+		gate.PrevTime = (gate.PrevTime or CurTime()) + DeltaTime
 		local out = 0
 
-		if ( Reset > 0 ) then
+		if (Reset > 0) then
 			gate.Stage = 0
 			gate.Accum = 0
 		end
 
-		if ( gate.Stage == 1 ) then
-			if ( gate.Accum >= Delay ) then
+		if (gate.Stage == 1) then
+			if (gate.Accum >= Delay) then
 				gate.Stage = 2
 				gate.Accum = 0
 				out = 1
 			else
-				gate.Accum = gate.Accum+DeltaTime
+				gate.Accum = gate.Accum + DeltaTime
 			end
-		elseif ( gate.Stage == 2 ) then
-			if ( gate.Accum >= Hold ) then
+		elseif (gate.Stage == 2) then
+			if (gate.Accum >= Hold) then
 				gate.Stage = 0
 				gate.Accum = 0
 				out = 0
 			else
 				out = 1
-				gate.Accum = gate.Accum+DeltaTime
+				gate.Accum = gate.Accum + DeltaTime
 			end
 		else
-			if ( Clk > 0 ) then
+			if (Clk > 0) then
 				gate.Stage = 1
 				gate.Accum = 0
 			end
 		end
 
-		return out, gate.Accum, Delay-gate.Accum
+		return out, gate.Accum, Delay - gate.Accum
 	end,
 	reset = function(gate)
 		gate.PrevTime = CurTime()
@@ -279,9 +279,9 @@ GateActions["delay"] = {
 		gate.Stage = 0
 	end,
 	label = function(Out, Clk, Delay, Hold, Reset)
-		return "Clk: "..Clk.." Delay: "..Delay..
-		"\nHold: "..Hold.." Reset: "..Reset..
-		"\nTime Elapsed: "..Out.TimeElapsed.." = "..Out.Out
+		return "Clk: " .. Clk .. " Delay: " .. Delay ..
+		"\nHold: " .. Hold .. " Reset: " .. Reset ..
+		"\nTime Elapsed: " .. Out.TimeElapsed .. " = " .. Out.Out
 	end
 }
 
@@ -292,17 +292,17 @@ GateActions["monostable"] = {
 	inputs = { "Run", "Time", "Reset" },
 	timed = true,
 	output = function(gate, Run, Time, Reset)
-		local DeltaTime = CurTime()-(gate.PrevTime or CurTime())
-		gate.PrevTime = (gate.PrevTime or CurTime())+DeltaTime
-		if ( Reset > 0 ) then
+		local DeltaTime = CurTime() - (gate.PrevTime or CurTime())
+		gate.PrevTime = (gate.PrevTime or CurTime()) + DeltaTime
+		if (Reset > 0) then
 			gate.Accum = 0
 		elseif gate.Accum > 0 or Run > 0 then
-			gate.Accum = gate.Accum+DeltaTime
-			if(gate.Accum > Time) then
+			gate.Accum = gate.Accum + DeltaTime
+			if (gate.Accum > Time) then
 				gate.Accum = 0
 			end
 		end
-		if(gate.Accum > 0)then
+		if (gate.Accum > 0) then
 			return 1
 		else
 			return 0
@@ -313,7 +313,7 @@ GateActions["monostable"] = {
 		gate.Accum = 0
 	end,
 	label = function(Out, Run, Time, Reset)
-		return "Run:"..Run.." Time:"..Time.." Reset:"..Reset.." = "..Out
+		return "Run:" .. Run .. " Time:" .. Time .. " Reset:" .. Reset .. " = " .. Out
 	end
 }
 

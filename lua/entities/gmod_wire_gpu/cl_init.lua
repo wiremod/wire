@@ -12,8 +12,8 @@ local HUDLookup = {}
 local function recalculateMonitorLookup()
 	MonitorLookup = {}
 	HUDLookup = {}
-	for gpuIdx,linkedGPUs in pairs(Monitors) do
-		for _,linkedGPUIdx in pairs(linkedGPUs) do
+	for gpuIdx, linkedGPUs in pairs(Monitors) do
+		for _, linkedGPUIdx in pairs(linkedGPUs) do
 			local linkedEnt = ents.GetByIndex(linkedGPUIdx)
 			if linkedEnt and linkedEnt:IsValid() then
 				if linkedEnt:IsPlayer() then
@@ -33,7 +33,7 @@ local function GPU_MonitorState(um)
 
 	-- Fetch all monitors
 	local count = um:ReadShort()
-	for i=1,count do
+	for i = 1, count do
 		Monitors[gpuIdx][i] = um:ReadLong()
 	end
 
@@ -68,16 +68,16 @@ local function GPU_SetExtensions(um)
 	if not GPU then return end
 	if not GPU:IsValid() then return end
 	local extstr = um:ReadString()
-	local extensions = CPULib:FromExtensionString(extstr,"GPU")
+	local extensions = CPULib:FromExtensionString(extstr, "GPU")
 	if GPU.VM then
 		GPU.VM.Extensions = extensions
-		CPULib:LoadExtensions(GPU.VM,"GPU")
+		CPULib:LoadExtensions(GPU.VM, "GPU")
 	end
 	GPU.ZVMExtensions = extstr
 end
 usermessage.Hook("wire_gpu_extensions", GPU_SetExtensions)
 
-local wire_gpu_frameratio = CreateClientConVar("wire_gpu_frameratio",4)
+local wire_gpu_frameratio = CreateClientConVar("wire_gpu_frameratio", 4)
 
 function ENT:Initialize()
 	-- Create virtual machine
@@ -85,12 +85,12 @@ function ENT:Initialize()
 	self.VM.SerialNo = CPULib.GenerateSN("GPU")
 	self.VM.RAMSize = 65536
 	self.VM.ROMSize = 65536
-	self.VM.PCAP    = 0
-	self.VM.RQCAP   = 0
-	self.VM.CPUVER  = 1.0 -- Beta GPU by default
+	self.VM.PCAP = 0
+	self.VM.RQCAP = 0
+	self.VM.CPUVER = 1.0 -- Beta GPU by default
 	self.VM.CPUTYPE = 1 -- ZGPU
-	self.ChipType   = 0
-	self.VM.Extensions = CPULib:FromExtensionString(self.ZVMExtensions,"GPU")
+	self.ChipType = 0
+	self.VM.Extensions = CPULib:FromExtensionString(self.ZVMExtensions, "GPU")
 
 	-- Hard-reset VM and override it
 	self:OverrideVM()
@@ -111,8 +111,8 @@ function ENT:Initialize()
 	self.In2D = false
 
 	-- Setup caching
-	GPULib.ClientCacheCallback(self,function(Address,Value)
-		self.VM:WriteCell(Address,Value)
+	GPULib.ClientCacheCallback(self, function(Address, Value)
+		self.VM:WriteCell(Address, Value)
 		self.VM.ROM[Address] = Value
 	end)
 
@@ -132,7 +132,7 @@ end
 --------------------------------------------------------------------------------
 -- Entity deleted
 function ENT:OnRemove()
-	GPULib.ClientCacheCallback(self,nil)
+	GPULib.ClientCacheCallback(self, nil)
 	self.GPU:Finalize()
 	if self.SpriteGPU then self.SpriteGPU:Finalize() end
 	BaseClass.OnRemove(self)
@@ -148,11 +148,11 @@ function ENT:Run(isAsync)
 	local Cycles
 	if isAsync then
 		-- Limit frequency
-		self.VM.Memory[65527] = math.Clamp(self.VM.Memory[65527],1,1200000)
+		self.VM.Memory[65527] = math.Clamp(self.VM.Memory[65527], 1, 1200000)
 
 		-- Calculate timing
-		Cycles = math.max(1,math.floor(self.VM.Memory[65527]*self.DeltaTime*0.5))
-		self.VM.TimerDT = self.DeltaTime/Cycles
+		Cycles = math.max(1, math.floor(self.VM.Memory[65527] * self.DeltaTime * 0.5))
+		self.VM.TimerDT = self.DeltaTime / Cycles
 		self.VM.TIMER = self.CurrentTime
 		self.VM.QuotaOverrunFunc = self.VM.AsyncQuotaOverrun
 		self.VM.ASYNC = 1
@@ -176,7 +176,7 @@ function ENT:Run(isAsync)
 	end
 	local function getCode(self)
 		local mem = {}
-		for i=0,16 do
+		for i = 0, 16 do
 			mem[i] = self.VM:ReadCell(i)
 		end
 		return mem
@@ -193,8 +193,8 @@ function ENT:Run(isAsync)
 		end
 		Cycles = Cycles - (self.VM.TMR - previousTMR)
 
-		if (self.VM.ASYNC == 0) and (Cycles < 0) and not self.VM.QuotaOverrunFunc then self.VM:Interrupt(17,0) end
-		if (self.VM.ASYNC == 0) and (self.VM.LateFrames > 1) then self.VM:Interrupt(18,0) end
+		if (self.VM.ASYNC == 0) and (Cycles < 0) and not self.VM.QuotaOverrunFunc then self.VM:Interrupt(17, 0) end
+		if (self.VM.ASYNC == 0) and (self.VM.LateFrames > 1) then self.VM:Interrupt(18, 0) end
 		self.VM.QuotaSupported = 0
 	end
 
@@ -227,7 +227,7 @@ function ENT:SetRendertarget(ID)
 	if not ID then -- Restore state
 		if self.In2D == true then self.In2D = false cam.End2D() end
 		if self.ScreenRTSet then
-			render.SetViewPort(0,0,self.ScreenRTWidth,self.ScreenRTHeight)
+			render.SetViewPort(0, 0, self.ScreenRTWidth, self.ScreenRTHeight)
 			render.SetRenderTarget(self.ScreenRT)
 
 			self.ScreenRTSet = nil
@@ -237,7 +237,7 @@ function ENT:SetRendertarget(ID)
 			self.VM.ScreenHeight = self.VM.VertexScreenHeight or 512
 		end
 		if self.VertexCamSettings and (not self.In3D2D) then
-			cam.Start3D2D(self.VertexCamSettings[1],self.VertexCamSettings[2],self.VertexCamSettings[3])
+			cam.Start3D2D(self.VertexCamSettings[1], self.VertexCamSettings[2], self.VertexCamSettings[3])
 			self.In3D2D = true
 		end
 		self.VM.CurrentBuffer = 2
@@ -268,7 +268,7 @@ function ENT:SetRendertarget(ID)
 		if self.In3D2D == true then self.In3D2D = false cam.End3D2D() end
 
 		render.SetRenderTarget(newRT)
-		render.SetViewPort(0,0,512,512)
+		render.SetViewPort(0, 0, 512, 512)
 		cam.Start2D()
 		self.In2D = true
 
@@ -292,8 +292,8 @@ function ENT:RenderGPU()
 
 	if self.VM:ReadCell(65531) == 0 then -- Halt register
 		if self.VM:ReadCell(65533) == 1 then -- Hardware clear
-			surface.SetDrawColor(0,0,0,255)
-			surface.DrawRect(0,0,self.VM.ScreenWidth,self.VM.ScreenHeight)
+			surface.SetDrawColor(0, 0, 0, 255)
+			surface.DrawRect(0, 0, self.VM.ScreenWidth, self.VM.ScreenHeight)
 		end
 		if self.VM:ReadCell(65535) == 1 then -- Clk
 			self:Run(false)
@@ -305,7 +305,7 @@ function ENT:RenderGPU()
 end
 
 -- Render GPU to world
-function ENT:RenderVertex(width,height)
+function ENT:RenderVertex(width, height)
 	self.VM.VertexMode = 1
 	self.VM.RenderEnable = 1
 	self:SetRendertarget()
@@ -317,8 +317,8 @@ function ENT:RenderVertex(width,height)
 
 	if self.VM:ReadCell(65531) == 0 then -- Halt register
 		if self.VM:ReadCell(65533) == 1 then -- Hardware clear
-			surface.SetDrawColor(0,0,0,255)
-			surface.DrawRect(0,0,self.VM.ScreenWidth,self.VM.ScreenHeight)
+			surface.SetDrawColor(0, 0, 0, 255)
+			surface.DrawRect(0, 0, self.VM.ScreenWidth, self.VM.ScreenHeight)
 		end
 		if self.VM:ReadCell(65535) == 1 then -- Clk
 			self:Run(false)
@@ -337,28 +337,28 @@ function ENT:RenderMisc(pos, ang, resolution, aspect, monitor)
 	local ply = LocalPlayer()
 	local trace = ply:GetEyeTraceNoCursor()
 	if (trace.Entity and trace.Entity:IsValid() and trace.Entity == self) then
-		local dist = trace.Normal:Dot(trace.HitNormal)*trace.Fraction*(-32768)
-		dist = math.max(dist, trace.Fraction*32768-self:BoundingRadius())
+		local dist = trace.Normal:Dot(trace.HitNormal) * trace.Fraction * (-32768)
+		dist = math.max(dist, trace.Fraction * 32768 - self:BoundingRadius())
 
 		if (dist < 256) then
-			local pos = WorldToLocal( trace.HitPos, Angle(), pos, ang )
-			local x = 0.5+pos.x/(monitor.RS*(1024/monitor.RatioX))
-			local y = 0.5-pos.y/(monitor.RS*1024)
+			local pos = WorldToLocal(trace.HitPos, Angle(), pos, ang)
+			local x = 0.5 + pos.x / (monitor.RS * (1024 / monitor.RatioX))
+			local y = 0.5 - pos.y / (monitor.RS * 1024)
 
 			local cursorOffset = 0
 			if self.VM:ReadCell(65532) == 1 then -- Check for vertex mode to counter the faulty offset
 				cursorOffset = 0.5
 			end
 
-			self.VM:WriteCell(65505,x - cursorOffset)
-			self.VM:WriteCell(65504,y - cursorOffset)
+			self.VM:WriteCell(65505, x - cursorOffset)
+			self.VM:WriteCell(65504, y - cursorOffset)
 
 			if (self.VM:ReadCell(65503) == 1) then
-				surface.SetDrawColor(255,255,255,255)
+				surface.SetDrawColor(255, 255, 255, 255)
 				surface.SetTexture(surface.GetTextureID("gui/arrow"))
-				x = math.Clamp(x,0 + cursorOffset, 1 + cursorOffset)
-				y = math.Clamp(y,0 + cursorOffset, 1 + cursorOffset)
-				surface.DrawTexturedRectRotated(-512*aspect+x*1024*aspect+10,-512+y*1024+12,32,32,45)
+				x = math.Clamp(x, 0 + cursorOffset, 1 + cursorOffset)
+				y = math.Clamp(y, 0 + cursorOffset, 1 + cursorOffset)
+				surface.DrawTexturedRectRotated(-512 * aspect + x * 1024 * aspect + 10, -512 + y * 1024 + 12, 32, 32, 45)
 			end
 		end
 	end
@@ -371,7 +371,7 @@ local VECTOR_1_1_1 = Vector(1, 1, 1)
 function ENT:Draw(flags)
 	-- Calculate time-related variables
 	self.CurrentTime = CurTime()
-	self.DeltaTime = math.min(1/30,self.CurrentTime - (self.PreviousTime or 0))
+	self.DeltaTime = math.min(1 / 30, self.CurrentTime - (self.PreviousTime or 0))
 	self.PreviousTime = self.CurrentTime
 
 	-- Draw GPU itself
@@ -387,8 +387,8 @@ function ENT:Draw(flags)
 		if videoGPU and videoGPU:IsValid() and videoGPU.GPU then
 			videoGPU.GPU.Entity = self
 			videoGPU.GPU:Render(
-				videoGPU.VM:ReadCell(65522), videoGPU.VM:ReadCell(65523)-videoGPU.VM:ReadCell(65518)/512, -- rotation, scale
-				512*math.Clamp(videoGPU.VM:ReadCell(65525),0,1), 512*math.Clamp(videoGPU.VM:ReadCell(65524),0,1)
+				videoGPU.VM:ReadCell(65522), videoGPU.VM:ReadCell(65523) - videoGPU.VM:ReadCell(65518) / 512, -- rotation, scale
+				512 * math.Clamp(videoGPU.VM:ReadCell(65525), 0, 1), 512 * math.Clamp(videoGPU.VM:ReadCell(65524), 0, 1)
 			)
 			videoGPU.GPU.Entity = videoGPU
 		end
@@ -424,35 +424,35 @@ function ENT:Draw(flags)
 		if self.ChipType == 0 then -- Not a microchip
 			if self.VM.Memory[65532] == 0 then
 				self.GPU:Render(
-				self.VM:ReadCell(65522), self.VM:ReadCell(65523)-self.VM:ReadCell(65518)/512, -- rotation, scale
-				1024*math.Clamp(self.VM:ReadCell(65525),0,1), 1024*math.Clamp(self.VM:ReadCell(65524),0,1), -- width, height
+				self.VM:ReadCell(65522), self.VM:ReadCell(65523) - self.VM:ReadCell(65518) / 512, -- rotation, scale
+				1024 * math.Clamp(self.VM:ReadCell(65525), 0, 1), 1024 * math.Clamp(self.VM:ReadCell(65524), 0, 1), -- width, height
 				function(pos, ang, resolution, aspect, monitor) -- postrenderfunction
 					self:RenderMisc(pos, ang, resolution, aspect, monitor)
-				end,-0.5,-0.5
+				end, -0.5, -0.5
 			)
 			else
 				-- Custom render to world
 				local monitor, pos, ang = self.GPU:GetInfo()
 
 				--pos = pos + ang:Up()*zoffset
-				pos = pos - ang:Right()*(monitor.y2-monitor.y1)/2
-				pos = pos - ang:Forward()*(monitor.x2-monitor.x1)/2
+				pos = pos - ang:Right() * (monitor.y2 - monitor.y1) / 2
+				pos = pos - ang:Forward() * (monitor.x2 - monitor.x1) / 2
 
-				local width,height = 1024*math.Clamp(self.VM.Memory[65525],0,1),
-				1024*math.Clamp(self.VM.Memory[65524],0,1)
+				local width, height = 1024 * math.Clamp(self.VM.Memory[65525], 0, 1),
+				1024 * math.Clamp(self.VM.Memory[65524], 0, 1)
 
-				local h = width and width*monitor.RatioX or height or 1024
-				local w = width or h/monitor.RatioX
-				local x = -w/2
-				local y = -h/2
+				local h = width and width * monitor.RatioX or height or 1024
+				local w = width or h / monitor.RatioX
+				local x = -w / 2
+				local y = -h / 2
 
-				local res = monitor.RS*1024/h
+				local res = monitor.RS * 1024 / h
 				self.VertexCamSettings = { pos, ang, res }
 				cam.Start3D2D(pos, ang, res)
 				self.In3D2D = true
 					local ok, err = xpcall(function()
-					self:RenderVertex(1024,1024*monitor.RatioX)
-					self:RenderMisc(pos, ang, res, 1/monitor.RatioX, monitor)
+					self:RenderVertex(1024, 1024 * monitor.RatioX)
+					self:RenderMisc(pos, ang, res, 1 / monitor.RatioX, monitor)
 					end, debug.traceback)
 					if not ok then ErrorNoHalt(err) end
 				if self.In3D2D then self.In3D2D = false cam.End3D2D() end
@@ -470,7 +470,7 @@ end
 --------------------------------------------------------------------------------
 -- Think function
 function ENT:Think()
-	for k,v in pairs(self.VM.MemBusBuffer) do
+	for k, v in pairs(self.VM.MemBusBuffer) do
 		RunConsoleCommand("wgm", self:EntIndex(), k, v)
 	end
 	self.VM.MemBusBuffer = {}
@@ -491,8 +491,8 @@ local function GPU_DrawHUD()
 			local screenHeight = ScrH()
 
 			videoGPU:Draw()
-			videoGPU:RenderVertex(screenWidth,screenHeight)
+			videoGPU:RenderVertex(screenWidth, screenHeight)
 		end
 	end
 end
-hook.Add("HUDPaint","wire_gpu_drawhud",GPU_DrawHUD)
+hook.Add("HUDPaint", "wire_gpu_drawhud", GPU_DrawHUD)
