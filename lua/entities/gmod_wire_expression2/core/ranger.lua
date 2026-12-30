@@ -94,12 +94,8 @@ local function ranger(self, rangertype, range, p1, p2, hulltype, mins, maxs, tra
 			else
 				tracedata.ignoreworld = true
 			end
-		else
-			if water then
-				tracedata.mask = -1
-			else
-				--No flags needed
-			end
+		elseif water then
+			tracedata.mask = -1
 		end
 	else
 		if ignoreworld then

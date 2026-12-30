@@ -274,23 +274,13 @@ _deserialize = {
 			elseif c == "~" then
 				numeric = false
 
-			elseif c == ";" then
-				--	Lol, nothing!
-				--	Remenant from numbers, for faster parsing.
-
-			--	OK, now, if it's on the numeric component, simply add everything encountered.
-			elseif numeric then
-				--	Find a variable and it's value
-				val, i, lastType = d_findVariable(s, i, len, lastType, jobstate)
-				--	Add it to the table.
-				ret[ind] = val
-
-				ind = ind + 1
-
-			--	Otherwise, if it's the key:value component...
-			else
-				--	If a value is expected...
-				if expectValue then
+			-- Skip separators left by the number parser
+			elseif c ~= ";" then
+				if numeric then
+					val, i, lastType = d_findVariable(s, i, len, lastType, jobstate)
+					ret[ind] = val
+					ind = ind + 1
+				elseif expectValue then
 					--	Read it.
 					val, i, lastType = d_findVariable(s, i, len, lastType, jobstate)
 					--	Add it?

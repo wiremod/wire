@@ -484,8 +484,6 @@ if CLIENT then
 				outform(1, 1, 7, 5, "HL-ZASM")
 				outc(string.format("  Stage %d/7", HCOMP.Stage + 1), 3, Color(0, 0, 0, 255))
 				outc("  " .. stageNameShort[HCOMP.Stage + 1], 4, Color(0, 0, 0, 255))
-			else
-				--
 			end
 		end
 	end

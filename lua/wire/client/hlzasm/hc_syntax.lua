@@ -736,8 +736,6 @@ function HCOMP:DefineVariable(isFunctionParam, isForwardDecl, isRegisterDecl, is
 					self:AddLeafToTail(label.Leaf)
 				end
 			end
-		else -- Struct member
-			-- Do nothing right now
 		end
 
 		if not self:MatchToken(TOKEN.COMMA) then
