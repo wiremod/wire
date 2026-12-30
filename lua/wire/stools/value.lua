@@ -232,7 +232,7 @@ if CLIENT then
 		rem:SetImage("icon16/delete.png")
 		rem:SizeToContents()
 		rem:SetPos(0, 4)
-		rem:SetToolTip("Remove this value")
+		rem:SetTooltip("Remove this value")
 
 		rem.DoClick = function()
 			if #selectedValues == 1 then -- can't remove the last value
@@ -264,10 +264,10 @@ if CLIENT then
 			tp = types_lookup2[tp] or "Number"
 
 			if validateValue(val, tp) then
-				pnl.valueEntry:SetToolTip()
+				pnl.valueEntry:SetTooltip()
 				pnl.parseIcon:SetImage("icon16/accept.png")
 			else
-				pnl.valueEntry:SetToolTip("This is not a valid " .. string.lower(tp) .. ".\nExample: '" .. (examples[tp] or "No example available for this type") .. "'.")
+				pnl.valueEntry:SetTooltip("This is not a valid " .. string.lower(tp) .. ".\nExample: '" .. (examples[tp] or "No example available for this type") .. "'.")
 				pnl.parseIcon:SetImage("icon16/cancel.png")
 			end
 		end
@@ -291,10 +291,10 @@ if CLIENT then
 				guessType(val, typeSelection)
 			else
 				if validateValue(val, tp) then
-					pnl.valueEntry:SetToolTip()
+					pnl.valueEntry:SetTooltip()
 					pnl.parseIcon:SetImage("icon16/accept.png")
 				else
-					pnl.valueEntry:SetToolTip("This is not a valid " .. string.lower(tp) .. ".\nExample: '" .. (examples[tp] or "No example available for this type") .. "'.")
+					pnl.valueEntry:SetTooltip("This is not a valid " .. string.lower(tp) .. ".\nExample: '" .. (examples[tp] or "No example available for this type") .. "'.")
 					pnl.parseIcon:SetImage("icon16/cancel.png")
 				end
 			end
@@ -373,7 +373,7 @@ if CLIENT then
 		resetButton = reset
 
 		typeGuessCheckbox = panel:CheckBox("Automatically guess types", "wire_value_guesstype")
-		typeGuessCheckbox:SetToolTip(
+		typeGuessCheckbox:SetTooltip(
 [[When enabled, the type dropdown will automatically be updated as you type with
 guessed types. It's unable to guess angles because they look the same as vectors.
 
@@ -452,7 +452,7 @@ types fail.]])
 		local add = vgui.Create("DImageButton", pnl)
 		add:SetImage("icon16/add.png")
 		add:SizeToContents()
-		add:SetToolTip("Add a new value")
+		add:SetTooltip("Add a new value")
 
 		function pnl.PerformLayout()
 			add:Center()

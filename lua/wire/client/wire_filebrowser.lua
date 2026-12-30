@@ -199,7 +199,7 @@ local function ShowFolder(self, path)
 		button:Dock(LEFT)
 		button:SetText(tostring(i))
 		button:SetVisible(false)
-		button:SetToolTip("Page " .. i .. " of " .. self.m_nPageCount)
+		button:SetTooltip("Page " .. i .. " of " .. self.m_nPageCount)
 
 		button.DoClick = function(panel)
 			self:SetPage(i)
@@ -246,7 +246,7 @@ function PANEL:Init()
 	self.RefreshIcon:SetImage("icon16/arrow_refresh.png")
 	self.RefreshIcon:SetWide(20)
 	self.RefreshIcon:Dock(RIGHT)
-	self.RefreshIcon:SetToolTip("Refresh")
+	self.RefreshIcon:SetTooltip("Refresh")
 	self.RefreshIcon:SetStretchToFit(false)
 	self.RefreshIcon.DoClick = function()
 		self:Refresh()
@@ -256,7 +256,7 @@ function PANEL:Init()
 	self.FolderPathIcon:SetImage("icon16/folder_explore.png")
 	self.FolderPathIcon:SetWide(20)
 	self.FolderPathIcon:Dock(RIGHT)
-	self.FolderPathIcon:SetToolTip("Open Folder")
+	self.FolderPathIcon:SetTooltip("Open Folder")
 	self.FolderPathIcon:SetStretchToFit(false)
 
 	self.FolderPathIcon.DoClick = function()
@@ -412,11 +412,11 @@ end
 
 
 function PANEL:UpdatePageToolTips()
-	self.PageLeftButton:SetToolTip("Previous Page (" .. self.m_nPage - 1 .. " of " .. self.m_nPageCount .. ")")
-	self.PageRightButton:SetToolTip("Next Page (" .. self.m_nPage + 1 .. " of " .. self.m_nPageCount .. ")")
+	self.PageLeftButton:SetTooltip("Previous Page (" .. self.m_nPage - 1 .. " of " .. self.m_nPageCount .. ")")
+	self.PageRightButton:SetTooltip("Next Page (" .. self.m_nPage + 1 .. " of " .. self.m_nPageCount .. ")")
 
-	self.PageLastRightButton:SetToolTip("Last Page (" .. self.m_nPageCount .. " of " .. self.m_nPageCount .. ")")
-	self.PageLastLeftButton:SetToolTip("First Page (1 of " .. self.m_nPageCount .. ")")
+	self.PageLastRightButton:SetTooltip("Last Page (" .. self.m_nPageCount .. " of " .. self.m_nPageCount .. ")")
+	self.PageLastLeftButton:SetTooltip("First Page (1 of " .. self.m_nPageCount .. ")")
 end
 
 function PANEL:LayoutPages(forcelayout)
