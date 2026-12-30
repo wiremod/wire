@@ -106,8 +106,8 @@ if CLIENT then
 
 					if ply:KeyDown(IN_USE) and not ply.WireKeyPad_Pressed and not highlight_current_key then
 						net.Start("wire_keypad")
-							net.WriteEntity(self)
-							net.WriteUInt(k, 4)
+					net.WriteEntity(self)
+					net.WriteUInt(k, 4)
 						net.SendToServer()
 
 						ply.WireKeyPad_Pressed = true

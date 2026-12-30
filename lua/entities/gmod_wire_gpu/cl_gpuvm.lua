@@ -333,9 +333,9 @@ end
 --------------------------------------------------------------------------------
 function VM:Reset()
 	-- Reset VM
-	self.IP = 0        -- Instruction pointer
+	self.IP = 0 -- Instruction pointer
 
-	self.EAX = 0       -- General purpose registers
+	self.EAX = 0 -- General purpose registers
 	self.EBX = 0
 	self.ECX = 0
 	self.EDX = 0
@@ -344,7 +344,7 @@ function VM:Reset()
 	self.ESP = 32767
 	self.EBP = 0
 
-	self.CS = 0        -- Segment pointer registers
+	self.CS = 0 -- Segment pointer registers
 	self.SS = 0
 	self.DS = 0
 	self.ES = 0
@@ -356,17 +356,17 @@ function VM:Reset()
 	-- Extended registers
 	for reg = 0, 31 do self["R" .. reg] = 0 end
 
-	self.ESZ = 32768    -- Stack size register
-	self.CMPR = 0       -- Compare register
-	self.XEIP = 0       -- Current instruction address register
-	self.LADD = 0       -- Last interrupt parameter
-	self.LINT = 0       -- Last interrupt number
-	self.BPREC = 48     -- Binary precision for integer emulation mode (default: 48)
-	self.IPREC = 48     -- Integer precision (48 - floating point mode, 8, 16, 32, 64 - integer mode)
-	self.VMODE = 2      -- Vector mode (2D, 3D)
-	self.INTR = 0       -- Handling an interrupt
+	self.ESZ = 32768 -- Stack size register
+	self.CMPR = 0 -- Compare register
+	self.XEIP = 0 -- Current instruction address register
+	self.LADD = 0 -- Last interrupt parameter
+	self.LINT = 0 -- Last interrupt number
+	self.BPREC = 48 -- Binary precision for integer emulation mode (default: 48)
+	self.IPREC = 48 -- Integer precision (48 - floating point mode, 8, 16, 32, 64 - integer mode)
+	self.VMODE = 2 -- Vector mode (2D, 3D)
+	self.INTR = 0 -- Handling an interrupt
 	self.BlockStart = 0 -- Start of the block
-	self.BlockSize = 0  -- Size of the block
+	self.BlockSize = 0 -- Size of the block
 	self.QUOTIMER = 0
 	self.QUOCMP = 0
 	self.PreqOperand1 = 0
@@ -568,17 +568,17 @@ function VM:Reset()
 
 	-- Model transform matrix
 	self.ModelMatrix = self.ModelMatrix or {}
-	self.ModelMatrix[0] = 1  self.ModelMatrix[1] = 0  self.ModelMatrix[2] = 0  self.ModelMatrix[3] = 0
-	self.ModelMatrix[4] = 0  self.ModelMatrix[5] = 1  self.ModelMatrix[6] = 0  self.ModelMatrix[7] = 0
-	self.ModelMatrix[8] = 0  self.ModelMatrix[9] = 0  self.ModelMatrix[10] = 1  self.ModelMatrix[11] = 0
-	self.ModelMatrix[12] = 0  self.ModelMatrix[13] = 0  self.ModelMatrix[14] = 0  self.ModelMatrix[15] = 1
+	self.ModelMatrix[0] = 1 self.ModelMatrix[1] = 0 self.ModelMatrix[2] = 0 self.ModelMatrix[3] = 0
+	self.ModelMatrix[4] = 0 self.ModelMatrix[5] = 1 self.ModelMatrix[6] = 0 self.ModelMatrix[7] = 0
+	self.ModelMatrix[8] = 0 self.ModelMatrix[9] = 0 self.ModelMatrix[10] = 1 self.ModelMatrix[11] = 0
+	self.ModelMatrix[12] = 0 self.ModelMatrix[13] = 0 self.ModelMatrix[14] = 0 self.ModelMatrix[15] = 1
 
 	--View transform matrix
 	self.ProjectionMatrix = self.ProjectionMatrix or {}
-	self.ProjectionMatrix[0] = 1  self.ProjectionMatrix[1] = 0  self.ProjectionMatrix[2] = 0  self.ProjectionMatrix[3] = 0
-	self.ProjectionMatrix[4] = 0  self.ProjectionMatrix[5] = 1  self.ProjectionMatrix[6] = 0  self.ProjectionMatrix[7] = 0
-	self.ProjectionMatrix[8] = 0  self.ProjectionMatrix[9] = 0  self.ProjectionMatrix[10] = 1  self.ProjectionMatrix[11] = 0
-	self.ProjectionMatrix[12] = 0  self.ProjectionMatrix[13] = 0  self.ProjectionMatrix[14] = 0  self.ProjectionMatrix[15] = 1
+	self.ProjectionMatrix[0] = 1 self.ProjectionMatrix[1] = 0 self.ProjectionMatrix[2] = 0 self.ProjectionMatrix[3] = 0
+	self.ProjectionMatrix[4] = 0 self.ProjectionMatrix[5] = 1 self.ProjectionMatrix[6] = 0 self.ProjectionMatrix[7] = 0
+	self.ProjectionMatrix[8] = 0 self.ProjectionMatrix[9] = 0 self.ProjectionMatrix[10] = 1 self.ProjectionMatrix[11] = 0
+	self.ProjectionMatrix[12] = 0 self.ProjectionMatrix[13] = 0 self.ProjectionMatrix[14] = 0 self.ProjectionMatrix[15] = 1
 
 	-- Reset buffers:
 	self.StringCache = {}
@@ -1379,7 +1379,7 @@ function VM:FlushBuffer()
 					end
 					surface.SetDrawColor(resultColor.x, resultColor.y, resultColor.z, resultColor.w)
 					if vertexData.wireframe then
-						if resultTriangle  then
+						if resultTriangle then
 							for i = 1, #resultTriangle do
 								local point1 = resultTriangle[i]
 								local point2 = resultTriangle[i + 1]
@@ -1388,7 +1388,7 @@ function VM:FlushBuffer()
 							end
 						end
 
-						if resultTriangle2  then
+						if resultTriangle2 then
 							for i = 1, #resultTriangle2 do
 								local point1 = resultTriangle2[i]
 								local point2 = resultTriangle2[i + 1]
@@ -1397,7 +1397,7 @@ function VM:FlushBuffer()
 							end
 						end
 					else
-						if resultTriangle  then surface.DrawPoly(resultTriangle) end
+						if resultTriangle then surface.DrawPoly(resultTriangle) end
 						if resultTriangle2 then surface.DrawPoly(resultTriangle2) end
 					end
 				end
@@ -1554,20 +1554,20 @@ end
 -- GPU instruction set implementation
 --------------------------------------------------------------------------------
 VM.OpcodeTable = {}
-VM.OpcodeTable[98] = function(self)  --TIMER
+VM.OpcodeTable[98] = function(self) --TIMER
 	self:Dyn_Emit("if VM.ASYNC == 1 then")
 		self:Dyn_EmitOperand(1, "(VM.TIMER+" .. (self.PrecompileInstruction or 0) .. "*VM.TimerDT)", true)
 	self:Dyn_Emit("else")
 		self:Dyn_EmitOperand(1, "VM.TIMER", true)
 	self:Dyn_Emit("end")
 end
-VM.OpcodeTable[111] = function(self)  --IDLE
+VM.OpcodeTable[111] = function(self) --IDLE
 	self:Dyn_Emit("VM.INTR = 1")
 	self:Dyn_EmitBreak()
 	self.PrecompileBreak = true
 end
 --------------------------------------------------------------------------------
-VM.OpcodeTable[200] = function(self)  --DRECT_TEST
+VM.OpcodeTable[200] = function(self) --DRECT_TEST
 	self:Dyn_Emit("if VM.RenderEnable == 1 then")
 		self:Dyn_Emit("$L W = VM.ScreenWidth")
 		self:Dyn_Emit("$L H = VM.ScreenHeight")
@@ -1594,44 +1594,44 @@ VM.OpcodeTable[200] = function(self)  --DRECT_TEST
 		self:Dyn_Emit("end")
 	self:Dyn_Emit("end")
 end
-VM.OpcodeTable[201] = function(self)  --DEXIT
+VM.OpcodeTable[201] = function(self) --DEXIT
 	self:Dyn_Emit("VM.INTR = 1")
 	self:Dyn_EmitBreak()
 	self.PrecompileBreak = true
 end
-VM.OpcodeTable[202] = function(self)  --DCLR
+VM.OpcodeTable[202] = function(self) --DCLR
 	self:Dyn_Emit("if VM.RenderEnable == 1 then")
 		self:Dyn_Emit("surface.SetTexture(0)")
 		self:Dyn_Emit("surface.SetDrawColor(0,0,0,255)")
 		self:Dyn_Emit("surface.DrawRect(0,0,VM.ScreenWidth,VM.ScreenHeight)")
 	self:Dyn_Emit("end")
 end
-VM.OpcodeTable[203] = function(self)  --DCLRTEX
+VM.OpcodeTable[203] = function(self) --DCLRTEX
 	self:Dyn_Emit("if VM.RenderEnable == 1 then")
 		self:Dyn_Emit("VM:BindState()")
 		self:Dyn_Emit("surface.SetDrawColor(255,255,255,255)")
 		self:Dyn_Emit("surface.DrawTexturedRect(0,0,VM.ScreenWidth,VM.ScreenHeight)")
 	self:Dyn_Emit("end")
 end
-VM.OpcodeTable[204] = function(self)  --DVXFLUSH
+VM.OpcodeTable[204] = function(self) --DVXFLUSH
 	self:Dyn_Emit("VM:FlushBuffer()")
 end
-VM.OpcodeTable[205] = function(self)  --DVXCLEAR
+VM.OpcodeTable[205] = function(self) --DVXCLEAR
 	self:Dyn_Emit("VM.VertexBuffer = {}")
 end
-VM.OpcodeTable[206] = function(self)  --DSETBUF_VX
+VM.OpcodeTable[206] = function(self) --DSETBUF_VX
 	self:Dyn_Emit("VM.Entity:SetRendertarget()")
 	self:Dyn_Emit("VM.LastBuffer = 2")
 end
-VM.OpcodeTable[207] = function(self)  --DSETBUF_SPR
+VM.OpcodeTable[207] = function(self) --DSETBUF_SPR
 	self:Dyn_Emit("VM.Entity:SetRendertarget(1)")
 	self:Dyn_Emit("VM.LastBuffer = 1")
 end
-VM.OpcodeTable[208] = function(self)  --DSETBUF_FBO
+VM.OpcodeTable[208] = function(self) --DSETBUF_FBO
 	self:Dyn_Emit("VM.Entity:SetRendertarget(0)")
 	self:Dyn_Emit("VM.LastBuffer = 0")
 end
-VM.OpcodeTable[209] = function(self)  --DSWAP
+VM.OpcodeTable[209] = function(self) --DSWAP
 	self:Dyn_Emit("if VM.RenderEnable == 1 then")
 		self:Dyn_Emit("VM.Entity:AssertSpriteBufferExists()")
 		self:Dyn_Emit("if VM.Entity.SpriteGPU.RT and VM.Entity.GPU.RT then")
@@ -1640,13 +1640,13 @@ VM.OpcodeTable[209] = function(self)  --DSWAP
 	self:Dyn_Emit("end")
 end
 --------------------------------------------------------------------------------
-VM.OpcodeTable[210] = function(self)  --DVXPIPE
+VM.OpcodeTable[210] = function(self) --DVXPIPE
 	self:Dyn_Emit("VM.VertexPipe = $1")
 end
-VM.OpcodeTable[211] = function(self)  --DCVXPIPE
+VM.OpcodeTable[211] = function(self) --DCVXPIPE
 	self:Dyn_Emit("VM.CoordinatePipe = $1")
 end
-VM.OpcodeTable[212] = function(self)  --DENABLE
+VM.OpcodeTable[212] = function(self) --DENABLE
 	self:Dyn_Emit("$L IDX = $1")
 	self:Dyn_Emit("if IDX == 0 then VM.VertexBufEnabled = 1 end")
 	self:Dyn_Emit("if IDX == 1 then VM.VertexBufZSort   = 1 end")
@@ -1655,7 +1655,7 @@ VM.OpcodeTable[212] = function(self)  --DENABLE
 	self:Dyn_Emit("if IDX == 4 then VM.DistanceCulling  = 1 end")
 	self:Dyn_Emit("if IDX == 5 then VM.VertexTexturing  = 1 end")
 end
-VM.OpcodeTable[213] = function(self)  --DDISABLE
+VM.OpcodeTable[213] = function(self) --DDISABLE
 	self:Dyn_Emit("$L IDX = $1")
 	self:Dyn_Emit("if IDX == 0 then VM.VertexBufEnabled = 0 end")
 	self:Dyn_Emit("if IDX == 1 then VM.VertexBufZSort   = 0 end")
@@ -1664,7 +1664,7 @@ VM.OpcodeTable[213] = function(self)  --DDISABLE
 	self:Dyn_Emit("if IDX == 4 then VM.DistanceCulling  = 0 end")
 	self:Dyn_Emit("if IDX == 5 then VM.VertexTexturing  = 0 end")
 end
-VM.OpcodeTable[214] = function(self)  --DCLRSCR
+VM.OpcodeTable[214] = function(self) --DCLRSCR
 	self:Dyn_Emit("if VM.RenderEnable == 1 then")
 		self:Dyn_Emit("VM:SetColor(VM:ReadVector4f($1))")
 		self:Dyn_Emit("VM:BindState()")
@@ -1672,20 +1672,20 @@ VM.OpcodeTable[214] = function(self)  --DCLRSCR
 		self:Dyn_Emit("surface.DrawRect(0,0,VM.ScreenWidth,VM.ScreenHeight)")
 	self:Dyn_Emit("end")
 end
-VM.OpcodeTable[215] = function(self)  --DCOLOR
+VM.OpcodeTable[215] = function(self) --DCOLOR
 	self:Dyn_Emit("VM:SetColor(VM:ReadVector4f($1))")
 	self:Dyn_EmitInterruptCheck()
 end
-VM.OpcodeTable[216] = function(self)  --DTEXTURE
+VM.OpcodeTable[216] = function(self) --DTEXTURE
 	self:Dyn_Emit("VM.Texture = $1")
 end
-VM.OpcodeTable[217] = function(self)  --DSETFONT
+VM.OpcodeTable[217] = function(self) --DSETFONT
 	self:Dyn_Emit("VM.Font = math.Clamp(math.floor($1),0,7)")
 	end
-VM.OpcodeTable[218] = function(self)  --DSETSIZE
+VM.OpcodeTable[218] = function(self) --DSETSIZE
 	self:Dyn_Emit("VM.FontSize = math.floor(math.max(4,math.min($1,200)))")
 end
-VM.OpcodeTable[219] = function(self)  --DMOVE
+VM.OpcodeTable[219] = function(self) --DMOVE
 	self:Dyn_Emit("$L ADDR = $1")
 	self:Dyn_Emit("if ADDR == 0 then")
 		self:Dyn_Emit("VM:WriteCell(65484,0)")
@@ -1698,7 +1698,7 @@ VM.OpcodeTable[219] = function(self)  --DMOVE
 	self:Dyn_Emit("end")
 end
 --------------------------------------------------------------------------------
-VM.OpcodeTable[220] = function(self)  --DVXDATA_2F
+VM.OpcodeTable[220] = function(self) --DVXDATA_2F
 	self:Dyn_Emit("$L VD = {}")
 	self:Dyn_Emit("$L ADDR = $1")
 	self:Dyn_Emit("$L VDATA = VM:ReadCell(65467)")
@@ -1722,7 +1722,7 @@ VM.OpcodeTable[220] = function(self)  --DVXDATA_2F
 	self:Dyn_EmitInterruptCheck()
 	self:Dyn_Emit("VM:DrawToBuffer(VD)")
 end
-VM.OpcodeTable[221] = function(self)  --DVXDATA_2F_TEX
+VM.OpcodeTable[221] = function(self) --DVXDATA_2F_TEX
 	self:Dyn_Emit("$L VD = {}")
 	self:Dyn_Emit("$L ADDR = $1")
 	self:Dyn_Emit("$L VDATA = VM:ReadCell(65467)")
@@ -1748,7 +1748,7 @@ VM.OpcodeTable[221] = function(self)  --DVXDATA_2F_TEX
 	self:Dyn_EmitInterruptCheck()
 	self:Dyn_Emit("VM:DrawToBuffer(VD)")
 end
-VM.OpcodeTable[222] = function(self)  --DVXDATA_3F
+VM.OpcodeTable[222] = function(self) --DVXDATA_3F
 	self:Dyn_Emit("$L VD = {}")
 	self:Dyn_Emit("$L ADDR = $1")
 	self:Dyn_Emit("$L VDATA = VM:ReadCell(65467)")
@@ -1798,7 +1798,7 @@ VM.OpcodeTable[222] = function(self)  --DVXDATA_3F
 		self:Dyn_Emit("VM:DrawToBuffer(VD)")
 	self:Dyn_Emit("end")
 end
-VM.OpcodeTable[223] = function(self)  --DVXDATA_3F_TEX
+VM.OpcodeTable[223] = function(self) --DVXDATA_3F_TEX
 	self:Dyn_Emit("$L VD = {}")
 	self:Dyn_Emit("$L ADDR = $1")
 	self:Dyn_Emit("$L VDATA = VM:ReadCell(65467)")
@@ -1852,7 +1852,7 @@ VM.OpcodeTable[223] = function(self)  --DVXDATA_3F_TEX
 		self:Dyn_Emit("VM:DrawToBuffer(VD)")
 	self:Dyn_Emit("end")
 end
-VM.OpcodeTable[224] = function(self)  --DVXDATA_3F_WF
+VM.OpcodeTable[224] = function(self) --DVXDATA_3F_WF
 	self:Dyn_Emit("$L VD = {}")
 	self:Dyn_Emit("$L ADDR = $1")
 	self:Dyn_Emit("$L VDATA = VM:ReadCell(65467)")
@@ -1898,7 +1898,7 @@ VM.OpcodeTable[224] = function(self)  --DVXDATA_3F_WF
 		self:Dyn_Emit("VM:DrawToBuffer(VD,true)")
 	self:Dyn_Emit("end")
 end
-VM.OpcodeTable[225] = function(self)  --DRECT
+VM.OpcodeTable[225] = function(self) --DRECT
 	self:Dyn_Emit("$L VD = {}")
 	self:Dyn_Emit("$L ADDR1 = $1")
 	self:Dyn_Emit("$L ADDR2 = $2")
@@ -1924,7 +1924,7 @@ VM.OpcodeTable[225] = function(self)  --DRECT
 	self:Dyn_EmitInterruptCheck()
 	self:Dyn_Emit("VM:DrawToBuffer(VD)")
 end
-VM.OpcodeTable[226] = function(self)  --DCIRCLE
+VM.OpcodeTable[226] = function(self) --DCIRCLE
 	self:Dyn_Emit("$L VD = {}")
 	self:Dyn_Emit("$L R = $2")
 	self:Dyn_Emit("$L SIDES = math.max(3,math.min(64,VM:ReadCell(65485)))")
@@ -1953,10 +1953,10 @@ VM.OpcodeTable[226] = function(self)  --DCIRCLE
 		self:Dyn_Emit("VM:DrawToBuffer(VD)")
 	self:Dyn_Emit("end")
 end
-VM.OpcodeTable[227] = function(self)  --DLINE
+VM.OpcodeTable[227] = function(self) --DLINE
 	self:Dyn_Emit("VM:DrawLine(VM:ReadVector2f($1),VM:ReadVector2f($2))")
 end
-VM.OpcodeTable[228] = function(self)  --DRECTWH
+VM.OpcodeTable[228] = function(self) --DRECTWH
 	self:Dyn_Emit("$L VD = {}")
 	self:Dyn_Emit("$L ADDR1 = $1")
 	self:Dyn_Emit("$L ADDR2 = $2")
@@ -1982,7 +1982,7 @@ VM.OpcodeTable[228] = function(self)  --DRECTWH
 	self:Dyn_EmitInterruptCheck()
 	self:Dyn_Emit("VM:DrawToBuffer(VD)")
 end
-VM.OpcodeTable[229] = function(self)  --DORECT
+VM.OpcodeTable[229] = function(self) --DORECT
 	self:Dyn_Emit("$L VD = {}")
 	self:Dyn_Emit("$L ADDR1 = $1")
 	self:Dyn_Emit("$L ADDR2 = $2")
@@ -2007,31 +2007,31 @@ VM.OpcodeTable[229] = function(self)  --DORECT
 	self:Dyn_Emit("VM:DrawLine(VD[4],VD[1])")
 end
 --------------------------------------------------------------------------------
-VM.OpcodeTable[230] = function(self)  --DTRANSFORM2F
+VM.OpcodeTable[230] = function(self) --DTRANSFORM2F
 	self:Dyn_Emit("$L VEC = VM:ReadVector2f($2)")
 	self:Dyn_EmitInterruptCheck()
 	self:Dyn_Emit("VEC = VM:VertexTransform(VEC)")
 	self:Dyn_Emit("VM:WriteVector2f($1,VEC)")
 	self:Dyn_EmitInterruptCheck()
 end
-VM.OpcodeTable[231] = function(self)  --DTRANSFORM3F
+VM.OpcodeTable[231] = function(self) --DTRANSFORM3F
 	self:Dyn_Emit("$L VEC = VM:ReadVector3f($2)")
 	self:Dyn_EmitInterruptCheck()
 	self:Dyn_Emit("VEC = VM:VertexTransform(VEC)")
 	self:Dyn_Emit("VM:WriteVector3f($1,VEC)")
 	self:Dyn_EmitInterruptCheck()
 end
-VM.OpcodeTable[232] = function(self)  --DSCRSIZE
+VM.OpcodeTable[232] = function(self) --DSCRSIZE
 	self:Dyn_Emit("VM:WriteCell(65515,$1)")
 	self:Dyn_Emit("VM:WriteCell(65514,$2)")
 	self:Dyn_EmitInterruptCheck()
 end
-VM.OpcodeTable[233] = function(self)  --DROTATESCALE
+VM.OpcodeTable[233] = function(self) --DROTATESCALE
 	self:Dyn_Emit("VM:WriteCell(65482,$1)")
 	self:Dyn_Emit("VM:WriteCell(65481,$2)")
 	self:Dyn_EmitInterruptCheck()
 end
-VM.OpcodeTable[234] = function(self)  --DORECTWH
+VM.OpcodeTable[234] = function(self) --DORECTWH
 	self:Dyn_Emit("$L VD = {}")
 	self:Dyn_Emit("$L ADDR1 = $1")
 	self:Dyn_Emit("$L ADDR2 = $2")
@@ -2055,11 +2055,11 @@ VM.OpcodeTable[234] = function(self)  --DORECTWH
 	self:Dyn_Emit("VM:DrawLine(VD[3],VD[4])")
 	self:Dyn_Emit("VM:DrawLine(VD[4],VD[1])")
 end
-VM.OpcodeTable[235] = function(self)  --DCULLMODE
+VM.OpcodeTable[235] = function(self) --DCULLMODE
 	self:Dyn_Emit("VM:WriteCell(65469,$1)")
 	self:Dyn_Emit("VM:WriteCell(65468,$2)")
 end
-VM.OpcodeTable[236] = function(self)  --DARRAY
+VM.OpcodeTable[236] = function(self) --DARRAY
 	self:Dyn_Emit("$L RX = math.floor(VM:ReadCell($2))")
 	self:Dyn_Emit("$L RY = math.floor(VM:ReadCell(($2)+1))")
 	self:Dyn_Emit("$L PX = VM:ReadCell(($2)+2)")
@@ -2127,10 +2127,10 @@ VM.OpcodeTable[236] = function(self)  --DARRAY
 	self:Dyn_Emit("CurY = CurY + PY")
 	self:Dyn_Emit("end")
 end
-VM.OpcodeTable[237] = function(self)  --DDTERMINAL
+VM.OpcodeTable[237] = function(self) --DDTERMINAL
 
 end
-VM.OpcodeTable[238] = function(self)  --DPIXEL
+VM.OpcodeTable[238] = function(self) --DPIXEL
 	self:Dyn_Emit("$L COLOR = VM:ColorTransform(VM:ReadVector4f($2))")
 	self:Dyn_Emit("$L POS = VM:ReadVector2f($1)")
 	self:Dyn_EmitInterruptCheck()
@@ -2139,25 +2139,25 @@ VM.OpcodeTable[238] = function(self)  --DPIXEL
 	self:Dyn_Emit("surface.SetDrawColor(COLOR.x,COLOR.y,COLOR.z,COLOR.w)")
 	self:Dyn_Emit("surface.DrawRect(math.floor(POS.x),math.floor(POS.y),1,1)")
 end
-VM.OpcodeTable[239] = function(self)  --RESERVED
+VM.OpcodeTable[239] = function(self) --RESERVED
 
 end
 --------------------------------------------------------------------------------
-VM.OpcodeTable[240] = function(self)  --DWRITE
+VM.OpcodeTable[240] = function(self) --DWRITE
 	self:Dyn_Emit("$L TEXT = VM:ReadString($2)")
 	self:Dyn_EmitInterruptCheck()
 	self:Dyn_Emit("VM:FontWrite($1,TEXT)")
 	self:Dyn_EmitInterruptCheck()
 end
-VM.OpcodeTable[241] = function(self)  --DWRITEI
+VM.OpcodeTable[241] = function(self) --DWRITEI
 	self:Dyn_Emit("VM:FontWrite($1,math.floor($2))")
 	self:Dyn_EmitInterruptCheck()
 end
-VM.OpcodeTable[242] = function(self)  --DWRITEF
+VM.OpcodeTable[242] = function(self) --DWRITEF
 	self:Dyn_Emit("VM:FontWrite($1,$2)")
 	self:Dyn_EmitInterruptCheck()
 end
-VM.OpcodeTable[243] = function(self)  --DENTRYPOINT
+VM.OpcodeTable[243] = function(self) --DENTRYPOINT
 	self:Dyn_Emit("$L IDX = $1")
 	self:Dyn_Emit("if IDX == 0 then VM.EntryPoint0 = $2 end")
 	self:Dyn_Emit("if IDX == 1 then VM.EntryPoint1 = $2 end")
@@ -2165,7 +2165,7 @@ VM.OpcodeTable[243] = function(self)  --DENTRYPOINT
 	self:Dyn_Emit("if IDX == 3 then VM.EntryPoint3 = $2 end")
 	self:Dyn_Emit("if IDX == 4 then VM.EntryPoint4 = $2 end")
 end
-VM.OpcodeTable[244] = function(self)  --DSETLIGHT
+VM.OpcodeTable[244] = function(self) --DSETLIGHT
 	self:Dyn_Emit("$L IDX = math.floor($1)")
 	self:Dyn_Emit("$L ADDR = $2")
 	self:Dyn_Emit("if (IDX < 0) or (IDX > 7) then")
@@ -2177,7 +2177,7 @@ VM.OpcodeTable[244] = function(self)  --DSETLIGHT
 	self:Dyn_Emit("end")
 	self:Dyn_EmitInterruptCheck()
 end
-VM.OpcodeTable[245] = function(self)  --DGETLIGHT
+VM.OpcodeTable[245] = function(self) --DGETLIGHT
 	self:Dyn_Emit("$L IDX = math.floor($1)")
 	self:Dyn_Emit("$L ADDR = $2")
 	self:Dyn_Emit("if (IDX < 0) or (IDX > 7) then")
@@ -2193,7 +2193,7 @@ VM.OpcodeTable[245] = function(self)  --DGETLIGHT
 	self:Dyn_Emit("end")
 	self:Dyn_EmitInterruptCheck()
 end
-VM.OpcodeTable[246] = function(self)  --DWRITEFMT string.format(
+VM.OpcodeTable[246] = function(self) --DWRITEFMT string.format(
 	self:Dyn_Emit("$L text = VM:ReadString($2)")
 	self:Dyn_EmitInterruptCheck()
 
@@ -2279,52 +2279,52 @@ VM.OpcodeTable[246] = function(self)  --DWRITEFMT string.format(
 	self:Dyn_Emit("VM:FontWrite($1,finaltext)")
 	self:Dyn_EmitInterruptCheck()
 end
-VM.OpcodeTable[247] = function(self)  --DWRITEFIX
+VM.OpcodeTable[247] = function(self) --DWRITEFIX
 	self:Dyn_Emit("$L TEXT = $2")
 	self:Dyn_Emit("if TEXT == math.floor(TEXT) then TEXT = TEXT .. \"0\" end")
 	self:Dyn_Emit("VM:FontWrite($1,TEXT)")
 	self:Dyn_EmitInterruptCheck()
 end
-VM.OpcodeTable[248] = function(self)  --DTEXTWIDTH
+VM.OpcodeTable[248] = function(self) --DTEXTWIDTH
 	self:Dyn_Emit("$L TEXT = VM:ReadString($2)")
 	self:Dyn_EmitInterruptCheck()
 	self:Dyn_Emit("$L W,H = VM:TextSize(TEXT)")
 	self:Dyn_EmitOperand("W")
 end
-VM.OpcodeTable[249] = function(self)  --DTEXTHEIGHT
+VM.OpcodeTable[249] = function(self) --DTEXTHEIGHT
 	self:Dyn_Emit("$L TEXT = VM:ReadString($2)")
 	self:Dyn_EmitInterruptCheck()
 	self:Dyn_Emit("$L W,H = VM:TextSize(TEXT)")
 	self:Dyn_EmitOperand("H")
 end
 --------------------------------------------------------------------------------
-VM.OpcodeTable[271] = function(self)   --MLOADPROJ
+VM.OpcodeTable[271] = function(self) --MLOADPROJ
 	self:Dyn_Emit("VM.ProjectionMatrix = VM:ReadMatrix($1)")
 	self:Dyn_EmitInterruptCheck()
 end
-VM.OpcodeTable[272] = function(self)   --MREAD
+VM.OpcodeTable[272] = function(self) --MREAD
 	self:Dyn_Emit("VM:WriteMatrix($1,VM.ModelMatrix)")
 	self:Dyn_EmitInterruptCheck()
 end
-VM.OpcodeTable[274] = function(self)  --DT
+VM.OpcodeTable[274] = function(self) --DT
 	self:Dyn_EmitOperand("VM.TimerDT")
 end
-VM.OpcodeTable[276] = function(self)  --DSHADE
+VM.OpcodeTable[276] = function(self) --DSHADE
 	self:Dyn_Emit("$L SHADE = $1")
 	self:Dyn_Emit("VM.Color.x = VM.Color.x*SHADE")
 	self:Dyn_Emit("VM.Color.y = VM.Color.y*SHADE")
 	self:Dyn_Emit("VM.Color.z = VM.Color.z*SHADE")
 	self:Dyn_Emit("VM:SetColor(VM.Color)")
 end
-VM.OpcodeTable[277] = function(self)  --DSETWIDTH
+VM.OpcodeTable[277] = function(self) --DSETWIDTH
 	self:Dyn_Emit("VM:WriteCell(65476,$1)")
 	self:Dyn_EmitInterruptCheck()
 end
-VM.OpcodeTable[278] = function(self)   --MLOAD
+VM.OpcodeTable[278] = function(self) --MLOAD
 	self:Dyn_Emit("VM.ModelMatrix = VM:ReadMatrix($1)")
 	self:Dyn_EmitInterruptCheck()
 end
-VM.OpcodeTable[279] = function(self)  --DSHADENORM
+VM.OpcodeTable[279] = function(self) --DSHADENORM
 	self:Dyn_Emit("$L SHADE = $1")
 	self:Dyn_Emit("VM.Color.x = math.Clamp(VM.Color.x*SHADE,0,255)")
 	self:Dyn_Emit("VM.Color.y = math.Clamp(VM.Color.y*SHADE,0,255)")
@@ -2332,7 +2332,7 @@ VM.OpcodeTable[279] = function(self)  --DSHADENORM
 	self:Dyn_Emit("VM:SetColor(VM.Color)")
 end
 --------------------------------------------------------------------------------
-VM.OpcodeTable[280] = function(self)  --DDFRAME
+VM.OpcodeTable[280] = function(self) --DDFRAME
 	self:Dyn_Emit("$L ADDR = $1")
 	self:Dyn_Emit("$L V1 = VM:ReadVector2f(ADDR+0)") -- X,Y
 	self:Dyn_Emit("$L V2 = VM:ReadVector2f(ADDR+2)") -- W,H
@@ -2410,11 +2410,11 @@ VM.OpcodeTable[280] = function(self)  --DDFRAME
 	self:Dyn_Emit("VM:SetColor(CFACE)")
 	self:Dyn_Emit("VM:DrawToBuffer(VD3)")
 end
-VM.OpcodeTable[283] = function(self)  --DRASTER
+VM.OpcodeTable[283] = function(self) --DRASTER
 	self:Dyn_Emit("VM:WriteCell(65518,$1)")
 	self:Dyn_EmitInterruptCheck()
 end
-VM.OpcodeTable[284] = function(self)  --DDTERRAIN
+VM.OpcodeTable[284] = function(self) --DDTERRAIN
 	self:Dyn_Emit("$L ADDR = $1")
 	self:Dyn_Emit("$L W = VM:ReadCell(ADDR+0)") -- Total width/height of the terrain
 	self:Dyn_Emit("$L H = VM:ReadCell(ADDR+1)")
@@ -2482,25 +2482,25 @@ VM.OpcodeTable[284] = function(self)  --DDTERRAIN
 		self:Dyn_Emit("end")
 	self:Dyn_Emit("end")
 end
-VM.OpcodeTable[288] = function(self)  --DSETTEXTBOX
+VM.OpcodeTable[288] = function(self) --DSETTEXTBOX
 	self:Dyn_Emit("VM.Textbox = VM:ReadVector2f($1)")
 	self:Dyn_EmitInterruptCheck()
 end
-VM.OpcodeTable[289] = function(self)  --DSETTEXTWRAP
+VM.OpcodeTable[289] = function(self) --DSETTEXTWRAP
 	self:Dyn_Emit("VM.WordWrapMode = $1")
 end
 --------------------------------------------------------------------------------
-VM.OpcodeTable[294] = function(self)  --DMULDT
+VM.OpcodeTable[294] = function(self) --DMULDT
 	self:Dyn_EmitOperand("$2*VM.TimerDT")
 end
-VM.OpcodeTable[297] = function(self)  --DMULDT
+VM.OpcodeTable[297] = function(self) --DMULDT
 	self:Dyn_EmitOperand("$2*VM.TimerDT")
 end
-VM.OpcodeTable[298] = function(self)  --DBEGIN
+VM.OpcodeTable[298] = function(self) --DBEGIN
 	self:Dyn_Emit("VM.Entity:SetRendertarget(1)")
 	self:Dyn_Emit("VM.LastBuffer = 1")
 end
-VM.OpcodeTable[299] = function(self)  --DEND
+VM.OpcodeTable[299] = function(self) --DEND
 	self:Dyn_Emit("VM:FlushBuffer()")
 	self:Dyn_Emit("VM.Entity:AssertSpriteBufferExists()")
 	self:Dyn_Emit("if VM.Entity.SpriteGPU.RT and VM.Entity.GPU.RT then")
@@ -2510,7 +2510,7 @@ VM.OpcodeTable[299] = function(self)  --DEND
 	self:Dyn_Emit("VM.LastBuffer = 2")
 end
 --------------------------------------------------------------------------------
-VM.OpcodeTable[303] = function(self)  --DXTEXTURE
+VM.OpcodeTable[303] = function(self) --DXTEXTURE
 	self:Dyn_Emit("$L PTR = $1")
 	self:Dyn_Emit("if PTR > 0 then")
 		self:Dyn_Emit("$L NAME = VM:ReadString($1)")

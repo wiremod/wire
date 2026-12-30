@@ -67,22 +67,22 @@ end
 function ENT:UpdateOverlay(clear)
 	if clear then
 		self:SetOverlayData({
-								name = "(none)",
-								timebench = 0,
-								timebenchPeak = 0,
-								errorMessage = nil,
-							})
+			name = "(none)",
+			timebench = 0,
+			timebenchPeak = 0,
+			errorMessage = nil,
+		})
 	else
 		local timepeak = self.timepeak
 		if self.timebench < 0.000001 then
 			timepeak = 0
 		end
 		self:SetOverlayData({
-								name = self.name,
-								timebench = self.timebench,
-								timebenchPeak = timepeak,
-								errorMessage = self.ErrorMessage,
-							})
+			name = self.name,
+			timebench = self.timebench,
+			timebenchPeak = timepeak,
+			errorMessage = self.ErrorMessage,
+		})
 	end
 end
 

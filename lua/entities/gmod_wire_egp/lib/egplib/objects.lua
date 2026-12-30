@@ -405,7 +405,7 @@ local function create(id, settings, egp)
 	local bool, k, obj = hasObject(egp, index)
 	if bool then -- Already exists. Change settings:
 		---@cast obj -?
-		if obj.ID ~= class.ID  then -- Not the same kind of object, create new
+		if obj.ID ~= class.ID then -- Not the same kind of object, create new
 			obj = table.Copy(class)
 			obj:Initialize(settings)
 			obj.index = index

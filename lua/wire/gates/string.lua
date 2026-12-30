@@ -95,7 +95,7 @@ GateActions["string_sub"] = {
 	outputtypes = { "STRING" },
 	output = function(gate, A, B, C)
 		if not A then A = "" end
-		if not B then B = 1 end  -- defaults to start of string
+		if not B then B = 1 end -- defaults to start of string
 		if not C then C = -1 end -- defaults to end of string
 		return string.sub(A, B, C)
 	end,
@@ -339,7 +339,7 @@ GateActions["string_to_memory"] = {
 	end,
 
 	ReadCell = function(self, gate, Address)
-		if (Address == 0) then 	   --Clk
+		if (Address == 0) then --Clk
 			if (gate.stringChanged) then return 1 else return 0 end
 		elseif (Address == 1) then --String length
 			return #gate.currentString
@@ -411,7 +411,7 @@ GateActions["string_from_memory"] = {
 		elseif (address == 1) then -- Set string length
 			gate.stringLength = math.floor(value)
 			return true
-		elseif (address > 1) then  -- Set memory cell
+		elseif (address > 1) then -- Set memory cell
 			gate.memory[address - 1] = math.floor(value)
 			return true
 		end

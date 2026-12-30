@@ -63,7 +63,7 @@ if CLIENT then
 		return (self:LocalToWorld(self:GetOffset()) - self:GetPos()):GetNormalized()
 	end
 
-	return  -- No more client
+	return -- No more client
 end
 
 -- Server

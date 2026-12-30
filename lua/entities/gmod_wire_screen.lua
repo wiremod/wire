@@ -123,7 +123,7 @@ if CLIENT then
 	fontData.size = 36
 	surface.CreateFont("Trebuchet36", fontData)
 
-	return  -- No more client
+	return -- No more client
 end
 
 -- Server

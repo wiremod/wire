@@ -371,7 +371,7 @@ function ZVMTestSuite.TriggerInput(VM, iname, value)
 		end
 	elseif iname == "Frequency" then
 		if value > 0 then VM.Frequency = math.floor(value) end
-	elseif iname == "Reset" then   --VM may be nil
+	elseif iname == "Reset" then --VM may be nil
 			if value >= 1.0 then VM:Reset() end
 	elseif iname == "Interrupt" then
 		if (value >= 32) and (value < 256) then

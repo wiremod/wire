@@ -15,8 +15,8 @@ WireToolSetup.BaseLang()
 WireToolSetup.SetupMax(8)
 
 if SERVER then
-	CreateConVar("wire_clutch_maxlinks", 10)	-- how many constraints can be added per controller
-	CreateConVar("wire_clutch_maxrate", 40)	-- how many constraints/sec may be changed per controller
+	CreateConVar("wire_clutch_maxlinks", 10) -- how many constraints can be added per controller
+	CreateConVar("wire_clutch_maxrate", 40) -- how many constraints/sec may be changed per controller
 end
 
 TOOL.ClientConVar["model"] = "models/jaanus/wiretool/wiretool_siren.mdl"
@@ -48,8 +48,8 @@ end
 	Receive entity tables for the DrawHUD display
 ---------------------------------------------------------]]
 if CLIENT then
-	local Linked_Ents = {}		-- Table of constrained ents, with Ent1 as k and Ent2 as v
-	local Unique_Ents = {}		-- Table of entities as keys
+	local Linked_Ents = {} -- Table of constrained ents, with Ent1 as k and Ent2 as v
+	local Unique_Ents = {} -- Table of entities as keys
 
 	-- Receive stage 0 info
 	local function Receive_links(um)
@@ -105,7 +105,7 @@ if CLIENT then
 	end
 
 	function TOOL:DrawHUD()
-		local DrawnEnts = {}	-- Used to keep track of which ents already have a circle
+		local DrawnEnts = {} -- Used to keep track of which ents already have a circle
 
 		local controller = self:GetWeapon():GetNWEntity("WireClutchController")
 		if not IsValid(controller) then return end

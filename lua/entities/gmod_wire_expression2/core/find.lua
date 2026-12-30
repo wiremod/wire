@@ -149,12 +149,12 @@ end
 
 local _filter_and = {
 	[0] = function() return filter_all end,
-	function(f1)                   return f1 end,
-	function(f1, f2)                return function(v) return f1(v) and f2(v) end end,
-	function(f1, f2, f3)             return function(v) return f1(v) and f2(v) and f3(v) end end,
-	function(f1, f2, f3, f4)          return function(v) return f1(v) and f2(v) and f3(v) and f4(v) end end,
-	function(f1, f2, f3, f4, f5)       return function(v) return f1(v) and f2(v) and f3(v) and f4(v) and f5(v) end end,
-	function(f1, f2, f3, f4, f5, f6)    return function(v) return f1(v) and f2(v) and f3(v) and f4(v) and f5(v) and f6(v) end end,
+	function(f1) return f1 end,
+	function(f1, f2) return function(v) return f1(v) and f2(v) end end,
+	function(f1, f2, f3) return function(v) return f1(v) and f2(v) and f3(v) end end,
+	function(f1, f2, f3, f4) return function(v) return f1(v) and f2(v) and f3(v) and f4(v) end end,
+	function(f1, f2, f3, f4, f5) return function(v) return f1(v) and f2(v) and f3(v) and f4(v) and f5(v) end end,
+	function(f1, f2, f3, f4, f5, f6) return function(v) return f1(v) and f2(v) and f3(v) and f4(v) and f5(v) and f6(v) end end,
 	function(f1, f2, f3, f4, f5, f6, f7) return function(v) return f1(v) and f2(v) and f3(v) and f4(v) and f5(v) and f6(v) and f7(v) end end,
 }
 
@@ -177,12 +177,12 @@ end
 
 local _filter_or = {
 	[0] = function() return filter_none end,
-	function(f1)                   return f1 end,
-	function(f1, f2)                return function(v) return f1(v) or f2(v) end end,
-	function(f1, f2, f3)             return function(v) return f1(v) or f2(v) or f3(v) end end,
-	function(f1, f2, f3, f4)          return function(v) return f1(v) or f2(v) or f3(v) or f4(v) end end,
-	function(f1, f2, f3, f4, f5)       return function(v) return f1(v) or f2(v) or f3(v) or f4(v) or f5(v) end end,
-	function(f1, f2, f3, f4, f5, f6)    return function(v) return f1(v) or f2(v) or f3(v) or f4(v) or f5(v) or f6(v) end end,
+	function(f1) return f1 end,
+	function(f1, f2) return function(v) return f1(v) or f2(v) end end,
+	function(f1, f2, f3) return function(v) return f1(v) or f2(v) or f3(v) end end,
+	function(f1, f2, f3, f4) return function(v) return f1(v) or f2(v) or f3(v) or f4(v) end end,
+	function(f1, f2, f3, f4, f5) return function(v) return f1(v) or f2(v) or f3(v) or f4(v) or f5(v) end end,
+	function(f1, f2, f3, f4, f5, f6) return function(v) return f1(v) or f2(v) or f3(v) or f4(v) or f5(v) or f6(v) end end,
 	function(f1, f2, f3, f4, f5, f6, f7) return function(v) return f1(v) or f2(v) or f3(v) or f4(v) or f5(v) or f6(v) or f7(v) end end,
 }
 

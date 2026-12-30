@@ -451,10 +451,10 @@ _serialize = {
 		--	pairs(data) is slower than next, data as far as my tests tell me.
 		for k, v in next, data do
 			--	Skip the numeric keyz.
-			if type(k) ~= "number" or k < 1 or k > len or (k % 1 ~= 0) then	--	k % 1 == 0 is, as proven by personal benchmarks,
-				keyvals[#keyvals + 1] = k									--	the quickest way to check if a number is an integer.
-			end																--	k % 1 ~= 0 is the fastest way to check if a number
-		end																	--	is NOT an integer. > is proven slower.
+			if type(k) ~= "number" or k < 1 or k > len or (k % 1 ~= 0) then --	k % 1 == 0 is, as proven by personal benchmarks,
+				keyvals[#keyvals + 1] = k --	the quickest way to check if a number is an integer.
+			end --	k % 1 ~= 0 is the fastest way to check if a number
+		end --	is NOT an integer. > is proven slower.
 
 		keyvalsLen = #keyvals
 
@@ -553,7 +553,7 @@ _serialize = {
 
 --	I hope gsub is fast enough.
 	["string"] = function(data, mustInitiate, isNumeric, isKey, isLast, first, jobstate)
-		if sub(data, #data, #data) == "\\" then	--	Hah, old strings fix this best.
+		if sub(data, #data, #data) == "\\" then --	Hah, old strings fix this best.
 			return "\"" .. gsub(data, "\"", "\\\"") .. "v\""
 		end
 
@@ -592,7 +592,7 @@ _serialize = {
 
 
 
-if gmod then	--	Luckily, a specific table named after the game is present in Garry's Mod.
+if gmod then --	Luckily, a specific table named after the game is present in Garry's Mod.
 	local Entity = Entity
 
 

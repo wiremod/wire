@@ -309,7 +309,7 @@ function ENT:TriggerInput(iname, value)
 		if value > 0 then
 			self.Frequency = math.floor(value)
 		end
-	elseif iname == "Reset" then   --VM may be nil
+	elseif iname == "Reset" then --VM may be nil
 		if self.VM.HWDEBUG ~= 0 then
 			self.VM.DBGSTATE = math.floor(value)
 			if (value > 0) and (value <= 1.0) then self.VM:Reset() end

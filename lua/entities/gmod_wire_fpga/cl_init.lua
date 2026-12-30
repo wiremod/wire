@@ -125,11 +125,11 @@ function ENT:DrawInsideViewBackground()
 	surface.SetDrawColor(background)
 
 	local poly = {
-					{ x = x1, y = y1, u = 0, v = 0 },
-					{ x = x2, y = y1, u = 0, v = 0 },
-					{ x = x2, y = y2, u = 0, v = 0 },
-					{ x = x1, y = y2, u = 0, v = 0 },
-				}
+		{ x = x1, y = y1, u = 0, v = 0 },
+		{ x = x2, y = y1, u = 0, v = 0 },
+		{ x = x2, y = y2, u = 0, v = 0 },
+		{ x = x1, y = y2, u = 0, v = 0 },
+	}
 
 	render.CullMode(MATERIAL_CULLMODE_CCW)
 	surface.DrawPoly(poly)

@@ -98,7 +98,7 @@ if CLIENT then
 		BaseClass.OnRemove(self)
 	end
 
-	return  -- No more client
+	return -- No more client
 end
 
 

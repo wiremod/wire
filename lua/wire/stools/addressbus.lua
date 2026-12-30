@@ -29,7 +29,7 @@ if SERVER then
 	function TOOL:GetConVars()
 		return self:GetClientNumber("addrspace1st"), self:GetClientNumber("addrspace2st"), self:GetClientNumber("addrspace3st"), self:GetClientNumber("addrspace4st"),
 		self:GetClientNumber("addrspace1sz"), self:GetClientNumber("addrspace2sz"), self:GetClientNumber("addrspace3sz"), self:GetClientNumber("addrspace4sz"),
-				self:GetClientNumber("addrspace1rw"), self:GetClientNumber("addrspace2rw"), self:GetClientNumber("addrspace3rw"), self:GetClientNumber("addrspace4rw")
+			self:GetClientNumber("addrspace1rw"), self:GetClientNumber("addrspace2rw"), self:GetClientNumber("addrspace3rw"), self:GetClientNumber("addrspace4rw")
 
 	end
 

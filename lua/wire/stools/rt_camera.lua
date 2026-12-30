@@ -24,7 +24,7 @@ local MODELS = {
 
 if SERVER then
 	function TOOL:GetConVars()
-		return  --self:GetClientInfo("model"),
+		return --self:GetClientInfo("model"),
 		self:GetClientInfo("default_fov")
 	end
 end

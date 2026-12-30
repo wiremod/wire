@@ -11,16 +11,16 @@
 -- Default configuration
 ZVM.RAMSize = 65536 -- Internal RAM size
 ZVM.ROMSize = 65536 -- Internal ROM size
-ZVM.PCAP = 1     -- Paging capability
-ZVM.RQCAP = 1     -- Memory request delaying capability
-ZVM.CPUVER = 1000  -- Version reported by CPUID
-ZVM.CPUTYPE = 0     -- Processor type
+ZVM.PCAP = 1 -- Paging capability
+ZVM.RQCAP = 1 -- Memory request delaying capability
+ZVM.CPUVER = 1000 -- Version reported by CPUID
+ZVM.CPUTYPE = 0 -- Processor type
 ZVM.ROM = {}
 
 -- CPUID instruction result
 function ZVM:CPUID(index)
 	if index == 0 then
-		return self.CPUVER  -- CPU version
+		return self.CPUVER -- CPU version
 	elseif index == 1 then
 		return self.RAMSize -- Amount of internal RAM
 	elseif index == 2 then
@@ -36,9 +36,9 @@ end
 --------------------------------------------------------------------------------
 -- VM state reset
 function ZVM:Reset()
-	self.IP = 0        -- Instruction pointer
+	self.IP = 0 -- Instruction pointer
 
-	self.EAX = 0       -- General purpose registers
+	self.EAX = 0 -- General purpose registers
 	self.EBX = 0
 	self.ECX = 0
 	self.EDX = 0
@@ -47,7 +47,7 @@ function ZVM:Reset()
 	self.ESP = math.max(0, self.RAMSize - 1)
 	self.EBP = 0
 
-	self.CS = 0        -- Segment pointer registers
+	self.CS = 0 -- Segment pointer registers
 	self.SS = 0
 	self.DS = 0
 	self.ES = 0
@@ -62,65 +62,65 @@ function ZVM:Reset()
 	-- Stack size register
 	self.ESZ = math.max(0, self.RAMSize - 1)
 
-	self.IDTR = 0      -- Interrupt descriptor table register
-	self.NIDT = 256    -- Size of interrupt descriptor table
-	self.EF = 0        -- Extended mode flag
-	self.PF = 0        -- Protected mode flag
-	self.MF = 0        -- Memory extended mode flag
-	self.IF = 1        -- Interrupts enabled flag
-	self.NIF = nil     -- Value of IF flag for next frame
+	self.IDTR = 0 -- Interrupt descriptor table register
+	self.NIDT = 256 -- Size of interrupt descriptor table
+	self.EF = 0 -- Extended mode flag
+	self.PF = 0 -- Protected mode flag
+	self.MF = 0 -- Memory extended mode flag
+	self.IF = 1 -- Interrupts enabled flag
+	self.NIF = nil -- Value of IF flag for next frame
 
-	self.PTBL = 0      -- Page table offset
-	self.PTBE = 0      -- Page table size
+	self.PTBL = 0 -- Page table offset
+	self.PTBE = 0 -- Page table size
 
-	self.CMPR = 0      -- Compare register
-	self.XEIP = 0      -- Current instruction address register
-	self.LADD = 0      -- Last interrupt parameter
-	self.LINT = 0      -- Last interrupt number
-	self.TMR = 0       -- Internal timer
-	self.TIMER = 0     -- Internal clock
-	self.CPAGE = 0     -- Current page ID
-	self.PPAGE = 0     -- Previous page ID
+	self.CMPR = 0 -- Compare register
+	self.XEIP = 0 -- Current instruction address register
+	self.LADD = 0 -- Last interrupt parameter
+	self.LINT = 0 -- Last interrupt number
+	self.TMR = 0 -- Internal timer
+	self.TIMER = 0 -- Internal clock
+	self.CPAGE = 0 -- Current page ID
+	self.PPAGE = 0 -- Previous page ID
 
-	self.BPREC = 48    -- Binary precision for integer emulation mode (default: 48)
-	self.IPREC = 48    -- Integer precision (48 - floating point mode, 8, 16, 32, 64 - integer mode)
-	self.VMODE = 2     -- Vector mode (2D, 3D)
+	self.BPREC = 48 -- Binary precision for integer emulation mode (default: 48)
+	self.IPREC = 48 -- Integer precision (48 - floating point mode, 8, 16, 32, 64 - integer mode)
+	self.VMODE = 2 -- Vector mode (2D, 3D)
 
 	self.CODEBYTES = 0 -- Executed size of code
-	self.HWDEBUG = 0   -- Hardware debug mode
-	self.DBGSTATE = 0  -- 0: halt; 1: reset; 2: step fwd and halt; 3: run; 4: read registers; 5: write registers
-	self.DBGADDR = 0   -- 0: external ports, everything else: absolute memory address
+	self.HWDEBUG = 0 -- Hardware debug mode
+	self.DBGSTATE = 0 -- 0: halt; 1: reset; 2: step fwd and halt; 3: run; 4: read registers; 5: write registers
+	self.DBGADDR = 0 -- 0: external ports, everything else: absolute memory address
 
 	-- Timer system registers
-	self.TimerMode = 0      -- 0: disable; NMI: 1: every X seconds; 2: every N ticks
-	self.TimerRate = 0      -- Seconds or ticks
-	self.TimerPrevTime = 0  -- Previous fire time
+	self.TimerMode = 0 -- 0: disable; NMI: 1: every X seconds; 2: every N ticks
+	self.TimerRate = 0 -- Seconds or ticks
+	self.TimerPrevTime = 0 -- Previous fire time
 	self.TimerAddress = 32 -- Interrupt number to call (modes 1,2)
-	self.TimerPrevMode = 0  -- Previous timer mode
+	self.TimerPrevMode = 0 -- Previous timer mode
 
 	-- Internal operation registers
-	self.MEMRQ = 0           -- Handling a memory request (1: delayed request, 2: read request, 3: write request)
-	self.MEMADDR = 0         -- Address of the memory request
-	self.INTR = 0            -- Handling an interrupt
-	self.BusLock = 0         -- Bus is locked for read/write
-	self.Idle = 0            -- Idle flag
-	self.External = 0        -- External IO operation
+	self.MEMRQ = 0 -- Handling a memory request (1: delayed request, 2: read request, 3: write request)
+	self.MEMADDR = 0 -- Address of the memory request
+	self.INTR = 0 -- Handling an interrupt
+	self.BusLock = 0 -- Bus is locked for read/write
+	self.Idle = 0 -- Idle flag
+	self.External = 0 -- External IO operation
 
 	-- Misc registers
-	self.BlockStart = 0      -- Start of the block
-	self.BlockSize = 0       -- Size of the block
-	self.HaltPort = 0        -- Unused/obsolete
-	self.TimerDT = 0         -- Timer deltastep within cached instructions block
+	self.BlockStart = 0 -- Start of the block
+	self.BlockSize = 0 -- Size of the block
+	self.HaltPort = 0 -- Unused/obsolete
+	self.TimerDT = 0 -- Timer deltastep within cached instructions block
 	self.QUOTIMER = 0
 	self.QUOCMP = 0
-	self.PreqOperand1 = 0    -- Privileged Request Operands (used in interrupt 13 for opcodes requiring runlevel 0)
+	self.PreqOperand1 = 0 -- Privileged Request Operands (used in interrupt 13 for opcodes requiring runlevel 0)
 	self.PreqOperand2 = 0
 	self.PreqHandled = 0
 	self.PreqReturn = 0
 
 	-- Runlevel registers
-	self.CRL = 0            -- Current runlevel
-	self.XTRL = 1            -- Runlevel for external IO
+	self.CRL = 0 -- Current runlevel
+	self.XTRL = 1 -- Runlevel for external IO
 
 	-- Reset internal memory, precompiler data, page table
 	self.Memory = {}
@@ -166,14 +166,14 @@ end
 function ZVM:ExternalWrite(Address, Value)
 	if Address >= 0
 	then self:Interrupt(7, Address) return false -- MemBus
-	else return true                            -- IOBus
+	else return true -- IOBus
 	end
 end
 
 function ZVM:ExternalRead(Address, Value)
 	if Address >= 0
 	then self:Interrupt(7, Address) return -- MemBus
-	else return 0                         -- IOBus
+	else return 0 -- IOBus
 	end
 end
 
@@ -809,7 +809,7 @@ function ZVM:Interrupt(interruptNo, interruptParameter, isExternal, cascadeInter
 			local interruptOffset = self.IDTR + interruptNo * 2
 
 			if interruptOffset > self.RAMSize - 2 then interruptOffset = self.RAMSize - 2 end
-			if interruptOffset < 0              then interruptOffset = 0 end
+			if interruptOffset < 0 then interruptOffset = 0 end
 
 			interruptOffset = self.Memory[interruptOffset]
 			local interruptFlags = self.Memory[interruptOffset + 1]

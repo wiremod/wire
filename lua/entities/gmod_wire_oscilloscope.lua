@@ -131,7 +131,7 @@ if CLIENT then
 		Wire_Render(self)
 	end
 
-	return  -- No more client
+	return -- No more client
 end
 
 -- Server

@@ -375,7 +375,7 @@ local function rescale(Holo, scale, bone)
 
 			add_queue(bone_scale_queue, Holo.e2owner, Holo, bidx, scale)
 			Holo.bone_scale[bidx] = scale
-		else  -- reset holo bone scale
+		else -- reset holo bone scale
 			add_queue(bone_scale_queue, Holo.e2owner, Holo, -1, Vector(0, 0, 0))
 			Holo.bone_scale = {}
 		end
@@ -556,9 +556,9 @@ local function SetIndex(self, index, Holo)
 end
 
 local function CreateHolo(self, index, pos, scale, ang, color, model)
-	if not pos   then pos = self.entity:GetPos() end
+	if not pos then pos = self.entity:GetPos() end
 	if not scale then scale = Vector(1, 1, 1) end
-	if not ang   then ang = self.entity:GetAngles() end
+	if not ang then ang = self.entity:GetAngles() end
 
 	model = GetModel(self, model or "cube") or "models/holograms/cube.mdl"
 

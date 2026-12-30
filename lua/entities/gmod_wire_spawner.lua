@@ -90,7 +90,7 @@ function ENT:DoSpawn(pl, down)
 
 	if self.DisabledByTouch then --If we'll teleport spawned prop fast prop spawner will remain disabled forever (Fix by Supertos)
 		-- self.TouchDisabledProp is entity, not table here 'cause we can't spawn any more props while this one is stuck
-		if IsValid(self.TouchDisabledProp) then	--If there's no prop why should we even care?
+		if IsValid(self.TouchDisabledProp) then --If there's no prop why should we even care?
 			local mins, maxs = self:GetPhysicsObject():GetAABB()
 			local size = maxs - mins
 			local test_radius = math.max(size.X, size.Y, size.Z)

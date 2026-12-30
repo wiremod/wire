@@ -20,7 +20,7 @@ function ENT:Initialize()
 		{ false, false, true }, -- 1 nocollide between the two
 		{ true, false, false }, -- 2 nocollide Ent1 with all
 		{ false, true, false }, -- 3 nocollide Ent2 with all
-		{ true, true, false }  -- 4 nocollide both with all
+		{ true, true, false } -- 4 nocollide both with all
 		-- all other values: { false, false, false }
 	}
 

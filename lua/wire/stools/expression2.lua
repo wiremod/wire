@@ -133,9 +133,9 @@ if SERVER then
 		hook.Add("Tick", "WireExpression2_InvalidateRequests", InvalidateRequests)
 
 		net.Start("WireExpression2_ViewRequest")
-			net.WriteEntity(initiator)                           -- The player attempting to view the E2
-			net.WriteEntity(chip)                                -- Chip entity for validation clientside
-			net.WriteString(truncName)                           -- Name of the E2 so the owner knows what they're agreeing to
+			net.WriteEntity(initiator) -- The player attempting to view the E2
+			net.WriteEntity(chip) -- Chip entity for validation clientside
+			net.WriteString(truncName) -- Name of the E2 so the owner knows what they're agreeing to
 			net.WriteFloat(viewRequests[initiator][chip].expiry) -- For making requests expire on time clientside
 		net.Send(chip.player)
 	end

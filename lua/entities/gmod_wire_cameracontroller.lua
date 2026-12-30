@@ -1102,12 +1102,12 @@ function ENT:ApplyDupeInfo(ply, ent, info, GetEntByID)
 		end
 
 		WireLib.AdjustSpecialInputs(self, { "Activated", "X", "Y", "Z", "Pitch", "Yaw", "Roll",
-												"Angle [ANGLE]", "Position [VECTOR]", "Distance", "UnRoll", "Direction [VECTOR]",
-												"Parent [ENTITY]", "FLIR", "FOV" })
+			"Angle [ANGLE]", "Position [VECTOR]", "Distance", "UnRoll", "Direction [VECTOR]",
+			"Parent [ENTITY]", "FLIR", "FOV" })
 
 		WireLib.AdjustSpecialOutputs(self, { "On", "X", "Y", "Z", "HitPos [VECTOR]",
-												"CamPos [VECTOR]", "CamDir [VECTOR]", "CamAng [ANGLE]",
-												"Trace [RANGER]" })
+			"CamPos [VECTOR]", "CamDir [VECTOR]", "CamAng [ANGLE]",
+			"Trace [RANGER]" })
 
 		self.OldDupe = true
 	else

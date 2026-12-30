@@ -84,7 +84,7 @@ if CLIENT then
 		return self:GetNormal()
 	end
 
-	return  -- No more client
+	return -- No more client
 end
 
 -- Server

@@ -573,7 +573,7 @@ function WireLib.Restored(ent, force_outputs)
 	local ent_ports = ent.Inputs
 	if (ent_ports) then
 		for name, port in pairs(ent_ports) do
-			if (not port.Material) then  -- Must be an old save
+			if (not port.Material) then -- Must be an old save
 				port.Name = name
 
 				if (port.Ropes) then

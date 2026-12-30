@@ -1298,7 +1298,7 @@ elseif CLIENT then
 	function TOOL:IsMatch(inputname, inputtype, outputname, outputtype, checkcreated)
 		if checkcreated then
 			return (outputname == inputname and outputtype == inputtype) or (inputtype == "WIRELINK" and (outputname == "wirelink" or outputname == "Create Wirelink") and outputtype == "WIRELINK") or
-																			(inputtype == "ENTITY" and (outputname == "entity" or outputname == "Create Entity") and outputtype == "ENTITY")
+				(inputtype == "ENTITY" and (outputname == "entity" or outputname == "Create Entity") and outputtype == "ENTITY")
 		else
 			return outputname == inputname and outputtype == inputtype
 		end

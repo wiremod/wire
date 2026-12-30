@@ -61,11 +61,11 @@ function ENT:TriggerInput(name, value)
 
 	if name == "Weld" then
 		constraint.Weld(trace1.Entity,
-							trace2.Entity,
-							trace1.PhysicsBone,
-							trace2.PhysicsBone,
-							self.Flim
-						)
+			trace2.Entity,
+			trace1.PhysicsBone,
+			trace2.PhysicsBone,
+			self.Flim
+		)
 	elseif name == "Axis" then
 		local phys1 = trace1.Entity:GetPhysicsObject()
 		local phys2 = trace2.Entity:GetPhysicsObject()
@@ -75,20 +75,20 @@ function ENT:TriggerInput(name, value)
 		local LPos2 = phys2:WorldToLocal(trace2.HitPos)
 
 		constraint.Axis(trace1.Entity,
-							trace2.Entity,
-							trace1.PhysicsBone,
-							trace2.PhysicsBone,
-							LPos1, LPos2,
-							self.Flim
-						)
+			trace2.Entity,
+			trace1.PhysicsBone,
+			trace2.PhysicsBone,
+			LPos1, LPos2,
+			self.Flim
+		)
 	elseif name == "Ballsocket" then
 		constraint.Ballsocket(trace1.Entity,
-								trace2.Entity,
-								trace1.PhysicsBone,
-								trace2.PhysicsBone,
-								trace2.Entity:WorldToLocal(trace1.HitPos),
-								self.Flim
-							)
+			trace2.Entity,
+			trace1.PhysicsBone,
+			trace2.PhysicsBone,
+			trace2.Entity:WorldToLocal(trace1.HitPos),
+			self.Flim
+		)
 	end
 
 	-- effect on weld (tomb332)

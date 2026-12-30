@@ -151,9 +151,9 @@ end
 
 function ENT:ShowOutput()
 	self:SetOverlayData({ r = self.InColor.r,
-							g = self.InColor.g,
-							b = self.InColor.b,
-							a = self.InColor.a })
+		g = self.InColor.g,
+		b = self.InColor.b,
+		a = self.InColor.a })
 end
 
 function ENT:Think()

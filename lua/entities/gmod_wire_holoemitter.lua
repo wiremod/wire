@@ -165,7 +165,7 @@ if CLIENT then
 		end
 	end
 
-	return  -- No more client
+	return -- No more client
 end
 
 -- Server

@@ -984,7 +984,7 @@ do
 						local str = "E2 Extension '" .. name .. "' has been " .. (status and "enabled" or "disabled")
 						if not game.SinglePlayer() and IsValid(ply) then MsgN(str .. " by " .. ply:Name() .. " (" .. ply:SteamID() .. ").") end
 						local canReloadNow = #player.GetAll() == 0
-						if canReloadNow then str = str .. ". Expression 2 will be reloaded now."  else str = str .. ". Expression 2 will be reloaded in 10 seconds." end
+						if canReloadNow then str = str .. ". Expression 2 will be reloaded now." else str = str .. ". Expression 2 will be reloaded in 10 seconds." end
 						if IsValid(ply) then ply:PrintMessage(2, str) else print(str) end
 						if canReloadNow then wire_expression2_reload(ply) else timer.Create("E2_AutoReloadTimer", 10, 1, function() wire_expression2_reload(ply) end) end
 					end

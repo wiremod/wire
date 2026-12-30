@@ -123,7 +123,7 @@ if CLIENT then
 		drawColorBox(color, pos.center.x - color_box_size / 2, pos.min.y + pos.edgesize * 1.5 + h)
 	end
 
-	return  -- No more client
+	return -- No more client
 end
 
 -- Server

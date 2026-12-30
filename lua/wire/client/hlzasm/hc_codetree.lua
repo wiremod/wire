@@ -374,7 +374,7 @@ function HCOMP:GenerateLeaf(leaf, needResult)
 			-- Also do not generate explict value if its an explict assign
 			if genOperands[i].Stack then
 				if ((i == 1) and (leaf.Opcode ~= "mov")) or -- Force value out of stack if we are about to perform an instruction on it
-						(i == 2) then                           -- Or if we are about to read from it
+						(i == 2) then -- Or if we are about to read from it
 					self:ReadOperandFromStack(genOperands, i)
 				end
 			end

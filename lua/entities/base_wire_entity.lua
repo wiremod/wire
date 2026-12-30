@@ -96,13 +96,13 @@ if CLIENT then
 		local centery = (maxy + miny) / 2
 
 		return { min = { x = minx, y = miny },
-					max = { x = maxx, y = maxy },
-					center = { x = centerx, y = centery },
-					size = { w = w, h = h },
-					bodysize = { w = w_body, h = h_body },
-					footersize = { w = w_footer, h = h_footer },
-					edgesize = edgesize
-				}
+			max = { x = maxx, y = maxy },
+			center = { x = centerx, y = centery },
+			size = { w = w, h = h },
+			bodysize = { w = w_body, h = h_body },
+			footersize = { w = w_footer, h = h_footer },
+			edgesize = edgesize
+		}
 	end
 
 	-- This is overridable by other wire entities which want to customize the overlay, but generally you shouldn't override it
@@ -111,13 +111,13 @@ if CLIENT then
 		surface.SetDrawColor(25, 25, 25, 200)
 
 		local poly = {
-						{ x = pos.min.x + edgesize, y = pos.min.y, u = 0, v = 0 },
-						{ x = pos.max.x, y = pos.min.y, u = 0, v = 0 },
-						{ x = pos.max.x, y = pos.max.y - edgesize + 0.5, u = 0, v = 0 },
-						{ x = pos.max.x - edgesize + 0.5, y = pos.max.y, u = 0, v = 0 },
-						{ x = pos.min.x, y = pos.max.y, u = 0, v = 0 },
-						{ x = pos.min.x, y = pos.min.y + edgesize, u = 0, v = 0 },
-					}
+			{ x = pos.min.x + edgesize, y = pos.min.y, u = 0, v = 0 },
+			{ x = pos.max.x, y = pos.min.y, u = 0, v = 0 },
+			{ x = pos.max.x, y = pos.max.y - edgesize + 0.5, u = 0, v = 0 },
+			{ x = pos.max.x - edgesize + 0.5, y = pos.max.y, u = 0, v = 0 },
+			{ x = pos.min.x, y = pos.max.y, u = 0, v = 0 },
+			{ x = pos.min.x, y = pos.min.y + edgesize, u = 0, v = 0 },
+		}
 
 		render.CullMode(MATERIAL_CULLMODE_CCW)
 		surface.DrawPoly(poly)
@@ -192,8 +192,8 @@ if CLIENT then
 		if h_body == 0 then h_total = h_total - h_body - edgesize end
 
 		local pos = self:GetWorldTipPositions(w_total + edgesize * 2, h_total + edgesize,
-												w_body, h_body,
-												w_footer, h_footer)
+			w_body, h_body,
+			w_footer, h_footer)
 
 		self:DrawWorldTipOutline(pos)
 

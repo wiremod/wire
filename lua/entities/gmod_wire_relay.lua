@@ -12,8 +12,8 @@ function ENT:Initialize()
 	self:SetSolid(SOLID_VPHYSICS)
 
 
-	self.Value = {}		-- stores current output value
-	self.Last = {}		-- stores last input value for each input
+	self.Value = {} -- stores current output value
+	self.Last = {} -- stores last input value for each input
 
 	self.Inputs = Wire_CreateInputs(self, { "1A", "2A", "Switch" })
 	self.Outputs = Wire_CreateOutputs(self, { "A" })
@@ -27,9 +27,9 @@ function ENT:Setup(keygroup1, keygroup2, keygroup3, keygroup4, keygroup5, keygro
 	throws = throws > 10 and 10 or throws
 	poles = poles > #outpoles and #outpoles or poles
 
-	local inputs = {} 	--wont need this outside setup
+	local inputs = {} --wont need this outside setup
 
-	self.outputs = {} 	--need to rebuild output names
+	self.outputs = {} --need to rebuild output names
 
 	self.keygroup1 = keygroup1
 	self.keygroup2 = keygroup2

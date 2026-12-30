@@ -209,7 +209,7 @@ if CLIENT then
 		self.NeedRefresh = true
 	end
 
-	return  -- No more client
+	return -- No more client
 end
 
 -- Server

@@ -212,7 +212,7 @@ function Wire_DrawTracerBeam(ent, beam_num, hilight, beam_length)
 
 	render_SetMaterial(BeamMat)
 	render_DrawBeam(pos, trace.HitPos, 6, 0, 10, EntityMeta.GetColor(ent))
-	if hilight then	--This is intended behaivour
+	if hilight then --This is intended behaivour
 		render_SetMaterial(BeamMatHR)
 		render_DrawBeam(pos, trace.HitPos, 6, 0, 10, Color(255, 255, 255, 255))
 	end

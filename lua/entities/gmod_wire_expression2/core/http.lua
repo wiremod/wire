@@ -18,7 +18,7 @@ local function player_can_request(ply)
 
 	return not preq or
 		(preq.in_progress and preq.t_start and (CurTime() - preq.t_start) >= cvar_timeout:GetFloat()) or
-			(not preq.in_progress and preq.t_end and (CurTime() - preq.t_end) >= cvar_delay:GetFloat())
+		(not preq.in_progress and preq.t_end and (CurTime() - preq.t_end) >= cvar_delay:GetFloat())
 end
 
 __e2setcost(20)

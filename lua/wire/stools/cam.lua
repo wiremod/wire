@@ -13,14 +13,14 @@ WireToolSetup.SetupMax(20)
 if SERVER then
 	function TOOL:GetConVars()
 		return self:GetClientNumber("parentlocal"),
-				self:GetClientNumber("automove"),
-				self:GetClientNumber("freemove"),
-				self:GetClientNumber("localmove"),
-				self:GetClientNumber("allowzoom"),
-				self:GetClientNumber("autounclip"),
-				self:GetClientNumber("drawplayer"),
-				self:GetClientNumber("autounclip_ignorewater"),
-				self:GetClientNumber("drawparent")
+			self:GetClientNumber("automove"),
+			self:GetClientNumber("freemove"),
+			self:GetClientNumber("localmove"),
+			self:GetClientNumber("allowzoom"),
+			self:GetClientNumber("autounclip"),
+			self:GetClientNumber("drawplayer"),
+			self:GetClientNumber("autounclip_ignorewater"),
+			self:GetClientNumber("drawparent")
 	end
 end
 

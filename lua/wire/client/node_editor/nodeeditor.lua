@@ -88,7 +88,7 @@ function Editor:Init()
 	self.TimedNodeColor = Color(110, 70, 70, 255)
 	self.SelectedNodeColor = Color(0, 122, 204, 255)
 
-	self.NodeOutlineColor = Color(80, 80, 80, 255)        -- Subtle outline
+	self.NodeOutlineColor = Color(80, 80, 80, 255) -- Subtle outline
 	self.NodeShadowColor = Color(0, 0, 0, 100)
 
 	self.ZoomHideThreshold = 2
@@ -1553,9 +1553,9 @@ function Editor:PaintMinimap()
 	local viewBottom = vy + vh
 
 	local hasIntersection = not (viewRight < minimapLeft or
-								viewLeft > minimapRight or
-								viewBottom < minimapTop or
-								viewTop > minimapBottom)
+		viewLeft > minimapRight or
+		viewBottom < minimapTop or
+		viewTop > minimapBottom)
 
 	if hasIntersection then
 		local clippedLeft = math.max(viewLeft, minimapLeft)

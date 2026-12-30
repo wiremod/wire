@@ -8,7 +8,7 @@ if CLIENT then
 		self:DrawModel(flags)
 	end
 
-	return  -- No more client
+	return -- No more client
 end
 
 function ENT:Initialize()

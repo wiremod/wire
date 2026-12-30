@@ -103,9 +103,9 @@ end
 --------------------------------------------------------------------------------
 function VM:Reset()
 	-- Reset VM
-	self.IP = 0        -- Instruction pointer
+	self.IP = 0 -- Instruction pointer
 
-	self.EAX = 0       -- General purpose registers
+	self.EAX = 0 -- General purpose registers
 	self.EBX = 0
 	self.ECX = 0
 	self.EDX = 0
@@ -114,7 +114,7 @@ function VM:Reset()
 	self.ESP = 32767
 	self.EBP = 0
 
-	self.CS = 0        -- Segment pointer registers
+	self.CS = 0 -- Segment pointer registers
 	self.SS = 0
 	self.DS = 0
 	self.ES = 0
@@ -126,17 +126,17 @@ function VM:Reset()
 	-- Extended registers
 	for reg = 0, 31 do self["R" .. reg] = 0 end
 
-	self.ESZ = 32768    -- Stack size register
-	self.CMPR = 0       -- Compare register
-	self.XEIP = 0       -- Current instruction address register
-	self.LADD = 0       -- Last interrupt parameter
-	self.LINT = 0       -- Last interrupt number
-	self.BPREC = 48     -- Binary precision for integer emulation mode (default: 48)
-	self.IPREC = 48     -- Integer precision (48 - floating point mode, 8, 16, 32, 64 - integer mode)
-	self.VMODE = 2      -- Vector mode (2D, 3D)
-	self.INTR = 0       -- Handling an interrupt
+	self.ESZ = 32768 -- Stack size register
+	self.CMPR = 0 -- Compare register
+	self.XEIP = 0 -- Current instruction address register
+	self.LADD = 0 -- Last interrupt parameter
+	self.LINT = 0 -- Last interrupt number
+	self.BPREC = 48 -- Binary precision for integer emulation mode (default: 48)
+	self.IPREC = 48 -- Integer precision (48 - floating point mode, 8, 16, 32, 64 - integer mode)
+	self.VMODE = 2 -- Vector mode (2D, 3D)
+	self.INTR = 0 -- Handling an interrupt
 	self.BlockStart = 0 -- Start of the block
-	self.BlockSize = 0  -- Size of the block
+	self.BlockSize = 0 -- Size of the block
 	self.QUOTIMER = 0
 	self.QUOCMP = 0
 	self.PreqOperand1 = 0
@@ -289,7 +289,7 @@ function VM:CalculateADSR(deltaTime)
 					local vol = (maxVolume * relVolume) - ((maxVolume * relVolume) * mag)
 					chan.Sound:ChangeVolume(vol)
 					--We don't set ADSRVolume here as ADSRVolume is used to calculate the release curve
-				elseif curVolume ~= 0  then
+				elseif curVolume ~= 0 then
 					chan.ADSRStage = 0
 					chan.Sound:ChangeVolume(0)
 				end
@@ -302,13 +302,13 @@ end
 -- SPU instruction set implementation
 --------------------------------------------------------------------------------
 VM.OpcodeTable = {}
-VM.OpcodeTable[111] = function(self)  --IDLE
+VM.OpcodeTable[111] = function(self) --IDLE
 --  self:Dyn_Emit("VM.INTR = 1")
 	self:Dyn_EmitBreak()
 	self.PrecompileBreak = true
 end
 --------------------------------------------------------------------------------
-VM.OpcodeTable[320] = function(self)  --CHRESET
+VM.OpcodeTable[320] = function(self) --CHRESET
 	self:Dyn_Emit("$L CHAN = math.floor($1)")
 
 	self:Dyn_Emit("if CHAN == -1 then")
@@ -337,7 +337,7 @@ VM.OpcodeTable[320] = function(self)  --CHRESET
 		self:Dyn_Emit("end")
 	self:Dyn_Emit("end")
 end
-VM.OpcodeTable[321] = function(self)  --CHSTART
+VM.OpcodeTable[321] = function(self) --CHSTART
 	self:Dyn_Emit("$L CHAN = math.floor($1)")
 
 	self:Dyn_Emit("if (CHAN >= 0) and (CHAN < WireSPU_MaxChannels) then")
@@ -349,7 +349,7 @@ VM.OpcodeTable[321] = function(self)  --CHSTART
 		self:Dyn_Emit("end")
 	self:Dyn_Emit("end")
 end
-VM.OpcodeTable[322] = function(self)  --CHSTOP
+VM.OpcodeTable[322] = function(self) --CHSTOP
 	self:Dyn_Emit("$L CHAN = math.floor($1)")
 
 	self:Dyn_Emit("if (CHAN >= 0) and (CHAN < WireSPU_MaxChannels) then")
@@ -384,7 +384,7 @@ VM.OpcodeTable[324] = function(self) --CHRELEASE
 end
 
 --------------------------------------------------------------------------------
-VM.OpcodeTable[330] = function(self)  --WSET
+VM.OpcodeTable[330] = function(self) --WSET
 	self:Dyn_Emit("$L WAVE = math.floor($1)")
 	self:Dyn_Emit("$L NAME = VM:ReadString($2)")
 	self:Dyn_EmitInterruptCheck()
@@ -393,7 +393,7 @@ VM.OpcodeTable[330] = function(self)  --WSET
 		self:Dyn_Emit("VM.Waveform[WAVE] = WireSPU_GetSound(NAME)")
 	self:Dyn_Emit("end")
 end
-VM.OpcodeTable[331] = function(self)  --CHWAVE
+VM.OpcodeTable[331] = function(self) --CHWAVE
 	self:Dyn_Emit("$L CHAN = math.floor($1)")
 	self:Dyn_Emit("$L WAVE = math.floor($2)")
 
@@ -413,7 +413,7 @@ VM.OpcodeTable[331] = function(self)  --CHWAVE
 		self:Dyn_Emit("end")
 	self:Dyn_Emit("end")
 end
-VM.OpcodeTable[332] = function(self)  --CHLOOP
+VM.OpcodeTable[332] = function(self) --CHLOOP
 	self:Dyn_Emit("$L CHAN = math.floor($1)")
 	self:Dyn_Emit("$L X = $2")
 
@@ -423,7 +423,7 @@ VM.OpcodeTable[332] = function(self)  --CHLOOP
 		self:Dyn_Emit("end")
 	self:Dyn_Emit("end")
 end
-VM.OpcodeTable[333] = function(self)  --CHVOLUME
+VM.OpcodeTable[333] = function(self) --CHVOLUME
 	self:Dyn_Emit("$L CHAN = math.floor($1)")
 	self:Dyn_Emit("$L X = $2")
 
@@ -434,7 +434,7 @@ VM.OpcodeTable[333] = function(self)  --CHVOLUME
 		self:Dyn_Emit("end")
 	self:Dyn_Emit("end")
 end
-VM.OpcodeTable[334] = function(self)  --CHPITCH
+VM.OpcodeTable[334] = function(self) --CHPITCH
 	self:Dyn_Emit("$L CHAN = math.floor($1)")
 	self:Dyn_Emit("$L X = $2")
 
@@ -445,13 +445,13 @@ VM.OpcodeTable[334] = function(self)  --CHPITCH
 		self:Dyn_Emit("end")
 	self:Dyn_Emit("end")
 end
-VM.OpcodeTable[335] = function(self)  --CHMODT
+VM.OpcodeTable[335] = function(self) --CHMODT
 end
-VM.OpcodeTable[336] = function(self)  --CHMODA
+VM.OpcodeTable[336] = function(self) --CHMODA
 end
-VM.OpcodeTable[337] = function(self)  --CHMODF
+VM.OpcodeTable[337] = function(self) --CHMODF
 end
-VM.OpcodeTable[338] = function(self)  --CHADSR
+VM.OpcodeTable[338] = function(self) --CHADSR
 	self:Dyn_Emit("$L CHAN = math.floor($1)")
 	self:Dyn_Emit("$L VEC = VM:ReadVector4f($2 + VM." .. (self.EmitOperandSegment[2] or "DS") .. ")")
 	self:Dyn_EmitInterruptCheck()

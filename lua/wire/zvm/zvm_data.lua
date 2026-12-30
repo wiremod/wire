@@ -36,12 +36,12 @@ ZVM.InternalRegister[23] = "LS"
 ----------------------------------
 ZVM.InternalRegister[24] = "IDTR"
 ZVM.InternalRegister[25] = "CMPR"
-ZVM.InternalRegister[26] = "XEIP"                ZVM.ReadOnlyRegister[26] = true
+ZVM.InternalRegister[26] = "XEIP" ZVM.ReadOnlyRegister[26] = true
 ZVM.InternalRegister[27] = "LADD"
 ZVM.InternalRegister[28] = "LINT"
 ZVM.InternalRegister[29] = "TMR"
 ZVM.InternalRegister[30] = "TIMER"
-ZVM.InternalRegister[31] = "CPAGE"               ZVM.ReadOnlyRegister[31] = true
+ZVM.InternalRegister[31] = "CPAGE" ZVM.ReadOnlyRegister[31] = true
 ZVM.InternalRegister[32] = "IF"
 ZVM.InternalRegister[33] = "PF"
 ZVM.InternalRegister[34] = "EF"
@@ -52,19 +52,19 @@ ZVM.InternalRegister[38] = "PTBE"
 ZVM.InternalRegister[39] = "PCAP"
 ZVM.InternalRegister[40] = "RQCAP"
 ----------------------------------
-ZVM.InternalRegister[41] = "PPAGE"               ZVM.ReadOnlyRegister[41] = true
+ZVM.InternalRegister[41] = "PPAGE" ZVM.ReadOnlyRegister[41] = true
 ZVM.InternalRegister[42] = "MEMRQ"
 ----------------------------------
-ZVM.InternalRegister[43] = "RAMSize"             ZVM.ReadOnlyRegister[43] = true
+ZVM.InternalRegister[43] = "RAMSize" ZVM.ReadOnlyRegister[43] = true
 ZVM.InternalRegister[44] = "External"
 ZVM.InternalRegister[45] = "BusLock"
 ZVM.InternalRegister[46] = "Idle"
 ZVM.InternalRegister[47] = "INTR"
 ----------------------------------
-ZVM.InternalRegister[48] = "SerialNo"            ZVM.ReadOnlyRegister[48] = true
-ZVM.InternalRegister[49] = "CODEBYTES"           ZVM.ReadOnlyRegister[49] = true
+ZVM.InternalRegister[48] = "SerialNo" ZVM.ReadOnlyRegister[48] = true
+ZVM.InternalRegister[49] = "CODEBYTES" ZVM.ReadOnlyRegister[49] = true
 ZVM.InternalRegister[50] = "BPREC"
-ZVM.InternalRegister[51] = "IPREC"               ZVM.IntegerOnlyRegister[51] = true
+ZVM.InternalRegister[51] = "IPREC" ZVM.IntegerOnlyRegister[51] = true
 ZVM.InternalRegister[52] = "NIDT"
 ZVM.InternalRegister[53] = "BlockStart"
 ZVM.InternalRegister[54] = "BlockSize"
@@ -75,7 +75,7 @@ ZVM.InternalRegister[58] = "HWDEBUG"
 ZVM.InternalRegister[59] = "DBGSTATE"
 ZVM.InternalRegister[60] = "DBGADDR"
 ZVM.InternalRegister[61] = "CRL"
-ZVM.InternalRegister[62] = "TimerDT"             ZVM.ReadOnlyRegister[62] = true
+ZVM.InternalRegister[62] = "TimerDT" ZVM.ReadOnlyRegister[62] = true
 ZVM.InternalRegister[63] = "MEMADDR"
 ----------------------------------
 ZVM.InternalRegister[64] = "TimerMode"

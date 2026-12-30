@@ -330,17 +330,17 @@ function HCOMP:Tokenize() local TOKEN = self.TOKEN
 
 			if self:getChar() == "\\" then
 				self:nextChar()
-				if self:getChar() == "'"  then fetchString = fetchString .. "'"
+				if self:getChar() == "'" then fetchString = fetchString .. "'"
 				elseif self:getChar() == "\"" then fetchString = fetchString .. "\""
-				elseif self:getChar() == "a"  then fetchString = fetchString .. "\a"
-				elseif self:getChar() == "b"  then fetchString = fetchString .. "\b"
+				elseif self:getChar() == "a" then fetchString = fetchString .. "\a"
+				elseif self:getChar() == "b" then fetchString = fetchString .. "\b"
 --        elseif self:getChar() == "c"  then fetchString = fetchString .. "\c"
-				elseif self:getChar() == "f"  then fetchString = fetchString .. "\f"
-				elseif self:getChar() == "r"  then fetchString = fetchString .. "\r"
-				elseif self:getChar() == "n"  then fetchString = fetchString .. "\n"
-				elseif self:getChar() == "t"  then fetchString = fetchString .. "\t"
-				elseif self:getChar() == "v"  then fetchString = fetchString .. "\v"
-				elseif self:getChar() == "0"  then fetchString = fetchString .. "\0"
+				elseif self:getChar() == "f" then fetchString = fetchString .. "\f"
+				elseif self:getChar() == "r" then fetchString = fetchString .. "\r"
+				elseif self:getChar() == "n" then fetchString = fetchString .. "\n"
+				elseif self:getChar() == "t" then fetchString = fetchString .. "\t"
+				elseif self:getChar() == "v" then fetchString = fetchString .. "\v"
+				elseif self:getChar() == "0" then fetchString = fetchString .. "\0"
 				end
 				self:nextChar()
 			elseif self:getChar() == "\n" then

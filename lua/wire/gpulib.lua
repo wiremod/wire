@@ -142,7 +142,7 @@ if CLIENT then
 		size = 26,
 		antialias = false,
 		blursize = 1
-			})
+	})
 	surface.CreateFont("LCDFont", {
 		font = "Alphanumeric LCD",
 		size = 26,
@@ -807,8 +807,8 @@ elseif SERVER then
 				end
 			end
 
-			if v.Size == 1 then dataFlags = dataFlags + 0   end
-			if v.Size == 2 then dataFlags = dataFlags + 64  end
+			if v.Size == 1 then dataFlags = dataFlags + 0 end
+			if v.Size == 2 then dataFlags = dataFlags + 64 end
 			if (v.Size == 4) and (not v.IsFloat) then dataFlags = dataFlags + 128 end
 			if (v.Size == 4) and (v.IsFloat) then dataFlags = dataFlags + 192 end
 
@@ -839,7 +839,7 @@ elseif SERVER then
 			for _, value in ipairs(v.Data) do
 				if v.Size == 1 then umsg.Char(value) messageSize = messageSize + 1 end
 				if v.Size == 2 then umsg.Short(value) messageSize = messageSize + 2 end
-				if (v.Size == 4) and (not v.IsFloat) then umsg.Long(value)  messageSize = messageSize + 4 end
+				if (v.Size == 4) and (not v.IsFloat) then umsg.Long(value) messageSize = messageSize + 4 end
 				if (v.Size == 4) and (v.IsFloat) then umsg.Float(value) messageSize = messageSize + 4 end
 			end
 

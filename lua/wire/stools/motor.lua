@@ -24,10 +24,10 @@ end
 
 function TOOL:GetConVars()
 	return self:GetClientNumber("torque"),
-			self:GetClientNumber("friction"),
-			self:GetClientNumber("nocollide"),
-			self:GetClientNumber("forcelimit"),
-			self:GetClientNumber("offset")
+		self:GetClientNumber("friction"),
+		self:GetClientNumber("nocollide"),
+		self:GetClientNumber("forcelimit"),
+		self:GetClientNumber("offset")
 end
 
 function TOOL:LeftClick_Update(trace)
@@ -46,10 +46,10 @@ function TOOL:LeftClick_Update(trace)
 
 		-- Make new constraint, at the old constraint's position, but with the new convar settings
 		local const, axis = MakeWireMotor(self:GetOwner(),
-								tbl.Ent1, tbl.Ent2,
-								tbl.Bone1, tbl.Bone2,
-								tbl.LPos1, tbl.LPos2,
-								friction, torque, nocollide, forcelimit)
+			tbl.Ent1, tbl.Ent2,
+			tbl.Bone1, tbl.Bone2,
+			tbl.LPos1, tbl.LPos2,
+			friction, torque, nocollide, forcelimit)
 
 		-- Set the new references
 		const.MyCrtl = trace.Entity:EntIndex()

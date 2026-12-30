@@ -59,7 +59,7 @@ local function getTypeId(ty)
 	local upper = ty:upper()
 
 	return (wire_expression_types[upper] and wire_expression_types[upper][1]) -- Already registered.
-		or preparsed_types[upper]    -- Preparsed from registerType
+		or preparsed_types[upper] -- Preparsed from registerType
 		or (isValidTypeId(ty) and ty) -- It is a type id. Weird.
 end
 

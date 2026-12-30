@@ -19,7 +19,7 @@ TOOL.ClientConVar = {
 
 if SERVER then
 	function TOOL:GetConVars()
-		return  --self:GetClientInfo("model"),
+		return --self:GetClientInfo("model"),
 		self:GetClientInfo("screenmaterial")
 	end
 end

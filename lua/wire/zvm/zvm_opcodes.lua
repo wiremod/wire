@@ -68,38 +68,38 @@ ZVM.ExtOpcodeRunLevel = {}
 -- Load all opcodes
 ZVM.OpcodeTable = {}
 
-ZVM.OpcodeTable[0] = function(self)  --END (STOP)
+ZVM.OpcodeTable[0] = function(self) --END (STOP)
 	self:Dyn_EmitInterrupt("2", "0")
 	self.PrecompileBreak = true -- Stop precompiler from following further
 end
-ZVM.OpcodeTable[1] = function(self)  --JNE
+ZVM.OpcodeTable[1] = function(self) --JNE
 	self:Dyn_Emit("if VM.CMPR ~= 0 then")
 		self:Dyn_Emit("VM:Jump($1)")
 		self:Dyn_EmitState()
 		self:Dyn_EmitBreak()
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[2] = function(self)  --JMP
+ZVM.OpcodeTable[2] = function(self) --JMP
 	self:Dyn_Emit("VM:Jump($1)")
 	self:Dyn_EmitState()
 	self:Dyn_EmitBreak()
 	self.PrecompileBreak = true -- Stop precompiler from following further
 end
-ZVM.OpcodeTable[3] = function(self)  --JG
+ZVM.OpcodeTable[3] = function(self) --JG
 	self:Dyn_Emit("if VM.CMPR > 0 then")
 		self:Dyn_Emit("VM:Jump($1)")
 		self:Dyn_EmitState()
 		self:Dyn_EmitBreak()
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[4] = function(self)  --JGE
+ZVM.OpcodeTable[4] = function(self) --JGE
 	self:Dyn_Emit("if VM.CMPR >= 0 then")
 		self:Dyn_Emit("VM:Jump($1)")
 		self:Dyn_EmitState()
 		self:Dyn_EmitBreak()
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[5] = function(self)  --JL
+ZVM.OpcodeTable[5] = function(self) --JL
 	self:Dyn_Emit("if VM.CMPR < 0 then")
 		self:Dyn_Emit("VM:Jump($1)")
 		self:Dyn_EmitState()
@@ -107,53 +107,53 @@ ZVM.OpcodeTable[5] = function(self)  --JL
 	self:Dyn_Emit("end")
 --  self.PrecompileBreak = true
 end
-ZVM.OpcodeTable[6] = function(self)  --JLE
+ZVM.OpcodeTable[6] = function(self) --JLE
 	self:Dyn_Emit("if VM.CMPR <= 0 then")
 		self:Dyn_Emit("VM:Jump($1)")
 		self:Dyn_EmitState()
 		self:Dyn_EmitBreak()
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[7] = function(self)  --JE
+ZVM.OpcodeTable[7] = function(self) --JE
 	self:Dyn_Emit("if VM.CMPR == 0 then")
 		self:Dyn_Emit("VM:Jump($1)")
 		self:Dyn_EmitState()
 		self:Dyn_EmitBreak()
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[8] = function(self)  --CPUID
+ZVM.OpcodeTable[8] = function(self) --CPUID
 	self:Dyn_Emit("EAX = VM:CPUID($1)")
 	self:Dyn_EmitRegisterValueChanged("EAX")
 end
-ZVM.OpcodeTable[9] = function(self)  --PUSH
+ZVM.OpcodeTable[9] = function(self) --PUSH
 	self:Dyn_EmitForceRegisterGlobal("ESP")
 	self:Dyn_Emit("VM:Push($1)")
 	self:Dyn_EmitInterruptCheck()
 end
 --------------------------------------------------------------------------------
-ZVM.OpcodeTable[10] = function(self)  --ADD
+ZVM.OpcodeTable[10] = function(self) --ADD
 	self:Dyn_EmitOperand("$1 + $2")
 end
-ZVM.OpcodeTable[11] = function(self)  --SUB
+ZVM.OpcodeTable[11] = function(self) --SUB
 	self:Dyn_EmitOperand("$1 - $2")
 end
-ZVM.OpcodeTable[12] = function(self)  --MUL
+ZVM.OpcodeTable[12] = function(self) --MUL
 	self:Dyn_EmitOperand("$1 * $2")
 end
-ZVM.OpcodeTable[13] = function(self)  --DIV
+ZVM.OpcodeTable[13] = function(self) --DIV
 	self:Dyn_Emit("$L OP = $2")
 	self:Dyn_EmitOperand("$1 / OP")
 	self:Dyn_Emit("if math.abs(OP) < 1e-12 then")
 		self:Dyn_EmitInterrupt("3", "0")
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[14] = function(self)  --MOV
+ZVM.OpcodeTable[14] = function(self) --MOV
 	self:Dyn_EmitOperand("$2")
 end
-ZVM.OpcodeTable[15] = function(self)  --CMP
+ZVM.OpcodeTable[15] = function(self) --CMP
 	self:Dyn_Emit("VM.CMPR = $1 - $2")
 end
-ZVM.OpcodeTable[16] = function(self)  --RD
+ZVM.OpcodeTable[16] = function(self) --RD
 	self:Dyn_Emit("$L OP,ANS = $2,0")
 	self:Dyn_EmitOperand("ANS")
 	self:Dyn_BeginUnprivilegedCode(0)
@@ -174,32 +174,32 @@ ZVM.OpcodeTable[16] = function(self)  --RD
 		self:Dyn_Emit("end")
 	self:Dyn_EndUnprivilegedCode()
 end
-ZVM.OpcodeTable[17] = function(self)  --WD
+ZVM.OpcodeTable[17] = function(self) --WD
 	self:Dyn_Emit("$L ADDR = math.floor($1)")
 	self:Dyn_Emit("if (ADDR >= 0) and (ADDR <= 65535) then")
 		self:Dyn_Emit("VM.Memory[ADDR] = $2")
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[18] = function(self)  --MIN
+ZVM.OpcodeTable[18] = function(self) --MIN
 	self:Dyn_EmitOperand("math.min($1,$2)")
 end
-ZVM.OpcodeTable[19] = function(self)  --MAX
+ZVM.OpcodeTable[19] = function(self) --MAX
 	self:Dyn_EmitOperand("math.max($1,$2)")
 end
 --------------------------------------------------------------------------------
-ZVM.OpcodeTable[20] = function(self)  --INC
+ZVM.OpcodeTable[20] = function(self) --INC
 	self:Dyn_EmitOperand("$1 + 1")
 end
-ZVM.OpcodeTable[21] = function(self)  --DEC
+ZVM.OpcodeTable[21] = function(self) --DEC
 	self:Dyn_EmitOperand("$1 - 1")
 end
-ZVM.OpcodeTable[22] = function(self)  --NEG
+ZVM.OpcodeTable[22] = function(self) --NEG
 	self:Dyn_EmitOperand("-$1")
 end
-ZVM.OpcodeTable[23] = function(self)  --RAND
+ZVM.OpcodeTable[23] = function(self) --RAND
 	self:Dyn_EmitOperand("math.random()")
 end
-ZVM.OpcodeTable[24] = function(self)  --LOOP
+ZVM.OpcodeTable[24] = function(self) --LOOP
 	self:Dyn_EmitForceRegisterLocal("ECX")
 	self:Dyn_Emit("ECX = ECX - 1")
 	self:Dyn_Emit("if ECX ~= 0 then")
@@ -208,7 +208,7 @@ ZVM.OpcodeTable[24] = function(self)  --LOOP
 		self:Dyn_EmitBreak()
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[25] = function(self)  --LOOPA
+ZVM.OpcodeTable[25] = function(self) --LOOPA
 	self:Dyn_EmitForceRegisterLocal("EAX")
 	self:Dyn_Emit("EAX = EAX - 1")
 	self:Dyn_Emit("if EAX ~= 0 then")
@@ -217,7 +217,7 @@ ZVM.OpcodeTable[25] = function(self)  --LOOPA
 		self:Dyn_EmitBreak()
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[26] = function(self)  --LOOPB
+ZVM.OpcodeTable[26] = function(self) --LOOPB
 	self:Dyn_EmitForceRegisterLocal("EBX")
 	self:Dyn_Emit("EBX = EBX - 1")
 	self:Dyn_Emit("if EBX ~= 0 then")
@@ -226,7 +226,7 @@ ZVM.OpcodeTable[26] = function(self)  --LOOPB
 		self:Dyn_EmitBreak()
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[27] = function(self)  --LOOPD
+ZVM.OpcodeTable[27] = function(self) --LOOPD
 	self:Dyn_EmitForceRegisterLocal("EDX")
 	self:Dyn_Emit("EDX = EDX - 1")
 	self:Dyn_Emit("if EDX ~= 0 then")
@@ -235,7 +235,7 @@ ZVM.OpcodeTable[27] = function(self)  --LOOPD
 		self:Dyn_EmitBreak()
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[28] = function(self)  --SPG
+ZVM.OpcodeTable[28] = function(self) --SPG
 	self:Dyn_Emit("$L IDX = math.floor($1 / 128)")
 	self:Dyn_Emit("$L PAGE = VM:GetPageByIndex(IDX)")
 	self:Dyn_EmitInterruptCheck()
@@ -249,7 +249,7 @@ ZVM.OpcodeTable[28] = function(self)  --SPG
 		self:Dyn_EmitInterrupt("11", "IDX")
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[29] = function(self)  --CPG
+ZVM.OpcodeTable[29] = function(self) --CPG
 	self:Dyn_Emit("$L IDX = math.floor($1 / 128)")
 	self:Dyn_Emit("$L PAGE = VM:GetPageByIndex(IDX)")
 	self:Dyn_EmitInterruptCheck()
@@ -264,12 +264,12 @@ ZVM.OpcodeTable[29] = function(self)  --CPG
 	self:Dyn_Emit("end")
 end
 --------------------------------------------------------------------------------
-ZVM.OpcodeTable[30] = function(self)  --POP
+ZVM.OpcodeTable[30] = function(self) --POP
 	self:Dyn_EmitForceRegisterGlobal("ESP")
 	self:Dyn_EmitOperand(1, "VM:Pop()", true)
 	self:Dyn_EmitInterruptCheck()
 end
-ZVM.OpcodeTable[31] = function(self)  --CALL
+ZVM.OpcodeTable[31] = function(self) --CALL
 	self:Dyn_EmitForceRegisterGlobal("ESP")
 	self:Dyn_Emit("if VM:Push(%d) then", self.PrecompileIP)
 		self:Dyn_Emit("VM:Jump($1)")
@@ -280,41 +280,41 @@ ZVM.OpcodeTable[31] = function(self)  --CALL
 
 	self.PrecompileBreak = true
 end
-ZVM.OpcodeTable[32] = function(self)  --BNOT
+ZVM.OpcodeTable[32] = function(self) --BNOT
 	self:Dyn_Emit("if VM.IPREC > 32 then")
 		self:Dyn_EmitOperand("VM:BinaryNot($1)")
 	self:Dyn_Emit("else")
 		self:Dyn_EmitOperand("VM:ClampBinaryToIPREC(bit.bnot($1))")
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[33] = function(self)  --FINT
+ZVM.OpcodeTable[33] = function(self) --FINT
 	self:Dyn_EmitOperand("math.floor($1)")
 end
-ZVM.OpcodeTable[34] = function(self)  --RND
+ZVM.OpcodeTable[34] = function(self) --RND
 	self:Dyn_EmitOperand("math.Round($1)")
 end
-ZVM.OpcodeTable[35] = function(self)  --FFRAC
+ZVM.OpcodeTable[35] = function(self) --FFRAC
 	self:Dyn_Emit("$L OP = $1")
 	self:Dyn_EmitOperand("OP - math.floor(OP)")
 end
-ZVM.OpcodeTable[36] = function(self)  --FINV
+ZVM.OpcodeTable[36] = function(self) --FINV
 	self:Dyn_Emit("$L OP = $1")
 	self:Dyn_EmitOperand("1 / OP")
 	self:Dyn_Emit("if math.abs(OP) < 1e-12 then")
 		self:Dyn_EmitInterrupt("3", "1")
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[37] = function(self)  --HALT
+ZVM.OpcodeTable[37] = function(self) --HALT
 	self:Dyn_Emit("VM.HaltPort = math.floor($1)")
 end
-ZVM.OpcodeTable[38] = function(self)  --FSHL
+ZVM.OpcodeTable[38] = function(self) --FSHL
 	self:Dyn_EmitOperand("$1 * 2")
 end
-ZVM.OpcodeTable[39] = function(self)  --FSHR
+ZVM.OpcodeTable[39] = function(self) --FSHR
 	self:Dyn_EmitOperand("$1 / 2")
 end
 --------------------------------------------------------------------------------
-ZVM.OpcodeTable[40] = function(self)  --RET
+ZVM.OpcodeTable[40] = function(self) --RET
 	self:Dyn_EmitForceRegisterGlobal("ESP")
 	self:Dyn_Emit("$L IP = VM:Pop()")
 	self:Dyn_EmitInterruptCheck()
@@ -324,7 +324,7 @@ ZVM.OpcodeTable[40] = function(self)  --RET
 
 	self.PrecompileBreak = true
 end
-ZVM.OpcodeTable[41] = function(self)  --IRET
+ZVM.OpcodeTable[41] = function(self) --IRET
 	self:Dyn_EmitForceRegisterGlobal("ESP")
 	self:Dyn_Emit("if VM.EF == 1 then")
 		self:Dyn_Emit("$L CS = VM:Pop()")
@@ -344,25 +344,25 @@ ZVM.OpcodeTable[41] = function(self)  --IRET
 
 	self.PrecompileBreak = true
 end
-ZVM.OpcodeTable[42] = function(self)  --STI
+ZVM.OpcodeTable[42] = function(self) --STI
 	self:Dyn_Emit("VM.NIF = 1")
 end
-ZVM.OpcodeTable[43] = function(self)  --CLI
+ZVM.OpcodeTable[43] = function(self) --CLI
 	self:Dyn_Emit("VM.IF = 0")
 end
-ZVM.OpcodeTable[44] = function(self)  --STP
+ZVM.OpcodeTable[44] = function(self) --STP
 	self:Dyn_Emit("VM.PF = 1")
 end
-ZVM.OpcodeTable[45] = function(self)  --CLP
+ZVM.OpcodeTable[45] = function(self) --CLP
 	self:Dyn_Emit("VM.PF = 0")
 end
-ZVM.OpcodeTable[46] = function(self)  --STD
+ZVM.OpcodeTable[46] = function(self) --STD
 		-- TODO: Remove microcode debugging, it's not possible to access normally.
 	if self.MicrocodeDebug then
 		self:Dyn_Emit("VM.Debug = true")
 	end
 end
-ZVM.OpcodeTable[47] = function(self)  --RETF
+ZVM.OpcodeTable[47] = function(self) --RETF
 	self:Dyn_EmitForceRegisterGlobal("ESP")
 	self:Dyn_Emit("$L IP = VM:Pop()")
 	self:Dyn_EmitInterruptCheck()
@@ -374,28 +374,28 @@ ZVM.OpcodeTable[47] = function(self)  --RETF
 
 	self.PrecompileBreak = true
 end
-ZVM.OpcodeTable[48] = function(self)  --STEF
+ZVM.OpcodeTable[48] = function(self) --STEF
 	self:Dyn_Emit("VM.EF = 1")
 end
-ZVM.OpcodeTable[49] = function(self)  --CLEF
+ZVM.OpcodeTable[49] = function(self) --CLEF
 	self:Dyn_Emit("VM.EF = 0")
 end
 --------------------------------------------------------------------------------
-ZVM.OpcodeTable[50] = function(self)  --AND
+ZVM.OpcodeTable[50] = function(self) --AND
 	self:Dyn_Emit("$L OP = 0")
 	self:Dyn_EmitOperand("OP")
 	self:Dyn_Emit("if ($1 > 0) and ($2 > 0) then")
 		self:Dyn_Emit("OP = 1")
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[51] = function(self)  --OR
+ZVM.OpcodeTable[51] = function(self) --OR
 	self:Dyn_Emit("$L OP = 0")
 	self:Dyn_EmitOperand("OP")
 	self:Dyn_Emit("if ($1 > 0) or ($2 > 0) then")
 		self:Dyn_Emit("OP = 1")
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[52] = function(self)  --XOR
+ZVM.OpcodeTable[52] = function(self) --XOR
 	self:Dyn_Emit("$L OP1,OP2 = $1,$2")
 	self:Dyn_Emit("$L OP = 0")
 	self:Dyn_EmitOperand("OP")
@@ -404,25 +404,25 @@ ZVM.OpcodeTable[52] = function(self)  --XOR
 		self:Dyn_Emit("OP = 1")
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[53] = function(self)  --FSIN
+ZVM.OpcodeTable[53] = function(self) --FSIN
 	self:Dyn_EmitOperand("math.sin($2)")
 end
-ZVM.OpcodeTable[54] = function(self)  --FCOS
+ZVM.OpcodeTable[54] = function(self) --FCOS
 	self:Dyn_EmitOperand("math.cos($2)")
 end
-ZVM.OpcodeTable[55] = function(self)  --FTAN
+ZVM.OpcodeTable[55] = function(self) --FTAN
 	self:Dyn_EmitOperand("math.tan($2)")
 end
-ZVM.OpcodeTable[56] = function(self)  --FASIN
+ZVM.OpcodeTable[56] = function(self) --FASIN
 	self:Dyn_EmitOperand("math.asin($2)")
 end
-ZVM.OpcodeTable[57] = function(self)  --FACOS
+ZVM.OpcodeTable[57] = function(self) --FACOS
 	self:Dyn_EmitOperand("math.acos($2)")
 end
-ZVM.OpcodeTable[58] = function(self)  --FATAN
+ZVM.OpcodeTable[58] = function(self) --FATAN
 	self:Dyn_EmitOperand("math.atan($2)")
 end
-ZVM.OpcodeTable[59] = function(self)  --MOD
+ZVM.OpcodeTable[59] = function(self) --MOD
 	self:Dyn_Emit("$L OP = $2")
 	self:Dyn_EmitOperand("math.fmod($1,OP)")
 	self:Dyn_Emit("if math.abs(OP) < 1e-12 then")
@@ -430,7 +430,7 @@ ZVM.OpcodeTable[59] = function(self)  --MOD
 	self:Dyn_Emit("end")
 end
 --------------------------------------------------------------------------------
-ZVM.OpcodeTable[60] = function(self)  --BIT
+ZVM.OpcodeTable[60] = function(self) --BIT
 	self:Dyn_Emit("if VM.IPREC > 32 then")
 		self:Dyn_Emit("$L BITS = VM:IntegerToBinary($1)")
 		self:Dyn_Emit("VM.CMPR = BITS[math.floor($2)] or 0")
@@ -443,7 +443,7 @@ ZVM.OpcodeTable[60] = function(self)  --BIT
 		self:Dyn_Emit("end")
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[61] = function(self)  --SBIT
+ZVM.OpcodeTable[61] = function(self) --SBIT
 	self:Dyn_Emit("if VM.IPREC > 32 then")
 		self:Dyn_Emit("$L BITS = VM:IntegerToBinary($1)")
 		self:Dyn_Emit("BITS[math.floor($2)] = 1")
@@ -453,7 +453,7 @@ ZVM.OpcodeTable[61] = function(self)  --SBIT
 		self:Dyn_EmitOperand("VM:ClampBinaryToIPREC(bit.bor($1,VM:GetBit($2)))")
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[62] = function(self)  --CBIT
+ZVM.OpcodeTable[62] = function(self) --CBIT
 	self:Dyn_Emit("if VM.IPREC > 32 then")
 		self:Dyn_Emit("$L BITS = VM:IntegerToBinary($1)")
 		self:Dyn_Emit("BITS[math.floor($2)] = 0")
@@ -463,7 +463,7 @@ ZVM.OpcodeTable[62] = function(self)  --CBIT
 		self:Dyn_EmitOperand("VM:ClampBinaryToIPREC(bit.band($1,VM:GetBit($2)))")
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[63] = function(self)  --TBIT
+ZVM.OpcodeTable[63] = function(self) --TBIT
 	self:Dyn_Emit("if VM.IPREC > 32 then")
 		self:Dyn_Emit("$L BITS = VM:IntegerToBinary($1)")
 		self:Dyn_Emit("BITS[math.floor($2)] = 1 - (BITS[math.floor($2)] or 0)")
@@ -473,7 +473,7 @@ ZVM.OpcodeTable[63] = function(self)  --TBIT
 		self:Dyn_EmitOperand("VM:ClampBinaryToIPREC(bit.bxor($1,VM:GetBit($2)))")
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[64] = function(self)   --BAND
+ZVM.OpcodeTable[64] = function(self) --BAND
 	self:Dyn_Emit("if VM.IPREC > 32 then")
 		self:Dyn_EmitOperand("VM:BinaryAnd($1,$2)")
 		self:Dyn_Emit("VM.TMR = VM.TMR + 30")
@@ -481,7 +481,7 @@ ZVM.OpcodeTable[64] = function(self)   --BAND
 		self:Dyn_EmitOperand("VM:ClampBinaryToIPREC(bit.band($1,$2))")
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[65] = function(self)  --BOR
+ZVM.OpcodeTable[65] = function(self) --BOR
 	self:Dyn_Emit("if VM.IPREC > 32 then")
 		self:Dyn_EmitOperand("VM:BinaryOr($1,$2)")
 		self:Dyn_Emit("VM.TMR = VM.TMR + 30")
@@ -489,7 +489,7 @@ ZVM.OpcodeTable[65] = function(self)  --BOR
 		self:Dyn_EmitOperand("VM:ClampBinaryToIPREC(bit.bor($1,$2))")
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[66] = function(self)   --BXOR
+ZVM.OpcodeTable[66] = function(self) --BXOR
 	self:Dyn_Emit("if VM.IPREC > 32 then")
 		self:Dyn_EmitOperand("VM:BinaryXor($1,$2)")
 		self:Dyn_Emit("VM.TMR = VM.TMR + 30")
@@ -497,7 +497,7 @@ ZVM.OpcodeTable[66] = function(self)   --BXOR
 		self:Dyn_EmitOperand("VM:ClampBinaryToIPREC(bit.bxor($1,$2))")
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[67] = function(self)  --BSHL
+ZVM.OpcodeTable[67] = function(self) --BSHL
 	self:Dyn_Emit("if VM.IPREC > 32 then")
 		self:Dyn_EmitOperand("VM:BinarySHL($1,$2)")
 		self:Dyn_Emit("VM.TMR = VM.TMR + 30")
@@ -505,7 +505,7 @@ ZVM.OpcodeTable[67] = function(self)  --BSHL
 		self:Dyn_EmitOperand("VM:ClampBinaryToIPREC(bit.lshift($1,$2))")
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[68] = function(self)  --BSHR
+ZVM.OpcodeTable[68] = function(self) --BSHR
 	self:Dyn_Emit("if VM.IPREC > 32 then")
 		self:Dyn_EmitOperand("VM:BinarySHR($1,$2)")
 		self:Dyn_Emit("VM.TMR = VM.TMR + 30")
@@ -513,14 +513,14 @@ ZVM.OpcodeTable[68] = function(self)  --BSHR
 		self:Dyn_EmitOperand("VM:ClampBinaryToIPREC(bit.rshift($1,$2))")
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[69] = function(self)  --JMPF
+ZVM.OpcodeTable[69] = function(self) --JMPF
 	self:Dyn_Emit("VM:Jump($1,$2)")
 	self:Dyn_EmitState()
 	self:Dyn_EmitBreak()
 	self.PrecompileBreak = true
 end
 --------------------------------------------------------------------------------
-ZVM.OpcodeTable[70] = function(self)  --EXTINT
+ZVM.OpcodeTable[70] = function(self) --EXTINT
 	self:Dyn_EmitState()
 	self:Emit("VM.IP = %d", (self.PrecompileIP or 0))
 	self:Emit("VM.XEIP = %d", (self.PrecompileTrueXEIP or 0))
@@ -528,7 +528,7 @@ ZVM.OpcodeTable[70] = function(self)  --EXTINT
 	self:Dyn_EmitBreak()
 	self.PrecompileBreak = true
 end
-ZVM.OpcodeTable[71] = function(self)  --CNE
+ZVM.OpcodeTable[71] = function(self) --CNE
 	self:Dyn_EmitForceRegisterGlobal("ESP")
 	self:Dyn_Emit("if VM.CMPR ~= 0 then")
 		self:Dyn_Emit("if VM:Push(%d) then", self.PrecompileIP)
@@ -539,7 +539,7 @@ ZVM.OpcodeTable[71] = function(self)  --CNE
 		self:Dyn_EmitInterruptCheck()
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[72] = function(self)  --CJMP
+ZVM.OpcodeTable[72] = function(self) --CJMP
 	self:Dyn_EmitForceRegisterGlobal("ESP")
 	self:Dyn_Emit("if VM:Push(%d) then", self.PrecompileIP)
 		self:Dyn_Emit("VM:Jump($1)")
@@ -548,7 +548,7 @@ ZVM.OpcodeTable[72] = function(self)  --CJMP
 	self:Dyn_Emit("end")
 	self:Dyn_EmitInterruptCheck()
 end
-ZVM.OpcodeTable[73] = function(self)  --CG
+ZVM.OpcodeTable[73] = function(self) --CG
 	self:Dyn_EmitForceRegisterGlobal("ESP")
 	self:Dyn_Emit("if VM.CMPR > 0 then")
 		self:Dyn_Emit("if VM:Push(%d) then", self.PrecompileIP)
@@ -559,7 +559,7 @@ ZVM.OpcodeTable[73] = function(self)  --CG
 		self:Dyn_EmitInterruptCheck()
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[74] = function(self)  --CGE
+ZVM.OpcodeTable[74] = function(self) --CGE
 	self:Dyn_EmitForceRegisterGlobal("ESP")
 	self:Dyn_Emit("if VM.CMPR >= 0 then")
 		self:Dyn_Emit("if VM:Push(%d) then", self.PrecompileIP)
@@ -570,7 +570,7 @@ ZVM.OpcodeTable[74] = function(self)  --CGE
 		self:Dyn_EmitInterruptCheck()
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[75] = function(self)  --CL
+ZVM.OpcodeTable[75] = function(self) --CL
 	self:Dyn_EmitForceRegisterGlobal("ESP")
 	self:Dyn_Emit("if VM.CMPR < 0 then")
 		self:Dyn_Emit("if VM:Push(%d) then", self.PrecompileIP)
@@ -581,7 +581,7 @@ ZVM.OpcodeTable[75] = function(self)  --CL
 		self:Dyn_EmitInterruptCheck()
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[76] = function(self)  --CLE
+ZVM.OpcodeTable[76] = function(self) --CLE
 	self:Dyn_EmitForceRegisterGlobal("ESP")
 	self:Dyn_Emit("if VM.CMPR <= 0 then")
 		self:Dyn_Emit("if VM:Push(%d) then", self.PrecompileIP)
@@ -592,7 +592,7 @@ ZVM.OpcodeTable[76] = function(self)  --CLE
 		self:Dyn_EmitInterruptCheck()
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[77] = function(self)  --CE
+ZVM.OpcodeTable[77] = function(self) --CE
 	self:Dyn_EmitForceRegisterGlobal("ESP")
 	self:Dyn_Emit("if VM.CMPR == 0 then")
 		self:Dyn_Emit("if VM:Push(%d) then", self.PrecompileIP)
@@ -603,7 +603,7 @@ ZVM.OpcodeTable[77] = function(self)  --CE
 		self:Dyn_EmitInterruptCheck()
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[78] = function(self)  --MCOPY
+ZVM.OpcodeTable[78] = function(self) --MCOPY
 	self:Dyn_EmitForceRegisterLocal("ESI")
 	self:Dyn_EmitForceRegisterLocal("EDI")
 	self:Dyn_Emit("$L VAL")
@@ -644,7 +644,7 @@ ZVM.OpcodeTable[78] = function(self)  --MCOPY
 		self:Dyn_EndQuotaInterrupt()
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[79] = function(self)  --MXCHG
+ZVM.OpcodeTable[79] = function(self) --MXCHG
 	self:Dyn_EmitForceRegisterLocal("ESI")
 	self:Dyn_EmitForceRegisterLocal("EDI")
 	self:Dyn_Emit("for i = 1,math.Clamp($1,0,8192) do")
@@ -662,32 +662,32 @@ ZVM.OpcodeTable[79] = function(self)  --MXCHG
 	self:Dyn_Emit("end")
 end
 --------------------------------------------------------------------------------
-ZVM.OpcodeTable[80] = function(self)  --FPWR
+ZVM.OpcodeTable[80] = function(self) --FPWR
 	self:Dyn_EmitOperand("$1^$2")
 end
-ZVM.OpcodeTable[81] = function(self)  --XCHG
+ZVM.OpcodeTable[81] = function(self) --XCHG
 	self:Dyn_Emit("$L L0,L1 = $1,$2")
 	self:Dyn_EmitOperand(1, "L1")
 	self:Dyn_EmitOperand(2, "L0")
 end
-ZVM.OpcodeTable[82] = function(self)  --FLOG
+ZVM.OpcodeTable[82] = function(self) --FLOG
 	self:Dyn_EmitOperand("math.log($2)")
 end
-ZVM.OpcodeTable[83] = function(self)  --FLOG10
+ZVM.OpcodeTable[83] = function(self) --FLOG10
 	self:Dyn_EmitOperand("math.log10($2)")
 end
-ZVM.OpcodeTable[84] = function(self)  --IN
+ZVM.OpcodeTable[84] = function(self) --IN
 	self:Dyn_EmitOperand("VM:ReadPort($2)")
 	self:Dyn_EmitInterruptCheck()
 end
-ZVM.OpcodeTable[85] = function(self)  --OUT
+ZVM.OpcodeTable[85] = function(self) --OUT
 	self:Dyn_Emit("VM:WritePort($1,$2)")
 	self:Dyn_EmitInterruptCheck()
 end
-ZVM.OpcodeTable[86] = function(self)  --FABS
+ZVM.OpcodeTable[86] = function(self) --FABS
 	self:Dyn_EmitOperand("math.abs($2)")
 end
-ZVM.OpcodeTable[87] = function(self)  --FSGN
+ZVM.OpcodeTable[87] = function(self) --FSGN
 	self:Dyn_Emit("$L OP = $2")
 	self:Dyn_Emit("if OP > 0 then")
 		self:Dyn_EmitOperand(1, "1", true)
@@ -697,10 +697,10 @@ ZVM.OpcodeTable[87] = function(self)  --FSGN
 		self:Dyn_EmitOperand(1, "0", true)
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[88] = function(self)  --FEXP
+ZVM.OpcodeTable[88] = function(self) --FEXP
 	self:Dyn_EmitOperand("math.exp($2)")
 end
-ZVM.OpcodeTable[89] = function(self)  --CALLF
+ZVM.OpcodeTable[89] = function(self) --CALLF
 	self:Dyn_EmitForceRegisterGlobal("CS")
 	self:Dyn_EmitForceRegisterGlobal("ESP")
 	self:Dyn_Emit("if VM:Push(VM.CS) and VM:Push(%d) then", self.PrecompileIP)
@@ -719,10 +719,10 @@ end
 ZVM.OpcodeTable[91] = function(self) --FE
 	self:Dyn_EmitOperand("2.718281828459045")
 end
-ZVM.OpcodeTable[92] = function(self)  --INT
+ZVM.OpcodeTable[92] = function(self) --INT
 	self:Dyn_EmitInterrupt("$1", "0")
 end
-ZVM.OpcodeTable[93] = function(self)  --TPG
+ZVM.OpcodeTable[93] = function(self) --TPG
 	self:Dyn_Emit("$L TADD = math.floor($1*128)")
 	self:Dyn_Emit("$L OLDIF = VM.IF")
 	self:Dyn_Emit("$L OP = $1")
@@ -739,7 +739,7 @@ ZVM.OpcodeTable[93] = function(self)  --TPG
 	self:Dyn_Emit("VM.INTR = 0")
 	self:Dyn_Emit("VM.IF = OLDIF")
 end
-ZVM.OpcodeTable[94] = function(self)  --FCEIL
+ZVM.OpcodeTable[94] = function(self) --FCEIL
 	self:Dyn_EmitOperand("math.ceil($1)")
 end
 ZVM.OpcodeTable[95] = function(self) --ERPG
@@ -754,7 +754,7 @@ ZVM.OpcodeTable[95] = function(self) --ERPG
 		self:Dyn_EmitInterrupt("12", "0")
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[96] = function(self)  --WRPG
+ZVM.OpcodeTable[96] = function(self) --WRPG
 	self:Dyn_Emit("$L OP = $1")
 	self:Dyn_Emit("if (OP >= 0) and (OP < VM.ROMSize/128) then")
 		self:Dyn_Emit("$L TADD = OP*128")
@@ -778,14 +778,14 @@ ZVM.OpcodeTable[97] = function(self) --RDPG
 		self:Dyn_EmitInterrupt("12", "0")
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[98] = function(self)  --TIMER
+ZVM.OpcodeTable[98] = function(self) --TIMER
 	self:Dyn_EmitOperand(string.format("(VM.TIMER+%d*VM.TimerDT)", (self.PrecompileInstruction or 0)))
 end
-ZVM.OpcodeTable[99] = function(self)  --LIDTR
+ZVM.OpcodeTable[99] = function(self) --LIDTR
 	self:Dyn_Emit("VM.IDTR = $1")
 end
 --------------------------------------------------------------------------------
-ZVM.OpcodeTable[100] = function(self)  --STATESTORE
+ZVM.OpcodeTable[100] = function(self) --STATESTORE
 	self:Dyn_EmitState()
 	self:Dyn_Emit("VM:WriteCell($1 + 00,%d)", self.PrecompileIP)
 
@@ -808,59 +808,59 @@ ZVM.OpcodeTable[100] = function(self)  --STATESTORE
 	self:Dyn_Emit("VM:WriteCell($1 + 15,VM.CMPR)")
 	self:Dyn_EmitInterruptCheck()
 end
-ZVM.OpcodeTable[101] = function(self)  --JNER
+ZVM.OpcodeTable[101] = function(self) --JNER
 	self:Dyn_Emit("if VM.CMPR ~= 0 then")
 		self:Dyn_Emit("VM:Jump(%d + $1)", self.PrecompileIP)
 		self:Dyn_EmitState()
 		self:Dyn_EmitBreak()
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[102] = function(self)  --JMPR
+ZVM.OpcodeTable[102] = function(self) --JMPR
 	self:Dyn_Emit("VM:Jump(%d + $1)", self.PrecompileIP)
 	self:Dyn_EmitState()
 	self:Dyn_EmitBreak()
 
 	self.PrecompileBreak = true
 end
-ZVM.OpcodeTable[103] = function(self)  --JGR
+ZVM.OpcodeTable[103] = function(self) --JGR
 	self:Dyn_Emit("if VM.CMPR > 0 then")
 		self:Dyn_Emit("VM:Jump(%d + $1)", self.PrecompileIP)
 		self:Dyn_EmitState()
 		self:Dyn_EmitBreak()
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[104] = function(self)  --JGER
+ZVM.OpcodeTable[104] = function(self) --JGER
 	self:Dyn_Emit("if VM.CMPR >= 0 then")
 		self:Dyn_Emit("VM:Jump(%d + $1)", self.PrecompileIP)
 		self:Dyn_EmitState()
 		self:Dyn_EmitBreak()
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[105] = function(self)  --JLR
+ZVM.OpcodeTable[105] = function(self) --JLR
 	self:Dyn_Emit("if VM.CMPR < 0 then")
 		self:Dyn_Emit("VM:Jump(%d + $1)", self.PrecompileIP)
 		self:Dyn_EmitState()
 		self:Dyn_EmitBreak()
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[106] = function(self)  --JLER
+ZVM.OpcodeTable[106] = function(self) --JLER
 	self:Dyn_Emit("if VM.CMPR <= 0 then")
 		self:Dyn_Emit("VM:Jump(%d + $1)", self.PrecompileIP)
 		self:Dyn_EmitState()
 		self:Dyn_EmitBreak()
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[107] = function(self)  --JER
+ZVM.OpcodeTable[107] = function(self) --JER
 	self:Dyn_Emit("if VM.CMPR == 0 then")
 		self:Dyn_Emit("VM:Jump(%d + $1)", self.PrecompileIP)
 		self:Dyn_EmitState()
 		self:Dyn_EmitBreak()
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[108] = function(self)  --LNEG
+ZVM.OpcodeTable[108] = function(self) --LNEG
 	self:Dyn_EmitOperand("1-math.Clamp($1,0,1)")
 end
-ZVM.OpcodeTable[109] = function(self)   --STATERESTORE
+ZVM.OpcodeTable[109] = function(self) --STATERESTORE
 	self:Dyn_Emit("          VM:ReadCell($1 + 00)")
 
 	self:Dyn_Emit("EAX =     VM:ReadCell($1 + 01) or 0")
@@ -900,7 +900,7 @@ ZVM.OpcodeTable[109] = function(self)   --STATERESTORE
 	self:Dyn_EmitRegisterValueChanged("FS")
 end
 --------------------------------------------------------------------------------
-ZVM.OpcodeTable[110] = function(self)  --EXTRET
+ZVM.OpcodeTable[110] = function(self) --EXTRET
 	self:Dyn_EmitForceRegisterGlobal("ESP")
 	self:Dyn_Emit("$L V = 0")
 	self:Dyn_EmitState()
@@ -910,42 +910,42 @@ ZVM.OpcodeTable[110] = function(self)  --EXTRET
 	self:Dyn_Emit("V = VM:Pop()") -- IRET EIP
 	self:Dyn_EmitInterruptCheck()
 
-	self:Dyn_Emit("V = VM:Pop()")  self:Dyn_EmitInterruptCheck()  self:Dyn_Emit("$L IP = V")
-	self:Dyn_Emit("V = VM:Pop()")  self:Dyn_EmitInterruptCheck()  self:Dyn_Emit("VM.CMPR = V")
+	self:Dyn_Emit("V = VM:Pop()") self:Dyn_EmitInterruptCheck() self:Dyn_Emit("$L IP = V")
+	self:Dyn_Emit("V = VM:Pop()") self:Dyn_EmitInterruptCheck() self:Dyn_Emit("VM.CMPR = V")
 
-	self:Dyn_Emit("V = VM:Pop()")  self:Dyn_EmitInterruptCheck()  self:Dyn_Emit("VM.EAX = V")
-	self:Dyn_Emit("V = VM:Pop()")  self:Dyn_EmitInterruptCheck()  self:Dyn_Emit("VM.EBX = V")
-	self:Dyn_Emit("V = VM:Pop()")  self:Dyn_EmitInterruptCheck()  self:Dyn_Emit("VM.ECX = V")
-	self:Dyn_Emit("V = VM:Pop()")  self:Dyn_EmitInterruptCheck()  self:Dyn_Emit("VM.EDX = V")
-	self:Dyn_Emit("V = VM:Pop()")  self:Dyn_EmitInterruptCheck()  self:Dyn_Emit("VM.EBP = V")
-	self:Dyn_Emit("V = VM:Pop()")  self:Dyn_EmitInterruptCheck()  -- Do not set ESP right now
-	self:Dyn_Emit("V = VM:Pop()")  self:Dyn_EmitInterruptCheck()  self:Dyn_Emit("VM.ESI = V")
-	self:Dyn_Emit("V = VM:Pop()")  self:Dyn_EmitInterruptCheck()  self:Dyn_Emit("VM.EDI = V")
+	self:Dyn_Emit("V = VM:Pop()") self:Dyn_EmitInterruptCheck() self:Dyn_Emit("VM.EAX = V")
+	self:Dyn_Emit("V = VM:Pop()") self:Dyn_EmitInterruptCheck() self:Dyn_Emit("VM.EBX = V")
+	self:Dyn_Emit("V = VM:Pop()") self:Dyn_EmitInterruptCheck() self:Dyn_Emit("VM.ECX = V")
+	self:Dyn_Emit("V = VM:Pop()") self:Dyn_EmitInterruptCheck() self:Dyn_Emit("VM.EDX = V")
+	self:Dyn_Emit("V = VM:Pop()") self:Dyn_EmitInterruptCheck() self:Dyn_Emit("VM.EBP = V")
+	self:Dyn_Emit("V = VM:Pop()") self:Dyn_EmitInterruptCheck() -- Do not set ESP right now
+	self:Dyn_Emit("V = VM:Pop()") self:Dyn_EmitInterruptCheck() self:Dyn_Emit("VM.ESI = V")
+	self:Dyn_Emit("V = VM:Pop()") self:Dyn_EmitInterruptCheck() self:Dyn_Emit("VM.EDI = V")
 
-	self:Dyn_Emit("V = VM:Pop()")  self:Dyn_EmitInterruptCheck()  self:Dyn_Emit("$L CS = V")
-	self:Dyn_Emit("V = VM:Pop()")  self:Dyn_EmitInterruptCheck()  -- Do not set SS right now
-	self:Dyn_Emit("V = VM:Pop()")  self:Dyn_EmitInterruptCheck()  self:Dyn_Emit("VM.DS = V")
-	self:Dyn_Emit("V = VM:Pop()")  self:Dyn_EmitInterruptCheck()  self:Dyn_Emit("VM.FS = V")
-	self:Dyn_Emit("V = VM:Pop()")  self:Dyn_EmitInterruptCheck()  self:Dyn_Emit("VM.GS = V")
-	self:Dyn_Emit("V = VM:Pop()")  self:Dyn_EmitInterruptCheck()  self:Dyn_Emit("VM.ES = V")
-	self:Dyn_Emit("V = VM:Pop()")  self:Dyn_EmitInterruptCheck()  self:Dyn_Emit("VM.KS = V")
-	self:Dyn_Emit("V = VM:Pop()")  self:Dyn_EmitInterruptCheck()  self:Dyn_Emit("VM.LS = V")
+	self:Dyn_Emit("V = VM:Pop()") self:Dyn_EmitInterruptCheck() self:Dyn_Emit("$L CS = V")
+	self:Dyn_Emit("V = VM:Pop()") self:Dyn_EmitInterruptCheck() -- Do not set SS right now
+	self:Dyn_Emit("V = VM:Pop()") self:Dyn_EmitInterruptCheck() self:Dyn_Emit("VM.DS = V")
+	self:Dyn_Emit("V = VM:Pop()") self:Dyn_EmitInterruptCheck() self:Dyn_Emit("VM.FS = V")
+	self:Dyn_Emit("V = VM:Pop()") self:Dyn_EmitInterruptCheck() self:Dyn_Emit("VM.GS = V")
+	self:Dyn_Emit("V = VM:Pop()") self:Dyn_EmitInterruptCheck() self:Dyn_Emit("VM.ES = V")
+	self:Dyn_Emit("V = VM:Pop()") self:Dyn_EmitInterruptCheck() self:Dyn_Emit("VM.KS = V")
+	self:Dyn_Emit("V = VM:Pop()") self:Dyn_EmitInterruptCheck() self:Dyn_Emit("VM.LS = V")
 
 	self:Dyn_Emit("VM:Jump(IP,CS)")
 	self:Dyn_EmitBreak()
 
 	self.PrecompileBreak = true
 end
-ZVM.OpcodeTable[111] = function(self)  --IDLE
+ZVM.OpcodeTable[111] = function(self) --IDLE
 	self:Dyn_Emit("VM.Idle = 1")
 end
-ZVM.OpcodeTable[112] = function(self)  --NOP
+ZVM.OpcodeTable[112] = function(self) --NOP
 end
-ZVM.OpcodeTable[113] = function(self)  --RLADD
+ZVM.OpcodeTable[113] = function(self) --RLADD
 	self:Dyn_Emit("EAX = VM.LADD")
 	self:Dyn_EmitRegisterValueChanged("EAX")
 end
-ZVM.OpcodeTable[114] = function(self)  --PUSHA
+ZVM.OpcodeTable[114] = function(self) --PUSHA
 	self:Dyn_EmitForceRegisterLocal("EAX")
 	self:Dyn_EmitForceRegisterLocal("EBX")
 	self:Dyn_EmitForceRegisterLocal("ECX")
@@ -955,16 +955,16 @@ ZVM.OpcodeTable[114] = function(self)  --PUSHA
 	self:Dyn_EmitForceRegisterGlobal("ESP")
 	self:Dyn_EmitForceRegisterLocal("EBP")
 
-	self:Dyn_Emit("VM:Push(EDI)")    self:Dyn_EmitInterruptCheck()
-	self:Dyn_Emit("VM:Push(ESI)")    self:Dyn_EmitInterruptCheck()
-	self:Dyn_Emit("VM:Push(EBP)")    self:Dyn_EmitInterruptCheck()
+	self:Dyn_Emit("VM:Push(EDI)") self:Dyn_EmitInterruptCheck()
+	self:Dyn_Emit("VM:Push(ESI)") self:Dyn_EmitInterruptCheck()
+	self:Dyn_Emit("VM:Push(EBP)") self:Dyn_EmitInterruptCheck()
 	self:Dyn_Emit("VM:Push(VM.ESP)") self:Dyn_EmitInterruptCheck()
-	self:Dyn_Emit("VM:Push(EDX)")    self:Dyn_EmitInterruptCheck()
-	self:Dyn_Emit("VM:Push(ECX)")    self:Dyn_EmitInterruptCheck()
-	self:Dyn_Emit("VM:Push(EBX)")    self:Dyn_EmitInterruptCheck()
-	self:Dyn_Emit("VM:Push(EAX)")    self:Dyn_EmitInterruptCheck()
+	self:Dyn_Emit("VM:Push(EDX)") self:Dyn_EmitInterruptCheck()
+	self:Dyn_Emit("VM:Push(ECX)") self:Dyn_EmitInterruptCheck()
+	self:Dyn_Emit("VM:Push(EBX)") self:Dyn_EmitInterruptCheck()
+	self:Dyn_Emit("VM:Push(EAX)") self:Dyn_EmitInterruptCheck()
 end
-ZVM.OpcodeTable[115] = function(self)  --POPA
+ZVM.OpcodeTable[115] = function(self) --POPA
 	self:Dyn_EmitForceRegisterGlobal("ESP")
 
 	self:Dyn_Emit("EAX = VM:Pop()") self:Dyn_EmitInterruptCheck()
@@ -984,11 +984,11 @@ ZVM.OpcodeTable[115] = function(self)  --POPA
 	self:Dyn_EmitRegisterValueChanged("EDI")
 	self:Dyn_EmitRegisterValueChanged("EBP")
 end
-ZVM.OpcodeTable[116] = function(self)  --STD2
+ZVM.OpcodeTable[116] = function(self) --STD2
 	self:Dyn_Emit("VM.HWDEBUG = 1")
 	self:Dyn_Emit("VM.DBGSTATE = 0")
 end
-ZVM.OpcodeTable[117] = function(self)  --LEAVE
+ZVM.OpcodeTable[117] = function(self) --LEAVE
 	self:Dyn_EmitForceRegisterGlobal("ESP")
 	self:Dyn_EmitForceRegisterGlobal("EBP")
 	self:Dyn_Emit("VM.ESP = VM.EBP-1")
@@ -997,14 +997,14 @@ ZVM.OpcodeTable[117] = function(self)  --LEAVE
 	self:Dyn_EmitInterruptCheck()
 	self:Dyn_EmitRegisterValueChanged("EBP")
 end
-ZVM.OpcodeTable[118] = function(self)  --STM
+ZVM.OpcodeTable[118] = function(self) --STM
 	self:Dyn_Emit("VM.MF = 1")
 end
-ZVM.OpcodeTable[119] = function(self)  --CLM
+ZVM.OpcodeTable[119] = function(self) --CLM
 	self:Dyn_Emit("VM.MF = 0")
 end
 --------------------------------------------------------------------------------
-ZVM.OpcodeTable[120] = function(self)  --CPUGET
+ZVM.OpcodeTable[120] = function(self) --CPUGET
 	self:Dyn_Emit("$L REG = $2")
 	self:Dyn_Emit("$L OP = 0")
 	self:Dyn_EmitState()
@@ -1027,7 +1027,7 @@ ZVM.OpcodeTable[120] = function(self)  --CPUGET
 		self:Dyn_Emit("end")
 	self:Dyn_EndUnprivilegedCode()
 end
-ZVM.OpcodeTable[121] = function(self)  --CPUSET
+ZVM.OpcodeTable[121] = function(self) --CPUSET
 	self:Dyn_Emit("$L REG = $1")
 	self:Dyn_Emit("if VM.InternalRegister[REG] and (not VM.ReadOnlyRegister[REG]) then")
 		self:Dyn_Emit("$L OP = $2")
@@ -1055,7 +1055,7 @@ ZVM.OpcodeTable[121] = function(self)  --CPUSET
 
 	-- FIXME: registers must be properly synced
 end
-ZVM.OpcodeTable[122] = function(self)  --SPP
+ZVM.OpcodeTable[122] = function(self) --SPP
 	self:Dyn_Emit("$L FirstAddr")
 	self:Dyn_Emit("$L LastAddr")
 	self:Dyn_Emit("if VM.BlockSize > 0 then")
@@ -1087,7 +1087,7 @@ ZVM.OpcodeTable[122] = function(self)  --SPP
 		self:Dyn_Emit("ADDR = ADDR + 128")
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[123] = function(self)  --CPP
+ZVM.OpcodeTable[123] = function(self) --CPP
 	self:Dyn_Emit("$L FirstAddr")
 	self:Dyn_Emit("$L LastAddr")
 	self:Dyn_Emit("if VM.BlockSize > 0 then")
@@ -1119,7 +1119,7 @@ ZVM.OpcodeTable[123] = function(self)  --CPP
 		self:Dyn_Emit("ADDR = ADDR + 128")
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[124] = function(self)  --SRL
+ZVM.OpcodeTable[124] = function(self) --SRL
 	self:Dyn_Emit("$L FirstAddr")
 	self:Dyn_Emit("$L LastAddr")
 	self:Dyn_Emit("if VM.BlockSize > 0 then")
@@ -1147,34 +1147,34 @@ ZVM.OpcodeTable[124] = function(self)  --SRL
 		self:Dyn_Emit("ADDR = ADDR + 128")
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[125] = function(self)  --GRL
+ZVM.OpcodeTable[125] = function(self) --GRL
 	self:Dyn_Emit("$L IDX = math.floor($2 / 128)")
 	self:Dyn_Emit("$L PAGE = VM:GetPageByIndex(IDX)")
 	self:Dyn_EmitInterruptCheck()
 	self:Dyn_EmitOperand("PAGE.RunLevel")
 end
-ZVM.OpcodeTable[126] = function(self)  --LEA
+ZVM.OpcodeTable[126] = function(self) --LEA
 	local emitText = self.OperandEffectiveAddress[self.EmitOperandRM[2]] or "0"
 	emitText = string.gsub(emitText, "$BYTE", self.EmitOperandByte[2] or "0")
 	emitText = string.format(string.gsub(emitText, "$SEG", "VM[%q]"), self.EmitOperandSegment[2] or "DS")
 	self:Dyn_EmitOperand(emitText)
 end
-ZVM.OpcodeTable[127] = function(self)  --BLOCK
+ZVM.OpcodeTable[127] = function(self) --BLOCK
 	self:Dyn_Emit("VM.BlockStart = $1")
 	self:Dyn_Emit("VM.BlockSize = $2")
 end
-ZVM.OpcodeTable[128] = function(self)  --CMPAND
+ZVM.OpcodeTable[128] = function(self) --CMPAND
 	self:Dyn_Emit("if VM.CMPR ~= 0 then")
 		self:Dyn_Emit("VM.CMPR = $1 - $2")
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[129] = function(self)  --CMPOR
+ZVM.OpcodeTable[129] = function(self) --CMPOR
 	self:Dyn_Emit("if VM.CMPR == 0 then")
 		self:Dyn_Emit("VM.CMPR = $1 - $2")
 	self:Dyn_Emit("end")
 end
 --------------------------------------------------------------------------------
-ZVM.OpcodeTable[130] = function(self)  --MSHIFT  FIXME: Inoperative
+ZVM.OpcodeTable[130] = function(self) --MSHIFT  FIXME: Inoperative
 	self:Dyn_EmitForceRegisterLocal("ESI")
 	self:Dyn_Emit("$L Count = math.Clamp($1,0,8192)")
 	self:Dyn_Emit("if Count ~= 0 then")
@@ -1209,7 +1209,7 @@ ZVM.OpcodeTable[130] = function(self)  --MSHIFT  FIXME: Inoperative
 		self:Dyn_Emit("ESI = ESI + Count")
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[131] = function(self)  --SMAP
+ZVM.OpcodeTable[131] = function(self) --SMAP
 	self:Dyn_Emit("$L FirstAddr")
 	self:Dyn_Emit("$L LastAddr")
 	self:Dyn_Emit("if VM.BlockSize > 0 then")
@@ -1242,7 +1242,7 @@ ZVM.OpcodeTable[131] = function(self)  --SMAP
 		self:Dyn_Emit("ADDR = ADDR + 128")
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[132] = function(self)  --GMAP
+ZVM.OpcodeTable[132] = function(self) --GMAP
 	self:Dyn_EmitOperand("OP")
 	self:Dyn_BeginUnprivilegedCode(0)
 		self:Dyn_Emit("if VM.PreqHandled == 1 then")
@@ -1263,17 +1263,17 @@ ZVM.OpcodeTable[132] = function(self)  --GMAP
 		self:Dyn_Emit("OP = (PAGE and PAGE.MappedIndex) or 0")
 	self:Dyn_EndUnprivilegedCode()
 end
-ZVM.OpcodeTable[133] = function(self)  --RSTACK
+ZVM.OpcodeTable[133] = function(self) --RSTACK
 	self:Dyn_EmitForceRegisterGlobal("ESP")
 	self:Dyn_EmitOperand("VM:ReadFromStack($2)")
 	self:Dyn_EmitInterruptCheck()
 end
-ZVM.OpcodeTable[134] = function(self)  --SSTACK
+ZVM.OpcodeTable[134] = function(self) --SSTACK
 	self:Dyn_EmitForceRegisterGlobal("ESP")
 	self:Dyn_Emit("VM:WriteToStack($1,$2)")
 	self:Dyn_EmitInterruptCheck()
 end
-ZVM.OpcodeTable[135] = function(self)  --ENTER
+ZVM.OpcodeTable[135] = function(self) --ENTER
 	self:Dyn_EmitForceRegisterGlobal("ESP")
 	self:Dyn_EmitForceRegisterLocal("EBP")
 
@@ -1282,15 +1282,15 @@ ZVM.OpcodeTable[135] = function(self)  --ENTER
 	self:Dyn_Emit("EBP = VM.ESP+1")
 	self:Dyn_Emit("VM.ESP = VM.ESP-$1")
 end
-ZVM.OpcodeTable[136] = function(self)  --IRETP
+ZVM.OpcodeTable[136] = function(self) --IRETP
 	self:Dyn_Emit("VM.PTBL = $1")
 	self.OpcodeTable[41](self) -- as IRET
 end
-ZVM.OpcodeTable[137] = function(self)  --EXTRETP
+ZVM.OpcodeTable[137] = function(self) --EXTRETP
 	self:Dyn_Emit("VM.PTBL = $1")
 	self.OpcodeTable[110](self) -- as EXTRET
 end
-ZVM.OpcodeTable[139] = function(self)  --CLD
+ZVM.OpcodeTable[139] = function(self) --CLD
 		-- TODO: Remove microcode debugging, it's not possible to access normally.
 	if self.MicrocodeDebug then
 		self:Dyn_Emit("VM.Debug = false")
@@ -1361,7 +1361,7 @@ ZVM.OpcodeTable[153] = function(self) -- QUOTIMER
 end
 
 --------------------------------------------------------------------------------
-ZVM.OpcodeTable[250] = function(self)  --VADD
+ZVM.OpcodeTable[250] = function(self) --VADD
 	local seg1code = self.EmitOperandSegment[1] and "0" or "VM.DS"
 	local seg2code = self.EmitOperandSegment[2] and "0" or "VM.DS"
 	self:Dyn_Emit("if VM.VMODE == 2 then")
@@ -1380,7 +1380,7 @@ ZVM.OpcodeTable[250] = function(self)  --VADD
 		self:Dyn_EmitInterruptCheck()
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[251] = function(self)  --VSUB
+ZVM.OpcodeTable[251] = function(self) --VSUB
 	local seg1code = self.EmitOperandSegment[1] and "0" or "VM.DS"
 	local seg2code = self.EmitOperandSegment[2] and "0" or "VM.DS"
 	self:Dyn_Emit("if VM.VMODE == 2 then")
@@ -1399,7 +1399,7 @@ ZVM.OpcodeTable[251] = function(self)  --VSUB
 		self:Dyn_EmitInterruptCheck()
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[252] = function(self)  --VMUL
+ZVM.OpcodeTable[252] = function(self) --VMUL
 	local seg1code = self.EmitOperandSegment[1] and "0" or "VM.DS"
 	self:Dyn_Emit("if VM.VMODE == 2 then")
 		self:Dyn_Emit("$L V1 = VM:ReadVector2f($1 + %s)", seg1code)
@@ -1417,7 +1417,7 @@ ZVM.OpcodeTable[252] = function(self)  --VMUL
 		self:Dyn_EmitInterruptCheck()
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[253] = function(self)  --VDOT
+ZVM.OpcodeTable[253] = function(self) --VDOT
 	local seg1code = self.EmitOperandSegment[1] and "0" or "VM.DS"
 	local seg2code = self.EmitOperandSegment[2] and "0" or "VM.DS"
 	self:Dyn_Emit("if VM.VMODE == 2 then")
@@ -1436,7 +1436,7 @@ ZVM.OpcodeTable[253] = function(self)  --VDOT
 		self:Dyn_EmitInterruptCheck()
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[254] = function(self)  --VCROSS
+ZVM.OpcodeTable[254] = function(self) --VCROSS
 	local seg1code = self.EmitOperandSegment[1] and "0" or "VM.DS"
 	local seg2code = self.EmitOperandSegment[2] and "0" or "VM.DS"
 	self:Dyn_Emit("if VM.VMODE == 2 then")
@@ -1455,7 +1455,7 @@ ZVM.OpcodeTable[254] = function(self)  --VCROSS
 		self:Dyn_EmitInterruptCheck()
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[255] = function(self)  --VMOV
+ZVM.OpcodeTable[255] = function(self) --VMOV
 	local seg1code = self.EmitOperandSegment[1] and "0" or "VM.DS"
 	local seg2code = self.EmitOperandSegment[2] and "0" or "VM.DS"
 	self:Dyn_Emit("if VM.VMODE == 2 then")
@@ -1470,7 +1470,7 @@ ZVM.OpcodeTable[255] = function(self)  --VMOV
 		self:Dyn_EmitInterruptCheck()
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[256] = function(self)  --VNORM
+ZVM.OpcodeTable[256] = function(self) --VNORM
 	local seg1code = self.EmitOperandSegment[1] and "0" or "VM.DS"
 	local seg2code = self.EmitOperandSegment[2] and "0" or "VM.DS"
 	self:Dyn_Emit("if VM.VMODE == 2 then")
@@ -1489,7 +1489,7 @@ ZVM.OpcodeTable[256] = function(self)  --VNORM
 		self:Dyn_EmitInterruptCheck()
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[257] = function(self)  --VCOLORNORM
+ZVM.OpcodeTable[257] = function(self) --VCOLORNORM
 	local seg1code = self.EmitOperandSegment[1] and "0" or "VM.DS"
 	local seg2code = self.EmitOperandSegment[2] and "0" or "VM.DS"
 	self:Dyn_Emit("$L V = VM:ReadVector4f($2 + %s)", seg2code)
@@ -1501,7 +1501,7 @@ ZVM.OpcodeTable[257] = function(self)  --VCOLORNORM
 	self:Dyn_Emit("VM:WriteVector4f($1 + %s,V)", seg1code)
 	self:Dyn_EmitInterruptCheck()
 end
-ZVM.OpcodeTable[259] = function(self)  --LOOPXY
+ZVM.OpcodeTable[259] = function(self) --LOOPXY
 	self:Dyn_EmitForceRegisterLocal("ECX")
 	self:Dyn_EmitForceRegisterLocal("EDX")
 	self:Dyn_Emit("EDX = EDX - 1")
@@ -1519,7 +1519,7 @@ ZVM.OpcodeTable[259] = function(self)  --LOOPXY
 	self:Dyn_Emit("end")
 end
 --------------------------------------------------------------------------------
-ZVM.OpcodeTable[260] = function(self)  --MADD
+ZVM.OpcodeTable[260] = function(self) --MADD
 	local seg1code = self.EmitOperandSegment[1] and "0" or "VM.DS"
 	local seg2code = self.EmitOperandSegment[2] and "0" or "VM.DS"
 	self:Dyn_Emit("$L M1 = VM:ReadMatrix($1 + %s)", seg1code)
@@ -1532,7 +1532,7 @@ ZVM.OpcodeTable[260] = function(self)  --MADD
 	self:Dyn_Emit("VM:WriteMatrix($1 + %s,RM)", seg1code)
 	self:Dyn_EmitInterruptCheck()
 end
-ZVM.OpcodeTable[261] = function(self)   --MSUB
+ZVM.OpcodeTable[261] = function(self) --MSUB
 	local seg1code = self.EmitOperandSegment[1] and "0" or "VM.DS"
 	local seg2code = self.EmitOperandSegment[2] and "0" or "VM.DS"
 	self:Dyn_Emit("$L M1 = VM:ReadMatrix($1 + %s)", seg1code)
@@ -1545,7 +1545,7 @@ ZVM.OpcodeTable[261] = function(self)   --MSUB
 	self:Dyn_Emit("VM:WriteMatrix($1 + %s,RM)", seg1code)
 	self:Dyn_EmitInterruptCheck()
 end
-ZVM.OpcodeTable[262] = function(self)   --MMUL
+ZVM.OpcodeTable[262] = function(self) --MMUL
 	local seg1code = self.EmitOperandSegment[1] and "0" or "VM.DS"
 	local seg2code = self.EmitOperandSegment[2] and "0" or "VM.DS"
 	self:Dyn_Emit("$L M1 = VM:ReadMatrix($1 + %s)", seg1code)
@@ -1565,7 +1565,7 @@ ZVM.OpcodeTable[262] = function(self)   --MMUL
 	self:Dyn_Emit("VM:WriteMatrix($1 + %s,RM)", seg1code)
 	self:Dyn_EmitInterruptCheck()
 end
-ZVM.OpcodeTable[263] = function(self)   --MROTATE
+ZVM.OpcodeTable[263] = function(self) --MROTATE
 	local seg1code = self.EmitOperandSegment[1] and "0" or "VM.DS"
 	local seg2code = self.EmitOperandSegment[2] and "0" or "VM.DS"
 	self:Dyn_Emit("$L VEC = VM:ReadVector4f($2 + %s)", seg2code)
@@ -1607,7 +1607,7 @@ ZVM.OpcodeTable[263] = function(self)   --MROTATE
 	self:Dyn_Emit("VM:WriteMatrix($1 + %s,RM)", seg1code)
 	self:Dyn_EmitInterruptCheck()
 end
-ZVM.OpcodeTable[264] = function(self)   --MSCALE
+ZVM.OpcodeTable[264] = function(self) --MSCALE
 	local seg1code = self.EmitOperandSegment[1] and "0" or "VM.DS"
 	local seg2code = self.EmitOperandSegment[2] and "0" or "VM.DS"
 	self:Dyn_Emit("$L VEC = VM:ReadVector3f($2 + %s)", seg2code)
@@ -1637,7 +1637,7 @@ ZVM.OpcodeTable[264] = function(self)   --MSCALE
 	self:Dyn_Emit("VM:WriteMatrix($1 + %s,RM)", seg1code)
 	self:Dyn_EmitInterruptCheck()
 end
-ZVM.OpcodeTable[265] = function(self)   --MPERSPECTIVE
+ZVM.OpcodeTable[265] = function(self) --MPERSPECTIVE
 	local seg1code = self.EmitOperandSegment[1] and "0" or "VM.DS"
 	local seg2code = self.EmitOperandSegment[2] and "0" or "VM.DS"
 	self:Dyn_Emit("$L VEC = VM:ReadVector4f($2 + %s)", seg2code)
@@ -1672,7 +1672,7 @@ ZVM.OpcodeTable[265] = function(self)   --MPERSPECTIVE
 	self:Dyn_Emit("VM:WriteMatrix($1 + %s,RM)", seg1code)
 	self:Dyn_EmitInterruptCheck()
 end
-ZVM.OpcodeTable[266] = function(self)   --MTRANSLATE
+ZVM.OpcodeTable[266] = function(self) --MTRANSLATE
 	local seg1code = self.EmitOperandSegment[1] and "0" or "VM.DS"
 	local seg2code = self.EmitOperandSegment[2] and "0" or "VM.DS"
 	self:Dyn_Emit("$L VEC = VM:ReadVector3f($2 + %s)", seg2code)
@@ -1702,7 +1702,7 @@ ZVM.OpcodeTable[266] = function(self)   --MTRANSLATE
 	self:Dyn_Emit("VM:WriteMatrix($1 + %s,RM)", seg1code)
 	self:Dyn_EmitInterruptCheck()
 end
-ZVM.OpcodeTable[267] = function(self)   --MLOOKAT
+ZVM.OpcodeTable[267] = function(self) --MLOOKAT
 	local seg1code = self.EmitOperandSegment[1] and "0" or "VM.DS"
 	local seg2code = self.EmitOperandSegment[2] and "0" or "VM.DS"
 	self:Dyn_Emit("$L EYE = VM:ReadVector3f($2 + %s+0)", seg2code)
@@ -1761,7 +1761,7 @@ ZVM.OpcodeTable[267] = function(self)   --MLOOKAT
 	self:Dyn_Emit("VM:WriteMatrix($1 + %s,RM)", seg1code)
 	self:Dyn_EmitInterruptCheck()
 end
-ZVM.OpcodeTable[268] = function(self)   --MMOV
+ZVM.OpcodeTable[268] = function(self) --MMOV
 	local seg1code = self.EmitOperandSegment[1] and "0" or "VM.DS"
 	local seg2code = self.EmitOperandSegment[2] and "0" or "VM.DS"
 	self:Dyn_Emit("$L M = VM:ReadMatrix($2 + %s)", seg2code)
@@ -1769,7 +1769,7 @@ ZVM.OpcodeTable[268] = function(self)   --MMOV
 	self:Dyn_Emit("VM:WriteMatrix($1 + %s,M)", seg1code)
 	self:Dyn_EmitInterruptCheck()
 end
-ZVM.OpcodeTable[269] = function(self)   --VLEN
+ZVM.OpcodeTable[269] = function(self) --VLEN
 	local seg1code = self.EmitOperandSegment[1] and "0" or "VM.DS"
 	local seg2code = self.EmitOperandSegment[2] and "0" or "VM.DS"
 	self:Dyn_Emit("if VM.VMODE == 2 then")
@@ -1783,7 +1783,7 @@ ZVM.OpcodeTable[269] = function(self)   --VLEN
 	self:Dyn_Emit("end")
 end
 --------------------------------------------------------------------------------
-ZVM.OpcodeTable[270] = function(self)   --MIDENT
+ZVM.OpcodeTable[270] = function(self) --MIDENT
 	local seg1code
 	if not self.EmitOperandSegment[1] then
 		seg1code = "VM.DS"
@@ -1796,11 +1796,11 @@ ZVM.OpcodeTable[270] = function(self)   --MIDENT
 	self:Dyn_Emit("VM:WriteMatrix($1 + %s,M)", seg1code)
 	self:Dyn_EmitInterruptCheck()
 end
-ZVM.OpcodeTable[273] = function(self)   --VMODE
+ZVM.OpcodeTable[273] = function(self) --VMODE
 	self:Dyn_Emit("VM.VMODE = $1")
 end
 --------------------------------------------------------------------------------
-ZVM.OpcodeTable[295] = function(self)  --VDIV
+ZVM.OpcodeTable[295] = function(self) --VDIV
 	local seg1code = self.EmitOperandSegment[1] and "0" or "VM.DS"
 	self:Dyn_Emit("$L SCALAR = $2")
 	self:Dyn_Emit("if VM.VMODE == 2 then")
@@ -1820,7 +1820,7 @@ ZVM.OpcodeTable[295] = function(self)  --VDIV
 		self:Dyn_EmitInterruptCheck()
 	self:Dyn_Emit("end")
 end
-ZVM.OpcodeTable[296] = function(self)  --VTRANSFORM
+ZVM.OpcodeTable[296] = function(self) --VTRANSFORM
 	local seg1code = self.EmitOperandSegment[1] and "0" or "VM.DS"
 	local seg2code = self.EmitOperandSegment[2] and "0" or "VM.DS"
 	self:Dyn_Emit("local address_1 = $1 + $s", seg1code)

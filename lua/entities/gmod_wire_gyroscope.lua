@@ -35,7 +35,7 @@ if CLIENT then
 		self:SetOverlayText(string.format("Angles = %.3f, %.3f, %.3f", p, y, r))
 	end
 
-	return  -- No more client
+	return -- No more client
 end
 
 -- Server

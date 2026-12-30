@@ -98,7 +98,7 @@ local function qlog(q)
 	if abs(m) > 0 then
 		return { log(l), a * u[2] / m, a * u[3] / m, a * u[4] / m }
 	else
-		return { log(l), 0, 0, 0 }  --when m is 0, u[2], u[3] and u[4] are 0 too
+		return { log(l), 0, 0, 0 } --when m is 0, u[2], u[3] and u[4] are 0 too
 	end
 end
 
@@ -633,8 +633,8 @@ e2function number rotationAngle(quaternion q)
 	local l2 = q[1] * q[1] + q[2] * q[2] + q[3] * q[3] + q[4] * q[4]
 	if l2 == 0 then return 0 end
 	local l = sqrt(l2)
-	local ang = 2 * acos(math.Clamp(q[1] / l, -1, 1)) * rad2deg  -- this returns angle from 0 to 360
-	if ang > 180 then ang = ang - 360 end  -- make it -180 - 180
+	local ang = 2 * acos(math.Clamp(q[1] / l, -1, 1)) * rad2deg -- this returns angle from 0 to 360
+	if ang > 180 then ang = ang - 360 end -- make it -180 - 180
 	return ang
 end
 

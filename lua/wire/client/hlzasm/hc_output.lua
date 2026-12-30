@@ -35,10 +35,10 @@ function HCOMP:Resolve(block)
 			if #block.Operands > 0 then self.WritePointer = self.WritePointer + 1 end
 			-- Write all segment prefixes and constant operands
 			for i = 1, #block.Operands do
-				if block.Operands[i].Segment       then self.WritePointer = self.WritePointer + 1 end
-				if block.Operands[i].Constant      then self.WritePointer = self.WritePointer + 1 end
+				if block.Operands[i].Segment then self.WritePointer = self.WritePointer + 1 end
+				if block.Operands[i].Constant then self.WritePointer = self.WritePointer + 1 end
 				if block.Operands[i].MemoryPointer then self.WritePointer = self.WritePointer + 1 end
-				if block.Operands[i].Memory        then self.WritePointer = self.WritePointer + 1 end
+				if block.Operands[i].Memory then self.WritePointer = self.WritePointer + 1 end
 			end
 		else -- Fixed-size instructions
 			self.WritePointer = self.WritePointer + 6

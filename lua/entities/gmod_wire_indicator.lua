@@ -34,7 +34,7 @@ if CLIENT then
 	local function drawColorSlider(x, y, w, h, self)
 		if self.a == self.b then -- no infinite loops!
 			draw.DrawText("Can't draw color bar because A == B",
-							"GModWorldtip", x + w / 2, y + h / 2, color_white, TEXT_ALIGN_CENTER)
+				"GModWorldtip", x + w / 2, y + h / 2, color_white, TEXT_ALIGN_CENTER)
 
 			return
 		end

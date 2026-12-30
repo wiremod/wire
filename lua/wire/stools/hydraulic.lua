@@ -32,10 +32,10 @@ end
 
 function TOOL:GetConVars()
 	return self:GetClientInfo("material") or "cable/rope",
-			self:GetClientNumber("width", 3),
-			self:GetClientNumber("speed", 16),
-			self:GetClientNumber("fixed", 0),
-			self:GetClientNumber("stretchonly", 0) ~= 0
+		self:GetClientNumber("width", 3),
+		self:GetClientNumber("speed", 16),
+		self:GetClientNumber("fixed", 0),
+		self:GetClientNumber("stretchonly", 0) ~= 0
 end
 
 function TOOL:LeftClick_Update(trace)
@@ -54,10 +54,10 @@ function TOOL:LeftClick_Update(trace)
 
 		-- Make new constraint, at the old constraint's position, but with the new convar settings
 		local const, rope = MakeWireHydraulic(self:GetOwner(),
-								tbl.Ent1, tbl.Ent2,
-								tbl.Bone1, tbl.Bone2,
-								tbl.LPos1, tbl.LPos2,
-								width, material, speed, fixed, stretchonly)
+			tbl.Ent1, tbl.Ent2,
+			tbl.Bone1, tbl.Bone2,
+			tbl.LPos1, tbl.LPos2,
+			width, material, speed, fixed, stretchonly)
 
 		-- Set the new references
 		const.MyCrtl = trace.Entity:EntIndex()

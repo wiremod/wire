@@ -22,9 +22,9 @@ local function fire(fireMaterial, heatwaveMaterial)
 		render.SetMaterial(fireMaterial)
 
 		render.StartBeam(3)
-			render.AddBeam(vOffset, 8, scroll, Color(0, 0, 255, 128))
-			render.AddBeam(vOffset + vNormal * 60, 32, scroll + 1, Color(255, 255, 255, 128))
-			render.AddBeam(vOffset + vNormal * 148, 32, scroll + 3, Color(255, 255, 255, 0))
+		render.AddBeam(vOffset, 8, scroll, Color(0, 0, 255, 128))
+		render.AddBeam(vOffset + vNormal * 60, 32, scroll + 1, Color(255, 255, 255, 128))
+		render.AddBeam(vOffset + vNormal * 148, 32, scroll + 3, Color(255, 255, 255, 0))
 		render.EndBeam()
 
 		scroll = scroll * 0.5
@@ -32,18 +32,18 @@ local function fire(fireMaterial, heatwaveMaterial)
 		render.UpdateRefractTexture()
 		render.SetMaterial(heatwaveMaterial)
 		render.StartBeam(3)
-			render.AddBeam(vOffset, 8, scroll, Color(0, 0, 255, 128))
-			render.AddBeam(vOffset + vNormal * 32, 32, scroll + 2, Color(255, 255, 255, 255))
-			render.AddBeam(vOffset + vNormal * 128, 48, scroll + 5, Color(0, 0, 0, 0))
+		render.AddBeam(vOffset, 8, scroll, Color(0, 0, 255, 128))
+		render.AddBeam(vOffset + vNormal * 32, 32, scroll + 2, Color(255, 255, 255, 255))
+		render.AddBeam(vOffset + vNormal * 128, 48, scroll + 5, Color(0, 0, 0, 0))
 		render.EndBeam()
 
 
 		scroll = scroll * 1.3
 		render.SetMaterial(fireMaterial)
 		render.StartBeam(3)
-			render.AddBeam(vOffset, 8, scroll, Color(0, 0, 255, 128))
-			render.AddBeam(vOffset + vNormal * 60, 16, scroll + 1, Color(255, 255, 255, 128))
-			render.AddBeam(vOffset + vNormal * 148, 16, scroll + 3, Color(255, 255, 255, 0))
+		render.AddBeam(vOffset, 8, scroll, Color(0, 0, 255, 128))
+		render.AddBeam(vOffset + vNormal * 60, 16, scroll + 1, Color(255, 255, 255, 128))
+		render.AddBeam(vOffset + vNormal * 148, 16, scroll + 3, Color(255, 255, 255, 0))
 		render.EndBeam()
 
 	end
@@ -62,9 +62,9 @@ WireLib.ThrusterEffectDraw.color = function(self)
 	render.SetMaterial(matColor)
 
 	render.StartBeam(3)
-		render.AddBeam(vOffset, 8, scroll, Color(255, 0, 0, 128))
-		render.AddBeam(vOffset + vNormal * 60, 32, scroll + 1, Color(255, 255, 255, 128))
-		render.AddBeam(vOffset + vNormal * 148, 32, scroll + 3, Color(255, 255, 255, 0))
+	render.AddBeam(vOffset, 8, scroll, Color(255, 0, 0, 128))
+	render.AddBeam(vOffset + vNormal * 60, 32, scroll + 1, Color(255, 255, 255, 128))
+	render.AddBeam(vOffset + vNormal * 148, 32, scroll + 3, Color(255, 255, 255, 0))
 	render.EndBeam()
 
 	scroll = scroll * 0.5
@@ -72,18 +72,18 @@ WireLib.ThrusterEffectDraw.color = function(self)
 	render.UpdateRefractTexture()
 	render.SetMaterial(matColor)
 	render.StartBeam(3)
-		render.AddBeam(vOffset, 8, scroll, Color(0, 255, 0, 128))
-		render.AddBeam(vOffset + vNormal * 32, 32, scroll + 2, Color(255, 255, 255, 255))
-		render.AddBeam(vOffset + vNormal * 128, 48, scroll + 5, Color(0, 0, 0, 0))
+	render.AddBeam(vOffset, 8, scroll, Color(0, 255, 0, 128))
+	render.AddBeam(vOffset + vNormal * 32, 32, scroll + 2, Color(255, 255, 255, 255))
+	render.AddBeam(vOffset + vNormal * 128, 48, scroll + 5, Color(0, 0, 0, 0))
 	render.EndBeam()
 
 
 	scroll = scroll * 1.3
 	render.SetMaterial(matColor)
 	render.StartBeam(3)
-		render.AddBeam(vOffset, 8, scroll, Color(0, 0, 255, 128))
-		render.AddBeam(vOffset + vNormal * 60, 16, scroll + 1, Color(255, 255, 255, 128))
-		render.AddBeam(vOffset + vNormal * 148, 16, scroll + 3, Color(255, 255, 255, 0))
+	render.AddBeam(vOffset, 8, scroll, Color(0, 0, 255, 128))
+	render.AddBeam(vOffset + vNormal * 60, 16, scroll + 1, Color(255, 255, 255, 128))
+	render.AddBeam(vOffset + vNormal * 148, 16, scroll + 3, Color(255, 255, 255, 0))
 	render.EndBeam()
 
 end
@@ -98,9 +98,9 @@ WireLib.ThrusterEffectDraw.color_random = function(self)
 	render.SetMaterial(matColor)
 
 	render.StartBeam(3)
-		render.AddBeam(vOffset, 8, scroll, Color(255, 0, 0, 128))
-		render.AddBeam(vOffset + vNormal * 60, 32, scroll + 1, Color(math.random(0, 255), math.random(0, 255), math.random(0, 255), 128))
-		render.AddBeam(vOffset + vNormal * 148, 32, scroll + 3, Color(math.random(0, 255), math.random(0, 255), math.random(0, 255), 0))
+	render.AddBeam(vOffset, 8, scroll, Color(255, 0, 0, 128))
+	render.AddBeam(vOffset + vNormal * 60, 32, scroll + 1, Color(math.random(0, 255), math.random(0, 255), math.random(0, 255), 128))
+	render.AddBeam(vOffset + vNormal * 148, 32, scroll + 3, Color(math.random(0, 255), math.random(0, 255), math.random(0, 255), 0))
 	render.EndBeam()
 
 	scroll = scroll * 0.5
@@ -108,18 +108,18 @@ WireLib.ThrusterEffectDraw.color_random = function(self)
 	render.UpdateRefractTexture()
 	render.SetMaterial(matColor)
 	render.StartBeam(3)
-		render.AddBeam(vOffset, 8, scroll, Color(0, 255, 0, 128))
-		render.AddBeam(vOffset + vNormal * 32, 32, scroll + 2, Color(math.random(0, 255), math.random(0, 255), math.random(0, 255), 255))
-		render.AddBeam(vOffset + vNormal * 128, 48, scroll + 5, Color(0, 0, 0, 0))
+	render.AddBeam(vOffset, 8, scroll, Color(0, 255, 0, 128))
+	render.AddBeam(vOffset + vNormal * 32, 32, scroll + 2, Color(math.random(0, 255), math.random(0, 255), math.random(0, 255), 255))
+	render.AddBeam(vOffset + vNormal * 128, 48, scroll + 5, Color(0, 0, 0, 0))
 	render.EndBeam()
 
 
 	scroll = scroll * 1.3
 	render.SetMaterial(matColor)
 	render.StartBeam(3)
-		render.AddBeam(vOffset, 8, scroll, Color(0, 0, 255, 128))
-		render.AddBeam(vOffset + vNormal * 60, 16, scroll + 1, Color(math.random(0, 255), math.random(0, 255), math.random(0, 255), 128))
-		render.AddBeam(vOffset + vNormal * 148, 16, scroll + 3, Color(math.random(0, 255), math.random(0, 255), math.random(0, 255), 0))
+	render.AddBeam(vOffset, 8, scroll, Color(0, 0, 255, 128))
+	render.AddBeam(vOffset + vNormal * 60, 16, scroll + 1, Color(math.random(0, 255), math.random(0, 255), math.random(0, 255), 128))
+	render.AddBeam(vOffset + vNormal * 148, 16, scroll + 3, Color(math.random(0, 255), math.random(0, 255), math.random(0, 255), 0))
 	render.EndBeam()
 
 end
@@ -136,9 +136,9 @@ WireLib.ThrusterEffectDraw.color_diy = function(self)
 
 
 	render.StartBeam(3)
-		render.AddBeam(vOffset, 8, scroll, Color(255, 0, 0, 128))
-		render.AddBeam(vOffset + vNormal * 60, 32, scroll + 1, Color(c.r, c.g, c.g, 128))
-		render.AddBeam(vOffset + vNormal * 148, 32, scroll + 3, Color(c.r, c.g, c.b, 0))
+	render.AddBeam(vOffset, 8, scroll, Color(255, 0, 0, 128))
+	render.AddBeam(vOffset + vNormal * 60, 32, scroll + 1, Color(c.r, c.g, c.g, 128))
+	render.AddBeam(vOffset + vNormal * 148, 32, scroll + 3, Color(c.r, c.g, c.b, 0))
 	render.EndBeam()
 
 	scroll = scroll * 0.5
@@ -146,18 +146,18 @@ WireLib.ThrusterEffectDraw.color_diy = function(self)
 	render.UpdateRefractTexture()
 	render.SetMaterial(matColor)
 	render.StartBeam(3)
-		render.AddBeam(vOffset, 8, scroll, Color(0, 255, 0, 128))
-		render.AddBeam(vOffset + vNormal * 32, 32, scroll + 2, Color(c.r, c.g, c.g, 255))
-		render.AddBeam(vOffset + vNormal * 128, 48, scroll + 5, Color(0, 0, 0, 0))
+	render.AddBeam(vOffset, 8, scroll, Color(0, 255, 0, 128))
+	render.AddBeam(vOffset + vNormal * 32, 32, scroll + 2, Color(c.r, c.g, c.g, 255))
+	render.AddBeam(vOffset + vNormal * 128, 48, scroll + 5, Color(0, 0, 0, 0))
 	render.EndBeam()
 
 
 	scroll = scroll * 1.3
 	render.SetMaterial(matColor)
 	render.StartBeam(3)
-		render.AddBeam(vOffset, 8, scroll, Color(0, 0, 255, 128))
-		render.AddBeam(vOffset + vNormal * 60, 16, scroll + 1, Color(c.r, c.g, c.g, 128))
-		render.AddBeam(vOffset + vNormal * 148, 16, scroll + 3, Color(255, 255, 255, 0))
+	render.AddBeam(vOffset, 8, scroll, Color(0, 0, 255, 128))
+	render.AddBeam(vOffset + vNormal * 60, 16, scroll + 1, Color(c.r, c.g, c.g, 128))
+	render.AddBeam(vOffset + vNormal * 148, 16, scroll + 3, Color(255, 255, 255, 0))
 	render.EndBeam()
 
 end
@@ -174,25 +174,25 @@ WireLib.ThrusterEffectDraw.plasma = function(self)
 	scroll = scroll * 0.9
 
 	render.StartBeam(3)
-		render.AddBeam(vOffset, 16, scroll, Color(0, 255, 255, 255))
-		render.AddBeam(vOffset + vNormal * 8, 16, scroll + 0.01, Color(255, 255, 255, 255))
-		render.AddBeam(vOffset + vNormal * 64, 16, scroll + 0.02, Color(0, 255, 255, 0))
+	render.AddBeam(vOffset, 16, scroll, Color(0, 255, 255, 255))
+	render.AddBeam(vOffset + vNormal * 8, 16, scroll + 0.01, Color(255, 255, 255, 255))
+	render.AddBeam(vOffset + vNormal * 64, 16, scroll + 0.02, Color(0, 255, 255, 0))
 	render.EndBeam()
 
 	scroll = scroll * 0.9
 
 	render.StartBeam(3)
-		render.AddBeam(vOffset, 16, scroll, Color(0, 255, 255, 255))
-		render.AddBeam(vOffset + vNormal * 8, 16, scroll + 0.01, Color(255, 255, 255, 255))
-		render.AddBeam(vOffset + vNormal * 64, 16, scroll + 0.02, Color(0, 255, 255, 0))
+	render.AddBeam(vOffset, 16, scroll, Color(0, 255, 255, 255))
+	render.AddBeam(vOffset + vNormal * 8, 16, scroll + 0.01, Color(255, 255, 255, 255))
+	render.AddBeam(vOffset + vNormal * 64, 16, scroll + 0.02, Color(0, 255, 255, 0))
 	render.EndBeam()
 
 	scroll = scroll * 0.9
 
 	render.StartBeam(3)
-		render.AddBeam(vOffset, 16, scroll, Color(0, 255, 255, 255))
-		render.AddBeam(vOffset + vNormal * 8, 16, scroll + 0.01, Color(255, 255, 255, 255))
-		render.AddBeam(vOffset + vNormal * 64, 16, scroll + 0.02, Color(0, 255, 255, 0))
+	render.AddBeam(vOffset, 16, scroll, Color(0, 255, 255, 255))
+	render.AddBeam(vOffset + vNormal * 8, 16, scroll + 0.01, Color(255, 255, 255, 255))
+	render.AddBeam(vOffset + vNormal * 64, 16, scroll + 0.02, Color(0, 255, 255, 0))
 	render.EndBeam()
 
 end
@@ -210,9 +210,9 @@ WireLib.ThrusterEffectDraw.fire_smoke = function(self)
 	render.SetMaterial(matFire)
 
 	render.StartBeam(3)
-		render.AddBeam(vOffset, Magnitude / 6, scroll, Color(0, 0, 255, 128))
-		render.AddBeam(vOffset + vNormal * Magnitude, Magnitude / 2, scroll + 1, Color(255, 255, 255, 128))
-		render.AddBeam(vOffset + vNormal * Magnitude * 2, Magnitude / 2, scroll + 3, Color(255, 255, 255, 0))
+	render.AddBeam(vOffset, Magnitude / 6, scroll, Color(0, 0, 255, 128))
+	render.AddBeam(vOffset + vNormal * Magnitude, Magnitude / 2, scroll + 1, Color(255, 255, 255, 128))
+	render.AddBeam(vOffset + vNormal * Magnitude * 2, Magnitude / 2, scroll + 3, Color(255, 255, 255, 0))
 	render.EndBeam()
 
 	scroll = scroll * 0.5
@@ -220,21 +220,21 @@ WireLib.ThrusterEffectDraw.fire_smoke = function(self)
 	render.UpdateRefractTexture()
 	render.SetMaterial(matHeatWave)
 	render.StartBeam(3)
-		render.AddBeam(vOffset, 8, scroll, Color(0, 0, 255, 128))
-		render.AddBeam(vOffset + vNormal * Magnitude, 32, scroll + 2, Color(255, 255, 255, 255))
-		render.AddBeam(vOffset + vNormal * Magnitude * 2, 48, scroll + 5, Color(0, 0, 0, 0))
+	render.AddBeam(vOffset, 8, scroll, Color(0, 0, 255, 128))
+	render.AddBeam(vOffset + vNormal * Magnitude, 32, scroll + 2, Color(255, 255, 255, 255))
+	render.AddBeam(vOffset + vNormal * Magnitude * 2, 48, scroll + 5, Color(0, 0, 0, 0))
 	render.EndBeam()
 
 
 	scroll = scroll * 1.3
 	render.SetMaterial(matFire)
 	render.StartBeam(3)
-		render.AddBeam(vOffset, 8, scroll, Color(0, 0, 255, 128))
-		render.AddBeam(vOffset + vNormal * Magnitude, 16, scroll + 1, Color(255, 255, 255, 128))
-		render.AddBeam(vOffset + vNormal * Magnitude * 2, 16, scroll + 3, Color(255, 255, 255, 0))
+	render.AddBeam(vOffset, 8, scroll, Color(0, 0, 255, 128))
+	render.AddBeam(vOffset + vNormal * Magnitude, 16, scroll + 1, Color(255, 255, 255, 128))
+	render.AddBeam(vOffset + vNormal * Magnitude * 2, 16, scroll + 3, Color(255, 255, 255, 0))
 	render.EndBeam()
 
-		self.SmokeTimer = self.SmokeTimer or 0
+	self.SmokeTimer = self.SmokeTimer or 0
 	if (self.SmokeTimer > CurTime()) then return end
 
 	self.SmokeTimer = CurTime() + 0.015
@@ -243,16 +243,16 @@ WireLib.ThrusterEffectDraw.fire_smoke = function(self)
 	orth1 = (orth1 - vNormal * vNormal:Dot(orth1)):GetNormalized()
 	local orth2 = vNormal:Cross(orth1)
 
-		local particle = emitter:Add("particles/smokey", vOffset)
-			particle:SetVelocity(vNormal * math.Rand(Magnitude * 19, Magnitude * 20) + orth1 * math.Rand(-50, 50) + orth2 * math.Rand(-50, 50))
-			particle:SetAirResistance(60)
-			particle:SetDieTime(2.0)
-			particle:SetStartAlpha(math.Rand(0, 10))
-			particle:SetEndAlpha(200)
-			particle:SetStartSize(math.Rand(16, 24))
-			particle:SetEndSize(math.Rand(10 + Magnitude / 2, 30 + Magnitude / 2))
-			particle:SetRoll(math.Rand(-0.2, 0.2))
-			particle:SetColor(200, 200, 210)
+	local particle = emitter:Add("particles/smokey", vOffset)
+	particle:SetVelocity(vNormal * math.Rand(Magnitude * 19, Magnitude * 20) + orth1 * math.Rand(-50, 50) + orth2 * math.Rand(-50, 50))
+	particle:SetAirResistance(60)
+	particle:SetDieTime(2.0)
+	particle:SetStartAlpha(math.Rand(0, 10))
+	particle:SetEndAlpha(200)
+	particle:SetStartSize(math.Rand(16, 24))
+	particle:SetEndSize(math.Rand(10 + Magnitude / 2, 30 + Magnitude / 2))
+	particle:SetRoll(math.Rand(-0.2, 0.2))
+	particle:SetColor(200, 200, 210)
 end
 
 WireLib.ThrusterEffectDraw.fire_smoke_big = function(self)
@@ -265,29 +265,29 @@ WireLib.ThrusterEffectDraw.fire_smoke_big = function(self)
 	local vNormal = self:CalcNormal()
 
 	local effectdata = EffectData()
-		effectdata:SetOrigin(vOffset)
-		effectdata:SetNormal(vNormal)
-		effectdata:SetRadius(5)
-		effectdata:SetScale(3)
+	effectdata:SetOrigin(vOffset)
+	effectdata:SetNormal(vNormal)
+	effectdata:SetRadius(5)
+	effectdata:SetScale(3)
 	util.Effect("HelicopterMegaBomb", effectdata)
 
 	vOffset = self:LocalToWorld(self:GetOffset()) + Vector(math.Rand(-3, 3), math.Rand(-3, 3), math.Rand(-3, 3))
 	vNormal = self:CalcNormal()
 
-		local particle = emitter:Add("particles/smokey", vOffset)
-			particle:SetVelocity(vNormal * math.Rand(10, 20))
-			particle:SetDieTime(3.0)
-			particle:SetStartAlpha(math.Rand(150, 255))
-			particle:SetStartSize(math.Rand(64, 128))
-			particle:SetEndSize(math.Rand(256, 128))
-			particle:SetRoll(math.Rand(-0.2, 0.2))
-			particle:SetColor(200, 200, 210)
+	local particle = emitter:Add("particles/smokey", vOffset)
+	particle:SetVelocity(vNormal * math.Rand(10, 20))
+	particle:SetDieTime(3.0)
+	particle:SetStartAlpha(math.Rand(150, 255))
+	particle:SetStartSize(math.Rand(64, 128))
+	particle:SetEndSize(math.Rand(256, 128))
+	particle:SetRoll(math.Rand(-0.2, 0.2))
+	particle:SetColor(200, 200, 210)
 
 
 
 	effectdata = EffectData()
-		effectdata:SetOrigin(vOffset)
-		effectdata:SetNormal(vNormal)
+	effectdata:SetOrigin(vOffset)
+	effectdata:SetNormal(vNormal)
 	util.Effect("ThumperDust ", effectdata)
 end
 
@@ -390,9 +390,9 @@ WireLib.ThrusterEffectDraw.color_magic = function(self)
 	render.SetMaterial(matColor)
 
 	render.StartBeam(3)
-		render.AddBeam(vOffset, 8, scroll, Color(255, 0, 0, 128))
-		render.AddBeam(vOffset + vNormal * 60, 32, scroll + 1, Color(255, 255, 255, 128))
-		render.AddBeam(vOffset + vNormal * 148, 32, scroll + 3, Color(255, 255, 255, 0))
+	render.AddBeam(vOffset, 8, scroll, Color(255, 0, 0, 128))
+	render.AddBeam(vOffset + vNormal * 60, 32, scroll + 1, Color(255, 255, 255, 128))
+	render.AddBeam(vOffset + vNormal * 148, 32, scroll + 3, Color(255, 255, 255, 0))
 	render.EndBeam()
 
 	scroll = scroll * 0.5
@@ -400,21 +400,21 @@ WireLib.ThrusterEffectDraw.color_magic = function(self)
 	render.UpdateRefractTexture()
 	render.SetMaterial(matColor)
 	render.StartBeam(3)
-		render.AddBeam(vOffset, 8, scroll, Color(0, 255, 0, 128))
-		render.AddBeam(vOffset + vNormal * 32, 32, scroll + 2, Color(255, 255, 255, 255))
-		render.AddBeam(vOffset + vNormal * 128, 48, scroll + 5, Color(0, 0, 0, 0))
+	render.AddBeam(vOffset, 8, scroll, Color(0, 255, 0, 128))
+	render.AddBeam(vOffset + vNormal * 32, 32, scroll + 2, Color(255, 255, 255, 255))
+	render.AddBeam(vOffset + vNormal * 128, 48, scroll + 5, Color(0, 0, 0, 0))
 	render.EndBeam()
 
 
 	scroll = scroll * 1.3
 	render.SetMaterial(matColor)
 	render.StartBeam(3)
-		render.AddBeam(vOffset, 8, scroll, Color(0, 0, 255, 128))
-		render.AddBeam(vOffset + vNormal * 60, 16, scroll + 1, Color(255, 255, 255, 128))
-		render.AddBeam(vOffset + vNormal * 148, 16, scroll + 3, Color(255, 255, 255, 0))
+	render.AddBeam(vOffset, 8, scroll, Color(0, 0, 255, 128))
+	render.AddBeam(vOffset + vNormal * 60, 16, scroll + 1, Color(255, 255, 255, 128))
+	render.AddBeam(vOffset + vNormal * 148, 16, scroll + 3, Color(255, 255, 255, 0))
 	render.EndBeam()
 
-		self.SmokeTimer = self.SmokeTimer or 0
+	self.SmokeTimer = self.SmokeTimer or 0
 	if (self.SmokeTimer > CurTime()) then return end
 
 	self.SmokeTimer = CurTime() + 0.00005
@@ -424,14 +424,14 @@ WireLib.ThrusterEffectDraw.color_magic = function(self)
 
 	vOffset = vOffset + VectorRand() * 5
 
-		local particle = emitter:Add("sprites/gmdm_pickups/light", vOffset)
-			particle:SetVelocity(vNormal * math.Rand(50, 80))
-			particle:SetDieTime(1)
-			particle:SetStartAlpha(255)
-			particle:SetEndAlpha(255)
-			particle:SetStartSize(math.Rand(1, 3))
-			particle:SetEndSize(0)
-			particle:SetRoll(math.Rand(-0.2, 0.2))
+	local particle = emitter:Add("sprites/gmdm_pickups/light", vOffset)
+	particle:SetVelocity(vNormal * math.Rand(50, 80))
+	particle:SetDieTime(1)
+	particle:SetStartAlpha(255)
+	particle:SetEndAlpha(255)
+	particle:SetStartSize(math.Rand(1, 3))
+	particle:SetEndSize(0)
+	particle:SetRoll(math.Rand(-0.2, 0.2))
 end
 
 WireLib.ThrusterEffectThink.money = function(self)
@@ -446,14 +446,14 @@ WireLib.ThrusterEffectThink.money = function(self)
 
 	vOffset = vOffset + VectorRand() * 20
 
-		local particle = emitter:Add("thrusteraddon/money" .. math.floor(math.random(1, 3)) .. "", vOffset)
-			particle:SetVelocity(vNormal * math.Rand(0, 70))
-			particle:SetDieTime(math.Rand(3, 5))
-			particle:SetStartAlpha(255)
-			particle:SetEndAlpha(0)
-			particle:SetStartSize(5)
-			particle:SetEndSize(5)
-			particle:SetRoll(math.Rand(-90, 90))
+	local particle = emitter:Add("thrusteraddon/money" .. math.floor(math.random(1, 3)) .. "", vOffset)
+	particle:SetVelocity(vNormal * math.Rand(0, 70))
+	particle:SetDieTime(math.Rand(3, 5))
+	particle:SetStartAlpha(255)
+	particle:SetEndAlpha(0)
+	particle:SetStartSize(5)
+	particle:SetEndSize(5)
+	particle:SetRoll(math.Rand(-90, 90))
 end
 
 local function debugcross(lifetime)
@@ -495,15 +495,15 @@ WireLib.ThrusterEffectThink.souls = function(self)
 
 	vOffset = vOffset + VectorRand() * 20
 
-		local particle = emitter:Add("sprites/soul", vOffset)
-			particle:SetVelocity(vNormal * math.Rand(0, 50))
-			particle:SetDieTime(math.Rand(3, 5))
-			particle:SetStartAlpha(255)
-			particle:SetEndAlpha(0)
-			particle:SetColor(255, 255, 255)
-			particle:SetStartSize(0)
-			particle:SetEndSize(math.Rand(7, 10))
-			particle:SetRoll(math.Rand(-90, 90))
+	local particle = emitter:Add("sprites/soul", vOffset)
+	particle:SetVelocity(vNormal * math.Rand(0, 50))
+	particle:SetDieTime(math.Rand(3, 5))
+	particle:SetStartAlpha(255)
+	particle:SetEndAlpha(0)
+	particle:SetColor(255, 255, 255)
+	particle:SetStartSize(0)
+	particle:SetEndSize(math.Rand(7, 10))
+	particle:SetRoll(math.Rand(-90, 90))
 end
 
 WireLib.ThrusterEffectThink.sperm = function(self)
@@ -518,34 +518,34 @@ WireLib.ThrusterEffectThink.sperm = function(self)
 
 	vOffset = vOffset + VectorRand() * 5
 
-		local particle = emitter:Add("thrusteraddon/sperm", vOffset)
-			particle:SetVelocity(vNormal * math.Rand(0, 70))
-			particle:SetDieTime(math.Rand(3, 5))
-			particle:SetStartAlpha(255)
-			particle:SetEndAlpha(200)
-			particle:SetStartSize(10)
-			particle:SetEndSize(1)
-			particle:SetRoll(math.random(-180, 180))
+	local particle = emitter:Add("thrusteraddon/sperm", vOffset)
+	particle:SetVelocity(vNormal * math.Rand(0, 70))
+	particle:SetDieTime(math.Rand(3, 5))
+	particle:SetStartAlpha(255)
+	particle:SetEndAlpha(200)
+	particle:SetStartSize(10)
+	particle:SetEndSize(1)
+	particle:SetRoll(math.random(-180, 180))
 
-		local particle2 = emitter:Add("thrusteraddon/goo", vOffset)
-			particle2:SetVelocity(vNormal * 0.5)
-			particle2:SetDieTime(math.Rand(3, 5))
-			particle2:SetStartAlpha(100)
-			particle2:SetEndAlpha(5)
-			particle2:SetColor(255, 255, 255)
-			particle2:SetStartSize(5)
-			particle2:SetEndSize(1)
-			particle2:SetRoll(math.random(-180, 180))
+	local particle2 = emitter:Add("thrusteraddon/goo", vOffset)
+	particle2:SetVelocity(vNormal * 0.5)
+	particle2:SetDieTime(math.Rand(3, 5))
+	particle2:SetStartAlpha(100)
+	particle2:SetEndAlpha(5)
+	particle2:SetColor(255, 255, 255)
+	particle2:SetStartSize(5)
+	particle2:SetEndSize(1)
+	particle2:SetRoll(math.random(-180, 180))
 
-		local particle3 = emitter:Add("thrusteraddon/goo2", vOffset)
-			particle3:SetVelocity(vNormal * 0.5)
-			particle3:SetDieTime(math.Rand(3, 5))
-			particle3:SetStartAlpha(100)
-			particle3:SetEndAlpha(5)
-			particle3:SetColor(255, 255, 255)
-			particle3:SetStartSize(5)
-			particle3:SetEndSize(1)
-			particle3:SetRoll(math.random(-180, 180))
+	local particle3 = emitter:Add("thrusteraddon/goo2", vOffset)
+	particle3:SetVelocity(vNormal * 0.5)
+	particle3:SetDieTime(math.Rand(3, 5))
+	particle3:SetStartAlpha(100)
+	particle3:SetEndAlpha(5)
+	particle3:SetColor(255, 255, 255)
+	particle3:SetStartSize(5)
+	particle3:SetEndSize(1)
+	particle3:SetRoll(math.random(-180, 180))
 end
 
 WireLib.ThrusterEffectThink.feather = function(self)
@@ -560,14 +560,14 @@ WireLib.ThrusterEffectThink.feather = function(self)
 
 	vOffset = vOffset + VectorRand() * 30
 
-		local particle = emitter:Add("thrusteraddon/feather" .. math.floor(math.random(2, 4)) .. "", vOffset)
-			particle:SetVelocity(vNormal * math.Rand(0, 50))
-			particle:SetDieTime(math.Rand(5, 7))
-			particle:SetStartAlpha(120)
-			particle:SetEndAlpha(0)
-			particle:SetStartSize(5)
-			particle:SetEndSize(5)
-			particle:SetRoll(math.Rand(-90, 90))
+	local particle = emitter:Add("thrusteraddon/feather" .. math.floor(math.random(2, 4)) .. "", vOffset)
+	particle:SetVelocity(vNormal * math.Rand(0, 50))
+	particle:SetDieTime(math.Rand(5, 7))
+	particle:SetStartAlpha(120)
+	particle:SetEndAlpha(0)
+	particle:SetStartSize(5)
+	particle:SetEndSize(5)
+	particle:SetRoll(math.Rand(-90, 90))
 end
 
 WireLib.ThrusterEffectThink.goldstar = function(self)
@@ -582,14 +582,14 @@ WireLib.ThrusterEffectThink.goldstar = function(self)
 
 	vOffset = vOffset + VectorRand() * 10
 
-		local particle = emitter:Add("thrusteraddon/Goldstar", vOffset)
-			particle:SetVelocity(vNormal * math.Rand(150, 200))
-			particle:SetDieTime(math.Rand(0, 1))
-			particle:SetStartAlpha(120)
-			particle:SetEndAlpha(0)
-			particle:SetStartSize(5)
-			particle:SetEndSize(5)
-			particle:SetRoll(math.Rand(-90, 90))
+	local particle = emitter:Add("thrusteraddon/Goldstar", vOffset)
+	particle:SetVelocity(vNormal * math.Rand(150, 200))
+	particle:SetDieTime(math.Rand(0, 1))
+	particle:SetStartAlpha(120)
+	particle:SetEndAlpha(0)
+	particle:SetStartSize(5)
+	particle:SetEndSize(5)
+	particle:SetRoll(math.Rand(-90, 90))
 end
 
 WireLib.ThrusterEffectThink.candy_cane = function(self)
@@ -604,14 +604,14 @@ WireLib.ThrusterEffectThink.candy_cane = function(self)
 
 	vOffset = vOffset + VectorRand() * 5
 
-		local particle = emitter:Add("thrusteraddon/candy", vOffset)
-			particle:SetVelocity(vNormal * math.Rand(0, 20))
-			particle:SetDieTime(math.Rand(5, 7))
-			particle:SetStartAlpha(120)
-			particle:SetEndAlpha(0)
-			particle:SetStartSize(5)
-			particle:SetEndSize(5)
-			particle:SetRoll(math.Rand(-90, 90))
+	local particle = emitter:Add("thrusteraddon/candy", vOffset)
+	particle:SetVelocity(vNormal * math.Rand(0, 20))
+	particle:SetDieTime(math.Rand(5, 7))
+	particle:SetStartAlpha(120)
+	particle:SetEndAlpha(0)
+	particle:SetStartSize(5)
+	particle:SetEndSize(5)
+	particle:SetRoll(math.Rand(-90, 90))
 end
 
 local function jetflame(color)

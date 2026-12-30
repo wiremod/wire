@@ -16,7 +16,7 @@ function HCOMP:Expression_LevelLeaf(level)
 
 	if levelConst then
 		if levelExpr
-		then levelLeaf = levelExpr  -- Expression that has to be recalculated later
+		then levelLeaf = levelExpr -- Expression that has to be recalculated later
 		else levelLeaf = levelValue -- Numeric value
 		end
 
@@ -489,9 +489,9 @@ function HCOMP:Expression_Level2()
 		self:NextToken()
 		local rightLeaf = self:Expression_LevelLeaf(2)
 
-		if token == self.TOKEN.TIMES   then return self:NewOpcode("mul", leftLeaf, rightLeaf) end
-		if token == self.TOKEN.SLASH   then return self:NewOpcode("div", leftLeaf, rightLeaf) end
-		if token == self.TOKEN.POWER   then return self:NewOpcode("fpwr", leftLeaf, rightLeaf) end
+		if token == self.TOKEN.TIMES then return self:NewOpcode("mul", leftLeaf, rightLeaf) end
+		if token == self.TOKEN.SLASH then return self:NewOpcode("div", leftLeaf, rightLeaf) end
+		if token == self.TOKEN.POWER then return self:NewOpcode("fpwr", leftLeaf, rightLeaf) end
 		if token == self.TOKEN.MODULUS then return self:NewOpcode("mod", leftLeaf, rightLeaf) end
 	else
 		return leftLeaf
@@ -517,7 +517,7 @@ function HCOMP:Expression_Level1()
 		local rightLeaf = self:Expression_LevelLeaf(0)
 
 		if token == self.TOKEN.LAND then return self:NewOpcode("and", leftLeaf, rightLeaf) end
-		if token == self.TOKEN.LOR  then return self:NewOpcode("or", leftLeaf, rightLeaf) end
+		if token == self.TOKEN.LOR then return self:NewOpcode("or", leftLeaf, rightLeaf) end
 	elseif (token == self.TOKEN.AND) or
 		(token == self.TOKEN.OR) or
 		(token == self.TOKEN.XOR) then -- &, |, ^
@@ -525,7 +525,7 @@ function HCOMP:Expression_Level1()
 		local rightLeaf = self:Expression_LevelLeaf(0)
 
 		if token == self.TOKEN.AND then return self:NewOpcode("band", leftLeaf, rightLeaf) end
-		if token == self.TOKEN.OR  then return self:NewOpcode("bor", leftLeaf, rightLeaf) end
+		if token == self.TOKEN.OR then return self:NewOpcode("bor", leftLeaf, rightLeaf) end
 		if token == self.TOKEN.XOR then return self:NewOpcode("bxor", leftLeaf, rightLeaf) end
 	else
 		return leftLeaf
@@ -901,9 +901,9 @@ function HCOMP:ConstantExpression_Level2()
 		local rightConst, rightPrecise, rightValue = self:ConstantExpression_Level2()
 		if not rightConst then return false end
 
-		if token == self.TOKEN.TIMES   then return true, (leftPrecise and rightPrecise), leftValue * rightValue end
-		if token == self.TOKEN.SLASH   then return true, (leftPrecise and rightPrecise), leftValue / rightValue end
-		if token == self.TOKEN.POWER   then return true, (leftPrecise and rightPrecise), leftValue ^ rightValue end
+		if token == self.TOKEN.TIMES then return true, (leftPrecise and rightPrecise), leftValue * rightValue end
+		if token == self.TOKEN.SLASH then return true, (leftPrecise and rightPrecise), leftValue / rightValue end
+		if token == self.TOKEN.POWER then return true, (leftPrecise and rightPrecise), leftValue ^ rightValue end
 		if token == self.TOKEN.MODULUS then return true, (leftPrecise and rightPrecise), leftValue % rightValue end
 	else
 		return true, leftPrecise, leftValue
@@ -937,7 +937,7 @@ function HCOMP:ConstantExpression_Level1()
 				return true, (leftPrecise and rightPrecise), 0
 			end
 		end
-		if token == self.TOKEN.LOR  then
+		if token == self.TOKEN.LOR then
 			if (leftValue > 0) or (rightValue > 0) then
 				return true, (leftPrecise and rightPrecise), 1
 			else
@@ -952,7 +952,7 @@ function HCOMP:ConstantExpression_Level1()
 		if not rightConst then return false end
 
 		if token == self.TOKEN.AND then return true, (leftPrecise and rightPrecise), self:BinaryAnd(leftValue, rightValue) end
-		if token == self.TOKEN.OR  then return true, (leftPrecise and rightPrecise), self:BinaryOr(leftValue, rightValue) end
+		if token == self.TOKEN.OR then return true, (leftPrecise and rightPrecise), self:BinaryOr(leftValue, rightValue) end
 		if token == self.TOKEN.XOR then return true, (leftPrecise and rightPrecise), self:BinaryXor(leftValue, rightValue) end
 	else
 		return true, leftPrecise, leftValue

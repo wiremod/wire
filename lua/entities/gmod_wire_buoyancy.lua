@@ -77,7 +77,7 @@ function ENT:CheckEnt(checkent)
 end
 
 function ENT:LinkEnt(ent)
-	if self:CheckEnt(ent) then return false	end
+	if self:CheckEnt(ent) then return false end
 
 	table.insert(self.Marks, ent)
 	SetBuoyancy(ent, self)

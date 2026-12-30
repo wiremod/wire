@@ -65,7 +65,7 @@ local function IsAllowed(froment, toent, fromscope, signaltype)
 			return isFriend(froment.player, toent.player)
 		elseif toscope == 1 then -- receiving from friends, check both if sender is friend with receiver and if receiver is friend with sender
 			return isFriend(froment.player, toent.player) and
-					isFriend(toent.player, froment.player)
+				isFriend(toent.player, froment.player)
 		end
 	end
 

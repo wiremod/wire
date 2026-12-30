@@ -491,8 +491,8 @@ function HCOMP:UnprotectedCompile()
 					self:PrintLine("dbglist", "Labels:")
 					self:PrintLine("dbglist", "Name", "Offset", "Type")
 					for k, v in pairs(self.DebugInfo.Labels) do
-						if v.Offset      then self:PrintLine("dbglist", k, v.Offset, "MEMORY")
-						elseif v.Pointer     then self:PrintLine("dbglist", k, v.Pointer, "POINTER")
+						if v.Offset then self:PrintLine("dbglist", k, v.Offset, "MEMORY")
+						elseif v.Pointer then self:PrintLine("dbglist", k, v.Pointer, "POINTER")
 						elseif v.StackOffset then self:PrintLine("dbglist", k, v.StackOffset, "STACK")
 						end
 					end
@@ -604,7 +604,7 @@ end
 -- Define a new label
 function HCOMP:DefineLabel(name, declareLocalVariable)
 	local label, isNew, wasReferenced = self:GetLabel(name, declareLocalVariable)
-	if not isNew then                        --
+	if not isNew then --
 		if label.Position then
 			self:Error("Variable redefined: \"" .. name .. "\", previously defined at " ..
 				self:formatPrefix(label.Position.Line, label.Position.Col, label.Position.File))

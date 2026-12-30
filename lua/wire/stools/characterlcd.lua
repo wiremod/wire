@@ -14,13 +14,13 @@ WireToolSetup.SetupMax(20)
 if SERVER then
 	function TOOL:GetConVars()
 		return self:GetClientInfo("width"), self:GetClientInfo("height"),
-				math.Clamp(self:GetClientNumber("bgred"), 0, 255),
-				math.Clamp(self:GetClientNumber("bggreen"), 0, 255),
-				math.Clamp(self:GetClientNumber("bgblue"), 0, 255),
-				math.Clamp(self:GetClientNumber("fgred"), 0, 255),
-				math.Clamp(self:GetClientNumber("fggreen"), 0, 255),
-				math.Clamp(self:GetClientNumber("fgblue"), 0, 255),
-				self:GetClientNumber("interactive")
+			math.Clamp(self:GetClientNumber("bgred"), 0, 255),
+			math.Clamp(self:GetClientNumber("bggreen"), 0, 255),
+			math.Clamp(self:GetClientNumber("bgblue"), 0, 255),
+			math.Clamp(self:GetClientNumber("fgred"), 0, 255),
+			math.Clamp(self:GetClientNumber("fggreen"), 0, 255),
+			math.Clamp(self:GetClientNumber("fgblue"), 0, 255),
+			self:GetClientNumber("interactive")
 	end
 end
 

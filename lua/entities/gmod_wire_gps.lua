@@ -16,7 +16,7 @@ if CLIENT then
 		return true
 	end
 
-	return  -- No more client
+	return -- No more client
 end
 
 -- Server

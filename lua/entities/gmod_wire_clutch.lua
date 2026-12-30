@@ -15,7 +15,7 @@ function ENT:Initialize()
 	--self.Outputs = Wire_CreateOutputs( self, { "Welded" } )
 
 	self.clutch_friction = 0
-	self.clutch_ballsockets = {}	-- Table of constraints as keys
+	self.clutch_ballsockets = {} -- Table of constraints as keys
 
 	self:UpdateOverlay()
 end
@@ -184,7 +184,7 @@ function ENT:UpdateFriction()
 	local clutch_ballsockets = table.Copy(self.clutch_ballsockets)
 
 	-- Update all registered ball socket constraints
-	local numconstraints = 0	-- Used to calculate the delay between inputs
+	local numconstraints = 0 -- Used to calculate the delay between inputs
 
 	for k, _ in pairs(clutch_ballsockets) do
 		if not IsValid(k) then

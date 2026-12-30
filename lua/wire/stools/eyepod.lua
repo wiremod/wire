@@ -114,39 +114,39 @@ if (CLIENT) then
 
 		--clamps
 		panel:AddControl("Label", {
-					Text = "\nClamp the output of the EyePod. \nSet both sliders to 0 to remove the clamp in that axis.",
-					Description = "Clamps the outputs of the EyePod. Set to 0 not to clamp in that axis" })
+			Text = "\nClamp the output of the EyePod. \nSet both sliders to 0 to remove the clamp in that axis.",
+			Description = "Clamps the outputs of the EyePod. Set to 0 not to clamp in that axis" })
 
 		panel:AddControl("Slider", {
-					Label = "X Min",
-					Type = "Float",
-					Min = -2000,
-					Max = 2000,
-					Command = "wire_eyepod_XMin",
-					Description = "Clamps the output of the EyePod's X to this minimum" })
+			Label = "X Min",
+			Type = "Float",
+			Min = -2000,
+			Max = 2000,
+			Command = "wire_eyepod_XMin",
+			Description = "Clamps the output of the EyePod's X to this minimum" })
 
 		panel:AddControl("Slider", {
-					Label = "X Max",
-					Type = "Float",
-					Min = -2000,
-					Max = 2000,
-					Command = "wire_eyepod_XMax",
-					Description = "Clamps the output of the EyePod's X to this maximum" })
+			Label = "X Max",
+			Type = "Float",
+			Min = -2000,
+			Max = 2000,
+			Command = "wire_eyepod_XMax",
+			Description = "Clamps the output of the EyePod's X to this maximum" })
 		panel:AddControl("Slider", {
-					Label = "Y Min",
-					Type = "Float",
-					Min = -2000,
-					Max = 2000,
-					Command = "wire_eyepod_YMin",
-					Description = "Clamps the output of the EyePod's Y to this minimum" })
+			Label = "Y Min",
+			Type = "Float",
+			Min = -2000,
+			Max = 2000,
+			Command = "wire_eyepod_YMin",
+			Description = "Clamps the output of the EyePod's Y to this minimum" })
 
 		panel:AddControl("Slider", {
-					Label = "Y Max",
-					Type = "Float",
-					Min = -2000,
-					Max = 2000,
-					Command = "wire_eyepod_YMax",
-					Description = "Clamps the output of the EyePod's Y to this maximum" })
+			Label = "Y Max",
+			Type = "Float",
+			Min = -2000,
+			Max = 2000,
+			Command = "wire_eyepod_YMax",
+			Description = "Clamps the output of the EyePod's Y to this maximum" })
 	end
 
 	function TOOL.BuildCPanel(panel)

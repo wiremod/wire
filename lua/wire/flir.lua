@@ -108,7 +108,7 @@ local function SetFLIR(ent)
 			ent.BackupRenderOverride = ent.RenderOverride
 		end
 
-		ent.RenderOverride = FLIR.Render	--we're already rendering later, so don't bother beforehand
+		ent.RenderOverride = FLIR.Render --we're already rendering later, so don't bother beforehand
 	end
 end
 
@@ -135,8 +135,8 @@ function FLIR.start()
 
 		render.MaterialOverride(FLIR.mat)
 		render.SuppressEngineLighting(true)
-		render.SetColorModulation(FLIR.gain, FLIR.gain, FLIR.gain)  			--this works?? I could not for the life of me make it work in renderoverride. Well.
-																				--It's a much better solution than the stencil I spent hours on...
+		render.SetColorModulation(FLIR.gain, FLIR.gain, FLIR.gain) --this works?? I could not for the life of me make it work in renderoverride. Well.
+		--It's a much better solution than the stencil I spent hours on...
 		for ent in pairs(FLIR.RenderStack) do
 			if ent:IsValid() and not ent:GetNoDraw() then
 				if not ent:IsDormant() then
