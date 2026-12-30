@@ -1,6 +1,6 @@
-/******************************************************************************\
+--[[*****************************************************************************\
 	Complex numbers support
-\******************************************************************************/
+\*****************************************************************************]]
 
 -- faster access to some math library functions
 local abs   = math.abs
@@ -37,7 +37,7 @@ local function format(value)
 end
 WireLib.registerDebuggerFormat("COMPLEX", format)
 
-/******************************************************************************/
+--[[****************************************************************************]]
 
 __e2setcost(2)
 
@@ -46,11 +46,11 @@ registerType("complex", "c", { 0, 0 },
 	nil,
 	nil,
 	function(v)
-		return !istable(v) or #v ~= 2
+		return not istable(v) or #v ~= 2
 	end
 )
 
-/******************************************************************************/
+--[[****************************************************************************]]
 
 __e2setcost(4)
 
@@ -82,7 +82,7 @@ local function cdiv(a,b)
 	return {(a[1]*b[1]+a[2]*b[2])/l, (a[2]*b[1]-a[1]*b[2])/l}
 end
 
-/******************************************************************************/
+--[[****************************************************************************]]
 
 __e2setcost(2)
 
@@ -108,7 +108,7 @@ e2function number operator==(number lhs, complex rhs)
 		and 1 or 0
 end
 
-/******************************************************************************/
+--[[****************************************************************************]]
 
 e2function complex operator_neg(complex z)
 	return {-z[1], -z[2]}
@@ -175,7 +175,7 @@ e2function complex operator^(complex lhs, number rhs)
 	return cexp(rhs*l[1], rhs*l[2])
 end
 
-/******************************** constructors ********************************/
+--[[******************************* constructors *******************************]]
 
 --- Returns complex zero
 e2function complex comp()
@@ -202,7 +202,7 @@ e2function complex i(b)
 	return {0, b}
 end
 
-/****************************** helper functions ******************************/
+--[[***************************** helper functions *****************************]]
 
 --- Returns the absolute value of <z>
 e2function number abs(complex z)
@@ -234,7 +234,7 @@ e2function number imag(complex z)
 	return z[2]
 end
 
-/***************************** exp and logarithms *****************************/
+--[[**************************** exp and logarithms ****************************]]
 
 --- Raises Euler's constant e to the power of <z>
 e2function complex exp(complex z)
@@ -269,7 +269,7 @@ e2function complex log10(complex z)
 	return {l[1]/log(10), l[2]/log(10)}
 end
 
-/******************************************************************************/
+--[[****************************************************************************]]
 
 --- Calculates the square root of <z>
 e2function complex sqrt(complex z)
@@ -286,7 +286,7 @@ e2function complex csqrt(n)
 	end
 end
 
-/******************* trigonometric and hyperbolic functions *******************/
+--[[****************** trigonometric and hyperbolic functions ******************]]
 
 __e2setcost(3)
 
@@ -410,7 +410,7 @@ e2function complex csch(complex z)
 	return cdiv({1,0},s)
 end
 
-/******************************************************************************/
+--[[****************************************************************************]]
 
 __e2setcost(15)
 

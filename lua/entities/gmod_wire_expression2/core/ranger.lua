@@ -1,6 +1,6 @@
-/******************************************************************************\
+--[[*****************************************************************************\
 	Expression 2 built-in ranger/tracing extension
-\******************************************************************************/
+\*****************************************************************************]]
 
 -- Register the type up here before the Extension Registration so that the Wire Ranger still works
 registerType("ranger", "xrd", nil,
@@ -207,7 +207,7 @@ local function ranger(self, rangertype, range, p1, p2, hulltype, mins, maxs, tra
 	return trace
 end
 
-/******************************************************************************/
+--[[****************************************************************************]]
 
 __e2setcost(1) -- temporary
 
@@ -298,7 +298,7 @@ e2function void rangerFilter(array filter)
 	self.prf = self.prf + #filter * 10
 end
 
-/******************************************************************************/
+--[[****************************************************************************]]
 
 e2function ranger noranger()
 	return nil
@@ -354,7 +354,7 @@ e2function ranger rangerOffset(distance, vector from, vector direction)
 	return ranger(self, 3, distance, from, direction) -- type 3, from one position into a specific direction, in a specific range
 end
 
-/******************************************************************************/
+--[[****************************************************************************]]
 
 __e2setcost(2) -- temporary
 
@@ -531,7 +531,7 @@ e2function table ranger:toTable()
 	return ret
 end
 
-/******************************************************************************/
+--[[****************************************************************************]]
 -- Hull traces
 
 __e2setcost(20)
@@ -593,7 +593,7 @@ e2function ranger rangerOffsetHull(entity ent, vector from, vector to)
 	return ranger(self, 2, 0, from, to, 0, 0, 0, ent)
 end
 
-/******************************************************************************/
+--[[****************************************************************************]]
 
 registerCallback("construct", function(self)
 	self.data.rangerpersist = false

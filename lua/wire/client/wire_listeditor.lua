@@ -1,20 +1,20 @@
-// A list editor. It allows reading editing and saving lists as *.txt files.
-// It uses wire_expression2_browser for it's file browser.
-// The files have an easy structure for easy editing. Rows are separated by '\n' and columns by '|'.
-// Made by Grocel.
+-- A list editor. It allows reading editing and saving lists as *.txt files.
+-- It uses wire_expression2_browser for it's file browser.
+-- The files have an easy structure for easy editing. Rows are separated by '\n' and columns by '|'.
+-- Made by Grocel.
 
 local PANEL = {}
 
-AccessorFunc( PANEL, "m_strRootPath", 		"RootPath" ) // path of the root Root
-AccessorFunc( PANEL, "m_strList", 			"List" ) // List file
-AccessorFunc( PANEL, "m_strFile", 			"File" ) // sounds listed in list files
-AccessorFunc( PANEL, "m_bUnsaved", 			"Unsaved" ) // edited list file Saved?
-AccessorFunc( PANEL, "m_strSelectedList", 	"SelectedList" ) // Selected list file
+AccessorFunc( PANEL, "m_strRootPath", 		"RootPath" ) -- path of the root Root
+AccessorFunc( PANEL, "m_strList", 			"List" ) -- List file
+AccessorFunc( PANEL, "m_strFile", 			"File" ) -- sounds listed in list files
+AccessorFunc( PANEL, "m_bUnsaved", 			"Unsaved" ) -- edited list file Saved?
+AccessorFunc( PANEL, "m_strSelectedList", 	"SelectedList" ) -- Selected list file
 
-AccessorFunc( PANEL, "m_nListSpeed", 			"ListSpeed" ) // how many items to list an once
-AccessorFunc( PANEL, "m_nMaxItems",				"MaxItems" ) // how may items at maximum
+AccessorFunc( PANEL, "m_nListSpeed", 			"ListSpeed" ) -- how many items to list an once
+AccessorFunc( PANEL, "m_nMaxItems",				"MaxItems" ) -- how may items at maximum
 
-local max_char_count = 200 //File length limit
+local max_char_count = 200 -- File length limit
 
 local invalid_filename_chars = {
 	["*"] = "",
@@ -53,7 +53,7 @@ local function ConnectPathes(path1, path2)
 	return path
 end
 
-//Parse the lines from a given file object
+-- Parse the lines from a given file object
 local function ReadLine(filedata)
 	if (not filedata) then return end
 
@@ -61,22 +61,22 @@ local function ReadLine(filedata)
 	local comment = false
 	local count = 0
 
-	for i=1, 32 do // skip 32 lines at maximum
+	for i=1, 32 do -- skip 32 lines at maximum
 		local line = ""
 		local fileend = false
 
-		for i=1, max_char_count+56 do // maximum chars per line
+		for i=1, max_char_count+56 do -- maximum chars per line
 			local byte = filedata:ReadByte()
 			fileend = not byte
 
-			if (fileend) then break end // file end
+			if (fileend) then break end -- file end
 			local char = string.char(byte)
 
-			if (invalid_chars[char]) then // replace invalid chars
+			if (invalid_chars[char]) then -- replace invalid chars
 				char = invalid_chars[char]
 			end
 
-			if (char == "\n") then break end // line end
+			if (char == "\n") then break end -- line end
 			line = line .. char
 		end
 		line = WireLib.Trim(line)
@@ -91,7 +91,7 @@ local function ReadLine(filedata)
 
 	if (#linetable == 0) then return end
 
-	for k, v in ipairs(linetable) do // cleanup
+	for k, v in ipairs(linetable) do -- cleanup
 		local line = linetable[k]
 
 		if (k == 1) then
@@ -120,7 +120,7 @@ local function SaveTo(self, func, ...)
 	Derma_StringRequestNoBlur(
 		"Save to New File",
 		"",
-		string.sub(fileName(path), 0, -5), // remove .txt at the end
+		string.sub(fileName(path), 0, -5), -- remove .txt at the end
 
 		function( strTextOut )
 			if (not IsValid(self)) then return end
@@ -140,7 +140,7 @@ local function SaveTo(self, func, ...)
 	return true
 end
 
-//Ask for override: Opens a confirmation if the file name is different box.
+-- Ask for override: Opens a confirmation if the file name is different box.
 local function AsForOverride(self, func, filename, ...)
 	if (not IsValid(self)) then return end
 
@@ -165,7 +165,7 @@ local function AsForOverride(self, func, filename, ...)
 	)
 end
 
-//Ask for save: Opens a confirmation box.
+-- Ask for save: Opens a confirmation box.
 local function AsForSave(self, func, ...)
 	if (not IsValid(self)) then return end
 
@@ -177,7 +177,7 @@ local function AsForSave(self, func, ...)
 	Derma_Query( "Would you like to save the changes?",
 		"Unsaved List!",
 
-		"Yes", // Save and resume.
+		"Yes", -- Save and resume.
 		function()
 			if (not IsValid(self)) then return end
 
@@ -192,13 +192,13 @@ local function AsForSave(self, func, ...)
 			end
 		end,
 
-		"No", // Don't save and resume.
+		"No", -- Don't save and resume.
 		function()
 			if (not IsValid(self)) then return end
 			func(self, unpack(args))
 		end,
 
-		"Cancel" // Do nothing.
+		"Cancel" -- Do nothing.
 	)
 end
 
@@ -226,11 +226,11 @@ function PANEL:Init()
 	self.FileBrowser.OnFileOpen = function(panel, listfile)
 		self:OpenList(listfile)
 	end
-	self.FileBrowser:RemoveRightClick("Open in New Tab") // we don't need tabs.
+	self.FileBrowser:RemoveRightClick("Open in New Tab") -- we don't need tabs.
 	self.FileBrowser:AddRightClick(self.FileBrowser.filemenu,4,"Save To..", function()
 		self:SaveList(self.FileBrowser:GetFileName())
 	end)
-	self.FileBrowser.Update:Remove() // it's replaced
+	self.FileBrowser.Update:Remove() -- it's replaced
 
 	self.Files = self.FilesPanel:Add("DListView")
 	self.Files:SetMultiSelect(false)
@@ -355,7 +355,7 @@ function PANEL:PerformLayout()
 		self.SplitPanel:SetLeftWidth(minw)
 	end
 
-	//Fixes scrollbar glitches on resize
+	-- Fixes scrollbar glitches on resize
 	if (IsValid(self.FileBrowser.Folders)) then
 		self.FileBrowser.Folders:OnMouseWheeled(0)
 	end
@@ -434,7 +434,7 @@ function PANEL:AddItem(...)
 	line.m_strFilename = item
 	line.m_tabData = itemargs
 
-	//if (self.m_strFile == item) then
+	-- if (self.m_strFile == item) then
 	if (self.m_strSelectedList == self.m_strList and self.m_strFile == item) then
 		self.Files:SelectItem(line)
 	end
@@ -505,7 +505,7 @@ function PANEL:OpenList(strfile)
 			end
 
 			local linetable = ReadLine(filedata)
-			if (not linetable) then // do not add to empty lines
+			if (not linetable) then -- do not add to empty lines
 				filedata:Close()
 				self:SetUnsaved(false)
 

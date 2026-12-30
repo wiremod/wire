@@ -2263,7 +2263,7 @@ VM.OpcodeTable[246] = function(self)  --DWRITEFMT string.format(
 	self:Dyn_Emit("inparam = false")
 	self:Dyn_Emit("lengthmod = nil")
 	self:Dyn_Emit("elseif (chr == \"t\") then")
-	self:Dyn_Emit("while (math.mod(string.len(finaltext),(lengthmod or 6)) != 0) do")
+	self:Dyn_Emit("while (math.mod(string.len(finaltext),(lengthmod or 6)) ~= 0) do")
 	self:Dyn_Emit("finaltext = finaltext..\" \"")
 	self:Dyn_Emit("end")
 	self:Dyn_Emit("inparam = false")

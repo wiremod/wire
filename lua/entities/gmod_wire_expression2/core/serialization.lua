@@ -75,7 +75,7 @@ local typeSanitizers = {
 				if not glonOutputObject then return safeArray end
 				safeGlonObjectMap["r"][glonOutputObject] = safeArray
 
-				if !istable(glonOutputObject) then return safeArray end
+				if not istable(glonOutputObject) then return safeArray end
 
 				for k, v in pairs(glonOutputObject) do
 					if type (k) == "number" then
@@ -94,7 +94,7 @@ local typeSanitizers = {
 				if not glonOutputObject then return safeTable end
 				safeGlonObjectMap["t"][glonOutputObject] = safeTable
 
-				if !istable(glonOutputObject) then return safeTable end
+				if not istable(glonOutputObject) then return safeTable end
 
 				if istable(glonOutputObject.s) and istable(glonOutputObject.stypes) then
 					for k, v in pairs(glonOutputObject.s) do
@@ -133,7 +133,7 @@ local typeSanitizers = {
 				if not glonOutputObject then return safeTable end
 				safeGlonObjectMap["t"][glonOutputObject] = safeTable
 
-				if !istable(glonOutputObject) then return safeTable end
+				if not istable(glonOutputObject) then return safeTable end
 
 				for k, v in pairs(glonOutputObject) do
 					local objectType, v = luaTypeToWireTypeid( v )
@@ -184,7 +184,7 @@ local numericArrayDataTypes =
 
 for objectType, arrayLength in pairs(numericArrayDataTypes) do
 	typeSanitizers[objectType] = function ( self, glonOutputObject, sanitizedGlonObjectMap )
-		if !istable(glonOutputObject) then return table.Copy(wire_expression_types2[objectType][2]) end
+		if not istable(glonOutputObject) then return table.Copy(wire_expression_types2[objectType][2]) end
 
 		local safeValue = {}
 		for i = 1, arrayLength do

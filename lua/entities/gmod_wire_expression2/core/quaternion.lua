@@ -1,8 +1,8 @@
-/******************************************************************************\
+--[[*****************************************************************************\
 	Quaternion support
-\******************************************************************************/
+\*****************************************************************************]]
 
-// TODO: implement more!
+-- TODO: implement more!
 
 -- faster access to some math library functions
 local abs   = math.abs
@@ -24,7 +24,7 @@ registerType("quaternion", "q", { 0, 0, 0, 0 },
 	nil,
 	nil,
 	function(v)
-		return !istable(v) or #v ~= 4
+		return not istable(v) or #v ~= 4
 	end
 )
 
@@ -64,7 +64,7 @@ end
 
 WireLib.registerDebuggerFormat("QUATERNION", format)
 
-/****************************** Helper functions ******************************/
+--[[***************************** Helper functions *****************************]]
 
 local function qmul(lhs, rhs)
 	local lhs1, lhs2, lhs3, lhs4 = lhs[1], lhs[2], lhs[3], lhs[4]
@@ -119,7 +119,7 @@ local function qNormalize(q)
 	q[4] = q[4]/len
 end
 
-/******************************************************************************/
+--[[****************************************************************************]]
 
 __e2setcost(1)
 
@@ -194,7 +194,7 @@ end
 
 --- Converts angle of <ent> to a quaternion
 e2function quaternion quat(entity ent)
-	if(!IsValid(ent)) then
+	if(not IsValid(ent)) then
 		return { 0, 0, 0, 0 }
 	end
 	local ang = ent:GetAngles()
@@ -240,12 +240,12 @@ e2function quaternion qk(n)
 	return {0, 0, 0, n}
 end
 
-/******************************************************************************/
+--[[****************************************************************************]]
 
 __e2setcost(2)
 
-/******************************************************************************/
-// TODO: define division as multiplication with (1/x), or is it not useful?
+--[[****************************************************************************]]
+-- TODO: define division as multiplication with (1/x), or is it not useful?
 
 __e2setcost(4)
 
@@ -450,7 +450,7 @@ e2function number operator==(quaternion lhs, quaternion rhs)
 		and 1 or 0
 end
 
-/******************************************************************************/
+--[[****************************************************************************]]
 
 __e2setcost(4)
 
@@ -493,7 +493,7 @@ e2function number quaternion:k()
 	return this[4]
 end
 
-/******************************************************************************/
+--[[****************************************************************************]]
 
 __e2setcost(7)
 
@@ -570,7 +570,7 @@ e2function quaternion nlerp(quaternion q0, quaternion q1, number t)
 	return q2
 end
 
-/******************************************************************************/
+--[[****************************************************************************]]
 __e2setcost(7)
 
 --- Returns vector pointing forward for <this>
@@ -606,7 +606,7 @@ e2function vector quaternion:up()
 	)
 end
 
-/******************************************************************************/
+--[[****************************************************************************]]
 __e2setcost(9)
 
 --- Returns quaternion for rotation about axis <axis> by angle <ang>
@@ -633,8 +633,8 @@ e2function number rotationAngle(quaternion q)
 	local l2 = q[1]*q[1] + q[2]*q[2] + q[3]*q[3] + q[4]*q[4]
 	if l2 == 0 then return 0 end
 	local l = sqrt(l2)
-	local ang = 2*acos(math.Clamp(q[1]/l, -1, 1))*rad2deg  //this returns angle from 0 to 360
-	if ang > 180 then ang = ang - 360 end  //make it -180 - 180
+	local ang = 2*acos(math.Clamp(q[1]/l, -1, 1))*rad2deg  -- this returns angle from 0 to 360
+	if ang > 180 then ang = ang - 360 end  -- make it -180 - 180
 	return ang
 end
 
@@ -657,7 +657,7 @@ e2function vector rotationVector(quaternion q)
 	return Vector( q[2] * s, q[3] * s, q[4] * s )
 end
 
-/******************************************************************************/
+--[[****************************************************************************]]
 __e2setcost(3)
 
 --- Converts <q> to a vector by dropping the real component
@@ -716,7 +716,7 @@ e2function number quaternion:dot(quaternion q1)
 	return qDot(this, q1)
 end
 
-/******************************************************************************/
+--[[****************************************************************************]]
 --- Formats <q> as a string.
 e2function string toString(quaternion q)
 	return format(q)

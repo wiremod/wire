@@ -18,22 +18,22 @@ end
 __e2setcost(15)
 
 e2function void wirelink:egpSaveFrame( string index )
-	if (!EGP:ValidEGP( this )) then return self:throw("Invalid wirelink!", nil) end
-	if (!index or index == "") then return self:throw("Invalid index!", nil) end
+	if (not EGP:ValidEGP( this )) then return self:throw("Invalid wirelink!", nil) end
+	if (not index or index == "") then return self:throw("Invalid index!", nil) end
 	local bool, frame = EGP:LoadFrame( self.player, nil, index )
 	if (bool) then
-		if (!EGP:IsDifferent( this.RenderTable, frame )) then return end
+		if (not EGP:IsDifferent( this.RenderTable, frame )) then return end
 	end
 	EGP:DoAction( this, self, "SaveFrame", index )
 	Update(self,this)
 end
 
 e2function void wirelink:egpSaveFrame( index )
-	if (!EGP:ValidEGP( this )) then return self:throw("Invalid wirelink!", nil) end
-	if (!index) then return end
+	if (not EGP:ValidEGP( this )) then return self:throw("Invalid wirelink!", nil) end
+	if (not index) then return end
 	local bool, frame = EGP:LoadFrame( self.player, nil, tostring(index) )
 	if (bool) then
-		if (!EGP:IsDifferent( this.RenderTable, frame )) then return end
+		if (not EGP:IsDifferent( this.RenderTable, frame )) then return end
 	end
 	EGP:DoAction( this, self, "SaveFrame", tostring(index) )
 	Update(self,this)
@@ -46,8 +46,8 @@ end
 __e2setcost(15)
 
 e2function void wirelink:egpLoadFrame( string index )
-	if (!EGP:IsAllowed( self, this )) then return end
-	if (!index or index == "") then return end
+	if (not EGP:IsAllowed( self, this )) then return end
+	if (not index or index == "") then return end
 	local bool, frame = EGP:LoadFrame( self.player, nil, index )
 	if (bool) then
 		if (EGP:IsDifferent( this.RenderTable, frame )) then
@@ -58,8 +58,8 @@ e2function void wirelink:egpLoadFrame( string index )
 end
 
 e2function void wirelink:egpLoadFrame( number index )
-	if (!EGP:IsAllowed( self, this )) then return end
-	if (!index) then return end
+	if (not EGP:IsAllowed( self, this )) then return end
+	if (not index) then return end
 	local bool, frame = EGP:LoadFrame( self.player, nil, tostring(index) )
 	if (bool) then
 		if (EGP:IsDifferent( this.RenderTable, frame )) then
@@ -125,7 +125,7 @@ __e2setcost(15)
 -- Box
 --------------------------------------------------------
 e2function egpobject wirelink:egpBox( number index, vector2 pos, vector2 size )
-	if (!EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
+	if (not EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
 	local bool, obj = egp_create("Box", { index = index, w = size[1], h = size[2], x = pos[1], y = pos[2] }, this)
 	if (bool) then EGP:DoAction( this, self, "SendObject", obj ) Update(self,this) end
 	return obj
@@ -135,7 +135,7 @@ end
 -- BoxOutline
 --------------------------------------------------------
 e2function egpobject wirelink:egpBoxOutline( number index, vector2 pos, vector2 size )
-	if (!EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
+	if (not EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
 	local bool, obj = egp_create("BoxOutline", { index = index, w = size[1], h = size[2], x = pos[1], y = pos[2] }, this)
 	if (bool) then EGP:DoAction( this, self, "SendObject", obj ) Update(self,this) end
 	return obj
@@ -145,14 +145,14 @@ end
 -- RoundedBox
 --------------------------------------------------------
 e2function egpobject wirelink:egpRoundedBox( number index, vector2 pos, vector2 size )
-	if (!EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
+	if (not EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
 	local bool, obj = egp_create("RoundedBox", { index = index, w = size[1], h = size[2], x = pos[1], y = pos[2] }, this)
 	if (bool) then EGP:DoAction( this, self, "SendObject", obj ) Update(self,this) end
 	return obj
 end
 
 e2function void wirelink:egpRadius( number index, number radius )
-	if (!EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
+	if (not EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
 	local bool, k, v = hasObject(this, index)
 	if (bool) then
 		if v:EditObject({ radius = radius }) then EGP:DoAction( this, self, "SendObject", v ) Update(self,this) end
@@ -163,7 +163,7 @@ end
 -- RoundedBoxOutline
 --------------------------------------------------------
 e2function egpobject wirelink:egpRoundedBoxOutline( number index, vector2 pos, vector2 size )
-	if (!EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
+	if (not EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
 	local bool, obj = egp_create("RoundedBoxOutline", { index = index, w = size[1], h = size[2], x = pos[1], y = pos[2] }, this)
 	if (bool) then EGP:DoAction( this, self, "SendObject", obj ) Update(self,this) end
 	return obj
@@ -175,7 +175,7 @@ end
 local EGP_TEXT_LIMIT = 512
 
 e2function egpobject wirelink:egpText( number index, string text, vector2 pos )
-	if (!EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
+	if (not EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
 	if #text>EGP_TEXT_LIMIT then text = string.sub(text, 1, EGP_TEXT_LIMIT) end
 	local bool, obj = egp_create("Text", { index = index, text = text, x = pos[1], y = pos[2] }, this)
 	if (bool) then EGP:DoAction( this, self, "SendObject", obj ) Update(self,this) end
@@ -183,7 +183,7 @@ e2function egpobject wirelink:egpText( number index, string text, vector2 pos )
 end
 
 e2function egpobject wirelink:egpTextLayout( number index, string text, vector2 pos, vector2 size )
-	if (!EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
+	if (not EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
 	if #text>EGP_TEXT_LIMIT then text = string.sub(text, 1, EGP_TEXT_LIMIT) end
 	local bool, obj = egp_create("TextLayout", { index = index, text = text, x = pos[1], y = pos[2], w = size[1], h = size[2] }, this)
 	if (bool) then EGP:DoAction( this, self, "SendObject", obj ) Update(self,this) end
@@ -196,7 +196,7 @@ __e2setcost(10)
 -- Set Text
 ----------------------------
 e2function void wirelink:egpSetText( number index, string text )
-	if (!EGP:IsAllowed( self, this )) then return end
+	if (not EGP:IsAllowed( self, this )) then return end
 	if #text>EGP_TEXT_LIMIT then text = string.sub(text, 1, EGP_TEXT_LIMIT) end
 	local bool, k, v = hasObject(this, index)
 	if (bool) then
@@ -208,7 +208,7 @@ end
 -- Alignment
 ----------------------------
 e2function void wirelink:egpAlign( number index, number halign )
-	if (!EGP:IsAllowed( self, this )) then return end
+	if (not EGP:IsAllowed( self, this )) then return end
 	local bool, k, v = hasObject(this, index)
 	if (bool) then
 		if v:EditObject({ halign = math.Clamp(halign,0,2) }) then EGP:DoAction( this, self, "SendObject", v ) Update(self,this) end
@@ -216,7 +216,7 @@ e2function void wirelink:egpAlign( number index, number halign )
 end
 
 e2function void wirelink:egpAlign( number index, number halign, number valign )
-	if (!EGP:IsAllowed( self, this )) then return end
+	if (not EGP:IsAllowed( self, this )) then return end
 	local bool, k, v = hasObject(this, index)
 	if (bool) then
 		if v:EditObject({ valign = math.Clamp(valign,0,2), halign = math.Clamp(halign,0,2) }) then EGP:DoAction( this, self, "SendObject", v ) Update(self,this) end
@@ -227,7 +227,7 @@ end
 -- Filtering
 ----------------------------
 e2function void wirelink:egpFiltering( number index, number filtering )
-	if (!EGP:IsAllowed( self, this )) then return end
+	if (not EGP:IsAllowed( self, this )) then return end
 	local bool, k, v = hasObject(this, index)
 	if (bool) then
 		if v:EditObject({ filtering = math.Clamp(filtering,0,3) }) then EGP:DoAction( this, self, "SendObject", v ) Update(self,this) end
@@ -235,7 +235,7 @@ e2function void wirelink:egpFiltering( number index, number filtering )
 end
 
 e2function void wirelink:egpGlobalFiltering( number filtering )
-	if (!EGP:IsAllowed( self, this )) then return end
+	if (not EGP:IsAllowed( self, this )) then return end
 	if this:GetClass() == "gmod_wire_egp" then -- Only Screens use GPULib and can use global filtering
 		EGP:DoAction( this, self, "EditFiltering", math.Clamp(filtering, 0, 3) )
 	end
@@ -259,7 +259,7 @@ local function canCreateFont( ply, font, size )
 end
 
 e2function void wirelink:egpFont( number index, string font )
-	if (!EGP:IsAllowed( self, this )) then return end
+	if (not EGP:IsAllowed( self, this )) then return end
 	if #font > 30 then return self:throw("Font string is too long!", nil) end
 	if not canCreateFont( self.player, font ) then return self:throw("You have reached the maximum amount of fonts!", nil) end
 
@@ -270,7 +270,7 @@ e2function void wirelink:egpFont( number index, string font )
 end
 
 e2function void wirelink:egpFont( number index, string font, number size )
-	if (!EGP:IsAllowed( self, this )) then return end
+	if (not EGP:IsAllowed( self, this )) then return end
 	if #font > 30 then return self:throw("Font string is too long!", nil) end
 	if not canCreateFont( self.player, font, size ) then return self:throw("You have reached the maximum amount of fonts!", nil) end
 
@@ -289,8 +289,8 @@ __e2setcost(20)
 local function maxvertices() return EGP.ConVars.MaxVertices:GetInt() end
 
 e2function egpobject wirelink:egpPoly( number index, ...args )
-	if (!EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
-	if (!EGP:ValidEGP( this )) then return self:throw("Invalid wirelink!", NULL_EGPOBJECT) end
+	if (not EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
+	if (not EGP:ValidEGP( this )) then return self:throw("Invalid wirelink!", NULL_EGPOBJECT) end
 	if #args < 3 then return NULL_EGPOBJECT end -- No less than 3
 
 	local max = maxvertices()
@@ -315,8 +315,8 @@ e2function egpobject wirelink:egpPoly( number index, ...args )
 end
 
 e2function egpobject wirelink:egpPoly( number index, array args )
-	if (!EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
-	if (!EGP:ValidEGP( this )) then return self:throw("Invalid wirelink!", NULL_EGPOBJECT) end
+	if (not EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
+	if (not EGP:ValidEGP( this )) then return self:throw("Invalid wirelink!", NULL_EGPOBJECT) end
 	if (#args<3) then return NULL_EGPOBJECT end -- No less than 3
 
 	local max = maxvertices()
@@ -345,8 +345,8 @@ end
 --------------------------------------------------------
 
 e2function egpobject wirelink:egpPolyOutline( number index, ...args )
-	if (!EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
-	if (!EGP:ValidEGP( this )) then return self:throw("Invalid wirelink!", NULL_EGPOBJECT) end
+	if (not EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
+	if (not EGP:ValidEGP( this )) then return self:throw("Invalid wirelink!", NULL_EGPOBJECT) end
 	if #args < 3 then return NULL_EGPOBJECT end -- No less than 3
 
 	local max = maxvertices()
@@ -371,8 +371,8 @@ e2function egpobject wirelink:egpPolyOutline( number index, ...args )
 end
 
 e2function egpobject wirelink:egpPolyOutline( number index, array args )
-	if (!EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
-	if (!EGP:ValidEGP( this )) then return self:throw("Invalid wirelink!", NULL_EGPOBJECT) end
+	if (not EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
+	if (not EGP:ValidEGP( this )) then return self:throw("Invalid wirelink!", NULL_EGPOBJECT) end
 	if (#args<3) then return NULL_EGPOBJECT end -- No less than 3
 
 	local max = maxvertices()
@@ -397,8 +397,8 @@ e2function egpobject wirelink:egpPolyOutline( number index, array args )
 end
 
 e2function void wirelink:egpAddVertices( number index, array args )
-	if (!EGP:IsAllowed( self, this )) then return end
-	if (!EGP:ValidEGP( this )) then return self:throw("Invalid wirelink!", nil) end
+	if (not EGP:IsAllowed( self, this )) then return end
+	if (not EGP:ValidEGP( this )) then return self:throw("Invalid wirelink!", nil) end
 	if (#args<3) then return end -- No less than 3
 
 	local bool, k, v = hasObject(this, index)
@@ -432,8 +432,8 @@ end
 --------------------------------------------------------
 
 e2function egpobject wirelink:egpLineStrip( number index, ...args )
-	if (!EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
-	if (!EGP:ValidEGP( this )) then return self:throw("Invalid wirelink!", NULL_EGPOBJECT) end
+	if (not EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
+	if (not EGP:ValidEGP( this )) then return self:throw("Invalid wirelink!", NULL_EGPOBJECT) end
 	if #args < 2 then return NULL_EGPOBJECT end -- No less than 2
 
 	local max = maxvertices()
@@ -458,8 +458,8 @@ e2function egpobject wirelink:egpLineStrip( number index, ...args )
 end
 
 e2function egpobject wirelink:egpLineStrip( number index, array args )
-	if (!EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
-	if (!EGP:ValidEGP( this )) then return self:throw("Invalid wirelink!", NULL_EGPOBJECT) end
+	if (not EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
+	if (not EGP:ValidEGP( this )) then return self:throw("Invalid wirelink!", NULL_EGPOBJECT) end
 	if (#args<2) then return NULL_EGPOBJECT end -- No less than 2
 
 	local max = maxvertices()
@@ -489,7 +489,7 @@ __e2setcost(15)
 -- Line
 --------------------------------------------------------
 e2function egpobject wirelink:egpLine( number index, vector2 pos1, vector2 pos2 )
-	if (!EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
+	if (not EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
 	local bool, obj = egp_create("Line", { index = index, x = pos1[1], y = pos1[2], x2 = pos2[1], y2 = pos2[2] }, this)
 	if (bool) then EGP:DoAction( this, self, "SendObject", obj ) Update(self,this) end
 	return obj
@@ -499,7 +499,7 @@ end
 -- Circle
 --------------------------------------------------------
 e2function egpobject wirelink:egpCircle( number index, vector2 pos, vector2 size )
-	if (!EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
+	if (not EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
 	local bool, obj = egp_create("Circle", { index = index, x = pos[1], y = pos[2], w = size[1], h = size[2] }, this)
 	if (bool) then EGP:DoAction( this, self, "SendObject", obj ) Update(self,this) end
 	return obj
@@ -509,7 +509,7 @@ end
 -- Circle Outline
 --------------------------------------------------------
 e2function egpobject wirelink:egpCircleOutline( number index, vector2 pos, vector2 size )
-	if (!EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
+	if (not EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
 	local bool, obj = egp_create("CircleOutline", { index = index, x = pos[1], y = pos[2], w = size[1], h = size[2] }, this)
 	if (bool) then EGP:DoAction( this, self, "SendObject", obj ) Update(self,this) end
 	return obj
@@ -519,7 +519,7 @@ end
 -- Triangle
 --------------------------------------------------------
 e2function egpobject wirelink:egpTriangle( number index, vector2 v1, vector2 v2, vector2 v3 )
-	if (!EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
+	if (not EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
 	local vertices = { { x = v1[1], y = v1[2] }, { x = v2[1], y = v2[2] }, { x = v3[1], y = v3[2] } }
 	local bool, obj = egp_create("Poly", { index = index, vertices = vertices }, this)
 	if (bool) then EGP:DoAction( this, self, "SendObject", obj ) Update(self,this) end
@@ -530,7 +530,7 @@ end
 -- Triangle Outline
 --------------------------------------------------------
 e2function egpobject wirelink:egpTriangleOutline( number index, vector2 v1, vector2 v2, vector2 v3 )
-	if (!EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
+	if (not EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
 	local vertices = { { x = v1[1], y = v1[2] }, { x = v2[1], y = v2[2] }, { x = v3[1], y = v3[2] } }
 	local bool, obj = egp_create("PolyOutline", { index = index, vertices = vertices }, this)
 	if (bool) then EGP:DoAction( this, self, "SendObject", obj ) Update(self,this) end
@@ -541,7 +541,7 @@ end
 -- Wedge
 --------------------------------------------------------
 e2function egpobject wirelink:egpWedge( number index, vector2 pos, vector2 size )
-	if (!EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
+	if (not EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
 	local bool, obj = egp_create("Wedge", { index = index, x = pos[1], y = pos[2], w = size[1], h = size[2] }, this)
 	if (bool) then EGP:DoAction( this, self, "SendObject", obj ) Update(self,this) end
 	return obj
@@ -551,7 +551,7 @@ end
 -- Wedge Outline
 --------------------------------------------------------
 e2function egpobject wirelink:egpWedgeOutline( number index, vector2 pos, vector2 size )
-	if (!EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
+	if (not EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
 	local bool, obj = egp_create("WedgeOutline", { index = index, x = pos[1], y = pos[2], w = size[1], h = size[2] }, this)
 	if (bool) then EGP:DoAction( this, self, "SendObject", obj ) Update(self,this) end
 	return obj
@@ -562,14 +562,14 @@ end
 -- 3DTracker
 --------------------------------------------------------
 e2function egpobject wirelink:egp3DTracker( number index, vector pos )
-	if (!EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
+	if (not EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
 	local bool, obj = egp_create("3DTracker", { index = index, target_x = pos[1], target_y = pos[2], target_z = pos[3], directionality = 0 }, this)
 	if (bool) then EGP:DoAction( this, self, "SendObject", obj ) Update(self,this) end
 	return obj
 end
 
 e2function egpobject wirelink:egp3DTracker( number index, vector pos, number directionality )
-	if (!EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
+	if (not EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
 
 	if directionality > 0 then
 		directionality = 1
@@ -585,7 +585,7 @@ end
 __e2setcost(10)
 
 e2function void wirelink:egpPos( number index, vector pos )
-	if (!EGP:IsAllowed( self, this )) then return end
+	if (not EGP:IsAllowed( self, this )) then return end
 	local bool, k, v = hasObject(this, index)
 	if (bool) then
 		if (v:EditObject({ target_x = pos[1], target_y = pos[2], target_z = pos[3] })) then EGP:DoAction( this, self, "SendObject", v ) Update(self,this) end
@@ -602,7 +602,7 @@ __e2setcost(10)
 -- Size
 ----------------------------
 e2function void wirelink:egpSize( number index, vector2 size )
-	if (!EGP:IsAllowed( self, this )) then return end
+	if (not EGP:IsAllowed( self, this )) then return end
 	local bool, k, v = hasObject(this, index)
 	if (bool) then
 		if v:EditObject({ w = size[1], h = size[2] }) then EGP:DoAction( this, self, "SendObject", v ) Update(self,this) end
@@ -610,7 +610,7 @@ e2function void wirelink:egpSize( number index, vector2 size )
 end
 
 e2function void wirelink:egpSize( number index, number size )
-	if (!EGP:IsAllowed( self, this )) then return end
+	if (not EGP:IsAllowed( self, this )) then return end
 	local bool, k, v = hasObject(this, index)
 	if (bool) then
 		if v:EditObject({ size = size }) then EGP:DoAction( this, self, "SendObject", v ) Update(self,this) end
@@ -621,7 +621,7 @@ end
 -- Position
 ----------------------------
 e2function void wirelink:egpPos( number index, vector2 pos )
-	if (!EGP:IsAllowed( self, this )) then return end
+	if (not EGP:IsAllowed( self, this )) then return end
 	local bool, _, v = hasObject(this, index)
 	if bool and v:SetPos(pos[1], pos[2]) then EGP:DoAction( this, self, "SendObject", v ) Update(self,this) end
 end
@@ -631,7 +631,7 @@ end
 ----------------------------
 
 e2function void wirelink:egpAngle( number index, number angle )
-	if (!EGP:IsAllowed( self, this )) then return end
+	if (not EGP:IsAllowed( self, this )) then return end
 	local bool, k, v = hasObject(this, index)
 	if (bool) then
 		if v:SetPos(nil, nil, angle) then EGP:DoAction( this, self, "SendObject", v ) Update(self,this) end
@@ -643,7 +643,7 @@ end
 -------------
 
 e2function void wirelink:egpAngle( number index, vector2 worldpos, vector2 axispos, number angle )
-	if (!EGP:IsAllowed( self, this )) then return end
+	if (not EGP:IsAllowed( self, this )) then return end
 	local bool, k, v = hasObject(this, index)
 	if (bool) then
 		if (v.x and v.y) then
@@ -667,7 +667,7 @@ end
 -- Color
 ----------------------------
 e2function void wirelink:egpColor( number index, vector4 color )
-	if (!EGP:IsAllowed( self, this )) then return end
+	if (not EGP:IsAllowed( self, this )) then return end
 	local bool, k, v = hasObject(this, index)
 	if (bool) then
 		if v:EditObject({ r = color[1], g = color[2], b = color[3], a = color[4] }) then EGP:DoAction( this, self, "SendObject", v ) Update(self,this) end
@@ -675,7 +675,7 @@ e2function void wirelink:egpColor( number index, vector4 color )
 end
 
 e2function void wirelink:egpColor( number index, vector color )
-	if (!EGP:IsAllowed( self, this )) then return end
+	if (not EGP:IsAllowed( self, this )) then return end
 	local bool, k, v = hasObject(this, index)
 	if (bool) then
 		if v:EditObject({ r = color[1], g = color[2], b = color[3] }) then EGP:DoAction( this, self, "SendObject", v ) Update(self,this) end
@@ -683,7 +683,7 @@ e2function void wirelink:egpColor( number index, vector color )
 end
 
 e2function void wirelink:egpColor( number index, r,g,b,a )
-	if (!EGP:IsAllowed( self, this )) then return end
+	if (not EGP:IsAllowed( self, this )) then return end
 	local bool, _, v = hasObject(this, index)
 	if (bool) then
 		if v:EditObject({ r = r, g = g, b = b, a = a }) then EGP:DoAction( this, self, "SendObject", v ) Update(self,this) end
@@ -691,7 +691,7 @@ e2function void wirelink:egpColor( number index, r,g,b,a )
 end
 
 e2function void wirelink:egpAlpha( number index, number a )
-	if (!EGP:IsAllowed( self, this )) then return end
+	if (not EGP:IsAllowed( self, this )) then return end
 	local bool, k, v = hasObject(this, index)
 	if (bool) then
 		if v:EditObject({ a = a }) then EGP:DoAction( this, self, "SendObject", v ) Update(self,this) end
@@ -703,7 +703,7 @@ end
 -- Material
 ----------------------------
 e2function void wirelink:egpMaterial( number index, string material )
-	if (!EGP:IsAllowed( self, this )) then return end
+	if (not EGP:IsAllowed( self, this )) then return end
 	material = WireLib.IsValidMaterial(material)
 	local bool, k, v = hasObject(this, index)
 	if (bool) then
@@ -712,7 +712,7 @@ e2function void wirelink:egpMaterial( number index, string material )
 end
 
 e2function void wirelink:egpMaterialFromScreen( number index, entity gpu )
-	if (!EGP:IsAllowed( self, this )) then return end
+	if (not EGP:IsAllowed( self, this )) then return end
 	local bool, k, v = hasObject(this, index)
 	if (bool and gpu and gpu:IsValid()) then
 		if v:EditObject({ material = gpu }) then EGP:DoAction( this, self, "SendObject", v ) Update(self,this) end
@@ -723,7 +723,7 @@ end
 -- Fidelity (number of corners for circles and wedges)
 ----------------------------
 e2function void wirelink:egpFidelity( number index, number fidelity )
-	if (!EGP:IsAllowed( self, this )) then return end
+	if (not EGP:IsAllowed( self, this )) then return end
 	local bool, k, v = hasObject(this, index)
 	if (bool) then
 		if v:EditObject({ fidelity = math.Clamp(fidelity,3,180) }) then EGP:DoAction( this, self, "SendObject", v ) Update(self,this) end
@@ -731,7 +731,7 @@ e2function void wirelink:egpFidelity( number index, number fidelity )
 end
 
 e2function number wirelink:egpFidelity( number index )
-	if (!EGP:IsAllowed( self, this )) then return -1 end
+	if (not EGP:IsAllowed( self, this )) then return -1 end
 	local bool, k, v = hasObject(this, index)
 	if (bool) then
 		if (v.fidelity) then
@@ -745,7 +745,7 @@ end
 -- Parenting
 ----------------------------
 e2function void wirelink:egpParent( number index, number parentindex )
-	if (!EGP:IsAllowed( self, this )) then return end
+	if (not EGP:IsAllowed( self, this )) then return end
 	local bool, v = EGP:SetParent( this, index, parentindex )
 	if (bool) then EGP:DoAction( this, self, "SendObject", v ) Update(self,this) end
 end
@@ -753,7 +753,7 @@ end
 -- Entity parenting (only for 3Dtracker - does nothing for any other object)
 e2function void wirelink:egpParent( number index, entity parent )
 	if not parent or not parent:IsValid() then return end
-	if (!EGP:IsAllowed( self, this )) then return end
+	if (not EGP:IsAllowed( self, this )) then return end
 
 	local bool, k, v = hasObject(this, index)
 	if bool and v.NeedsConstantUpdate then
@@ -778,13 +778,13 @@ e2function entity wirelink:egpTrackerParent(number index)
 end
 
 e2function void wirelink:egpParentToCursor( number index )
-	if (!EGP:IsAllowed( self, this )) then return end
+	if (not EGP:IsAllowed( self, this )) then return end
 	local bool, v = EGP:SetParent( this, index, -1 )
 	if (bool) then EGP:DoAction( this, self, "SendObject", v ) Update(self,this) end
 end
 
 e2function void wirelink:egpUnParent( number index )
-	if (!EGP:IsAllowed( self, this )) then return end
+	if (not EGP:IsAllowed( self, this )) then return end
 	local bool, v = EGP:UnParent( this, index )
 	if (bool) then EGP:DoAction( this, self, "SendObject", v ) Update(self,this) end
 end
@@ -803,7 +803,7 @@ end
 -- Clear & Remove
 --------------------------------------------------------
 e2function void wirelink:egpClear()
-	if (!EGP:IsAllowed( self, this )) then return end
+	if (not EGP:IsAllowed( self, this )) then return end
 	if (EGP:ValidEGP( this )) then
 		EGP:DoAction( this, self, "ClearScreen" )
 		Update(self,this)
@@ -811,7 +811,7 @@ e2function void wirelink:egpClear()
 end
 
 e2function void wirelink:egpRemove( number index )
-	if (!EGP:IsAllowed( self, this )) then return end
+	if (not EGP:IsAllowed( self, this )) then return end
 	local bool, k, v = hasObject(this, index)
 	if (bool) then
 		EGP:DoAction( this, self, "RemoveObject", index )
@@ -1007,7 +1007,7 @@ end
 __e2setcost(15)
 
 e2function egpobject wirelink:egpCopy( index, fromindex )
-	if (!EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
+	if (not EGP:IsAllowed( self, this )) then return NULL_EGPOBJECT end
 	local bool, k, v = hasObject(this, fromindex)
 	if (bool) then
 		local copy = table.Copy( v )
@@ -1028,17 +1028,17 @@ end
 __e2setcost(10)
 
 e2function vector2 egpScrSize( entity ply )
-	if (!ply or !ply:IsValid() or !ply:IsPlayer() or !EGP.ScrHW[ply]) then return {-1,-1} end
+	if (not ply or not ply:IsValid() or not ply:IsPlayer() or not EGP.ScrHW[ply]) then return {-1,-1} end
 	return EGP.ScrHW[ply]
 end
 
 e2function number egpScrW( entity ply )
-	if (!ply or !ply:IsValid() or !ply:IsPlayer() or !EGP.ScrHW[ply]) then return -1 end
+	if (not ply or not ply:IsValid() or not ply:IsPlayer() or not EGP.ScrHW[ply]) then return -1 end
 	return EGP.ScrHW[ply][1]
 end
 
 e2function number egpScrH( entity ply )
-	if (!ply or !ply:IsValid() or !ply:IsPlayer() or !EGP.ScrHW[ply]) then return -1 end
+	if (not ply or not ply:IsValid() or not ply:IsPlayer() or not EGP.ScrHW[ply]) then return -1 end
 	return EGP.ScrHW[ply][2]
 end
 
@@ -1066,13 +1066,13 @@ local function errorcheck( x, y )
 end
 
 e2function void wirelink:egpScale( vector2 xScale, vector2 yScale )
-	if (!EGP:IsAllowed( self, this )) then return end
+	if (not EGP:IsAllowed( self, this )) then return end
 	errorcheck(xScale,yScale)
 	EGP:DoAction( this, self, "SetScale", xScale, yScale )
 end
 
 e2function void wirelink:egpResolution( vector2 topleft, vector2 bottomright )
-	if (!EGP:IsAllowed( self, this )) then return end
+	if (not EGP:IsAllowed( self, this )) then return end
 	local xScale = { topleft[1], bottomright[1] }
 	local yScale = { topleft[2], bottomright[2] }
 	errorcheck(xScale,yScale)
@@ -1080,7 +1080,7 @@ e2function void wirelink:egpResolution( vector2 topleft, vector2 bottomright )
 end
 
 e2function vector2 wirelink:egpOrigin()
-	if (!EGP:IsAllowed( self, this )) then return {0,0} end
+	if (not EGP:IsAllowed( self, this )) then return {0,0} end
 	local xOrigin = this.xScale[1] + (this.xScale[2] - this.xScale[1])/2
 	local yOrigin = this.yScale[1] + (this.yScale[2] - this.yScale[1])/2
 	return { xOrigin, yOrigin }
@@ -1088,7 +1088,7 @@ e2function vector2 wirelink:egpOrigin()
 end
 
 e2function vector2 wirelink:egpSize()
-	if (!EGP:IsAllowed( self, this )) then return {0,0} end
+	if (not EGP:IsAllowed( self, this )) then return {0,0} end
 	local width = math.abs(this.xScale[1] - this.xScale[2])
 	local height = math.abs(this.yScale[1] - this.yScale[2])
 	return { width, height }
@@ -1096,7 +1096,7 @@ e2function vector2 wirelink:egpSize()
 end
 
 e2function void wirelink:egpDrawTopLeft( number onoff )
-	if (!EGP:IsAllowed( self, this )) then return end
+	if (not EGP:IsAllowed( self, this )) then return end
 	local bool = true
 	if (onoff == 0) then bool = false end
 	EGP:DoAction( this, self, "MoveTopLeft", bool )
@@ -1203,7 +1203,7 @@ E2Lib.registerEvent("egpHudConnect", { { "Screen", "xwl" }, { "Player", "e" }, {
 __e2setcost(10)
 
 e2function number wirelink:egpNumObjects()
-	if (!EGP:ValidEGP( this )) then return self:throw("Invalid wirelink!", -1) end
+	if (not EGP:ValidEGP( this )) then return self:throw("Invalid wirelink!", -1) end
 	return #this.RenderTable
 end
 
@@ -1277,7 +1277,7 @@ end
 
 -- Choose whether or not to make this E2 run when the queue has finished sending all items for <this>
 e2function void wirelink:egpRunOnQueue( yesno )
-	if (!EGP:ValidEGP( this )) then return self:throw("Invalid wirelink!", nil) end
+	if (not EGP:ValidEGP( this )) then return self:throw("Invalid wirelink!", nil) end
 	local bool = false
 	if (yesno ~= 0) then bool = true end
 	self.data.EGP.RunOnEGP[this] = bool

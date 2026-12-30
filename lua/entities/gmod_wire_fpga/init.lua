@@ -326,7 +326,7 @@ function ENT:ValidateData(data)
 		if gate.isInput then
 			if not node.ioName then return "missing input name" end
 			if inputTypes[node.ioName] then
-				if inputTypes[node.ioName] != getOutputType(gate, 1) then return "duplicate input name (" .. node.ioName .. ") where type differs" end
+				if inputTypes[node.ioName] ~= getOutputType(gate, 1) then return "duplicate input name (" .. node.ioName .. ") where type differs" end
 			end
 			if node.ioName == "Trigger" then return "'Trigger' input name is reserved" end
 			inputNames[node.ioName] = true
@@ -357,11 +357,11 @@ function ENT:ValidateData(data)
 			if outGate.outputs then
 				if connection[2] < 1 or connection[2] > #outGate.outputs then return "connection on nonexistant output" end
 			else
-				if connection[2] != 1 then return "connection on nonexistant output" end
+				if connection[2] ~= 1 then return "connection on nonexistant output" end
 			end
 
 			--type check
-			if getInputType(inGate, inputNum) != getOutputType(outGate, outputNum) then
+			if getInputType(inGate, inputNum) ~= getOutputType(outGate, outputNum) then
 				return "type mismatch between input and output " .. inGate.name .. " ["..getInputType(inGate, inputNum).."]" .. " and " .. outGate.name .. " ["..getOutputType(outGate, outputNum).."]"
 			end
 		end
@@ -621,7 +621,7 @@ function ENT:TriggerInput(iname, value)
 	if self.CompilationError or self.ExecutionError or not self.Uploaded then return end
 
 	if iname == "Trigger" then
-		if value != 0 then self:RunProtected({}) end
+		if value ~= 0 then self:RunProtected({}) end
 		return
 	end
 

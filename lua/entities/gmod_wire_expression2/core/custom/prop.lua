@@ -1,7 +1,7 @@
-/******************************************************************************\
+--[[*****************************************************************************\
 Prop Core by MrFaul started by ZeikJT
 report any wishes, issues to Mr.Faul@gmx.de (GER or ENG pls)
-\******************************************************************************/
+\*****************************************************************************]]
 
 E2Lib.RegisterExtension("propcore", false, "Allows E2 chips to create and manipulate props", "Can be used to teleport props to arbitrary locations, including other player's faces")
 PropCore = {}

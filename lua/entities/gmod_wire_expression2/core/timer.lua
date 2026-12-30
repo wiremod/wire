@@ -1,6 +1,6 @@
-/******************************************************************************\
+--[[*****************************************************************************\
 	Timer support
-\******************************************************************************/
+\*****************************************************************************]]
 
 local wire_expression2_timers_limit = CreateConVar("wire_expression2_timers_limit", 100, FCVAR_ARCHIVE, "The maximum number of timers that can be created by an E2 chip")
 local timerid = 0
@@ -50,7 +50,7 @@ end
 -- Lambda timers
 
 local luaTimers = {
-	/*EXAMPLE:
+	--[[EXAMPLE:
 	'[342]e2entity' = {
 		[342]e2entity_gmod_wire_expression2_luatimer_examplename = {
 			context = {...} (e2 context),
@@ -59,7 +59,7 @@ local luaTimers = {
 			repetitions = 1
 		}
 	}
-	*/
+	]]
 }
 
 local luaTimerIncrementalKeys = {}
@@ -125,7 +125,7 @@ local function luaTimerRemove(self, name)
 	luaTimers[entIndex][name] = nil
 end
 
-/******************************************************************************/
+--[[****************************************************************************]]
 
 registerCallback("construct", function(self)
 	self.data["timer"] = {}
@@ -148,7 +148,7 @@ registerCallback("destruct", function(self)
 	luaTimers[entIndex] = nil
 end)
 
-/******************************************************************************/
+--[[****************************************************************************]]
 
 __e2setcost(20)
 [deprecated = "Use lambda timers instead"]
@@ -213,7 +213,7 @@ e2function void stopAllTimers()
 	end
 end
 
-/******************************************************************************/
+--[[****************************************************************************]]
 -- Lambda timers
 
 __e2setcost(10)
@@ -366,7 +366,7 @@ e2function number timerTimeLeft(string name)
 	return timer.TimeLeft(luaTimerGetInternalName(self.entity:EntIndex(), name))
 end
 
-/******************************************************************************/
+--[[****************************************************************************]]
 __e2setcost(1)
 [nodiscard]
 e2function number curtime()

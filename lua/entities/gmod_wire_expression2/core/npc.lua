@@ -1,6 +1,6 @@
-/******************************************************************************\
+--[[*****************************************************************************\
 	NPC control and such
-\******************************************************************************/
+\*****************************************************************************]]
 
 E2Lib.RegisterExtension("npc", true, "Allows controlling of NPCs.", "NPCs can be given weapons and ordered to hate other players.")
 
@@ -89,7 +89,7 @@ e2function entity entity:npcGetTarget()
 end
 
 e2function void entity:npcSetTarget(entity ent)
-	if !(IsValid(ent) and (ent:IsNPC() or ent:IsPlayer())) or !validNPC(this) or !isOwner(self, this) then return end
+	if not (IsValid(ent) and (ent:IsNPC() or ent:IsPlayer())) or not validNPC(this) or not isOwner(self, this) then return end
 	this:SetEnemy(ent)
 end
 

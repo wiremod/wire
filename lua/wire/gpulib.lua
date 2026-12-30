@@ -125,9 +125,9 @@ if CLIENT then
 
 	end
 
-	//
-	// Create basic fonts
-	//
+	--
+	-- Create basic fonts
+	--
 	local fontData =
 	{
 		font="lucida console",
@@ -148,9 +148,9 @@ if CLIENT then
 		size = 26,
 		antialias = false
 	})
-	//
-	// Create screen textures and materials
-	//
+	--
+	-- Create screen textures and materials
+	--
 	WireGPU_matScreen = CreateMaterial("sprites/GPURT","UnlitGeneric",{
 		["$vertexcolor"] = 1,
 		["$vertexalpha"] = 1,

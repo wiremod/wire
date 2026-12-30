@@ -56,7 +56,7 @@ function TOOL:LeftClick(trace)
 	if isbool(ent) then return ent end
 	local ret = self:LeftClick_PostMake( ent, ply, trace )
 
-	// Auto-link (itsbth)
+	-- Auto-link (itsbth)
 	if ( self.OldWaypoint and self.OldWaypoint:IsValid() and self:GetClientNumber("alink") == 1 ) then
 		self.OldWaypoint:SetNextWaypoint(ent)
 	end

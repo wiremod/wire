@@ -1,6 +1,6 @@
-/******************************************************************************\
+--[[*****************************************************************************\
 	Wire link support
-\******************************************************************************/
+\*****************************************************************************]]
 
 local floor = math.floor
 local Clamp = math.Clamp
@@ -50,7 +50,7 @@ local function mapInputAlias(ent, portname)
 	return portname
 end
 
-/******************************************************************************/
+--[[****************************************************************************]]
 
 local function WriteStringZero(entity, address, string)
 	if not entity:WriteCell(address+#string, 0) then return 0 end
@@ -119,7 +119,7 @@ local function writeArraySimple(entity, address, data)
 	return written
 end
 
-/******************************************************************************/
+--[[****************************************************************************]]
 
 registerType("wirelink", "xwl", nil,
 	nil,
@@ -130,17 +130,17 @@ registerType("wirelink", "xwl", nil,
 	end
 )
 
-/******************************************************************************/
+--[[****************************************************************************]]
 
 __e2setcost(2) -- temporary
 
-/******************************************************************************/
+--[[****************************************************************************]]
 
 e2function number operator_is(wirelink this)
 	return validWirelink(self, this) and 1 or 0
 end
 
-/******************************************************************************/
+--[[****************************************************************************]]
 
 e2function number wirelink:isHiSpeed()
 	if not validWirelink(self, this) then return 0 end
@@ -151,7 +151,7 @@ e2function entity wirelink:entity()
 	return this or NULL
 end
 
-/******************************************************************************/
+--[[****************************************************************************]]
 
 e2function number wirelink:hasInput(string portname)
 	if not validWirelink(self, this) then return 0 end
@@ -169,7 +169,7 @@ e2function number wirelink:hasOutput(string portname)
 	return 1
 end
 
-/******************************************************************************/
+--[[****************************************************************************]]
 
 registerCallback("postinit", function()
 	-- generate getters and setters for all types
@@ -271,7 +271,7 @@ e2function vector wirelink:xyz()
 	return Vector(x.Value, y.Value, z.Value)
 end
 
-/******************************************************************************/
+--[[****************************************************************************]]
 
 __e2setcost(5) -- temporary
 
@@ -287,7 +287,7 @@ e2function wirelink nowirelink()
 	return nil
 end
 
-/******************************************************************************/
+--[[****************************************************************************]]
 -- XWL:inputs/outputs/inputType/outputType by jeremydeath
 
 __e2setcost(15) -- temporary
@@ -295,7 +295,7 @@ __e2setcost(15) -- temporary
 --- Returns an array of all the inputs that <this> has without their types. Returns an empty array if it has none
 e2function array wirelink:inputs()
 	if not validWirelink(self, this) then return {} end
-	if(!this.Inputs) then return {} end
+	if(not this.Inputs) then return {} end
 
 	local InputNames = {}
 	for k,v in pairs_sortvalues(this.Inputs, WireLib.PortComparator) do
@@ -307,7 +307,7 @@ end
 --- Returns an array of all the outputs that <this> has without their types. Returns an empty array if it has none
 e2function array wirelink:outputs()
 	if not validWirelink(self, this) then return {} end
-	if(!this.Outputs) then return {} end
+	if(not this.Outputs) then return {} end
 
 	local OutputNames = {}
 	for k,v in pairs_sortvalues(this.Outputs, WireLib.PortComparator) do
@@ -319,7 +319,7 @@ end
 --- Returns the type of input that <Input> is in lowercase. ( "NORMAL"  is changed to "number" )
 e2function string wirelink:inputType(string Input)
 	if not validWirelink(self, this) then return "" end
-	if(!this.Inputs or !this.Inputs[Input]) then return "" end
+	if(not this.Inputs or not this.Inputs[Input]) then return "" end
 
 	local Type = this.Inputs[Input].Type or ""
 	if Type == "NORMAL" then Type = "number" end
@@ -329,14 +329,14 @@ end
 --- Returns the type of output that <Output> is in lowercase. ( "NORMAL"  is changed to "number" )
 e2function string wirelink:outputType(string Output)
 	if not validWirelink(self, this) then return "" end
-	if(!this.Outputs or !this.Outputs[Output]) then return "" end
+	if(not this.Outputs or not this.Outputs[Output]) then return "" end
 
 	local Type = this.Outputs[Output].Type or ""
 	if Type == "NORMAL" then Type = "number" end
 	return string.lower(Type)
 end
 
-/******************************************************************************/
+--[[****************************************************************************]]
 
 __e2setcost(5) -- temporary
 
@@ -358,7 +358,7 @@ end
 
 e2function array wirelink:readArray(start, size)
 	if size < 0 or size ~= size then return {} end
-	if !validWirelink(self, this) or !this.ReadCell then return {} end
+	if not validWirelink(self, this) or not this.ReadCell then return {} end
 
 	self.prf = self.prf + size
 	if self.prf > e2_tickquota then error("perf", 0) return end
@@ -387,7 +387,7 @@ registerOperator("indexget", "xwln", "n", function(state, this, address)
 	return this:ReadCell(address) or 0
 end, 3)
 
-/******************************************************************************/
+--[[****************************************************************************]]
 
 __e2setcost(20) -- temporary
 
@@ -439,8 +439,8 @@ end
 local function WriteString(self, entity, string, X, Y, textcolor, bgcolor, Flash)
 	if not validWirelink(self, entity) or not entity.WriteCell then return end
 
-	if !isnumber(textcolor)then textcolor = conv(textcolor) end
-	if !isnumber(bgcolor) then bgcolor = conv(bgcolor) end
+	if not isnumber(textcolor)then textcolor = conv(textcolor) end
+	if not isnumber(bgcolor) then bgcolor = conv(bgcolor) end
 
 	textcolor = Clamp(floor(textcolor), 0, 999)
 	bgcolor = Clamp(floor(bgcolor), 0, 999)
@@ -499,8 +499,8 @@ e2function void wirelink:writeString(string text, x, y, vector textcolor) = e2fu
 local function WriteUnicodeString(self, entity, string, X, Y, textcolor, bgcolor, Flash)
 	if not validWirelink(self, entity) or not entity.WriteCell then return end
 
-	if !isnumber(textcolor)then textcolor = conv(textcolor) end
-	if !isnumber(bgcolor) then bgcolor = conv(bgcolor) end
+	if not isnumber(textcolor)then textcolor = conv(textcolor) end
+	if not isnumber(bgcolor) then bgcolor = conv(bgcolor) end
 
 	textcolor = Clamp(floor(textcolor), 0, 999)
 	bgcolor = Clamp(floor(bgcolor), 0, 999)
@@ -593,7 +593,7 @@ e2function void wirelink:writeUnicodeString(string text, x, y, vector textcolor,
 
 e2function void wirelink:writeUnicodeString(string text, x, y, vector textcolor) = e2function void wirelink:writeUnicodeString(string text, x, y, textcolor)
 
-/******************************************************************************/
+--[[****************************************************************************]]
 
 --- Writes a null-terminated string to the given address. Returns the next free address or 0 on failure.
 e2function number wirelink:writeString(address, string data)
@@ -607,7 +607,7 @@ e2function string wirelink:readString(address)
 	return ReadStringZero(this, address)
 end
 
-/******************************************************************************/
+--[[****************************************************************************]]
 
 --- Writes an array's elements into a piece of memory. Strings and sub-tables (angles, vectors, matrices) are written as pointers to the actual data. Strings are written null-terminated.
 e2function number wirelink:writeArray(address, array data)

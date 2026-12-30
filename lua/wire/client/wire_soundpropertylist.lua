@@ -1,14 +1,14 @@
-// A sound property browsner. It helps to find all sounds which are defined in sound scripts or by sound.Add().
-// Made by Grocel.
+-- A sound property browsner. It helps to find all sounds which are defined in sound scripts or by sound.Add().
+-- Made by Grocel.
 
 local PANEL = {}
 
-local max_char_count = 200 //Name length limit
+local max_char_count = 200 -- Name length limit
 
-AccessorFunc( PANEL, "m_strSearchPattern", 		"SearchPattern" ) // Pattern to search for.
-AccessorFunc( PANEL, "m_strSelectedSound", 		"SelectedSound" ) // Pattern to search for.
-AccessorFunc( PANEL, "m_nListSpeed", 			"ListSpeed" ) // how many items to list an once
-AccessorFunc( PANEL, "m_nMaxItems",				"MaxItems" ) // how may items at maximum
+AccessorFunc( PANEL, "m_strSearchPattern", 		"SearchPattern" ) -- Pattern to search for.
+AccessorFunc( PANEL, "m_strSelectedSound", 		"SelectedSound" ) -- Pattern to search for.
+AccessorFunc( PANEL, "m_nListSpeed", 			"ListSpeed" ) -- how many items to list an once
+AccessorFunc( PANEL, "m_nMaxItems",				"MaxItems" ) -- how may items at maximum
 
 local function IsInString(strSource, strPattern)
 	if (not strPattern) then return true end
@@ -103,7 +103,7 @@ function PANEL:Init()
 		self:SetSearchPattern(panel:GetValue())
 	end
 
-	self.RefreshIcon = self.SearchPanel:Add("DImageButton") // The Folder Button.
+	self.RefreshIcon = self.SearchPanel:Add("DImageButton") -- The Folder Button.
 	self.RefreshIcon:SetImage("icon16/arrow_refresh.png")
 	self.RefreshIcon:SetWide(20)
 	self.RefreshIcon:Dock(RIGHT)

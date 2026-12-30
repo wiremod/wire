@@ -39,7 +39,7 @@ e2function number entity:createWire(entity ent2, string inputname, string output
 		if CheckInput.SrcId == outputname and CheckInput.Src == ent2 then return 0 end -- Already wired
 	end
 
-	if(!table.HasValue(ValidWireMat,mat)) then
+	if(not table.HasValue(ValidWireMat,mat)) then
 		if(table.HasValue(ValidWireMat,"cable/"..mat)) then
 			mat = "cable/"..mat
 		elseif(table.HasValue(ValidWireMat,"arrowire/"..mat)) then

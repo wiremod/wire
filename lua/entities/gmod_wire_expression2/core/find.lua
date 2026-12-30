@@ -879,7 +879,7 @@ e2function number findClipToClass(string class)
 	if not pcall(WireLib.CheckRegex, sample_string, class) then return self:throw("Search string too complex!", 0) end
 	class = string.lower(class)
 	return applyClip(self, function(ent)
-		if !IsValid(ent) then return false end
+		if not IsValid(ent) then return false end
 		return replace_match(string.lower(ent:GetClass()), class)
 	end)
 end
@@ -888,7 +888,7 @@ end
 e2function number findClipFromClass(string class)
 	if not pcall(WireLib.CheckRegex, sample_string, class) then return self:throw("Search string too complex!", 0) end
 	return applyClip(self, function(ent)
-		if !IsValid(ent) then return false end
+		if not IsValid(ent) then return false end
 		return not replace_match(string.lower(ent:GetClass()), class)
 	end)
 end
@@ -897,7 +897,7 @@ end
 e2function number findClipToModel(string model)
 	if not pcall(WireLib.CheckRegex, sample_string, model) then return self:throw("Search string too complex!", 0) end
 	return applyClip(self, function(ent)
-		if !IsValid(ent) then return false end
+		if not IsValid(ent) then return false end
 		return replace_match(string.lower(ent:GetModel() or ""), model)
 	end)
 end
@@ -906,7 +906,7 @@ end
 e2function number findClipFromModel(string model)
 	if not pcall(WireLib.CheckRegex, sample_string, model) then return self:throw("Search string too complex!", 0) end
 	return applyClip(self, function(ent)
-		if !IsValid(ent) then return false end
+		if not IsValid(ent) then return false end
 		return not replace_match(string.lower(ent:GetModel() or ""), model)
 	end)
 end
@@ -915,7 +915,7 @@ end
 e2function number findClipToName(string name)
 	if not pcall(WireLib.CheckRegex, sample_string, name) then return self:throw("Search string too complex!", 0) end
 	return applyClip(self, function(ent)
-		if !IsValid(ent) then return false end
+		if not IsValid(ent) then return false end
 		return replace_match(string.lower(ent:GetName()), name)
 	end)
 end
@@ -924,7 +924,7 @@ end
 e2function number findClipFromName(string name)
 	if not pcall(WireLib.CheckRegex, sample_string, name) then return self:throw("Search string too complex!", 0) end
 	return applyClip(self, function(ent)
-		if !IsValid(ent) then return false end
+		if not IsValid(ent) then return false end
 		return not replace_match(string.lower(ent:GetName()), name)
 	end)
 end
@@ -933,7 +933,7 @@ end
 e2function number findClipToSphere(vector center, radius)
 	center = Vector(center[1], center[2], center[3])
 	return applyClip(self, function(ent)
-		if !IsValid(ent) then return false end
+		if not IsValid(ent) then return false end
 		return center:Distance(ent:GetPos()) <= radius
 	end)
 end
@@ -942,7 +942,7 @@ end
 e2function number findClipFromSphere(vector center, radius)
 	center = Vector(center[1], center[2], center[3])
 	return applyClip(self, function(ent)
-		if !IsValid(ent) then return false end
+		if not IsValid(ent) then return false end
 		return center:Distance(ent:GetPos()) > radius
 	end)
 end
@@ -955,7 +955,7 @@ e2function number findClipToRegion(vector origin, vector perpendicular)
 	local perpdot = perpendicular:Dot(origin)
 
 	return applyClip(self, function(ent)
-		if !IsValid(ent) then return false end
+		if not IsValid(ent) then return false end
 		return perpdot < perpendicular:Dot(ent:GetPos())
 	end)
 end
@@ -994,7 +994,7 @@ e2function number findClipFromBox( vector min, vector max )
 	max = Vector(max[1], max[2], max[3])
 
 	return applyClip( self, function(ent)
-		return !inrange(ent:GetPos(),min,max)
+		return not inrange(ent:GetPos(),min,max)
 	end)
 end
 
@@ -1013,9 +1013,9 @@ end
 
 -- Filters the list of entities by removing all entities equal to this entity
 e2function number findClipFromEntity( entity ent )
-	if !IsValid( ent ) then return -1 end
+	if not IsValid( ent ) then return -1 end
 	return applyClip( self, function( ent2 )
-		if !IsValid(ent2) then return false end
+		if not IsValid(ent2) then return false end
 		return ent ~= ent2
 	end)
 end
@@ -1026,16 +1026,16 @@ e2function number findClipFromEntities( array entities )
 	self.prf = self.prf + #entities / 3
 	for k,v in ipairs( entities ) do lookup[v] = true end
 	return applyClip( self, function( ent )
-		if !IsValid(ent) then return false end
-		return !lookup[ent]
+		if not IsValid(ent) then return false end
+		return not lookup[ent]
 	end)
 end
 
 -- Filters the list of entities by removing all entities not equal to this entity
 e2function number findClipToEntity( entity ent )
-	if !IsValid( ent ) then return -1 end
+	if not IsValid( ent ) then return -1 end
 	return applyClip( self, function( ent2 )
-		if !IsValid(ent2) then return false end
+		if not IsValid(ent2) then return false end
 		return ent == ent2
 	end)
 end
@@ -1046,7 +1046,7 @@ e2function number findClipToEntities( array entities )
 	self.prf = self.prf + #entities / 3
 	for k,v in ipairs( entities ) do lookup[v] = true end
 	return applyClip( self, function( ent )
-		if !IsValid(ent) then return false end
+		if not IsValid(ent) then return false end
 		return lookup[ent]
 	end)
 end
