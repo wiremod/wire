@@ -1,5 +1,5 @@
 if not CPULib then
-	include("wire/cpulib.lua")	
+	include("wire/cpulib.lua")
 end
 
 -- Returns false if extension is already created/registered

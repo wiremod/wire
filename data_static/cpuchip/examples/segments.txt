@@ -63,7 +63,7 @@ this code uses 6 bytes, where LEA uses:
 2 bytes(no segment supplied, register to register transfer I.E LEA R7,R0)
 3 bytes(segment supplied by user, register to register transfer I.E LEA R7,SS:R0)
 
-*/ 
+*/
 
 LEA R6,[R0]    // This will put DS+R0 into R6 (data_pos+3)
 LEA R7,[SS:R0] // This will put SS+R0 into R7(SS+3)
@@ -72,7 +72,7 @@ LEA R7,[SS:R0] // This will put SS+R0 into R7(SS+3)
 Wire your CPU to a memory device
 and upload your own program to the device
 by clicking on it as if it were a CPU
- 
+
 If this example is uploaded to your CPU
 it will begin running the code on the
 memory device as if it were running on

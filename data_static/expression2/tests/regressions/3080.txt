@@ -21,7 +21,7 @@ if(1) {
     } catch(C:string) {
         assert(C == "C")
     }
-    
+
     try {
         if(1) {
             error("D")
@@ -29,9 +29,9 @@ if(1) {
     } catch(D:string) {
         assert(D == "D")
     }
-    
+
     let Fn = function() { error("F") }
-    
+
     try {
         Fn()
     } catch(F:string) {

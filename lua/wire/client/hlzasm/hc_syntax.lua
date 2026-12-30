@@ -1582,7 +1582,7 @@ function HCOMP:Statement() local TOKEN, TOKENSET = self.TOKEN, self.TOKENSET
 				local label = self:DefineLabel(self.TokenData)
 				label.Type = "Pointer"
 				label.Defined = true
-		
+
 				label.Leaf = self:NewLeaf()
 				label.Leaf.Opcode = "LABEL"
 				label.Leaf.Label = label

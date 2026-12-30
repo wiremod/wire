@@ -187,7 +187,7 @@ function TOOL:Reload(trace)
 	else
 		if not IsValid(trace.Entity) or trace.Entity:IsPlayer() then return false end
 		if CLIENT then return true end
-	
+
 		return constraint.RemoveConstraints(trace.Entity, "WireMotor")
 	end
 end

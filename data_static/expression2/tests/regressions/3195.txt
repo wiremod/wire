@@ -6,7 +6,7 @@ let Dummy = function() {}
 # Clone equality
 let OT = table(1 = 10, 2 = 20, 3 = "a", 4 = "b", 5 = Dummy,
                 "a" = "A", "b" = "B", "c" = array(1, 2, 3), "d" = table("a" = 1, "b" = 2, "c" = 3), "e" = Dummy)
-                
+
 let T = OT
 let T2 = T:clone()
 
@@ -77,7 +77,7 @@ function number compT(T1:table, T2:table) {
     foreach(I:number, V:table = T2) {
         if(T1[I, table] != V) { return 0 }
     }
-    
+
     return 1
 }
 

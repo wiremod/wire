@@ -762,7 +762,7 @@ end
 [nodiscard]
 e2function string toString(egpobject egpo)
 	return tostring(egpo)
-end	
+end
 
 [nodiscard]
 e2function string egpobject:toString() = e2function string toString(egpobject egpo)
@@ -812,7 +812,7 @@ registerCallback("postinit", function()
 
 			if not indexType then return end
 			if indexType ~= id then self:throw(string.format("EGP Object expected '%s' type but got '%s'!", indexType, id)) end
-			
+
 			if not isValid(this) then return self:throw("Tried to acces invalid EGP Object") end
 			local egp = this.EGP
 			if not EGP:IsAllowed(self, egp) then return end

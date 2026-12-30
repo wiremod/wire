@@ -50,7 +50,7 @@ CLI
     ADD ECX,EDI // Get diagonal position by adding line to char pos
 
     // Print vertical character
-    MOV [EDX:EDI],EAX 
+    MOV [EDX:EDI],EAX
     INC EDI // On odd offsets we need to write color
     MOV [EDX:EDI],999 // write color to screen
     // Print horizontal character

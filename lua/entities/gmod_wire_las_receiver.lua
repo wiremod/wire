@@ -24,7 +24,7 @@ function ENT:Use(user)
 	user:PrintMessage(HUD_PRINTTALK, "Hold down your use key for 2 seconds to get and link a Laser Pointer.")
 
 	timer.Create("las_receiver_use_" .. user:EntIndex(), 2, 1, function()
-		if not self:IsValid() or not user:IsValid() or not user:KeyDown(IN_USE) or user:GetEyeTrace().Entity ~= self then 
+		if not self:IsValid() or not user:IsValid() or not user:KeyDown(IN_USE) or user:GetEyeTrace().Entity ~= self then
 			return
 		end
 
