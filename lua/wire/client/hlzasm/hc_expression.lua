@@ -66,7 +66,7 @@ function HCOMP:Expression_FunctionCall(label) local TOKEN = self.TOKEN
 	-- Parse arguments and push them to stack
 	local argumentCount = 0
 	local argumentExpression = {}
-	while not (self:PeekToken() == TOKEN.RPAREN) do
+	while self:PeekToken() ~= TOKEN.RPAREN do
 		-- Parse argument
 		argumentExpression[#argumentExpression + 1] = self:Expression()
 

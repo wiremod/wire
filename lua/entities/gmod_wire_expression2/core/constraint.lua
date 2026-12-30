@@ -73,7 +73,7 @@ end
 
 local function checkFilter(constraintType, filter_lookup)
 	if filter_lookup.Constraints -- check if we allow all constraints
-		and not (filter_lookup[constraintType] == false) -- but also if this specific constraint hasn't been negated
+		and filter_lookup[constraintType] ~= false -- but also if this specific constraint hasn't been negated
 		then return true end
 
 	return filter_lookup[constraintType] == true -- check if this specific constraint has been added to the filter

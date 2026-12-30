@@ -154,7 +154,7 @@ function sanitizeOutput(self, glonOutputObject, objectType, safeGlonObjectMap)
 
 	if not objectType then return end
 	if forbiddenTypes[objectType] then return end
-	if not wire_expression_types2[objectType] and not objectType == "external_t" then return end
+	if not wire_expression_types2[objectType] and objectType ~= "external_t" then return end
 
 	safeGlonObjectMap = safeGlonObjectMap or {
 		r = {},
