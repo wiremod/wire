@@ -52,7 +52,7 @@ function ZVMTestSuite.CMDRun(_, _, _, names)
 end
 
 function ZVMTestSuite.RunAll()
-	local files, directories = file.Find(testDirectory .. "/*.lua", "LUA", "nameasc")
+	local files = file.Find(testDirectory .. "/*.lua", "LUA", "nameasc")
 	ZVMTestSuite.TestFiles = files or {}
 	ZVMTestSuite.StartTesting()
 end
@@ -231,12 +231,10 @@ function ZVMTestSuite.StartCompileInternal()
 	local FileName = ZVMTestSuite.CompileArgs.FileName
 	local SuccessCallback = ZVMTestSuite.InternalSuccessCallback
 	local ErrorCallback = ZVMTestSuite.InternalErrorCallback
-	local TargetPlatform = ZVMTestSuite.CompileArgs.TargetPlatform
 	ZVMTestSuite.Buffer = {}
 	HCOMP:StartCompile(SourceCode, FileName or "source", ZVMTestSuite.OnWriteByte, nil)
 	HCOMP.Settings.CurrentPlatform = "CPU"
 	local noError, returnedValue = true, true
-	local steps = 0
 	while noError and returnedValue do
 		noError, returnedValue = pcall(HCOMP.Compile, HCOMP)
 	end

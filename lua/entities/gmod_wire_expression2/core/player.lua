@@ -544,6 +544,7 @@ if CPPI and FindMetaTable("Player").CPPIGetFriends then
 else
 
 	e2function array entity:friends()
+		local _ = this
 		return {}
 	end
 

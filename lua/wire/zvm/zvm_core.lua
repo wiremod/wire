@@ -511,10 +511,10 @@ function ZVM:Precompile_Step()
 	-- Fetch instruction and RM byte
 	local Opcode, RM = self:Precompile_Fetch(), 0
 	local isFixedSize = false
-	local OpCount, OpRunLevel = self.OperandCount, self.OpcodeRunLevel
+	local OpCount = self.OperandCount
 	local negativeOp = Opcode and Opcode < 0
 	if negativeOp then
-		OpCount, OpRunLevel = self.ExtOperandCount, self.ExtOpcodeRunLevel
+		OpCount = self.ExtOperandCount
 		Opcode = Opcode * -1
 	end
 	-- Check if it is a fixed-size instruction
@@ -675,7 +675,6 @@ end
 -- Helper that will convert virtual => physical for you if necessary and then invalidate them.
 function ZVM:InvalidateVirtualPrecompileAddress(Address)
 	local Page = self:GetPageByIndex(math.floor(Address / 128))
-	local newAddress = Address
 	if Page.Remapped == 1 then
 		Address = Page.MappedIndex * 128 + Address % 128
 	end

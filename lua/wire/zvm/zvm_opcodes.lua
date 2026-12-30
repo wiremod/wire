@@ -1770,7 +1770,6 @@ ZVM.OpcodeTable[268] = function(self) --MMOV
 	self:Dyn_EmitInterruptCheck()
 end
 ZVM.OpcodeTable[269] = function(self) --VLEN
-	local seg1code = self.EmitOperandSegment[1] and "0" or "VM.DS"
 	local seg2code = self.EmitOperandSegment[2] and "0" or "VM.DS"
 	self:Dyn_Emit("if VM.VMODE == 2 then")
 		self:Dyn_Emit("$L V = VM:ReadVector2f($2 + %s)", seg2code)

@@ -19,7 +19,6 @@ if not WireLib then return end
 local next = next
 local pairs = pairs
 local unpack = unpack
-local pcall = pcall
 
 local functions = {}
 function WireLib.TimedpairsGetTable()

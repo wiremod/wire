@@ -1150,13 +1150,6 @@ function VM:FlushBuffer()
 					local v2 = vertexData.vertex[2]
 					local v3 = vertexData.vertex[3]
 
-					-- Compute barycenter (world space)
-					local vpos = {
-						x = (v1.x + v2.x) * 1 / 3,
-						y = (v1.y + v2.y) * 1 / 3,
-						z = (v1.z + v2.z) * 1 / 3
-					}
-
 					-- Compute normal (world space)
 					local x1 = v2.x - v1.x
 					local y1 = v2.y - v1.y
@@ -1521,7 +1514,7 @@ function VM:DrawToBuffer(vertexData, isWireframe)
 
 		-- Transform vertices
 		for _, vertex in ipairs(vertexData) do
-			local screenVertex, worldVertex = self:VertexTransform(vertex)
+			local screenVertex = self:VertexTransform(vertex)
 			table.insert(resultPoly, screenVertex)
 		end
 

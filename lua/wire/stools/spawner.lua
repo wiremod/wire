@@ -41,7 +41,6 @@ function TOOL:LeftClick(trace)
 	if not phys:IsValid() then return false end
 
 	local model = ent:GetModel()
-	local frozen = not phys:IsMoveable()
 	local Pos = ent:GetPos()
 	local Ang = ent:GetAngles()
 	local mat = ent:GetMaterial()

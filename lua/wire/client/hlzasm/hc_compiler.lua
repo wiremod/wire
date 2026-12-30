@@ -791,7 +791,6 @@ end
 --------------------------------------------------------------------------------
 -- Converts binary representation back to integer
 function HCOMP:BinaryToInteger(bits)
-	local n = #bits
 	local result = 0
 
 	-- Convert to integer

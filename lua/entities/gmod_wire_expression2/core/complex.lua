@@ -67,8 +67,7 @@ local function clog(x, y)
 
 	r = log(sqrt(l))
 
-	local c, s
-	c = x / sqrt(l)
+	local c = x / sqrt(l)
 
 	i = acos(c)
 	if y < 0 then i = -i end

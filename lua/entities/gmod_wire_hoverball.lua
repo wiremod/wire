@@ -179,7 +179,6 @@ function ENT:PhysicsSimulate(phys, deltatime)
 
 		phys:Wake()
 
-		local Vel = phys:GetVelocity()
 		local Distance = self:GetZTarget() - Pos.z
 		local AirResistance = self:GetAirResistance()
 

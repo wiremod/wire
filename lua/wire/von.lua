@@ -64,7 +64,7 @@
 
 
 local _deserialize, _serialize, _d_meta, _s_meta, d_findVariable, s_anyVariable
-local sub, gsub, find, insert, concat, error, tonumber, tostring, type, next = string.sub, string.gsub, string.find, table.insert, table.concat, error, tonumber, tostring, type, next
+local sub, gsub, find, concat, error, tonumber, type, next = string.sub, string.gsub, string.find, table.concat, error, tonumber, type, next
 
 
 
@@ -434,7 +434,7 @@ _serialize = {
 	["table"] = function(data, mustInitiate, isNumeric, isKey, isLast, first, jobstate)
 		--print(string.format("data: %s; mustInitiate: %s; isKey: %s; isLast: %s; nice: %s; indent: %s; first: %s", tostring(data), tostring(mustInitiate), tostring(isKey), tostring(isLast), tostring(nice), tostring(indent), tostring(first)))
 
-		local result, keyvals, len, keyvalsLen, keyvalsProgress, val, lastType, newIndent, indentString = {}, {}, #data, 0, 0
+		local result, keyvals, len, keyvalsLen, keyvalsProgress, val, lastType = {}, {}, #data, 0, 0
 		--	Locals, locals, locals, locals, locals, locals, locals, locals, locals and locals.
 
 		--	First thing to be done is separate the numeric and key:value components of the given table in two tables.

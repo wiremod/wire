@@ -36,30 +36,11 @@ local invalid_chars = {
 	["\""] = "",
 }
 
-local function ConnectPathes(path1, path2)
-	local path = ""
-
-	if isstring(path1) and path1 ~= "" then
-		path = path1
-		if isstring(path2) and path2 ~= "" then
-			path = path1 .. "/" .. path2
-		end
-	else
-		if isstring(path2) and path2 ~= "" then
-			path = path2
-		end
-	end
-
-	return path
-end
-
 -- Parse the lines from a given file object
 local function ReadLine(filedata)
 	if not filedata then return end
 
 	local fileline = ""
-	local comment = false
-	local count = 0
 
 	for i = 1, 32 do -- skip 32 lines at maximum
 		local line = ""

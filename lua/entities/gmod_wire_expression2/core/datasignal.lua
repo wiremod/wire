@@ -18,7 +18,6 @@ local queue = {}
 local isOwner = E2Lib.isOwner
 local isFriend = E2Lib.isFriend
 local getHash = E2Lib.getHash
-local copy = table.Copy
 local remove = table.remove
 local c = math.Clamp
 local f = math.floor
@@ -80,7 +79,6 @@ local function processQueue()
 	if #queue == 0 then return end
 
 	local temp = queue
-	local size = #queue
 	queue = {}
 
 	for i = 1, #temp do

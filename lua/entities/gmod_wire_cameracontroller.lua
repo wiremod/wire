@@ -45,16 +45,12 @@ if CLIENT then
 	local enabled = false
 	local self
 
-	local clientprop
-
 	-- Position
 	local pos = Vector(0, 0, 0)
 	local smoothpos = Vector(0, 0, 0)
 
 	-- Distance & zooming
 	local distance = 0
-	local curdistance = 0
-	local oldcurdistance = 0
 	local smoothdistance = 0
 	local maxdistance = 16000
 	local adjustmaxdistance = false
@@ -66,11 +62,9 @@ if CLIENT then
 	local ang = Angle(0, 0, 0)
 	local smoothang = Angle(0, 0, 0)
 
-	local oldeyeang = Angle(0, 0, 0)
 	local unroll = false
 
 	-- Options
-	local ParentLocal = false
 	local AutoMove = false
 	local FreeMove = false
 	local LocalMove = false
@@ -150,9 +144,6 @@ if CLIENT then
 		if AutoMove then
 			-- smooth the position
 			smoothpos = LerpVector(FrameTime() * pos_speed, smoothpos, curpos)
-
-			local pos_speed = pos_speed_convar:GetFloat()
-			local ang_speed = pos_speed - 2
 
 			if AllowZoom then
 				if zoombind ~= 0 or adjustmaxdistance then
@@ -314,7 +305,7 @@ if CLIENT then
 		end
 
 		if enable then
-			ParentLocal = net.ReadBit() ~= 0
+			net.ReadBit() -- ParentLocal is only used on the server
 			AutoMove = net.ReadBit() ~= 0
 			FreeMove = net.ReadBit() ~= 0
 			LocalMove = net.ReadBit() ~= 0
@@ -336,7 +327,6 @@ if CLIENT then
 				-- Copy them
 				smoothpos = Vector(pos.x, pos.y, pos.z)
 				smoothang = Angle(ang.p, ang.y, ang.r)
-				curdistance = distance
 				smoothdistance = distance
 				zoomdistance = 0
 			end

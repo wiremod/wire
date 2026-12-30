@@ -88,7 +88,6 @@ if CLIENT or TESTING then
 	-- Make sure the file is opened in the tab
 	function CPULib.SelectTab(editor, fileName, dontForceChange)
 		if not editor then return end
-		local editorType = string.lower(editor.EditorType)
 		local fullFileName
 		if string.match(fileName, "^" .. editor.Location) then
 			fullFileName = fileName

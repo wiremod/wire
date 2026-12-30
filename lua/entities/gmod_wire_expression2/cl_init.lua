@@ -1,6 +1,6 @@
 include("shared.lua")
 
-local Trace, Error = E2Lib.Debug.Trace, E2Lib.Debug.Error
+local Error = E2Lib.Debug.Error
 
 ---@param e2 string
 ---@param directives PPDirectives
@@ -156,7 +156,6 @@ function ENT:DrawWorldTipBody(pos)
 	if not data then return end
 
 	local txt = data.txt .. "\nauthor: " .. self:GetPlayerName()
-	local err = data.error -- this isn't used (yet), might do something with it later
 	local w_total, yoffset = 0, pos.min.y
 
 	-------------------

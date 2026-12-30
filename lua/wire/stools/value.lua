@@ -20,8 +20,6 @@ local function netWriteValues(selectedValues)
 	local amount = math.Clamp(#selectedValues, 0, 20)
 	net.WriteUInt(amount, 5)
 	for i = 1, amount do
-		local DataType, Value = selectedValues[i].DataType, selectedValues[i].Value
-
 		net.WriteString(selectedValues[i].DataType)
 		net.WriteString(string.sub(selectedValues[i].Value, 1, 3000))
 	end
@@ -88,7 +86,6 @@ if CLIENT then
 
 	local types_ordered = { "Number", "String", "Angle", "Vector", "2D Vector", "4D Vector" }
 
-	local ValuePanels = {}
 	local selectedValues = {}
 	local panels = {}
 	local slider
@@ -386,7 +383,6 @@ There will never be an error if auto type guessing is enabled (unless you manual
 set the type), because it will automatically set the type to a string when all other
 types fail.]])
 
-		local w, _ = panel:GetSize()
 		local valueSlider = vgui.Create("DNumSlider")
 		slider = valueSlider
 		panel:AddItem(valueSlider)

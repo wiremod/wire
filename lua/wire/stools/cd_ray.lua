@@ -50,8 +50,6 @@ function TOOL:RightClick(trace)
 	local Ang = trace.HitNormal:Angle()
 	Ang.pitch = Ang.pitch + 90
 
-	local range = self:GetClientNumber("Range")
-	local defZero = self:GetClientNumber("DefaultZero") ~= 0
 	local model = self:GetClientInfo("lockmodel")
 
 	if not util.IsValidModel(model) or not util.IsValidProp(model) then return end

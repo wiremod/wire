@@ -55,7 +55,7 @@ local function WireHologramsShowOwners()
 			surface.DrawText(text)
 
 			local text2 = ent.steamid
-			local w2, h2 = surface.GetTextSize(text2)
+			local w2 = surface.GetTextSize(text2)
 			--Draw steamid
 			surface.SetTextColor(255, 0, 0)
 			surface.SetTextPos(vec.x - w2 / 2, vec.y + h / 2)

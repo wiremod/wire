@@ -39,7 +39,7 @@ end
 
 local function BuildAdminControlPanel(Panel)
 	for name, dev in pairs(devs) do
-		local slider = Panel:NumSlider(name, "sbox_max" .. dev, 0, 999, 0)
+		Panel:NumSlider(name, "sbox_max" .. dev, 0, 999, 0)
 	end
 end
 

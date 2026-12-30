@@ -1048,7 +1048,6 @@ end
 --------------------------------------------------------------------------------
 
 registerCallback("postinit", function()
-	local getf, setf
 	for k, v in pairs(wire_expression_types) do
 		local name = k
 		local id = v[1]

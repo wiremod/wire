@@ -22,9 +22,7 @@ if SERVER then
 
 
 	-- various patterns
-	local p_typename = "[a-z][a-z0-9]*"
 	local p_typeid = "[a-z][a-z0-9]?[a-z0-9]?[a-z0-9]?[a-z0-9]?"
-	local p_argname = "[a-zA-Z][a-zA-Z0-9]*"
 	local p_funcname = "[a-z][a-zA-Z0-9_]*"
 
 	local typeimages = {

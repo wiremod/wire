@@ -182,11 +182,11 @@ else
 		WireToolHelpers.MakeModelSizer(panel, "wire_friendslist_modelsize")
 		ModelPlug_AddToCPanel(panel, "Value", "wire_friendslist", true)
 
-		local sync_with_steam = panel:CheckBox("Sync With Steam Friends", "wire_friendslist_sync_with_steam")
-		local sync_with_cppi = panel:CheckBox("Sync With CPPI (Prop Protection)", "wire_friendslist_sync_with_cppi")
+		panel:CheckBox("Sync With Steam Friends", "wire_friendslist_sync_with_steam")
+		panel:CheckBox("Sync With CPPI (Prop Protection)", "wire_friendslist_sync_with_cppi")
 		panel:Help("Sync with Steam/CPPI. These synced settings ignore the 'save on entity' setting - friends on your steam/cppi lists will always be synced regardless.")
 
-		local save_on_entity = panel:CheckBox("Save On Entity", "wire_friendslist_save_on_entity")
+		panel:CheckBox("Save On Entity", "wire_friendslist_save_on_entity")
 		panel:Help("When 'Save On Entity' is enabled, the SteamIDs entered into the user interface below will be saved on the entity and carried across in dupes. When disabled, any changes you make in this UI below will be immediately synced to the friendslist entity.")
 
 		local pnl = vgui.Create("DPanel", panel)

@@ -145,7 +145,6 @@ e2function number entity:npcRelationshipByOwner(entity rv2, string rv3, rv4)
 	if not isOwner(self, this) then return self:throw("You do not own this NPC!", 0) end
 	if not IsValid(rv2) then return self:throw("Invalid entity!", 0) end
 
-	local owner = rv2
 	local disp = NPC_DISP_NUM[rv3]
 	local prior = rv4
 	if disp == 0 then return 0 end

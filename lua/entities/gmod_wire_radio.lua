@@ -5,7 +5,7 @@ ENT.WireDebugName = "Radio"
 
 if CLIENT then return end -- No more client
 
-local MODEL = Model("models/props_lab/binderblue.mdl")
+Model("models/props_lab/binderblue.mdl")
 
 local Channel = {
 	__index = {

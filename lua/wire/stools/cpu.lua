@@ -141,7 +141,6 @@ if CLIENT then
 
 
 		----------------------------------------------------------------------------
-		local currentDirectory
 		local FileBrowser = vgui.Create("wire_expression2_browser", panel)
 		panel:AddPanel(FileBrowser)
 		FileBrowser:Setup("cpuchip")
@@ -179,7 +178,7 @@ if CLIENT then
 
 
 		----------------------------------------------------------------------------
-		local modelPanel = WireDermaExts.ModelSelect(panel, "wire_cpu_model", list.Get("Wire_gate_Models"), 2)
+		WireDermaExts.ModelSelect(panel, "wire_cpu_model", list.Get("Wire_gate_Models"), 2)
 		panel:AddControl("Label", { Text = "" })
 
 

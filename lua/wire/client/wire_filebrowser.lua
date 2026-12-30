@@ -425,7 +425,7 @@ function PANEL:LayoutPages(forcelayout)
 		return
 	end
 
-	local x, y = self.PageRightButton:GetPos()
+	local x = self.PageRightButton:GetPos()
 	local Wide = x - self.PageLeftButton:GetWide() - 40
 	if Wide <= 0 or forcelayout then
 		self.oldpage = nil

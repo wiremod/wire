@@ -248,7 +248,6 @@ function ENT:FlashData(data)
 end
 
 function ENT:SetCPUName(name)
-	local overlayStr = ""
 	local a = math.floor(self.VM.SerialNo / 100000)
 	local b = math.floor(self.VM.SerialNo % 100000)
 	if name and name ~= "" then

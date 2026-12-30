@@ -152,8 +152,6 @@ if CLIENT then
 end
 
 function ENT:TriggerInput(name, value)
-	local color = self:GetColor()
-
 	if name == "On" then
 		self:SetOn(value ~= 0)
 	elseif name == "FOV" then

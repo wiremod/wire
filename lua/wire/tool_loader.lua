@@ -293,7 +293,7 @@ if CLIENT then
 		else
 			for size = 60, 20, -2 do
 				surface.SetFont("GmodToolScreen" .. size)
-				local x, y = surface.GetTextSize(text)
+				local x = surface.GetTextSize(text)
 				if x <= width - 16 then
 					self.ScreenFont = "GmodToolScreen" .. size
 					break

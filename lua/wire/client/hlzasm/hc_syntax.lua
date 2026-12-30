@@ -28,7 +28,8 @@ for i = 0, 15 do VectorSyntax.MATRIX[i + 1] = { tostring(i) } end
 
 --------------------------------------------------------------------------------
 -- Compile an opcode (called after if self:MatchToken(TOKEN.OPCODE))
-function HCOMP:Opcode() local TOKEN, TOKENSET = self.TOKEN, self.TOKENSET
+function HCOMP:Opcode()
+	local TOKEN = self.TOKEN
 	local opcodeName = self.TokenData
 	local opcodeNo = self.OpcodeNumber[self.TokenData]
 	local operandCount = self.OperandCount[opcodeNo]
@@ -455,7 +456,8 @@ end
 
 --------------------------------------------------------------------------------
 -- Compile a variable/function. Returns corresponding labels
-function HCOMP:DefineVariable(isFunctionParam, isForwardDecl, isRegisterDecl, isStructMember) local TOKEN, TOKENSET = self.TOKEN, self.TOKENSET
+function HCOMP:DefineVariable(isFunctionParam, isForwardDecl, isRegisterDecl, isStructMember)
+	local TOKEN = self.TOKEN
 	local varType, varSize, isStruct
 	if self:MatchToken(TOKEN.IDENT) then -- Define structure
 		varType = self.TokenData
@@ -744,7 +746,6 @@ function HCOMP:DefineVariable(isFunctionParam, isForwardDecl, isRegisterDecl, is
 			local nextToken, structName = self:PeekToken(0, true)
 			if nextToken == TOKEN.IDENT and self.Structs[structName] then
 				self:MatchToken(TOKEN.IDENT)
-				local structData = self.Structs[structName]
 				varType = self.TokenData
 				varSize = 0
 				isStruct = true
@@ -1164,7 +1165,7 @@ function HCOMP:Statement() local TOKEN, TOKENSET = self.TOKEN, self.TOKENSET
 		-- alloc label
 		-- alloc size
 		local allocLeaf = self:NewLeaf()
-		local allocLabel, allocSize, allocValue = nil, 1, 0
+		local allocLabel, allocSize = nil, 1
 		local expectSize = false
 		allocLeaf.Opcode = "DATA"
 
@@ -1191,11 +1192,8 @@ function HCOMP:Statement() local TOKEN, TOKENSET = self.TOKEN, self.TOKENSET
 
 		if allocLabel and expectSize then
 			if self:MatchToken(TOKEN.COMMA) then
-				local c, v = self:ConstantExpression(true) -- need precise value here, no ptrs allowed
-				if c then allocValue = v
-				else self:Error("Alloc value must be constant") end
+				if not self:ConstantExpression(true) then self:Error("Alloc value must be constant") end
 			else
-				allocValue = allocSize
 				allocSize = 1
 			end
 		end

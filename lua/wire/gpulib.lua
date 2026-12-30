@@ -436,8 +436,6 @@ if CLIENT then
 			{ x + w, y + h },
 		}
 
-		local mins, maxs = screen:OBBMins(), screen:OBBMaxs()
-
 		local timerid = "wire_gpulib_updatebounds" .. screen:EntIndex()
 		local function setbounds()
 			if not screen:IsValid() then

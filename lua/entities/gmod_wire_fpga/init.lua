@@ -860,7 +860,6 @@ function ENT:Run(changedNodes)
 				--if input hasnt arrived, send this node to the back of the queue
 				for inputId, connection in pairs(self.NodeGetsInputFrom[nodeId]) do
 					local nodeId2 = connection[1]
-					local outputNum = connection[2]
 
 					--if node hasnt been visited yet and its going to be visited
 					if not nodesVisited[nodeId2] and activeNodes[nodeId2] then

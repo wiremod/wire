@@ -174,13 +174,6 @@ function ENT:Run(isAsync)
 		self.VM.QuotaOverrunFunc = self.VM.SyncQuotaOverrun
 		self.VM.ASYNC = 0
 	end
-	local function getCode(self)
-		local mem = {}
-		for i = 0, 16 do
-			mem[i] = self.VM:ReadCell(i)
-		end
-		return mem
-	end
 	-- Run until interrupt, or if async thread then until async thread stops existing
 	while Cycles > 0 and self.VM.INTR == 0 do -- and (not (isAsync and (self.VM.Entrypoint4 == 0)))
 		self.VM.QuotaSupported = 1
@@ -244,13 +237,11 @@ function ENT:SetRendertarget(ID)
 		if self.VM.VertexMode == 0 then self.VM.RenderEnable = 0 end
 	else
 		-- Remember screen RT if this is the first switch
-		local noRT = true
 		if not self.ScreenRTSet then
 			self.ScreenRT = render.GetRenderTarget()
 			self.ScreenRTWidth = ScrW()
 			self.ScreenRTHeight = ScrH()
 			self.ScreenRTSet = true
-			noRT = false
 		end
 
 		-- Bind correct rendertarget
@@ -442,9 +433,6 @@ function ENT:Draw(flags)
 				1024 * math.Clamp(self.VM.Memory[65524], 0, 1)
 
 				local h = width and width * monitor.RatioX or height or 1024
-				local w = width or h / monitor.RatioX
-				local x = -w / 2
-				local y = -h / 2
 
 				local res = monitor.RS * 1024 / h
 				self.VertexCamSettings = { pos, ang, res }

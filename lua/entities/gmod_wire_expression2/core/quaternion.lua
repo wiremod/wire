@@ -12,8 +12,6 @@ local exp = math.exp
 local log = math.log
 local sin = math.sin
 local cos = math.cos
-local sinh = math.sinh
-local cosh = math.cosh
 local acos = math.acos
 
 local deg2rad = math.pi / 180
@@ -576,7 +574,7 @@ __e2setcost(7)
 --- Returns vector pointing forward for <this>
 e2function vector quaternion:forward()
 	local this1, this2, this3, this4 = this[1], this[2], this[3], this[4]
-	local t2, t3, t4 = this2 * 2, this3 * 2, this4 * 2
+	local t3, t4 = this3 * 2, this4 * 2
 	return Vector(
 		this1 * this1 + this2 * this2 - this3 * this3 - this4 * this4,
 		t3 * this2 + t4 * this1,
@@ -598,7 +596,7 @@ end
 --- Returns vector pointing up for <this>
 e2function vector quaternion:up()
 	local this1, this2, this3, this4 = this[1], this[2], this[3], this[4]
-	local t2, t3, t4 = this2 * 2, this3 * 2, this4 * 2
+	local t2, t3 = this2 * 2, this3 * 2
 	return Vector(
 		t3 * this1 + t2 * this4,
 		t3 * this4 - t2 * this1,

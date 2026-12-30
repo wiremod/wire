@@ -424,8 +424,6 @@ e2function string jsonEncode(table data, prettyprint) return jsonEncode_start(se
 local function jsonDecode_recurse(self, luatable, copied_tables)
 	local e2table = newE2Table()
 
-	local wire_expression_types = wire_expression_types
-
 	for k, v in pairs(luatable) do
 		local typeid, v = luaTypeToWireTypeid(v)
 

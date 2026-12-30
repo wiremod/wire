@@ -97,7 +97,6 @@ function TOOL:LeftClick(trace)
 		end
 
 		local ply = self:GetOwner()
-		local Ent1, Ent2, Ent3 = self:GetEnt(1), self:GetEnt(2), trace.Entity
 		local const, axis = self.constraint, self.axis
 
 		if not const or not IsValid(const) then
@@ -128,10 +127,10 @@ function TOOL:LeftClick(trace)
 
 		local Ent1, Ent2 = self:GetEnt(1), self:GetEnt(2)
 		local Bone1, Bone2 = self:GetBone(1), self:GetBone(2)
-		local WPos1, WPos2 = self:GetPos(1), self:GetPos(2)
+		local WPos2 = self:GetPos(2)
 		local LPos1, LPos2 = self:GetLocalPos(1), self:GetLocalPos(2)
 		local Norm1, Norm2 = self:GetNormal(1), self:GetNormal(2)
-		local Phys1, Phys2 = self:GetPhys(1), self:GetPhys(2)
+		local Phys1 = self:GetPhys(1)
 
 		-- Note: To keep stuff ragdoll friendly try to treat things as physics objects rather than entities
 		local Ang1, Ang2 = Norm1:Angle(), (Norm2 * -1):Angle()
