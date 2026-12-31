@@ -274,15 +274,15 @@ function ENT:Think()
 end
 
 function ENT:SendConfig(ply)
-	local ply = self:GetPlayer()
-	if not ply:IsValid() then return end
+	local owner = self:GetPlayer()
+	if not owner:IsValid() then return end
 
 	self.doSendConfig = false
 
 	local font = self.tfont
 	local size = self.chrPerLine
 
-	if not WireLib.CheckFont(font .. math.floor(760 / size), ply) then
+	if not WireLib.CheckFont(font .. math.floor(760 / size), owner) then
 		font = "Arial"
 		size = 10
 	end
